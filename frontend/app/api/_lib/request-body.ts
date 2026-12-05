@@ -3,7 +3,7 @@ const MIB = 1024 * 1024;
 /** Deployment settings shared with FastAPI, expressed in bytes. */
 function fileLimit(name: "HAL_PHOTO_MAX_BYTES" | "HAL_AUDIO_MAX_BYTES", defaultBytes: number): number {
   const raw = process.env[name];
-  if (raw === undefined) return defaultBytes;
+  if (!raw?.trim()) return defaultBytes;
   const bytes = Number(raw);
   if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new Error(`Invalid byte limit: ${name}`);
   return bytes;

@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Event
+from unittest.mock import Mock
+from uuid import UUID, uuid4
 
 import pytest
-from fakes import FakeChat
+from fakes import FAKE_HEIC, FakeChat, make_png
 
 from hal.errors import AiUnavailableError
 from hal.formation.store import FormationStore
-from hal.signaler.models import Proposal
+from hal.signaler.models import DraftCard, Proposal
 from hal.signaler.service import grounded
 
 NOTE = "Il est 9h04, gare de Lyon voie 11, rame 63B : la porte de l'UM ne se verrouille plus, le réarmement depuis le pupitre ne suffit pas."
@@ -199,6 +203,106 @@ def test_whisper_down_is_503(client, transcriber):
 
 
 # --- POST /signalements -----------------------------------------------------
+
+
+def test_draft_retry_returns_the_original_receipt_without_ollama(client, embedder, settings):
+    draft = client.post("/signalements/transcrire", json={"texte": NOTE, "auteur": "Léna"}).json()["fiche"]
+    other = client.post("/signalements/transcrire", json={"texte": NOTE, "auteur": "Léna"}).json()["fiche"]
+    assert UUID(draft["operation_id"]).version == 4 and draft["operation_id"] != other["operation_id"]
+    created = client.post("/signalements", json=draft)
+    assert created.status_code == 201
+    stored = created.json()["fiche"]
+    assert "operation_id" not in stored
+    resolved = client.patch(f"/signalements/{stored['id']}", json={"statut": "resolu", "par": "Marc", "note": "Réparé"})
+    assert resolved.status_code == 200
+    embedder.embed = Mock(side_effect=AssertionError("a retry must not need Ollama"))
+    repeated = client.post("/signalements", json={**draft})
+    assert repeated.status_code == 201 and repeated.json() == created.json()
+    conflict = client.post("/signalements", json={**draft, "description": "Une autre observation"})
+    assert conflict.status_code == 409 and conflict.json()["error"]["code"] == "OPERATION_EN_CONFLIT"
+    assert len(rows(settings)) == 1
+
+
+def test_same_key_with_changed_upload_conflicts_even_if_heic_decodes_identically(client, signaler, monkeypatch):
+    card = {**VALID_CARD, "operation_id": str(uuid4())}
+
+    def send(raw):
+        return client.post("/signalements", data={"fiche": json.dumps(card)}, files={"photo": ("p.heic", raw, "image/heic")})
+
+    created = send(FAKE_HEIC)
+    assert created.status_code == 201
+    monkeypatch.setattr(signaler, "prepare_photo", Mock(side_effect=AssertionError("the receipt needs no converter")))
+    assert send(FAKE_HEIC).json() == created.json()
+    assert send(FAKE_HEIC + b"more metadata").status_code == 409
+    assert client.post("/signalements", json=card).status_code == 409
+
+
+def test_operation_is_scoped_to_account_and_old_cards_still_create_separately(client, signaler):
+    card = DraftCard(**VALID_CARD, operation_id=uuid4())
+    a = signaler.save(card, account_id="technicien")
+    b = signaler.save(card, account_id="referent")
+    assert a.id != b.id
+    assert signaler.save(card, account_id="technicien") == a
+    assert client.post("/signalements", json=VALID_CARD).json() != client.post("/signalements", json=VALID_CARD).json()
+    assert client.post("/signalements", json={**VALID_CARD, "operation_id": "invalide"}).status_code == 400
+
+
+def test_concurrent_creation_writes_once_and_waits_for_index(signaler, terrain, embedder, settings, monkeypatch):
+    card = DraftCard(**VALID_CARD, operation_id=uuid4())
+    photo = signaler.prepare_photo(make_png())
+    both_embeddings = Barrier(2, timeout=5)
+    indexing, release = Event(), Event()
+    embed, add = embedder.embed, terrain.add
+
+    def concurrent_embed(texts):
+        both_embeddings.wait()
+        return embed(texts)
+
+    def delayed_add(report, vector):
+        indexing.set()
+        assert release.wait(5)
+        add(report, vector)
+
+    monkeypatch.setattr(embedder, "embed", concurrent_embed)
+    monkeypatch.setattr(terrain, "add", Mock(side_effect=delayed_add))
+    monkeypatch.setattr(signaler._photos, "save", Mock(wraps=signaler._photos.save))
+    signaler.on_saved = Mock()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        requests = [pool.submit(signaler.save, card, photo) for _ in range(2)]
+        try:
+            assert indexing.wait(5)
+            assert rows(settings) == []
+            assert all(not future.done() for future in requests)
+        finally:
+            release.set()
+        assert requests[0].result(timeout=5) == requests[1].result(timeout=5)
+    assert len(rows(settings)) == terrain.count() == 1
+    terrain.add.assert_called_once()
+    signaler._photos.save.assert_called_once()
+    signaler.on_saved.assert_called_once()
+
+
+def test_failed_index_leaves_no_receipt_vector_or_photo_and_can_be_retried(signaler, settings, terrain, monkeypatch):
+    card = DraftCard(**VALID_CARD, operation_id=uuid4())
+    photo = signaler.prepare_photo(make_png())
+    add = terrain.add
+
+    def fails_after_upsert(report, vector):
+        add(report, vector)
+        raise RuntimeError("index unavailable")
+
+    signaler.on_saved = Mock()
+    with monkeypatch.context() as patch:
+        patch.setattr(terrain, "add", fails_after_upsert)
+        with pytest.raises(RuntimeError, match="index unavailable"):
+            signaler.save(card, photo)
+    assert rows(settings) == [] and terrain.count() == 0
+    assert list(settings.photos_dir.iterdir()) == []
+    signaler.on_saved.assert_not_called()
+    restored = signaler.save(card, photo)
+    assert signaler.save(card, photo) == restored
+    assert len(rows(settings)) == terrain.count() == 1
+    signaler.on_saved.assert_called_once()
 
 
 def test_validated_card_is_stored_with_its_vector(client, settings, terrain, store: FormationStore):

@@ -124,7 +124,8 @@ Les sessions portent une audience signée. Une session de scène ou de connexion
 
 Le relais et le backend réservent 1 Mio aux champs de la requête. Pour une création multipart, ils ajoutent le plafond photo. Pour une transcription multipart, ils ajoutent les plafonds photo et audio. Définir les mêmes valeurs en octets pour `HAL_PHOTO_MAX_BYTES` et `HAL_AUDIO_MAX_BYTES` dans les deux environnements. Par défaut, les enveloppes totales sont respectivement de 11 et 36 Mio. Un dépassement donne HTTP 413 `REQUETE_TROP_LOURDE`. Chaque fichier garde également sa propre limite.
 
-Si une réponse se perd après l’envoi d’une écriture, le client rend `ECRITURE_A_VERIFIER`. Le message indique où vérifier l’état en direct. Consulter `/api/fil?verification=direct` pour un signalement ou `/api/formation/propositions?verification=direct` pour une décision. Si le serveur réel est indisponible, la modification reste à confirmer. Un nouvel envoi risque de la dupliquer.
+Si une réponse se perd après l’envoi d’une écriture, le client rend `ECRITURE_A_VERIFIER`. Le message indique où vérifier l’état en direct. Consulter `/api/fil?verification=direct` pour un signalement ou `/api/formation/propositions?verification=direct` pour une décision. Si le serveur réel est indisponible, la modification reste à confirmer. Pour un envoi direct de signalement, conserver l’identifiant du brouillon évite de créer deux fiches.
+Le fil ou la liste des propositions reste en lecture directe dans tous les onglets jusqu’à la fin de la session du navigateur, même après une consultation réussie. Il faut retrouver la modification dans la liste pour la confirmer.
 Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
 
 | Compte de démo (fictif) | `role` | `niveau` | Lit |
@@ -239,6 +240,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
   - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`, ou `multipart/form-data` avec les champs `texte` et `auteur` (forme obligatoire avec une photo).
   - photo (O11, facultative, multipart seulement) : champ `photo`, avec la note vocale ou écrite. JPEG, PNG ou HEIC (iPhone, converti en JPEG sur le Mac par `sips`). Le type est lu dans le contenu, pas dans le nom. 10 Mo au plus.
 - Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null, "lu_sur_photo": [], "texte_photo": "" }`
+  - Chaque nouveau brouillon direct porte un UUID v4 dans `fiche.operation_id`. Conserver cette valeur pendant la correction de la fiche et ses tentatives d’envoi. Les anciens enregistrements de démo peuvent omettre ce champ.
 - Photo (O11) :
   - Ministral lit la photo dans le **même appel** que la fiche. Il lit le matériel seulement (numéro de rame, plaque, panneau, organe visible). Il ne décrit jamais une personne. Consigne à l'écran : « Photographiez le matériel, pas les personnes. »
   - `texte_photo` : les inscriptions lues sur la photo, par exemple `"RAME 63B"`. `""` sans photo ou sans texte lisible.
@@ -262,6 +264,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 - Entrée : la fiche validée ou corrigée par l'agent (format Fiche, sans `id` ; un `id` envoyé est ignoré). Les valeurs envoyées sont celles enregistrées.
   - sans photo : JSON, la fiche.
   - avec photo (O11) : `multipart/form-data`, champ `fiche` (la fiche en JSON, texte) et champ `photo` (le même fichier qu'au brouillon). La photo est rangée avec la fiche ; `fiche.photo_url` y renvoie.
+- En direct, renvoyer la même fiche et la même photo avec le même `operation_id` rend la réponse de création initiale pour ce compte. Réutiliser cet identifiant avec un contenu différent donne HTTP 409 `OPERATION_EN_CONFLIT`. Pour un brouillon construit par le client, générer l’UUID une seule fois. Les anciens clients qui omettent ce champ créent une fiche à chaque envoi.
 - Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
 - `heure` : ISO 8601 ; sans fuseau, elle est lue en Europe/Paris.
 - Sortie (201) : `{ "fiche": <Fiche avec id> }`, `id` de la forme `sig_3f9a1c2b7d4e`.
@@ -271,7 +274,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 ### `GET /api/signalements/<id>/photo`
 - Sortie (200) : l'image, `content-type` `image/jpeg` ou `image/png`. C'est l'adresse de `fiche.photo_url` : à mettre telle quelle dans `<img src>`.
 - Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ou fichier absent, également en mode fausses données), `REJOUE_ABSENT` (404, mode `replay` : aucune photo enregistrée).
-- Si le stockage des photos est temporairement indisponible, la fiche conserve son lien. La même URL sert de nouveau la photo dès la restauration du fichier. Au démarrage, les fichiers sans fiche associée sont mis en quarantaine.
+- Si le stockage des photos est temporairement indisponible, la fiche conserve son lien. La même URL sert de nouveau la photo dès la restauration du fichier. Les photos sans fiche restent inaccessibles par l’API. Pour les déplacer vers `photos-orphaned/`, arrêter tous les serveurs qui écrivent dans la base ou le dossier des photos, vérifier que le stockage est monté, puis lancer `uv run python -m hal.signaler.quarantine --serveurs-arretes` depuis `backend/` avec le même `HAL_DATA_DIR`.
 - Statut : réel en local (O11)
 
 ### `PATCH /api/signalements/<id>`

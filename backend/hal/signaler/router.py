@@ -17,7 +17,7 @@ from hal.audio import AudioError
 from hal.auth.accounts import Account
 from hal.auth.terrain import field_account
 from hal.errors import ApiError
-from hal.signaler.models import DraftResponse, FicheBase, FicheResponse, StatusUpdate
+from hal.signaler.models import DraftCard, DraftResponse, FicheResponse, StatusUpdate
 from hal.signaler.photo import MEDIA_TYPES, PHOTO_FIELD, Photo, unreadable
 from hal.signaler.service import SignalerService
 
@@ -54,8 +54,8 @@ async def _save_upload(upload: UploadFile, folder: Path, max_bytes: int) -> Path
     return target
 
 
-async def _read_photo(request: Request, form: FormData) -> Photo | None:
-    """The optional `photo` field (O11): checked, HEIC converted, 10 MB at most."""
+async def _read_photo(request: Request, form: FormData) -> bytes | None:
+    """Read the optional `photo` field within its configured upload limit."""
 
     upload = form.get(PHOTO_FIELD)
     if upload is None or (isinstance(upload, str) and not upload):
@@ -70,7 +70,7 @@ async def _read_photo(request: Request, form: FormData) -> Photo | None:
             raise unreadable(f"Photo trop lourde (plus de {max_bytes // (1024 * 1024)} Mo).")
     if not data:
         raise unreadable("La photo est vide.")
-    return await run_in_threadpool(_service(request).prepare_photo, bytes(data))
+    return bytes(data)
 
 
 def _validation_message(exc: ValidationError) -> str:
@@ -107,7 +107,9 @@ async def transcribe(request: Request, account: Account | None = Depends(field_a
                     "Champ « audio » (fichier de la note vocale) ou « texte » (note écrite) attendu.",
                 )
             author = account.nom if account else _author(form.get("auteur"))
-            photo = await _read_photo(request, form)
+            raw_photo = await _read_photo(request, form)
+            if raw_photo is not None:
+                photo = await run_in_threadpool(service.prepare_photo, raw_photo)
             if isinstance(upload, UploadFile):
                 max_bytes = request.app.state.services.settings.audio_max_bytes
                 with tempfile.TemporaryDirectory(prefix="hal-upload-") as tmp:
@@ -140,9 +142,9 @@ async def transcribe(request: Request, account: Account | None = Depends(field_a
     return await run_in_threadpool(service.draft, transcription, author, photo)
 
 
-def _parse_card(raw: str | bytes, account: Account | None) -> FicheBase:
+def _parse_card(raw: str | bytes, account: Account | None) -> DraftCard:
     try:
-        card = FicheBase.model_validate_json(raw)
+        card = DraftCard.model_validate_json(raw)
     except ValidationError as exc:
         raise ApiError(400, "REQUETE_INVALIDE", _validation_message(exc)) from exc
     return card.model_copy(update={"auteur": account.nom}) if account is not None else card
@@ -157,18 +159,19 @@ async def create(request: Request, account: Account | None = Depends(field_accou
     """
 
     content_type = request.headers.get("content-type", "").lower()
-    photo: Photo | None = None
+    photo: bytes | None = None
     if content_type.startswith("multipart/form-data"):
         async with request.form() as form:
             raw = form.get("fiche")
             if not isinstance(raw, str):
                 raise ApiError(400, "REQUETE_INVALIDE", "Champ « fiche » attendu : la fiche en JSON.")
             card = _parse_card(raw, account)
-            _service(request).validate_card(card)
+            if card.operation_id is None:
+                _service(request).validate_card(card)
             photo = await _read_photo(request, form)
     else:
         card = _parse_card(await request.body(), account)
-    report = await run_in_threadpool(_service(request).save, card, photo)
+    report = await run_in_threadpool(_service(request).save, card, photo, account_id=account.identifiant if account else None)
     return FicheResponse(fiche=report)
 
 

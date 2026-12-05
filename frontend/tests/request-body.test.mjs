@@ -58,11 +58,15 @@ test("uses deployment audio and photo limits for multipart requests", async (t) 
     if (oldAudio === undefined) delete process.env.HAL_AUDIO_MAX_BYTES;
     else process.env.HAL_AUDIO_MAX_BYTES = oldAudio;
   });
+  process.env.HAL_PHOTO_MAX_BYTES = "";
+  process.env.HAL_AUDIO_MAX_BYTES = "";
+  const multipart = { "content-type": "multipart/form-data; boundary=x" };
+  const emptyConfig = await readRelayBody(request(multipart, [Uint8Array.of(1)]), "/signalements/transcrire");
+  assert.deepEqual(new Uint8Array(emptyConfig), Uint8Array.of(1));
   process.env.HAL_PHOTO_MAX_BYTES = "300";
   process.env.HAL_AUDIO_MAX_BYTES = "700";
   for (const [path, max] of [["/signalements", mib + 300], ["/signalements/transcrire", mib + 1000]]) {
-    const headers = { "content-type": "multipart/form-data; boundary=x" };
-    assert.equal((await readRelayBody(request(headers, [new Uint8Array(max)]), path)).byteLength, max);
-    assert.equal((await readRelayBody(request(headers, [new Uint8Array(max + 1)]), path)).status, 413);
+    assert.equal((await readRelayBody(request(multipart, [new Uint8Array(max)]), path)).byteLength, max);
+    assert.equal((await readRelayBody(request(multipart, [new Uint8Array(max + 1)]), path)).status, 413);
   }
 });

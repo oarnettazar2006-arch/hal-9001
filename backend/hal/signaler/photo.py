@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 import shutil
@@ -45,6 +46,7 @@ class Photo:
     data: bytes
     extension: str  # "jpg" or "png"
     model_data: bytes
+    source_digest: str | None = None  # Hash of the upload, before HEIC conversion.
 
     @property
     def media_type(self) -> str:
@@ -134,6 +136,7 @@ def prepare(
     kind = sniff(data)
     if kind is None:
         raise unreadable("Photo illisible : JPEG, PNG ou HEIC attendu.")
+    source_digest = hashlib.sha256(data).hexdigest()
     with tempfile.TemporaryDirectory(prefix="hal-photo-") as tmp:
         folder = Path(tmp)
         if kind == "heic":
@@ -147,7 +150,7 @@ def prepare(
         original.write_bytes(data)
         small = shrink(original, folder / f"modele.{kind}", MODEL_MAX_SIDE)
         model_data = small.read_bytes() if small is not None and small.exists() else data
-    return Photo(data=data, extension=kind, model_data=model_data)
+    return Photo(data=data, extension=kind, model_data=model_data, source_digest=source_digest)
 
 
 class PhotoStore:
@@ -190,8 +193,6 @@ class PhotoStore:
     def quarantine_orphans(self, linked: set[str]) -> None:
         """Keep unlinked, server-named files for recovery outside the serving directory."""
 
-        if not self._folder.is_dir():
-            return
         quarantine = self._folder.parent / "photos-orphaned"
         for path in self._folder.iterdir():
             if path.name in linked or not re.fullmatch(r"sig_[0-9a-f]{12}\.(jpg|png)", path.name):

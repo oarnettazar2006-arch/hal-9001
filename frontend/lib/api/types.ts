@@ -38,6 +38,8 @@ export type Resolution = {
 
 /** Report card without id, as sent to POST /api/signalements. */
 export type FicheBase = {
+  /** UUID v4 from transcription, or generated once for a manual draft. Reuse it on retry. */
+  operation_id?: string;
   materiel: string;
   organe: string;
   heure: IsoDateTime;

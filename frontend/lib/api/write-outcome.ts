@@ -11,8 +11,8 @@ export function verificationPath(writePath: string): string {
   return writePath.startsWith("/formation/propositions/") ? "/formation/propositions" : "/fil";
 }
 
-export function verificationCookie(collection: string, clear = false): string {
-  return `${VERIFY_COOKIE}=${clear ? "" : "1"}; Path=/api${collection}; SameSite=Lax${clear ? "; Max-Age=0" : ""}`;
+export function verificationCookie(collection: string): string {
+  return `${VERIFY_COOKIE}=1; Path=/api${collection}; SameSite=Lax`;
 }
 
 export function unknownWriteError(writePath: string) {

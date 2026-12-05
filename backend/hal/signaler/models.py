@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import UUID4, BaseModel, ConfigDict, field_validator
 
 Gravite = Literal["haute", "moyenne", "basse", ""]
 Statut = Literal["ouvert", "resolu"]
@@ -57,6 +57,12 @@ class Resolution(BaseModel):
     par: str
     le: str  # ISO 8601, Europe/Paris, set by the server
     note: str
+
+
+class DraftCard(FicheBase):
+    """The same operation follows a draft from transcription through retries."""
+
+    operation_id: UUID4 | None = None
 
 
 class Fiche(FicheBase):
@@ -131,7 +137,7 @@ class CloturePossible(BaseModel):
 
 class DraftResponse(BaseModel):
     transcription: str
-    fiche: FicheBase
+    fiche: DraftCard
     # False when the local AI did not answer: only the description is filled.
     assistee: bool
     # "" when the AI did not answer.

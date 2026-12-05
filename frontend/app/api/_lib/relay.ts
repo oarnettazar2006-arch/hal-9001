@@ -242,7 +242,6 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
       const { response, failed } = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
       if (failed) return unavailable();
       response.headers.set("cache-control", "no-store");
-      if (response.ok && explicitVerification) response.headers.append("set-cookie", verificationCookie(collection, true));
       return response;
     } catch {
       return unavailable();
