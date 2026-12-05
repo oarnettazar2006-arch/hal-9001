@@ -9,3 +9,8 @@ coverage/
 .claude/worktrees/
 .claude/settings.local.json
 .vca-tmp/
+# Python server: environment, caches, local base (ChromaDB) and transcripts
+backend/.venv/
+backend/data/
+__pycache__/
+.pytest_cache/

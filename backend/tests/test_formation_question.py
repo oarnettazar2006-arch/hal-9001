@@ -1,0 +1,183 @@
+from hal.errors import AiUnavailableError
+from hal.formation.answer import cite
+from hal.formation.store import Hit
+
+URL = "/formation/question"
+
+
+def test_answer_cites_the_video_at_the_right_minute(client, ingested, chat):
+    chat.answer = "On contrôle la pression du circuit avant chaque départ [1]."
+
+    response = client.post(URL, json={"question": "Comment contrôler la pression des freins ?"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["sait"] is True
+    assert body["reponse"] == "On contrôle la pression du circuit avant chaque départ [1]."
+    assert body["sources"] == [
+        {
+            "type": "video",
+            "id": "vid_michel_portes",
+            "titre": "Michel · portes",
+            "auteur": "Michel",
+            "date": None,
+            "minute": "00:40",
+            "page": None,
+            "url": "/media/michel-portes.mp4#t=40",
+        }
+    ]
+    assert len(chat.calls) == 1
+    system, user = chat.calls[0]
+    assert "Réponds uniquement avec ce que disent les EXTRAITS" in system
+    assert "[1] Michel · portes (Michel), de 00:40 à 00:55" in user
+
+
+def test_no_reliable_source_says_i_do_not_know_without_the_model(client, ingested, chat):
+    response = client.post(URL, json={"question": "Quelle est la recette de la tarte aux pommes ?"})
+
+    assert response.status_code == 200
+    assert response.json() == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert chat.calls == []
+
+
+def test_empty_base_says_i_do_not_know(client, chat):
+    response = client.post(URL, json={"question": "Comment réarmer une porte ?"})
+
+    assert response.json()["sait"] is False
+    assert chat.calls == []
+
+
+def test_model_that_does_not_know_gives_the_contract_answer(client, ingested, chat):
+    chat.answer = "Je ne sais pas."
+
+    body = client.post(URL, json={"question": "Comment réarmer une porte qui ne se verrouille plus ?"}).json()
+
+    assert body == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+
+
+def test_answer_without_citation_is_refused(client, ingested, chat):
+    chat.answer = "On réarme la porte depuis le pupitre."
+
+    body = client.post(URL, json={"question": "Comment réarmer une porte qui ne se verrouille plus ?"}).json()
+
+    assert body["sait"] is False
+    assert body["reponse"] == "Je ne sais pas."
+
+
+def test_empty_question_is_an_error(client):
+    for payload in ({"question": "   "}, {}):
+        response = client.post(URL, json=payload)
+        assert response.status_code == 400
+        assert response.json() == {"error": {"code": "QUESTION_VIDE", "message": "La question est vide."}}
+
+
+def test_invalid_body_uses_the_error_shape(client):
+    response = client.post(URL, json={"question": 12})
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "REQUETE_INVALIDE"
+
+
+def test_model_down_gives_503(client, ingested, chat):
+    def broken(system, user):
+        raise AiUnavailableError("Ollama injoignable")
+
+    chat.chat = broken
+
+    response = client.post(URL, json={"question": "Comment contrôler la pression des freins ?"})
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "MODELE_INDISPONIBLE"
+
+
+def hit(media_id, start):
+    return Hit(
+        chunk_id=f"{media_id}:0",
+        text="extrait",
+        distance=0.2,
+        media_id=media_id,
+        file_name=f"{media_id}.mp4",
+        title=media_id,
+        author="Michel",
+        start=start,
+        end=start + 30,
+        date=None,
+    )
+
+
+def test_cite_renumbers_sources_in_order_of_use_and_drops_unknown_markers():
+    hits = [hit("a", 10), hit("b", 754), hit("c", 99)]
+
+    answer = cite("Première idée [2]. Seconde idée [3] [1]. Hors liste [7].", hits)
+
+    assert answer.sait is True
+    assert answer.reponse == "Première idée [1]. Seconde idée [2][3]. Hors liste."
+    assert [s.id for s in answer.sources] == ["b", "c", "a"]
+    assert answer.sources[0].minute == "12:34"
+    assert answer.sources[0].url == "/media/b.mp4#t=754"
+
+
+def test_cite_treats_a_hedged_answer_as_unknown():
+    assert cite("Je ne sais pas, mais peut-être [1].", [hit("a", 0)]).sait is False
+    assert cite("", [hit("a", 0)]).sait is False
+
+
+class StubStore:
+    def __init__(self, hits):
+        self.hits = hits
+
+    def search(self, vector, top_k):
+        return self.hits[:top_k]
+
+
+def service_with(hits, chat):
+    from fakes import FakeEmbedder
+
+    from hal.formation.answer import FormationService
+
+    return FormationService(
+        store=StubStore(hits),
+        embedder=FakeEmbedder(),
+        chat=chat,
+        top_k=4,
+        max_distance=0.42,
+        context_distance=0.55,
+    )
+
+
+def at(media_id, start, distance):
+    return Hit(
+        chunk_id=f"{media_id}:{start}",
+        text="extrait",
+        distance=distance,
+        media_id=media_id,
+        file_name=f"{media_id}.mp4",
+        title=media_id,
+        author="Michel",
+        start=start,
+        end=start + 20,
+        date=None,
+    )
+
+
+def test_reliable_best_chunk_brings_its_context_in_video_order(chat):
+    hits = [at("a", 30, 0.38), at("a", 10, 0.50), at("b", 0, 0.60)]
+
+    kept = service_with(hits, chat).retrieve("question")
+
+    # 0.60 is above the context distance; the two others are read in time order.
+    assert [(h.media_id, h.start) for h in kept] == [("a", 10), ("a", 30)]
+
+
+def test_no_chunk_under_the_threshold_means_no_source(chat):
+    service = service_with([at("a", 10, 0.45), at("a", 30, 0.50)], chat)
+
+    assert service.retrieve("question") == []
+    assert service.answer("question").sait is False
+    assert chat.calls == []
+
+
+def test_cite_returns_plain_text():
+    answer = cite("On appuie sur le **réarmement** [1].\nPuis on attend [1].", [hit("a", 0)])
+
+    assert answer.reponse == "On appuie sur le réarmement [1]. Puis on attend [1]."
