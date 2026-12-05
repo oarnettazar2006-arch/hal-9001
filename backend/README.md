@@ -52,7 +52,7 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 
 - `HAL_FORMATION_MAX_DISTANCE` (0.42) : au-dessus, pas de source fiable, donc « Je ne sais pas. » sans appeler le modèle.
 - `HAL_FORMATION_CONTEXT_DISTANCE` (0.55) : extraits voisins lus par le modèle quand une source fiable existe.
-- `HAL_BRIEF_BRIDGE_MAX_DISTANCE` (0.47) : au-dessus, une fiche du brief n'a pas de pont vers une vidéo (`pont: null`).
+- `HAL_BRIEF_BRIDGE_MAX_DISTANCE` (0.42, O18) : au-dessus, une fiche du brief n'a pas de pont vers une vidéo (`pont: null`). Une fiche « Retour terrain » ne sert de pont qu'à un signalement du même organe.
 - `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.58) : fiches du secteur lues pour une question libre du brief. Mesuré sur les vrais fichiers (O06 partie 2) : fiches porte 0,517 à 0,547, question hors sujet 0,651.
 - `HAL_BRIEF_DEFAULT_HOURS` (12) : période du brief quand `depuis` manque.
 - `HAL_LOOP_MIN_REPORTS` (3) et `HAL_LOOP_MAX_DISTANCE` (0.4) : la boucle propose une fiche de formation après 3 fiches proches (même secteur, même organe).
