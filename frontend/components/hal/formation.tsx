@@ -99,7 +99,7 @@ export function Formation() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold leading-tight">Formation</h1>
+        <h1 className="text-2xl font-semibold leading-tight">Résonance</h1>
         <p className="text-muted-foreground">
           Les réponses viennent des anciens du métier, avec leur source.
         </p>

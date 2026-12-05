@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Jetons de DESIGN.md (« Nuit et champagne »). Thème unique, sombre. */
+/* Jetons de DESIGN.md (« Noir et blanc, couleur réservée à la gravité »). Thème unique, sombre. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -22,6 +22,7 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-success: var(--success);
+  --color-info: var(--info);
 
   /* Noms attendus par shadcn/ui */
   --color-ring: var(--ring);
@@ -50,20 +51,33 @@
 
   /* Mouvement */
   --ease-hal: cubic-bezier(0.2, 0, 0, 1);
+  /* Dictée : le bouton micro respire (échelle 1 à 1,04) */
+  --animate-respire: respire 1.6s cubic-bezier(0.2, 0, 0, 1) infinite alternate;
+  @keyframes respire {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.04);
+    }
+  }
 }
 
 :root {
   color-scheme: dark;
 
-  --surface: #1b2a4e;
-  --surface-raised: #24365f;
-  --on-surface: #f3f1ec;
-  --primary-hover: #f2dcc0;
-  --on-primary: #1b2a4e;
-  --outline: #7586aa;
-  --danger: #ff7b6e;
-  --warning: #f2a65a;
-  --success: #7fd1a1;
+  /* Valeurs mesurées le 05.12.2026 : fonds, filets et textes de Linear ; rouge et ambre de Geist. */
+  --surface: #08090a;
+  --surface-raised: #0f1011;
+  --on-surface: #f7f8f8;
+  --primary-hover: #ffffff;
+  --on-primary: #08090a;
+  --outline: #34343a;
+  --filet: #23252a;
+  --danger: #ff6166;
+  --warning: #ffb224;
+  --success: #45a557;
+  --info: #52a8ff;
 
   --background: var(--surface);
   --foreground: var(--on-surface);
@@ -71,16 +85,16 @@
   --card-foreground: var(--on-surface);
   --popover: var(--surface-raised);
   --popover-foreground: var(--on-surface);
-  --primary: #e9c9a1;
+  --primary: #e5e5e6;
   --primary-foreground: var(--on-primary);
-  --secondary: var(--surface-raised);
+  --secondary: #1c1c1f;
   --secondary-foreground: var(--on-surface);
-  --muted: var(--surface-raised);
-  --muted-foreground: #aeb6c8;
-  --accent: var(--surface-raised);
+  --muted: #1c1c1f;
+  --muted-foreground: #8a8f98;
+  --accent: #1c1c1f;
   --accent-foreground: var(--on-surface);
   --destructive: var(--danger);
-  --border: var(--outline);
+  --border: var(--filet);
   --input: var(--outline);
   --ring: var(--primary);
   --radius: 12px;
@@ -94,15 +108,187 @@
     @apply bg-background text-foreground;
     font-size: 16px;
     line-height: 1.5;
+    letter-spacing: -0.011em;
   }
   html {
     @apply font-sans;
+    scrollbar-color: var(--outline) transparent;
+    scrollbar-width: thin;
   }
-  /* Focus clavier : anneau de 2 px en champagne, décalé de 2 px */
+  /* Ce que le navigateur dessine suit aussi la palette : sélection et curseur de saisie. */
+  ::selection {
+    background: rgb(247 248 248 / 0.2);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  /* Focus clavier : anneau de 2 px en bleu, décalé de 2 px */
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+}
+
+/* Changement d'onglet : fondu en opacité seule. */
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+}
+.fondu {
+  animation: fondu 150ms var(--ease-hal);
+}
+
+/* Matière translucide des barres (onglets, saisie) */
+.verre {
+  background: rgb(8 9 10 / 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.verre-carte {
+  background: rgb(20 21 22 / 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .verre {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+  .verre-carte {
+    background: var(--surface-raised);
+    backdrop-filter: none;
+  }
+}
+
+/* Note enregistrée : la coche se trace, rebondit, puis s'efface (1,8 s) */
+@keyframes vu-vie {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-12deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.25) rotate(0);
+  }
+  30% {
+    transform: scale(0.92);
+  }
+  40% {
+    transform: scale(1.05);
+  }
+  48%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) translateY(-6px);
+  }
+}
+@keyframes vu-trait {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vu-eclat {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.vu {
+  position: relative;
+  display: flex;
+  color: var(--success);
+  animation: vu-vie 1800ms var(--ease-hal) forwards;
+}
+.vu path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: vu-trait 320ms cubic-bezier(0.65, 0, 0.35, 1) 120ms forwards;
+}
+.vu i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 9999px;
+  background: var(--success);
+  animation: vu-eclat 700ms var(--ease-hal) 260ms both;
+}
+.vu i:nth-of-type(1) {
+  translate: -16px -12px;
+}
+.vu i:nth-of-type(2) {
+  translate: 16px -12px;
+}
+.vu i:nth-of-type(3) {
+  translate: -14px 14px;
+}
+.vu i:nth-of-type(4) {
+  translate: 15px 13px;
+}
+
+/* Mise en fiche : les trois barres de gravité s'allument tour à tour. */
+@keyframes barres-attente {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.barres-attente rect {
+  animation: barres-attente 1200ms var(--ease-hal) infinite;
+}
+.barres-attente rect:nth-child(2) {
+  animation-delay: 150ms;
+}
+.barres-attente rect:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+/* Plan des voies : la rame grave s'allume le long de sa voie, une fois. */
+@keyframes plan-allume {
+  from {
+    stroke-dashoffset: 106;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.plan-allume {
+  stroke-dasharray: 106;
+  animation: plan-allume 900ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+/* La note choisie devient une pastille, qui sort de sa voie. */
+@keyframes plan-bulle {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.plan-bulle {
+  animation: plan-bulle 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -111,5 +297,10 @@
   *::after {
     transition-property: opacity !important;
     animation: none !important;
+  }
+  /* Sans animation, la coche et la rame restent visibles. */
+  .vu path,
+  .plan-allume {
+    stroke-dashoffset: 0;
   }
 }

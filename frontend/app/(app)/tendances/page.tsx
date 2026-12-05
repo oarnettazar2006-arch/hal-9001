@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 
 import { EcranVide } from "@/components/hal/ecran-vide";
 
-export const metadata: Metadata = { title: "Tendances · HAL 9001" };
+export const metadata: Metadata = { title: "Fréquences · HAL 9001" };
 
 export default function PageTendances() {
   return (
     <EcranVide
-      titre="Tendances"
+      titre="Fréquences"
       message="Aucun problème récurrent cette semaine."
     />
   );
