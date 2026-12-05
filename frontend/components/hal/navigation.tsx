@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { useCoque, type Contexte } from "@/components/hal/coque";
 import { MotEcho, Symbole } from "@/components/hal/logo";
+import { MenuCompte } from "@/components/hal/menu-compte";
 import { cn } from "@/lib/utils";
 
 // Les adresses gardent les noms d'origine : les liens de démo ne changent pas.
@@ -41,10 +42,7 @@ export function EnTete() {
         <Symbole />
         <MotEcho />
       </Link>
-      <p className="ml-auto text-right text-[13px] leading-[1.35] text-muted-foreground">
-        <strong className="block font-semibold text-ink">{qui}</strong>
-        {ou}
-      </p>
+      <MenuCompte qui={qui} ou={ou} />
     </header>
   );
 }

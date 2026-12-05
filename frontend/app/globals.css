@@ -187,6 +187,21 @@
   scroll-margin-top: 16px;
 }
 
+/* Menu du compte : il sort de la droite. */
+@keyframes tiroir {
+  from {
+    transform: translateX(100%);
+  }
+}
+.tiroir[open] {
+  animation: tiroir 240ms var(--ease-hal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tiroir[open] {
+    animation: fondu 150ms var(--ease-hal);
+  }
+}
+
 /* Attente : un point sarcelle qui bat. */
 @keyframes bat {
   50% {

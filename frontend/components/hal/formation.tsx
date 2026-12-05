@@ -19,12 +19,10 @@ import { ListeSources, TexteCite } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
-  getDemoState,
   getProposals,
   getSession,
   validateProposal,
   type Proposition,
-  type SceneDemo,
   type SessionResponse,
 } from "@/lib/api";
 import {
@@ -35,7 +33,6 @@ import {
   type ReponseFormation,
 } from "@/lib/formation/demander";
 import { heureCourte } from "@/lib/hal/types";
-import { cn } from "@/lib/utils";
 
 // Données simulées : les questions du fichier de démo. Sinon : celles que le serveur connaît.
 const QUESTIONS =
@@ -46,12 +43,6 @@ const QUESTIONS =
         "Que faire si un courriel me demande mon mot de passe ?",
         "Comment remplacer un pantographe ?",
       ];
-
-// Scènes de démo qui changent de lecteur (docs/API.md, O16).
-const LECTEURS: { nom: SceneDemo["nom"]; libelle: string; niveau: string }[] = [
-  { nom: "stagiaire", libelle: "Camille, stagiaire", niveau: "N1" },
-  { nom: "referent", libelle: "Nadia, référente", niveau: "N3" },
-];
 
 type Tour = {
   cle: number;
@@ -84,7 +75,6 @@ export function Formation() {
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
   const [session, setSession] = useState<SessionResponse | null>(null);
-  const [scenes, setScenes] = useState<SceneDemo[]>([]);
   const compteur = useRef(0);
 
   const nom = session?.utilisateur?.nom ?? "Sans compte";
@@ -95,10 +85,6 @@ export function Formation() {
     let actif = true;
     getSession().then(
       (s) => actif && setSession(s),
-      () => undefined,
-    );
-    getDemoState().then(
-      (d) => actif && d.scenes_actives && setScenes(d.scenes ?? []),
       () => undefined,
     );
     return () => {
@@ -204,33 +190,9 @@ export function Formation() {
           </span>
         </p>
         <Note className="mt-1">
-          Une source au-dessus de ton niveau n&apos;est jamais citée.
+          Une source au-dessus de ton niveau n&apos;est jamais citée. Change de
+          compte avec ton nom, en haut à droite.
         </Note>
-        {scenes.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {LECTEURS.map((l) => {
-              const scene = scenes.find((s) => s.nom === l.nom);
-              if (!scene) return null;
-              const actif = session?.utilisateur?.role === l.nom;
-              return (
-                <a
-                  key={l.nom}
-                  href={`${scene.lien}?vers=/formation`}
-                  aria-current={actif || undefined}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal hover:bg-sunk",
-                    actif && "border-ink bg-ink text-surface hover:bg-ink-soft",
-                  )}
-                >
-                  Lire comme {l.libelle}
-                  <span className="font-mono text-[13px] opacity-70">
-                    {l.niveau}
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-        )}
       </section>
 
       <Boucle />
