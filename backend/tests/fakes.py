@@ -48,14 +48,22 @@ class FakeEmbedder:
 
 
 class FakeChat:
-    """Returns a scripted answer and records every call."""
+    """Returns a scripted answer and records every call.
 
-    def __init__(self, answer: str = "On réarme la porte depuis le pupitre [1].") -> None:
+    `error` makes every call fail, as when Ollama is switched off.
+    """
+
+    def __init__(self, answer: str = "On réarme la porte depuis le pupitre [1].", error: Exception | None = None) -> None:
         self.answer = answer
+        self.error = error
         self.calls: list[tuple[str, str]] = []
+        self.schemas: list[dict | None] = []
 
-    def chat(self, system: str, user: str) -> str:
+    def chat(self, system: str, user: str, *, json_schema: dict | None = None) -> str:
         self.calls.append((system, user))
+        self.schemas.append(json_schema)
+        if self.error is not None:
+            raise self.error
         return self.answer
 
 
@@ -63,9 +71,11 @@ class FakeTranscriber:
     def __init__(self, segments: list[Segment]) -> None:
         self.segments = segments
         self.calls: list[Path] = []
+        self.prompts: list[str | None] = []
 
     def transcribe(self, audio_path: Path, *, prompt: str | None = None) -> list[Segment]:
         self.calls.append(audio_path)
+        self.prompts.append(prompt)
         return list(self.segments)
 
 
@@ -81,4 +91,11 @@ MICHEL_SEGMENTS = [
     # Long pause: the brakes topic starts a new chunk at 0:40.
     Segment(40.0, 48.0, "Pour les freins, on contrôle la pression du circuit de freinage avant chaque départ."),
     Segment(48.0, 55.0, "Une pression trop basse sur le freinage interdit le départ du train."),
+]
+
+
+# Léna's voice note in the demo (fictional person, simulated note).
+LENA_SEGMENTS = [
+    Segment(0.0, 7.5, "Bonjour, c'est Léna, il est 9h04, je suis gare de Lyon voie 11 sur la rame 63B."),
+    Segment(7.5, 15.0, "La porte de l'UM ne se verrouille plus, le réarmement depuis le pupitre ne suffit pas."),
 ]

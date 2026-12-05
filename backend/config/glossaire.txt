@@ -1,0 +1,10 @@
+# Glossaire métier, lu au démarrage par le serveur (fichier optionnel).
+# Donné à Whisper (initial_prompt) et au prompt de Ministral, pour qu'ils
+# reconnaissent le jargon. Un terme par ligne. « terme : définition » est permis.
+# Les lignes qui commencent par # sont ignorées.
+# À compléter par l'équipe : seuls les mots du scénario de démo sont là.
+rame
+porte
+pupitre
+réarmement
+verrouillage

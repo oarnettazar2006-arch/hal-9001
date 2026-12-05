@@ -87,22 +87,21 @@ class OllamaChat:
         self._keep_alive = keep_alive
         self._client = client or httpx.Client(base_url=url, timeout=timeout)
 
-    def chat(self, system: str, user: str) -> str:
-        data = _post(
-            self._client,
-            "/api/chat",
-            {
-                "model": self._model,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "stream": False,
-                "keep_alive": self._keep_alive,
-                "options": self._options,
-            },
-            self._model,
-        )
+    def chat(self, system: str, user: str, *, json_schema: dict | None = None) -> str:
+        payload: dict = {
+            "model": self._model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "stream": False,
+            "keep_alive": self._keep_alive,
+            "options": self._options,
+        }
+        if json_schema is not None:
+            # Ollama structured output: decoding is constrained to this schema.
+            payload["format"] = json_schema
+        data = _post(self._client, "/api/chat", payload, self._model)
         content = (data.get("message") or {}).get("content")
         if not isinstance(content, str):
             raise AiUnavailableError("Ollama a renvoyé une réponse sans texte.")

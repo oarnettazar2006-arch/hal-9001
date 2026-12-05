@@ -1,0 +1,79 @@
+"""Report card (« fiche de signalement ») in the shape of docs/API.md.
+
+Every field may be empty in a draft: an unknown value stays "" rather than
+being invented. The agent fills the gaps before POST /signalements.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, field_validator
+
+Gravite = Literal["haute", "moyenne", "basse", ""]
+Statut = Literal["ouvert", "resolu"]
+
+# Fields the agent must fill before a report is stored. `lieu` may stay
+# empty: the sector already says where the problem is.
+REQUIRED_FIELDS = ("materiel", "organe", "heure", "secteur", "gravite", "description", "auteur")
+
+
+class FicheBase(BaseModel):
+    """A report without id: the draft from /transcrire, or the agent's input."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    materiel: str = ""
+    organe: str = ""
+    heure: str = ""
+    lieu: str = ""
+    secteur: str = ""
+    gravite: Gravite = ""
+    description: str = ""
+    statut: Statut = "ouvert"
+    auteur: str = ""
+    transcription: str = ""
+
+    @field_validator("materiel", "organe", "heure", "lieu", "secteur", "description", "auteur", "transcription", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        if value is None:
+            return ""
+        return value.strip() if isinstance(value, str) else value
+
+    def missing_fields(self) -> list[str]:
+        return [name for name in REQUIRED_FIELDS if not getattr(self, name)]
+
+
+class Fiche(FicheBase):
+    """A stored report, with its id (sig_...)."""
+
+    id: str
+
+
+class Proposal(BaseModel):
+    """What Ministral must answer: strict JSON, nothing else.
+
+    The same class gives Ollama its JSON schema and validates the answer.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    materiel: str
+    organe: str
+    heure: str
+    lieu: str
+    secteur: str
+    gravite: Gravite
+    description: str
+
+
+class DraftResponse(BaseModel):
+    transcription: str
+    fiche: FicheBase
+    # False when the local AI did not answer: only the description is filled.
+    assistee: bool
+
+
+class FicheResponse(BaseModel):
+    fiche: Fiche

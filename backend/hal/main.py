@@ -14,6 +14,10 @@ from hal.errors import install_error_handlers
 from hal.formation.answer import FormationService
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
+from hal.signaler.reference import load_glossary, load_sectors
+from hal.signaler.router import router as signaler_router
+from hal.signaler.service import SignalerService
+from hal.signaler.store import ReportRepository, TerrainIndex
 
 
 @dataclass
@@ -24,14 +28,18 @@ class Services:
     store: FormationStore
     embedder: Embedder
     formation: FormationService
+    signaler: SignalerService
 
 
 def build_services(settings: Settings) -> Services:
     """Real adapters: Ollama for vectors and answers, ChromaDB on disk."""
 
     from hal.ai.ollama import OllamaChat, OllamaEmbedder
+    from hal.ai.whisper import WhisperTranscriber
 
-    store = FormationStore(open_client(settings.chroma_dir))
+    # One ChromaDB client, two separate collections: « formation » and « terrain ».
+    chroma = open_client(settings.chroma_dir)
+    store = FormationStore(chroma)
     embedder = OllamaEmbedder(
         url=settings.ollama_url,
         model=settings.embed_model,
@@ -55,7 +63,23 @@ def build_services(settings: Settings) -> Services:
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
     )
-    return Services(settings=settings, store=store, embedder=embedder, formation=formation)
+    signaler = SignalerService(
+        chat=chat,
+        # Whisper loads on the first voice note, not at startup.
+        transcriber=WhisperTranscriber(
+            model_name=settings.whisper_model,
+            device=settings.whisper_device,
+            compute_type=settings.whisper_compute_type,
+            language=settings.whisper_language,
+        ),
+        embedder=embedder,
+        repository=ReportRepository(settings.sqlite_path),
+        index=TerrainIndex(chroma),
+        sectors=load_sectors(settings.sectors_path),
+        glossary=load_glossary(settings.glossary_path),
+        timezone=settings.timezone,
+    )
+    return Services(settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler)
 
 
 def create_app(services: Services | None = None) -> FastAPI:
@@ -78,6 +102,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         }
 
     app.include_router(formation_router)
+    app.include_router(signaler_router)
     return app
 
 

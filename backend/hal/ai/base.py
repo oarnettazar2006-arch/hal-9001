@@ -33,6 +33,9 @@ class Embedder(Protocol):
 
 
 class ChatModel(Protocol):
-    def chat(self, system: str, user: str) -> str:
-        """Return the model's answer to one system + user message pair."""
+    def chat(self, system: str, user: str, *, json_schema: dict | None = None) -> str:
+        """Return the model's answer to one system + user message pair.
+
+        With `json_schema`, the model must answer with JSON matching it.
+        """
         ...

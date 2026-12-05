@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
-from fakes import MICHEL_SEGMENTS, FakeChat, FakeEmbedder, FakeTranscriber, fake_extract
+from fakes import LENA_SEGMENTS, MICHEL_SEGMENTS, FakeChat, FakeEmbedder, FakeTranscriber, fake_extract
 from fastapi.testclient import TestClient
 
 from hal.config import Settings
@@ -11,6 +13,12 @@ from hal.formation.answer import FormationService
 from hal.formation.ingest import ingest_media
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.main import Services, create_app
+from hal.signaler.reference import load_glossary, load_sectors
+from hal.signaler.service import SignalerService
+from hal.signaler.store import ReportRepository, TerrainIndex
+
+# Fixed server clock: Saturday 5 December 2026, 12:20 in Paris (11:20 UTC).
+NOW = datetime(2026, 12, 5, 11, 20, tzinfo=UTC)
 
 MICHEL = MediaInfo(
     media_id="vid_michel_portes",
@@ -28,8 +36,13 @@ def settings(tmp_path: Path) -> Settings:
 
 
 @pytest.fixture
-def store(settings: Settings) -> FormationStore:
-    return FormationStore(open_client(settings.chroma_dir))
+def chroma(settings: Settings) -> Any:
+    return open_client(settings.chroma_dir)
+
+
+@pytest.fixture
+def store(chroma: Any) -> FormationStore:
+    return FormationStore(chroma)
 
 
 @pytest.fixture
@@ -56,7 +69,52 @@ def ingested(settings: Settings, store: FormationStore, embedder: FakeEmbedder):
 
 
 @pytest.fixture
-def services(settings: Settings, store: FormationStore, embedder: FakeEmbedder, chat: FakeChat) -> Services:
+def transcriber() -> FakeTranscriber:
+    return FakeTranscriber(LENA_SEGMENTS)
+
+
+@pytest.fixture
+def repository(settings: Settings) -> ReportRepository:
+    return ReportRepository(settings.sqlite_path)
+
+
+@pytest.fixture
+def terrain(chroma: Any) -> TerrainIndex:
+    return TerrainIndex(chroma)
+
+
+@pytest.fixture
+def signaler(
+    settings: Settings,
+    chat: FakeChat,
+    transcriber: FakeTranscriber,
+    embedder: FakeEmbedder,
+    repository: ReportRepository,
+    terrain: TerrainIndex,
+) -> SignalerService:
+    # The real configuration files: the tests check what the demo ships.
+    return SignalerService(
+        chat=chat,
+        transcriber=transcriber,
+        embedder=embedder,
+        repository=repository,
+        index=terrain,
+        sectors=load_sectors(settings.sectors_path),
+        glossary=load_glossary(settings.glossary_path),
+        timezone=settings.timezone,
+        extract=fake_extract,
+        clock=lambda: NOW,
+    )
+
+
+@pytest.fixture
+def services(
+    settings: Settings,
+    store: FormationStore,
+    embedder: FakeEmbedder,
+    chat: FakeChat,
+    signaler: SignalerService,
+) -> Services:
     formation = FormationService(
         store=store,
         embedder=embedder,
@@ -65,7 +123,7 @@ def services(settings: Settings, store: FormationStore, embedder: FakeEmbedder, 
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
     )
-    return Services(settings=settings, store=store, embedder=embedder, formation=formation)
+    return Services(settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler)
 
 
 @pytest.fixture
