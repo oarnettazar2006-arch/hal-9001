@@ -6,6 +6,7 @@ import type {
   BriefParams,
   BriefQuestionRequest,
   BriefResponse,
+  DemoStateResponse,
   FicheBase,
   FicheResponse,
   FormationQuestionRequest,
@@ -170,6 +171,16 @@ export function getProposals(statut?: StatutProposition): Promise<PropositionsRe
 export function validateProposal(id: string, par: string, texte?: string): Promise<PropositionResponse> {
   const payload: ValiderPropositionRequest = texte ? { par, texte } : { par };
   return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/valider`, payload);
+}
+
+/** GET /api/demo (O12, replay mode): demo steps done by this visitor, read from its cookie. */
+export function getDemoState(): Promise<DemoStateResponse> {
+  return request<DemoStateResponse>("/demo");
+}
+
+/** POST /api/demo/reset (O12): clears the demo cookie, the replay starts again from the beginning. */
+export function resetDemo(): Promise<DemoStateResponse> {
+  return request<DemoStateResponse>("/demo/reset", { method: "POST" });
 }
 
 /** POST /api/formation/propositions/<id>/rejeter: nothing enters Formation. */

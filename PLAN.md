@@ -145,6 +145,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O12 · Mode rejoué fidèle au parcours · fini
+Bloquée par : O06 · Infos manquantes : -
+Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministral.
+- [x] `transcrire` et `signalements` rendent l'enregistrement de la personne nommée dans `auteur` (Léna, Sami, Inès, Léo, Marc ; inconnu : Léna), en JSON comme en multipart
+- [x] Cookie de démo `hal_demo` (étapes `lena`, `resolu`) : brief de la gare avant ou après la réparation, par visiteur, sans serveur Python ni base
+- [x] `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()` ; `live` et `auto` inchangés
+- [x] Preuve par `curl`, backend arrêté ; `docs/API.md` v1.10 ; explication `.vca-tmp/explications/O12.md`
+
 ### O10 · Mode direct pour la finale · à faire
 Bloquée par : O06 · Infos manquantes : outil de tunnel à adresse fixe (oui d'Oscar pour l'installer)
 - [ ] Tunnel à adresse fixe du site Vercel vers le serveur Python du Mac d'Oscar

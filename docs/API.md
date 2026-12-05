@@ -44,12 +44,32 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 
 - **Enregistrement** : `uv run --project backend hal-record --medias <dossier>` joue `backend/config/demo-scenario.json` (méthode, route, corps ou note audio, nom) sur le serveur Python lancé. Chaque réponse réelle va dans `frontend/lib/api/replay/<nom>.json` (`statut`, `reponse`, et ce qui a été envoyé). `index.json` relie (méthode, chemin, paramètres et corps normalisés) au fichier. Une étape en échec : rien n'est écrit.
 - **Choix de la réponse rejouée**, dans l'ordre :
-  1. Une note vocale (multipart) envoyée à `transcrire` rend la note enregistrée du scénario (Léna), quel que soit le fichier.
+  1. Choix par auteur (O12). `POST /api/signalements/transcrire` (JSON ou multipart, note vocale ou écrite) et `POST /api/signalements` (JSON, ou multipart avec le champ `fiche`) rendent l'enregistrement de la personne nommée dans `auteur`. Accents et majuscules ne comptent pas ; seul le premier mot compte.
+
+     | `auteur` | `transcrire` rend | `signalements` rend |
+     |---|---|---|
+     | Léna | `transcrire-lena` | `signalement-lena` |
+     | Sami | `transcrire-sami` | `signalement-sami` |
+     | Inès | `transcrire-ines` | `signalement-ines` |
+     | Léo | `transcrire-leo` | `signalement-leo` |
+     | Marc | `transcrire-reparation` (`cloture_possible` : le problème de Léna de 9h04) | `signalement-lena` (rien d'enregistré pour Marc) |
+     | autre ou absent | `transcrire-lena` | `signalement-lena` |
+
+     **Le front doit donc toujours envoyer `auteur`**, le prénom choisi à l'écran.
   2. Même chemin, mêmes paramètres, même corps, après normalisation : minuscules, espaces réduits, `?`, `!`, `.` finaux ignorés.
   3. Sinon, l'enregistrement de la même route qui partage le plus de champs (`secteur`, `auteur`...). À égalité, l'étape « repli » : `« Je ne sais pas. »` pour une question inconnue (Formation et brief), le brief de 19h00 pour `GET /api/brief`.
 - Jamais de 5xx en `replay`. Route absente du scénario (par exemple `…/rejeter`) ou rien d'enregistré : 404 `REJOUE_ABSENT`.
 - L'en-tête `x-echo-rejoue: <nom>` dit quelle étape a été rendue (pour déboguer).
 - Rien n'est enregistré côté serveur en `replay` : valider ou résoudre rend la réponse enregistrée, la base ne change pas.
+- **Cookie de démo** (O12) : chaque visiteur suit la démo de son côté. Le cookie `hal_demo` (HttpOnly, 24 h, aucune donnée personnelle) retient les étapes faites :
+  - `lena` : fiche de Léna validée (`POST /api/signalements`, `auteur` Léna) ;
+  - `resolu` : réparation de Marc validée (`POST /api/signalements`, `auteur` Marc) ou fiche passée en résolu (`PATCH /api/signalements/<id>`, `statut` `resolu`). Rouvrir (`statut` `ouvert`) retire l'étape.
+  - `GET /api/brief` du secteur gare rend `brief-gare` (Léna dans `problemes`) sans l'étape `resolu`, et `brief-gare-apres` (Léna dans `resolus`) avec. `x-echo-rejoue` dit lequel.
+  - Sans cookie : l'état de départ. Deux visiteurs ne se voient pas.
+  - Le cookie part avec chaque requête `fetch('/api/...')` du même site : rien à faire côté front.
+- **Remise à zéro** (O12) : `POST /api/demo/reset` efface le cookie et rend `{ "etapes": [] }`. Fonction `resetDemo()`. Un bouton « Rejouer la démo » l'appelle, puis recharge le brief.
+- **État** (O12) : `GET /api/demo` rend `{ "etapes": ["lena", "resolu"] }`, lu dans le cookie. Fonction `getDemoState()`. Ces deux routes ne touchent jamais le serveur Python, dans aucun mode.
+- En `auto`, une réponse rejouée suit les mêmes règles (auteur, cookie). Une réponse `live` ignore le cookie.
 - Sur Vercel, `frontend/next.config.ts` inclut `frontend/lib/api/replay/*.json` au déploiement.
 
 ## Types communs
@@ -234,3 +254,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.7 · sam. 13h45 · Oscar (O09) : relais Next.js et client typé des 3 routes des propositions (`getProposals`, `validateProposal`, `rejectProposal`) ; types `Proposition`, `Decision`, `Nature`, `CloturePossible` et champs `nature`, `cloture_possible` dans `@/lib/api` ; codes `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE` côté client. Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. ». Pas de changement de format
 - v1.8 · sam. 14h30 · Oscar (O06) : partie « Modes du relais » (`ECHO_MODE` : `live`, `replay`, `auto`) ; en-tête `x-echo-mode` (`live`, `replay`, `mock`) et `x-echo-rejoue` sur toutes les routes ; enregistreur `hal-record` et réponses réelles dans `frontend/lib/api/replay/` ; erreur `REJOUE_ABSENT` (404). Pas de changement de format des routes
 - v1.9 · sam. 14h45 · Oscar (O11, écrite comme v1.8 puis renumérotée après la fusion de O06) : photo jointe au signalement. Champ `photo` (multipart) de `POST /api/signalements/transcrire`, note écrite possible en multipart (`texte`) ; champs `lu_sur_photo` et `texte_photo` du brouillon ; `POST /api/signalements` en multipart (`fiche` + `photo`) ; champ `photo_url` de la fiche ; route `GET /api/signalements/<id>/photo` ; erreurs `PHOTO_ILLISIBLE` et `PHOTO_ABSENTE`. Fonctions `transcribeText(…, photo?)`, `transcribeAudio(…, photo?)`, `createReport(fiche, photo?)`
+- v1.10 · sam. 15h30 · Oscar (O12) : mode rejoué fidèle au parcours. Choix de la réponse par `auteur` (`transcrire` et `signalements`) ; cookie de démo `hal_demo` (brief avant et après la réparation) ; routes `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()`, type `DemoStateResponse`. Pas de changement de format des routes existantes
