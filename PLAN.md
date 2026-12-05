@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O28 · Front : « Entrer en démo », « Voir mon brief », « C'est réglé » · fini
+Bloquée par : O27 (`loginDemo`, heure de Marc) · Infos manquantes : -
+Décision d'Oscar à 22h35. Zone front reprise par Oscar. Aucune bibliothèque, aucun appel à une IA, aucun crédit.
+- [x] « Entrer en démo » sur l'écran de connexion de Relève et dans le menu du compte : sans mot de passe, `loginDemo()` (`POST /api/auth/demo`, session limitée au rejoué) ; aucun compte précis, une personne par feature
+- [x] « Voir mon brief » remplace « Écouter » (voix du navigateur retirée) : page A4 `/brief` (ouverts par gravité, réglés avec qui et quand, pont vers Michel, sources numérotées, « Enregistrer en PDF ») ; en rejoué, le PDF de l'état de la démo (`frontend/public/briefs/`, avant et après Marc) choisi par `getDemoState()`, imprimé par Chrome sans fenêtre (`frontend/scripts/briefs-demo.mjs`)
+- [x] « C'est réglé » sur chaque carte ouverte : confirmation dans la carte, `PATCH` statut `resolu`, la carte passe dans « Réglé » ; en rejoué, seule la fiche dont la réparation est enregistrée (Léna, 9h04) le porte : étape `resolu`
+- [x] Navigateur, build de production en rejoué, 390 et 1280 px : 11 contrôles sur 11 ; liens de scène des 4 tours : 10 sur 10, aucun 5xx ; captures `.vca-tmp/captures-o28/` ; explication `.vca-tmp/explications/O28.md`
+
 ### O20 · Répétition générale et tunnel en battle 1 · fini
 Bloquée par : O26, PR #42 · Infos manquantes : choix d'Oscar entre les options du verdict (Tableau)
 Build de production (`next start`), profils de navigateur neufs (Playwright). Aucun crédit, aucun déploiement. Tunnel ngrok ouvert de 21h58 à 22h10.

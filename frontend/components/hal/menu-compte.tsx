@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LogOut, X } from "lucide-react";
 
+import { EntrerEnDemo } from "@/components/hal/entrer-demo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -172,6 +173,16 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
               Se déconnecter
             </Button>
           )}
+        </section>
+
+        <section aria-labelledby="titre-entrer-demo">
+          <h3
+            id="titre-entrer-demo"
+            className="mb-2 text-[15px] font-semibold"
+          >
+            Démo
+          </h3>
+          <EntrerEnDemo onEntre={() => window.location.reload()} />
         </section>
 
         {COMPTES_DEMO.some((c) => liens[c.scene]) && (

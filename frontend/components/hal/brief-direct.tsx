@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Link2, TriangleAlert, Volume2 } from "lucide-react";
+import { Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte, useSourceDefaut } from "@/components/hal/coque";
+import { EntrerEnDemo } from "@/components/hal/entrer-demo";
 import {
   BadgeCalcul,
   CarteEcho,
@@ -33,20 +28,30 @@ import {
   ListeSources,
   TexteCite,
 } from "@/components/hal/source";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   ApiError,
   askBrief,
   getBrief,
   getSectors,
+  getSession,
   login,
+  resolveReport,
   type BriefProbleme,
   type BriefResolu,
   type BriefResponse,
   type Fiche,
   type Reponse,
 } from "@/lib/api";
+import {
+  FICHE_REGLABLE_REJOUEE,
+  PDF_BRIEF,
+  QUI_RELEVE,
+  REPARATION_REJOUEE,
+  briefRejoue,
+  pdfDuBrief,
+} from "@/lib/hal/demo";
 import { heureCourte } from "@/lib/hal/types";
 import {
   creneau,
@@ -58,7 +63,7 @@ import { cn } from "@/lib/utils";
 // Démo : Quentin prend son service à 19h00, secteur Gare de Lyon.
 // Le créneau (Mon service) fixe la période : depuis la fin du service précédent
 // jusqu'au départ.
-const QUI = "Quentin";
+const QUI = QUI_RELEVE;
 const EXEMPLE = "Qu'est-ce qui s'est passé aujourd'hui sur les portes ?";
 
 type Vue = "service" | "semaine";
@@ -88,10 +93,25 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const [essai, setEssai] = useState(0);
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
+  const [signataire, setSignataire] = useState(QUI);
+  const [annonce, setAnnonce] = useState("");
+  const titreRegle = useRef<HTMLHeadingElement>(null);
   const compteur = useRef(0);
 
   const nomSecteur = etat.etat === "pret" ? etat.nomSecteur : "";
   useContexte(`${QUI}, technicien`, "Prise de service");
+
+  // « C'est réglé » signe du compte connecté ; sans compte, de la personne de la Relève.
+  useEffect(() => {
+    let actif = true;
+    getSession().then(
+      (s) => actif && s.utilisateur && setSignataire(s.utilisateur.nom),
+      () => undefined,
+    );
+    return () => {
+      actif = false;
+    };
+  }, [essai]);
 
   useEffect(() => {
     let actif = true;
@@ -135,6 +155,40 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
 
   const occupe = tours.some((t) => t.etat === "envoi");
 
+  // En rejoué, seule la fiche dont la réparation est enregistrée peut passer en réglé :
+  // le relais rejoue toujours cette réponse-là (étape `resolu` de la démo).
+  const rejoue = brief ? briefRejoue(brief) : false;
+  const reglable = (p: BriefProbleme) =>
+    !rejoue || p.fiche.id === FICHE_REGLABLE_REJOUEE;
+
+  /** La fiche passe de « À surveiller » à « Réglé », avec qui, quand et comment. */
+  function regler(probleme: BriefProbleme, fiche: Fiche) {
+    setEtat((e) => {
+      if (e.etat !== "pret") return e;
+      const id = probleme.fiche.id;
+      return {
+        ...e,
+        brief: {
+          ...e.brief,
+          problemes: e.brief.problemes.filter((p) => p.fiche.id !== id),
+          resolus: [
+            {
+              fiche,
+              source: probleme.source,
+              texte: texteRegle(fiche),
+            },
+            ...e.brief.resolus.filter((r) => r.fiche.id !== id),
+          ],
+        },
+      };
+    });
+    setAnnonce(
+      `${titreFiche(fiche.materiel, fiche.organe)} passe dans « Réglé ».`,
+    );
+    // La carte quitte la liste : le focus va au titre de la partie où elle arrive.
+    requestAnimationFrame(() => titreRegle.current?.focus());
+  }
+
   function modifier(cle: number, patch: Partial<Tour>) {
     setTours((ts) => ts.map((t) => (t.cle === cle ? { ...t, ...patch } : t)));
   }
@@ -177,7 +231,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
             <span className="font-mono">{heureCourte(plage.debut)}</span>
           </p>
           <div className="flex items-center gap-2">
-            {brief && <BoutonEcouter brief={brief} />}
+            {brief && <BoutonBrief brief={brief} rejoue={rejoue} />}
             <BoutonMonService />
           </div>
         </div>
@@ -292,7 +346,19 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 {brief.problemes.length > 0 ? (
                   <div className="flex flex-col gap-3">
                     {brief.problemes.map((p) => (
-                      <CarteProbleme key={p.source.id} probleme={p} />
+                      <CarteProbleme
+                        key={p.source.id}
+                        probleme={p}
+                        reglage={
+                          reglable(p)
+                            ? {
+                                rejoue,
+                                signataire,
+                                onReglee: (fiche) => regler(p, fiche),
+                              }
+                            : null
+                        }
+                      />
                     ))}
                   </div>
                 ) : (
@@ -303,7 +369,9 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
               <section aria-labelledby="titre-regle">
                 <h2
                   id="titre-regle"
-                  className="mb-2.5 flex items-center gap-2 text-xl font-bold text-balance"
+                  ref={titreRegle}
+                  tabIndex={-1}
+                  className="mb-2.5 flex scroll-mt-4 items-center gap-2 rounded-sm text-xl font-bold text-balance"
                 >
                   Réglé depuis ta dernière prise de service
                   <Compteur>{brief.resolus.length}</Compteur>
@@ -325,6 +393,10 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
           )}
         </>
       )}
+
+      <p role="status" className="sr-only">
+        {annonce}
+      </p>
 
       {brief && (
         <>
@@ -369,63 +441,60 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   );
 }
 
-/** La présence de la synthèse vocale ne change pas pendant la visite. */
-const rienAEcouter = () => () => {};
+/** « Réglé à 19h20 par Quentin : capteur remplacé. Signalé à 9h04 par Léna. » (format du brief). */
+function texteRegle(fiche: Fiche) {
+  const r = fiche.resolution;
+  if (!r) return "Réglé.";
+  const note = r.note.trim();
+  const comment = note
+    ? ` : ${note.charAt(0).toLowerCase()}${note.slice(1)}${/[.!?]$/.test(note) ? "" : "."}`
+    : ".";
+  const signale = fiche.auteur
+    ? ` Signalé à ${heureCourte(fiche.heure)} par ${fiche.auteur}.`
+    : "";
+  return `Réglé à ${heureCourte(r.le)} par ${r.par}${comment}${signale}`;
+}
 
-/** Le brief lu à voix haute par le navigateur : chiffres, problèmes, ponts, réglés. */
-function BoutonEcouter({ brief }: { brief: BriefResponse }) {
-  const [parle, setParle] = useState(false);
-  const possible = useSyncExternalStore(
-    rienAEcouter,
-    () => "speechSynthesis" in window,
-    () => false,
-  );
+const BOUTON_ENTETE = cn(
+  buttonVariants({ variant: "outline" }),
+  "h-11 px-4 text-[15px]",
+);
 
-  // En quittant la Relève, la lecture s'arrête.
-  useEffect(
-    () => () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    },
-    [],
-  );
+/**
+ * « Voir mon brief » : la journée d'Informer sur une page A4.
+ * En rejoué, le PDF déjà imprimé pour l'état de la démo (avant ou après Marc), choisi
+ * par getDemoState() ; en direct, la page imprimable (« Enregistrer en PDF »).
+ */
+function BoutonBrief({
+  brief,
+  rejoue,
+}: {
+  brief: BriefResponse;
+  rejoue: boolean;
+}) {
+  const [pdf, setPdf] = useState<string>(PDF_BRIEF.avant);
 
-  if (!possible) return null;
+  // Une fiche passée en réglé change l'état de la démo : le PDF suit le brief.
+  useEffect(() => {
+    if (!rejoue) return;
+    let actif = true;
+    pdfDuBrief().then((p) => actif && setPdf(p));
+    return () => {
+      actif = false;
+    };
+  }, [rejoue, brief]);
 
-  function lire() {
-    const voix = window.speechSynthesis;
-    if (parle) {
-      voix.cancel();
-      setParle(false);
-      return;
-    }
-    const parties = [
-      brief.metriques?.texte ?? "",
-      brief.metriques?.alerte ?? "",
-      ...brief.problemes.map(
-        (p) =>
-          `${titreFiche(p.fiche.materiel, p.fiche.organe)}. ${p.fiche.description} ${p.pont?.texte ?? ""}`,
-      ),
-      ...brief.resolus.map((r) => r.texte),
-    ];
-    voix.cancel();
-    const u = new SpeechSynthesisUtterance(parties.join(" "));
-    u.lang = "fr-FR";
-    u.onend = () => setParle(false);
-    u.onerror = () => setParle(false);
-    voix.speak(u);
-    setParle(true);
-  }
-
+  if (!rejoue)
+    return (
+      <Link href="/brief" className={BOUTON_ENTETE}>
+        Voir mon brief
+      </Link>
+    );
   return (
-    <Button
-      variant="outline"
-      onClick={lire}
-      aria-pressed={parle}
-      className="h-11 px-3.5 text-[15px]"
-    >
-      <Volume2 aria-hidden />
-      {parle ? "Arrêter" : "Écouter"}
-    </Button>
+    <a href={pdf} target="_blank" rel="noopener" className={BOUTON_ENTETE}>
+      Voir mon brief
+      <span className="sr-only">, PDF, s&apos;ouvre dans un nouvel onglet</span>
+    </a>
   );
 }
 
@@ -457,13 +526,11 @@ function Connexion({ onConnecte }: { onConnecte: () => void }) {
   }
 
   return (
-    <form
-      onSubmit={connecter}
-      className="flex max-w-sm flex-col gap-4 rounded-lg border border-line bg-surface p-4"
-    >
+    <div className="flex max-w-sm flex-col gap-4 rounded-lg border border-line bg-surface p-4">
       <h2 className="text-xl leading-tight font-bold">
         Connecte-toi pour lire ton brief
       </h2>
+      <form onSubmit={connecter} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <label htmlFor="identifiant" className="text-sm font-semibold">
           Identifiant
@@ -495,7 +562,11 @@ function Connexion({ onConnecte }: { onConnecte: () => void }) {
       <Button type="submit" disabled={enCours}>
         Se connecter
       </Button>
-    </form>
+      </form>
+      <div className="border-t border-line pt-4">
+        <EntrerEnDemo onEntre={onConnecte} />
+      </div>
+    </div>
   );
 }
 
@@ -516,9 +587,27 @@ function EnTeteCarte({
   );
 }
 
-/** Carte d'un problème (V2-4 : .e-prob) : gravité et heure, titre, lieu, description, pont, source. */
-function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
+type Reglage = {
+  /** Brief rejoué : la réparation enregistrée de la démo, sans saisie. */
+  rejoue: boolean;
+  signataire: string;
+  onReglee: (fiche: Fiche) => void;
+};
+
+/**
+ * Carte d'un problème (V2-4 : .e-prob) : gravité et heure, titre, lieu, description, pont,
+ * source, puis « C'est réglé » (PATCH statut résolu, après confirmation dans la carte).
+ */
+function CarteProbleme({
+  probleme,
+  reglage,
+}: {
+  probleme: BriefProbleme;
+  reglage: Reglage | null;
+}) {
   const { fiche, source, pont } = probleme;
+  const [confirmer, setConfirmer] = useState(false);
+  const bouton = useRef<HTMLButtonElement>(null);
   return (
     <article className="min-w-0 rounded-lg border border-line bg-surface p-4 [overflow-wrap:anywhere]">
       <EnTeteCarte heure={fiche.heure}>
@@ -553,10 +642,141 @@ function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
           )}
         </div>
       )}
-      <footer className="mt-2.5 max-w-[320px]">
-        <BoutonSource source={source} fiche={fiche} />
+      <footer className="mt-2.5 flex flex-wrap items-center gap-2">
+        <div className="max-w-[320px] min-w-0 flex-[1_1_180px]">
+          <BoutonSource source={source} fiche={fiche} />
+        </div>
+        {reglage && !confirmer && (
+          <Button
+            ref={bouton}
+            variant="outline"
+            onClick={() => setConfirmer(true)}
+            className="h-11 px-4 text-[15px]"
+          >
+            C&apos;est réglé
+          </Button>
+        )}
       </footer>
+      {reglage && confirmer && (
+        <ConfirmerReglage
+          fiche={fiche}
+          reglage={reglage}
+          onAnnuler={() => {
+            setConfirmer(false);
+            requestAnimationFrame(() => bouton.current?.focus());
+          }}
+        />
+      )}
     </article>
+  );
+}
+
+function erreurReglage(cause: unknown) {
+  if (cause instanceof ApiError && cause.code === "ECRITURE_A_VERIFIER")
+    return "Pas sûr que la fiche soit passée en réglé. Recharge la relève avant de réessayer.";
+  if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
+    return cause.message;
+  return "La fiche reste ouverte. Vérifie la connexion, puis réessaie.";
+}
+
+/** Confirmation dans la carte : ce qui a été fait, qui signe, puis le PATCH. */
+function ConfirmerReglage({
+  fiche,
+  reglage,
+  onAnnuler,
+}: {
+  fiche: Fiche;
+  reglage: Reglage;
+  onAnnuler: () => void;
+}) {
+  const [note, setNote] = useState("");
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const id = useId();
+  const envoi = reglage.rejoue
+    ? REPARATION_REJOUEE
+    : { par: reglage.signataire, note: note.trim() };
+
+  async function valider(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!envoi.note) {
+      setErreur("Dis en une phrase ce qui a été fait, puis valide.");
+      return;
+    }
+    setEnCours(true);
+    setErreur(null);
+    try {
+      const { fiche: reglee } = await resolveReport(
+        fiche.id,
+        envoi.par,
+        envoi.note,
+      );
+      reglage.onReglee(
+        reglee.resolution
+          ? reglee
+          : {
+              ...fiche,
+              statut: "resolu",
+              resolution: { ...envoi, le: new Date().toISOString() },
+            },
+      );
+    } catch (cause) {
+      setErreur(erreurReglage(cause));
+      setEnCours(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={valider}
+      aria-labelledby={`${id}-question`}
+      className="entree mt-3 rounded-md bg-sunk p-3.5"
+    >
+      <p id={`${id}-question`} className="font-semibold text-pretty">
+        Passer « {titreFiche(fiche.materiel, fiche.organe)} » en réglé ?
+      </p>
+      {reglage.rejoue ? (
+        <p className="mt-1 text-sm text-pretty text-muted-foreground">
+          {`Démo rejouée : la réparation enregistrée de ${envoi.par}, « ${envoi.note} »`}
+        </p>
+      ) : (
+        <div className="mt-3 flex flex-col gap-1.5">
+          <label htmlFor={`${id}-note`} className="text-sm font-semibold">
+            Ce qui a été fait
+          </label>
+          <Input
+            id={`${id}-note`}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            autoFocus
+            autoComplete="off"
+            aria-describedby={`${id}-signe`}
+            aria-invalid={erreur !== null && !envoi.note}
+          />
+          <p id={`${id}-signe`} className="text-sm text-muted-foreground">
+            Signé {envoi.par}, à l&apos;heure du serveur.
+          </p>
+        </div>
+      )}
+      <div className="mt-3.5 flex flex-wrap gap-2">
+        <Button type="submit" disabled={enCours} autoFocus={reglage.rejoue}>
+          Oui, c&apos;est réglé
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={enCours}
+          onClick={onAnnuler}
+        >
+          Annuler
+        </Button>
+      </div>
+      {erreur && (
+        <p role="alert" className="mt-3 text-sm font-medium text-haute-text">
+          {erreur}
+        </p>
+      )}
+    </form>
   );
 }
 
