@@ -258,6 +258,31 @@ export type MetriquesResponse = {
   par_lieu: MetriqueCompte[];
   recurrents: MetriqueRecurrent[];
   precedente: MetriquePeriode;
+  /** O23: questions asked to HAL over the same period. Absent or null: no question log. */
+  questions?: QuestionsMetriques | null;
+};
+
+/** Questions of one theme over the period (O23). */
+export type ThemeQuestions = {
+  /** Theme key, found without AI: "porte", "pantographe", "autre". */
+  cle: string;
+  /** As shown: "Porte", "Autre". */
+  libelle: string;
+  nombre: number;
+  /** Answered "Je ne sais pas." (sait = false): knowledge to record with an expert. */
+  sans_reponse: number;
+  /** Latest question of the theme left without answer, else the latest one. */
+  exemple: string;
+};
+
+/** Questions asked to HAL (O23): the sector's brief questions and every Formation question. */
+export type QuestionsMetriques = {
+  total: number;
+  sans_reponse: number;
+  /** Simulated history questions among `total` (show "données simulées" when > 0). */
+  simulees: number;
+  /** 5 at most, most asked first. */
+  par_theme: ThemeQuestions[];
 };
 
 /** GET /api/fil (O10): live feed of the big screen. Poll every 5 s at most. */
