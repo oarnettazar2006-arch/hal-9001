@@ -1,11 +1,13 @@
-/** Bandeau « Données simulées » : en haut de chaque écran, jamais masqué. */
+/** Mention « Simulé » : petite pastille en haut à droite de chaque écran, jamais masquée. */
 export function BandeauSimule() {
   return (
     <div
       role="status"
-      className="w-full bg-surface-raised px-4 py-2 text-center text-sm text-muted-foreground"
+      title="Données simulées"
+      className="pointer-events-none fixed top-3 right-3 z-40 rounded-full px-2.5 py-0.5 text-xs font-semibold text-muted-foreground ring-1 ring-outline/50 ring-inset verre"
     >
-      Données simulées
+      <span className="sr-only">Données simulées</span>
+      <span aria-hidden>Simulé</span>
     </div>
   );
 }

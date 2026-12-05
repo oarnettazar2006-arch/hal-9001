@@ -20,9 +20,9 @@ export function Navigation() {
   return (
     <nav
       aria-label="Onglets"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-outline/40 bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:border-b md:pb-0"
+      className="verre fixed inset-x-0 bottom-0 z-10 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.12)] pb-[env(safe-area-inset-bottom)] md:static md:shadow-[inset_0_-0.5px_0_rgb(255_255_255/0.12)] md:pb-0"
     >
-      <ul className="mx-auto grid max-w-[680px] grid-cols-4 gap-1 px-2 py-1 md:gap-2 md:px-8 md:py-2">
+      <ul className="mx-auto grid max-w-[680px] grid-cols-4 gap-1 px-2 pt-1.5 pb-2 md:gap-2 md:px-8 md:py-2">
         {ONGLETS.map(({ href, libelle, Icone }) => {
           const actif = chemin === href || chemin.startsWith(`${href}/`);
           return (
@@ -31,13 +31,17 @@ export function Navigation() {
                 href={href}
                 aria-current={actif ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-sm transition-colors duration-150 ease-hal md:flex-row md:gap-2",
+                  "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[11px] tracking-[0.01em] transition-colors duration-150 ease-hal md:flex-row md:gap-2 md:text-sm",
                   actif
-                    ? "bg-surface-raised font-semibold text-on-surface"
-                    : "text-muted-foreground hover:text-on-surface",
+                    ? "font-semibold text-primary"
+                    : "font-medium text-muted-foreground hover:text-on-surface",
                 )}
               >
-                <Icone className="size-5 shrink-0" aria-hidden />
+                <Icone
+                  className="size-6 shrink-0 md:size-5"
+                  strokeWidth={actif ? 2.2 : 1.8}
+                  aria-hidden
+                />
                 <span>{libelle}</span>
               </Link>
             </li>

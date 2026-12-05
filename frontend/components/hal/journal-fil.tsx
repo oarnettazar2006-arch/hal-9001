@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, Square, X } from "lucide-react";
-
 import {
-  BadgeGravite,
-  EtiquetteSource,
-  graviteDepuisApi,
-} from "@/components/hal/etiquettes";
+  ArrowUp,
+  AudioLines,
+  Camera,
+  Check,
+  Pencil,
+  Square,
+  X,
+} from "lucide-react";
+
+import { graviteDepuisApi } from "@/components/hal/etiquettes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,36 +33,68 @@ type Feuille =
   | { etape: "fiche"; transcription: string; fiche: FicheBrouillon };
 
 const DUREE_MAX = 20;
-const GRAVITES: { valeur: Gravite; mot: string }[] = [
-  { valeur: "haute", mot: "Grave" },
-  { valeur: "moyenne", mot: "À surveiller" },
-  { valeur: "basse", mot: "Info" },
+const GRAVITES: {
+  valeur: Gravite;
+  mot: string;
+  texte: string;
+  fond: string;
+  point: string;
+}[] = [
+  {
+    valeur: "haute",
+    mot: "Grave",
+    texte: "text-danger",
+    fond: "bg-danger/15 ring-danger",
+    point: "bg-danger",
+  },
+  {
+    valeur: "moyenne",
+    mot: "À surveiller",
+    texte: "text-warning",
+    fond: "bg-warning/15 ring-warning",
+    point: "bg-warning",
+  },
+  {
+    valeur: "basse",
+    mot: "Info",
+    texte: "text-info",
+    fond: "bg-info/15 ring-info",
+    point: "bg-info",
+  },
 ];
+const STYLE_GRAVITE = {
+  grave: GRAVITES[0],
+  a_surveiller: GRAVITES[1],
+  info: GRAVITES[2],
+  resolu: GRAVITES[2],
+};
 
-/** Journal, modèle « Fil d'abord » : le fil du poste, et la dictée en feuille du bas. */
+/** Journal, modèle « Fil d'abord » : le fil horaire du poste, une barre de saisie, et la dictée en feuille du bas. */
 export function JournalFil({
   auteur,
-  contexte,
+  poste,
+  lieu,
   secteurParDefaut,
   notesInitiales,
 }: {
   auteur: string;
-  contexte: string;
+  poste: string;
+  lieu: string;
   secteurParDefaut: string;
   notesInitiales: Fiche[];
 }) {
   const [notes, setNotes] = useState<Fiche[]>(notesInitiales);
   const [feuille, setFeuille] = useState<Feuille>({ etape: "fermee" });
   const [erreur, setErreur] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState(false);
   const [nouvelle, setNouvelle] = useState<string | null>(null);
+  const [brouillon, setBrouillon] = useState("");
 
-  // Le message « Noté » s'efface après 4 s.
+  // La coche de la nouvelle note s'efface après 1,8 s.
   useEffect(() => {
-    if (!confirmation) return;
-    const t = setTimeout(() => setConfirmation(false), 4000);
+    if (!nouvelle) return;
+    const t = setTimeout(() => setNouvelle(null), 1800);
     return () => clearTimeout(t);
-  }, [confirmation]);
+  }, [nouvelle]);
 
   const recevoir = useCallback(
     (r: TranscrireResponse) => {
@@ -112,7 +148,6 @@ export function JournalFil({
       setNotes((n) => [enregistree, ...n]);
       setNouvelle(enregistree.id);
       setFeuille({ etape: "fermee" });
-      setConfirmation(true);
     } catch (e) {
       setErreur(
         e instanceof Error && e.message
@@ -127,65 +162,146 @@ export function JournalFil({
     setFeuille({ etape: "fermee" });
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold leading-tight">
-          Journal du poste
-        </h1>
-        <p className="font-mono text-sm text-muted-foreground">{contexte}</p>
-      </header>
+  const texteSaisi = brouillon.trim();
 
-      <div aria-live="polite">
-        {confirmation && (
-          <p className="rounded-md bg-surface-raised p-4 text-success animate-in fade-in duration-250">
-            Noté. Visible dans le Direct des prochaines équipes du secteur.
-          </p>
-        )}
-      </div>
+  return (
+    <div className="flex flex-col gap-8 pb-28">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-[40px] leading-[1.05] font-semibold tracking-[-0.03em]">
+          Journal
+        </h1>
+        <hr className="my-1 h-px border-0 bg-outline/40" />
+        <p className="text-[17px] font-semibold">
+          {auteur} · {poste}
+        </p>
+        <p className="text-[15px] text-muted-foreground">{lieu}</p>
+      </header>
 
       {notes.length === 0 ? (
         <p className="text-muted-foreground">Rien noté aujourd&apos;hui.</p>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {notes.map((n) => (
-            <li
-              key={n.id}
-              className={cn(
-                "flex flex-col gap-2 rounded-lg bg-surface-raised p-6",
-                n.id === nouvelle &&
-                  "animate-in fade-in slide-in-from-top-4 duration-250 ease-hal",
-              )}
-            >
-              <div>
-                <BadgeGravite gravite={graviteDepuisApi(n.gravite)} />
-              </div>
-              <p className="font-semibold">
-                {n.materiel} · {n.organe}
-              </p>
-              <p className="text-muted-foreground">{n.description}</p>
-              <div>
-                <EtiquetteSource>
-                  {n.auteur} · {heureCourte(n.heure)}
-                </EtiquetteSource>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <ol aria-label="Notes du jour" className="relative flex flex-col gap-2">
+          <span
+            aria-hidden
+            className="absolute top-3.5 bottom-3.5 left-[61px] w-px bg-outline/35"
+          />
+          {notes.map((n) => {
+            const g = STYLE_GRAVITE[graviteDepuisApi(n.gravite)];
+            const estNouvelle = n.id === nouvelle;
+            return (
+              <li
+                key={n.id}
+                className={cn(
+                  "relative grid grid-cols-[48px_28px_1fr] items-start rounded-lg py-3 pr-3 pb-4",
+                  estNouvelle &&
+                    "ligne-ok animate-in fade-in slide-in-from-top-2 duration-250 ease-hal",
+                )}
+              >
+                <time
+                  dateTime={n.heure}
+                  className="pt-0.5 text-right font-mono text-[15px] font-semibold tabular-nums"
+                >
+                  {heureCourte(n.heure)}
+                </time>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mt-[7px] size-3 justify-self-center rounded-full shadow-[0_0_0_4px_var(--surface)]",
+                    g.point,
+                  )}
+                />
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "text-[13px] font-semibold tracking-[0.02em]",
+                        g.texte,
+                      )}
+                    >
+                      {g.mot}
+                    </span>
+                    {estNouvelle && (
+                      <span className="vu" role="img" aria-label="Enregistré">
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden
+                        >
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[19px] leading-[1.3] font-semibold tracking-[-0.01em]">
+                    {n.materiel} · {n.organe}
+                  </p>
+                  <p className="text-muted-foreground">{n.description}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       )}
 
       {feuille.etape === "fermee" && (
-        <button
-          type="button"
-          aria-label="Noter à la voix"
-          onClick={() => {
-            setErreur(null);
-            setFeuille({ etape: "ecoute" });
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!texteSaisi) return;
+            setBrouillon("");
+            envoyerTexte(texteSaisi);
           }}
-          className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-20 flex size-[72px] items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-colors duration-150 ease-hal hover:bg-primary-hover md:right-[max(2rem,calc(50vw-340px+2rem))] md:bottom-8"
+          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[664px] flex-col gap-1 rounded-[24px] py-3 pr-2.5 pl-4 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.18),0_8px_24px_rgb(0_0_0/0.4)] md:bottom-6"
         >
-          <Mic className="size-7" aria-hidden />
-        </button>
+          <label htmlFor="saisie-note" className="sr-only">
+            Note écrite
+          </label>
+          <textarea
+            id="saisie-note"
+            rows={1}
+            value={brouillon}
+            onChange={(e) => {
+              setBrouillon(e.target.value);
+              e.target.style.height = "auto";
+              e.target.style.height = `${Math.min(96, e.target.scrollHeight)}px`;
+            }}
+            placeholder="Noter ce que vous avez vu…"
+            className="h-6 max-h-24 w-full resize-none bg-transparent text-[17px] leading-6 text-on-surface outline-none placeholder:text-muted-foreground"
+          />
+          <div className="flex items-center justify-end">
+            {texteSaisi ? (
+              <button
+                type="submit"
+                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary shadow-[0_4px_14px_rgb(0_0_0/0.35)] transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
+              >
+                <ArrowUp className="size-5" strokeWidth={2.6} aria-hidden />
+                Envoyer
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setErreur(null);
+                  setFeuille({ etape: "ecoute" });
+                }}
+                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary shadow-[0_4px_14px_rgb(0_0_0/0.35)] transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
+              >
+                <AudioLines className="size-5" strokeWidth={2.4} aria-hidden />
+                Parler
+              </button>
+            )}
+          </div>
+        </form>
       )}
 
       {feuille.etape !== "fermee" && (
@@ -200,8 +316,12 @@ export function JournalFil({
             role="dialog"
             aria-modal="true"
             aria-label="Nouvelle note"
-            className="relative max-h-[90vh] w-full max-w-[680px] overflow-y-auto rounded-t-lg bg-surface-raised p-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_8px_24px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom duration-250 ease-hal md:mb-8 md:rounded-lg"
+            className="relative flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-y-auto rounded-t-[22px] bg-surface-raised px-6 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] shadow-[0_8px_24px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:mb-8 md:rounded-[22px]"
           >
+            <span
+              aria-hidden
+              className="mb-4 h-[5px] w-9 self-center rounded-full bg-muted-foreground/45"
+            />
             {feuille.etape === "ecoute" && (
               <Ecoute
                 onAudio={envoyerAudio}
@@ -439,6 +559,7 @@ function FicheProposee({
   const [correction, setCorrection] = useState(false);
   const [mots, setMots] = useState(0);
   const [envoi, setEnvoi] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
   const liste = transcription.split(" ");
 
   // « Ce que vous avez dit » s'écrit mot à mot.
@@ -519,12 +640,16 @@ function FicheProposee({
               aria-pressed={fiche.gravite === g.valeur}
               onClick={() => onChange({ ...fiche, gravite: g.valeur })}
               className={cn(
-                "min-h-12 rounded-md px-4 ring-1 ring-inset transition-colors duration-150 ease-hal",
+                "flex min-h-12 items-center gap-2 rounded-full pr-[18px] pl-3.5 ring-inset transition-[background-color,transform] duration-100 ease-out active:scale-[0.97]",
                 fiche.gravite === g.valeur
-                  ? "bg-surface font-semibold text-on-surface ring-on-surface"
-                  : "text-muted-foreground ring-outline hover:text-on-surface",
+                  ? cn("font-semibold ring-[1.5px]", g.fond, g.texte)
+                  : "text-on-surface ring-1 ring-outline/60",
               )}
             >
+              <span
+                aria-hidden
+                className={cn("size-2.5 rounded-full", g.point)}
+              />
               {g.mot}
             </button>
           ))}
@@ -533,9 +658,35 @@ function FicheProposee({
 
       {erreur && <p className="text-sm text-danger">{erreur}</p>}
 
+      {/* Photo : aperçu sur l'écran seulement, pas encore envoyée (O11 en préparation). */}
+      <div className="flex items-center gap-3">
+        <label className="relative flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary/15 font-semibold text-primary-hover transition-[background-color,transform] duration-100 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary hover:bg-primary/25 active:scale-[0.97]">
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) setPhoto(URL.createObjectURL(f));
+            }}
+          />
+          <Camera className="size-[18px]" aria-hidden />
+          {photo ? "Changer la photo" : "Ajouter une photo"}
+        </label>
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo}
+            alt="Photo jointe"
+            className="size-12 rounded-md object-cover"
+          />
+        )}
+      </div>
+
       <div className="flex flex-col gap-2">
         <Button
-          className="w-full"
+          className="h-14 w-full rounded-full text-[17px] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_18px_rgb(0_0_0/0.35)] hover:bg-primary-hover active:scale-[0.97]"
           disabled={envoi}
           onClick={async () => {
             setEnvoi(true);
@@ -543,17 +694,23 @@ function FicheProposee({
             setEnvoi(false);
           }}
         >
-          Valider
+          <Check className="size-5" strokeWidth={2.5} aria-hidden />
+          Valider la fiche
         </Button>
         <div className="flex gap-2">
           <Button
             variant="ghost"
-            className="flex-1"
+            className="flex-1 rounded-full bg-primary/15 text-primary-hover hover:bg-primary/25 active:scale-[0.97]"
             onClick={() => setCorrection((c) => !c)}
           >
+            <Pencil className="size-[18px]" aria-hidden />
             {correction ? "Terminer" : "Corriger"}
           </Button>
-          <Button variant="ghost" className="flex-1" onClick={onAnnuler}>
+          <Button
+            variant="ghost"
+            className="flex-1 rounded-full active:scale-[0.97]"
+            onClick={onAnnuler}
+          >
             Annuler
           </Button>
         </div>

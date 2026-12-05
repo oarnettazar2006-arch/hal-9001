@@ -1,19 +1,20 @@
 ---
 version: alpha
 name: HAL 9001
-description: "Pétrole et crème : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
+description: "Graphite et bleu iOS : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
 colors:
-  primary: "#E8D9B8"
-  primary-hover: "#F3EAD3"
-  on-primary: "#16202B"
-  surface: "#16202B"
-  surface-raised: "#1F2B39"
+  primary: "#0A84FF"
+  primary-hover: "#409CFF"
+  on-primary: "#FFFFFF"
+  surface: "#191C22"
+  surface-raised: "#242830"
   on-surface: "#F3F1EC"
   muted: "#AEB6C8"
   outline: "#7586AA"
-  danger: "#FF7B6E"
-  warning: "#F2A65A"
-  success: "#7FD1A1"
+  danger: "#FF453A"
+  warning: "#FF9F0A"
+  success: "#30D158"
+  info: "#64D2FF"
 typography:
   heading:
     fontFamily: "Geist"
@@ -86,7 +87,7 @@ components:
 ---
 
 ## Overview
-Direction « Pétrole et crème » : calme, sûr, humain. Produit proche : l'app Dictaphone d'Apple. Densité aérée.
+Direction « Graphite et bleu iOS » : calme, sûr, humain. Produit proche : l'app Dictaphone d'Apple. Densité aérée.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
 Mobile d'abord : l'agent signale debout, d'une main, sans aucune compétence technique. Une action par écran, un gros bouton.
 Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
@@ -98,19 +99,19 @@ Onglet actif en `on-surface` sur fond `surface-raised`, les autres en `muted`. C
 Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
 
 ## Colors
-Thème unique sombre : bleu pétrole en fond, texte crème, crème dorée pour l'action.
-Sens : le pétrole dit confiance et sécurité ; la crème dorée dit chaleur humaine, le savoir qui passe d'une personne à l'autre.
-Choix de Bonvin le 05.12.2026 (fond E, bouton 4), comparés dans l'artefact du Journal.
-- `primary` (#E8D9B8) : action principale (Signaler, Valider), liens, anneau de focus. Contraste 11,8:1 sur le fond.
-- `primary-hover` (#F3EAD3) : survol et appui, un ton plus clair.
-- `on-primary` (#16202B) : texte pétrole sur la crème dorée, 11,8:1.
-- `surface` (#16202B) : fond de page. `surface-raised` (#1F2B39) : cartes et champs, posés sur le fond.
-- `on-surface` (#F3F1EC) : texte crème, jamais blanc pur. 14,6:1.
-- `muted` (#AEB6C8) : texte secondaire, heures, sources. 8,1:1 (7,1:1 sur une carte).
-- `outline` (#7586AA) : bordures de champs et séparateurs. 4,5:1.
-- Gravité dans le brief : `danger` = grave, `warning` = à surveiller, `muted` = info. `success` = résolu.
-- La crème dorée est proche du texte crème : le bouton principal se distingue par sa surface pleine et sa taille, jamais par la seule couleur. Pas de texte courant en crème dorée.
-- `warning` et `primary` sont deux tons chauds : une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), en badge, jamais en bouton plein.
+Thème unique sombre : graphite en fond, texte crème, bleu système d'iOS pour l'action.
+Sens : le graphite reste neutre et calme ; le bleu iOS dit « on peut agir », comme sur l'iPhone de l'agent.
+Choix de Bonvin le 05.12.2026 (fond 3, bouton B « Parler »), comparés dans l'artefact du Journal.
+- `primary` (#0A84FF) : action principale (Parler, Valider), liens, anneau de focus. 4,7:1 sur le fond.
+- `primary-hover` (#409CFF) : survol et appui ; aussi texte des boutons teintés (fond `primary` à 15 %).
+- `on-primary` (#FFFFFF) : texte blanc sur le bleu, 3,6:1. Seulement en 16 px semi-gras ou plus, comme iOS.
+- `surface` (#191C22) : fond de page. `surface-raised` (#242830) : cartes, feuilles et champs.
+- `on-surface` (#F3F1EC) : texte crème, jamais blanc pur. 15,1:1.
+- `muted` (#AEB6C8) : texte secondaire, heures, sources. 8,4:1 (7,3:1 sur une carte).
+- `outline` (#7586AA) : bordures de champs et séparateurs. 4,7:1.
+- Gravité : `danger` = grave (5,0:1), `warning` = à surveiller (8,3:1), `info` = info (9,9:1). `success` = résolu et coche d'enregistrement. Couleurs système d'iOS.
+- Une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), jamais par la seule couleur.
+- Barres (onglets, saisie) : matière translucide floutée (`.verre`, `.verre-carte`), pleine si l'appareil demande moins de transparence.
 
 ## Typography
 Geist pour tout (choisie au duel de polices), Geist Mono pour les sources et les horaires (« Léna · 9h04 », « 12:34 »). Déjà chargées dans le squelette.
@@ -122,7 +123,8 @@ Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Bouton « Signaler » : grand rond crème dorée de 120 px, centré, micro et libellé dessous (geste du Dictaphone).
+- Saisie du Journal : barre façon app de chat, en bas au-dessus des onglets. Champ « Noter ce que vous avez vu… » et pilule bleue « Parler » (ondes) ; dès qu'on écrit, elle devient « Envoyer ».
+- Fil du Journal : heure à gauche (Geist Mono), point de couleur de gravité sur un trait fin, puis la note. Une note enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
 - Alignement à gauche. Testé à 375 px et à 1280 px.
 
 ## Elevation & Depth
@@ -160,7 +162,7 @@ Jamais « IA », « magique », « intelligent » dans l'interface. On montre le
 - Chargement : bouton désactivé avec un indicateur, libellé gardé.
 Tailles : boutons et champs de 48 px de haut ; cible tactile de 48 × 48 px au minimum (gants, quai).
 Un seul bouton principal par écran. Chaque champ a un libellé visible.
-Bandeau « Données simulées » : fine bande `surface-raised`, texte `muted`, en haut de chaque écran, texte 14 px, jamais masquée.
+Mention « Données simulées » : petite pastille « Simulé » en haut à droite de chaque écran, texte `muted` 12 px, jamais masquée (choix de Bonvin, 05.12.2026).
 Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en bas.
 
 ## Do's and Don'ts
@@ -169,7 +171,7 @@ Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en
 - Faire : une source visible sur chaque ligne générée.
 - Ne pas faire : petites capitales au-dessus des titres, cartes toutes identiques, dégradés décoratifs.
 - Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur.
-- Ne pas faire : texte gris ou de couleur sur la crème dorée ; sur elle, pétrole seulement.
+- Ne pas faire : texte gris ou de couleur sur le bleu ; sur lui, blanc seulement.
 - Ne pas faire : étincelles, halos violets, bulles de chat façon assistant. Aucun « look IA ».
 - Ne pas faire : logo, nom ou couleurs d'une vraie entreprise.
 - Ne pas faire : texte de moins de 16 px dans les champs.

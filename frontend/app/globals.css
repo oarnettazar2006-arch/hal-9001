@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Jetons de DESIGN.md (« Pétrole et crème »). Thème unique, sombre. */
+/* Jetons de DESIGN.md (« Graphite et bleu iOS »). Thème unique, sombre. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -22,6 +22,7 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-success: var(--success);
+  --color-info: var(--info);
 
   /* Noms attendus par shadcn/ui */
   --color-ring: var(--ring);
@@ -65,15 +66,16 @@
 :root {
   color-scheme: dark;
 
-  --surface: #16202b;
-  --surface-raised: #1f2b39;
+  --surface: #191c22;
+  --surface-raised: #242830;
   --on-surface: #f3f1ec;
-  --primary-hover: #f3ead3;
-  --on-primary: #16202b;
+  --primary-hover: #409cff;
+  --on-primary: #ffffff;
   --outline: #7586aa;
-  --danger: #ff7b6e;
-  --warning: #f2a65a;
-  --success: #7fd1a1;
+  --danger: #ff453a;
+  --warning: #ff9f0a;
+  --success: #30d158;
+  --info: #64d2ff;
 
   --background: var(--surface);
   --foreground: var(--on-surface);
@@ -81,7 +83,7 @@
   --card-foreground: var(--on-surface);
   --popover: var(--surface-raised);
   --popover-foreground: var(--on-surface);
-  --primary: #e8d9b8;
+  --primary: #0a84ff;
   --primary-foreground: var(--on-primary);
   --secondary: var(--surface-raised);
   --secondary-foreground: var(--on-surface);
@@ -108,11 +110,127 @@
   html {
     @apply font-sans;
   }
-  /* Focus clavier : anneau de 2 px en crème dorée, décalé de 2 px */
+  /* Focus clavier : anneau de 2 px en bleu, décalé de 2 px */
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+}
+
+/* Matière translucide des barres (onglets, saisie) */
+.verre {
+  background: rgb(25 28 34 / 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.verre-carte {
+  background: rgb(36 40 48 / 0.8);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .verre {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+  .verre-carte {
+    background: var(--surface-raised);
+    backdrop-filter: none;
+  }
+}
+
+/* Note enregistrée : la coche se trace, rebondit, puis s'efface (1,8 s) */
+@keyframes vu-vie {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-12deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.25) rotate(0);
+  }
+  30% {
+    transform: scale(0.92);
+  }
+  40% {
+    transform: scale(1.05);
+  }
+  48%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) translateY(-6px);
+  }
+}
+@keyframes vu-trait {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vu-eclat {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes ligne-ok {
+  0%,
+  100% {
+    background: rgb(48 209 88 / 0);
+  }
+  20% {
+    background: rgb(48 209 88 / 0.12);
+  }
+}
+.vu {
+  position: relative;
+  display: flex;
+  color: var(--success);
+  filter: drop-shadow(0 0 6px rgb(48 209 88 / 0.55));
+  animation: vu-vie 1800ms var(--ease-hal) forwards;
+}
+.vu path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: vu-trait 320ms cubic-bezier(0.65, 0, 0.35, 1) 120ms forwards;
+}
+.vu i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 9999px;
+  background: var(--success);
+  animation: vu-eclat 700ms var(--ease-hal) 260ms both;
+}
+.vu i:nth-of-type(1) {
+  translate: -16px -12px;
+}
+.vu i:nth-of-type(2) {
+  translate: 16px -12px;
+}
+.vu i:nth-of-type(3) {
+  translate: -14px 14px;
+}
+.vu i:nth-of-type(4) {
+  translate: 15px 13px;
+}
+.ligne-ok {
+  animation: ligne-ok 1600ms var(--ease-hal);
 }
 
 @media (prefers-reduced-motion: reduce) {

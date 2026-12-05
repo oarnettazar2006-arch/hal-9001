@@ -12,25 +12,25 @@ export const metadata: Metadata = { title: "Référence de design · HAL 9001" }
 const COULEURS = [
   {
     nom: "primary",
-    valeur: "#E8D9B8",
+    valeur: "#0A84FF",
     role: "Action principale, focus",
     classe: "bg-primary",
   },
   {
     nom: "primary-hover",
-    valeur: "#F3EAD3",
+    valeur: "#409CFF",
     role: "Survol et appui",
     classe: "bg-primary-hover",
   },
   {
     nom: "surface",
-    valeur: "#16202B",
+    valeur: "#191C22",
     role: "Fond de page",
     classe: "bg-surface ring-1 ring-inset ring-outline",
   },
   {
     nom: "surface-raised",
-    valeur: "#1F2B39",
+    valeur: "#242830",
     role: "Cartes et champs",
     classe: "bg-surface-raised ring-1 ring-inset ring-outline",
   },
@@ -49,17 +49,18 @@ const COULEURS = [
   { nom: "outline", valeur: "#7586AA", role: "Bordures", classe: "bg-outline" },
   {
     nom: "danger",
-    valeur: "#FF7B6E",
+    valeur: "#FF453A",
     role: "Grave, erreur",
     classe: "bg-danger",
   },
   {
     nom: "warning",
-    valeur: "#F2A65A",
+    valeur: "#FF9F0A",
     role: "À surveiller",
     classe: "bg-warning",
   },
-  { nom: "success", valeur: "#7FD1A1", role: "Résolu", classe: "bg-success" },
+  { nom: "success", valeur: "#30D158", role: "Résolu", classe: "bg-success" },
+  { nom: "info", valeur: "#64D2FF", role: "Info", classe: "bg-info" },
 ];
 
 const ESPACES = [

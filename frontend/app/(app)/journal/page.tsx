@@ -12,7 +12,8 @@ export default function PageJournal() {
   return (
     <JournalFil
       auteur="Léna"
-      contexte="Léna · 9h04 · Gare de Lyon, voie 11"
+      poste="Agente de maintenance"
+      lieu="Gare de Lyon, voie 11"
       secteurParDefaut="gare-de-lyon-suisse"
       notesInitiales={journal.notes as Fiche[]}
     />
