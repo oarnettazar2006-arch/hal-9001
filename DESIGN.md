@@ -15,12 +15,17 @@ colors:
   teal-text: "oklch(42% 0.07 190)"
   teal-bg: "oklch(94% 0.03 190)"
   teal-line: "oklch(62% 0.06 190)"
+  teal-edge: "oklch(80% 0.04 190)"
+  teal-ink: "oklch(30% 0.04 190)"
   haute: "oklch(55% 0.19 28)"
   haute-text: "oklch(45% 0.17 28)"
   haute-bg: "oklch(94% 0.035 28)"
   moyenne-text: "oklch(45% 0.1 60)"
   moyenne-bg: "oklch(94% 0.04 70)"
+  cadre: "oklch(89% 0.01 200)"
   glass: "oklch(97.5% 0.006 200 / 0.62)"
+  glass-edge: "oklch(100% 0 0 / 0.55)"
+  glass-bar: "oklch(100% 0 0 / 0.55)"
 typography:
   title:
     fontFamily: "Instrument Sans"
@@ -106,18 +111,23 @@ components:
 
 ## Overview
 Direction « Un seul verre » (vitrine V2-4 d'Oscar), choisie par Bonvin le 05.12.2026 à 19h13. Elle remplace le thème noir du matin.
+Zone front reprise par Oscar le 05.12.2026 à 21h05 (Tableau). Tâche O26 : le site reprend le rendu de V2-4, valeurs exactes (`:root`, recette du verre, `.e-prob`, `.e-msg--echo`, `.chip`, `.tab`). Référence : `.vca-tmp/vitrines/V2-4/`.
 Une seule surface en verre : le dock, en bas. Tout le reste est plat et opaque. Calme, sûr, humain.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
 Mobile d'abord : l'agent parle debout, d'une main. L'app tutoie l'agent.
 Nom à l'écran : Écho. Logo : trois ronds qui s'effacent, puis le mot « écho » vectorisé, en encre.
 
 ## Structure de l'app
-Onglets du dock, noms choisis par Bonvin le 05.12.2026 à 19h58 : Rapport (`/journal`, le signalement), Relève (`/direct`), Questions (`/formation`). Pas de quatrième onglet. La Relève montre seulement le service. L'analyse devient le « Bilan de la semaine » (`/tendances`), ouvert depuis le panneau Paramètres, sous le compte (décision du 05.12.2026 à 20h37). Il montre un titre qui conclut, une barre par organe (ouverts en rouge, réglés en gris) et aucun chiffre deux fois. Le panneau Paramètres sort de la droite, par l'icône de panneau en haut à droite : compte, bilan, comptes de démo, connexion. Aucune vidéo à l'écran (réglage `VIDEOS_VISIBLES`, décision du 05.12.2026 à 20h24). Les adresses ne changent pas : les liens de scènes restent valides.
+Onglets du dock, noms et ordre de V2-4 (O26) : Informer (`/journal`, le signalement), Formation (`/formation`), Relève (`/direct`). Pas de quatrième onglet. Les adresses ne changent pas : les liens de scène des battles restent valides.
+Relève a deux vues, choisies par deux puces sous le titre : Service (le brief) et Semaine (`/direct?vue=semaine`). Semaine : un titre qui conclut (le problème qui revient), une barre par organe (ouverts en rouge, réglés en gris), le bloc des questions titré par le nombre de questions sans réponse, avec « Demander un enregistrement » par thème. Aucun chiffre deux fois sur un écran. `/tendances` renvoie à la vue Semaine.
+Informer : deux puces « Notes de démo, sans micro » (Léna, 9h04 ; Marc, 14h10) jouent la démo sans micro sur scène.
+Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de démo par leurs scènes, questions d'exemple), puis la carte de la boucle.
 Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
-En-tête : le logo à gauche ; qui tient l'écran et où, à droite.
-Bandeau « Données simulées » : pleine largeur, collé en haut de l'écran pendant le défilement, jamais masqué.
+En-tête : le logo à gauche ; qui tient l'écran et où, à droite. Ce texte ouvre le panneau du compte (compte, comptes de démo, connexion) : pas d'icône de plus.
+Bandeau « Données simulées » : pleine largeur, en haut de chaque écran, jamais masqué. Il défile avec la page (V2-4) : il ne couvre jamais le haut d'une fiche ni la colonne des sources.
 Fenêtres (source sur téléphone, « Mon service ») : `<dialog>` natif, au-dessus du dock ; Échap ferme et rend le focus.
-Sources : sur ordinateur (1100 px et plus), une colonne « Source ouverte » de 380 px à droite de la réponse. En dessous, une fenêtre par-dessus l'écran. Rapport n'a pas de colonne.
+Sources : sur ordinateur (1100 px et plus), une colonne « Source ouverte » de 380 px à droite de la réponse. Sans choix, elle montre la vidéo de l'expert citée par l'écran. Sans aucune source, pas de colonne vide : le fil prend la largeur (880 px au plus). En dessous de 1100 px, une fenêtre par-dessus l'écran, seulement sur demande. Informer n'a pas de colonne.
+Vidéos de l'expert : visibles (O26 remplace le réglage `VIDEOS_VISIBLES` du 05.12 à 20h24). Vignette et lecteur : un cadre neutre (`cadre`) et un bouton lecture, jamais une image tirée de la vidéo. Un appui lance la vidéo, son coupé, à la minute citée.
 
 ## Colors
 Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blanc pur ni de noir pur.
@@ -127,20 +137,23 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire.
 - La couleur vive a deux emplois, et deux seulement :
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
-  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation, le point d'attente.
+  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation, le point d'attente. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
+- `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
+- Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
 - Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et « Réglé » : neutres.
 - Une gravité s'affiche toujours avec son mot (« Gravité haute »), jamais par la seule couleur.
 
 ## Typography
 Instrument Sans pour le texte. Fragment Mono pour les données seulement : heure, minute de vidéo, minuteur, niveau, compteur.
-Tailles : titre d'écran 28 px, titre de partie et de fenêtre 20 px, titre de carte 19 px, texte et réponses 16 px, puces 15 px, note 14 px, libellé discret 13 px (le plus petit). « Je ne sais pas. » : 26 px.
+Tailles : titre d'écran de 26 à 36 px selon la largeur (V2-4 : `clamp(26px, 7vw, 36px)`, interlettrage -0,02 em), titre de partie et de fenêtre 20 px, titre de carte 19 px, texte et réponses 16 px, puces 15 px, note 14 px, libellé discret 13 px (le plus petit). « Je ne sais pas. » : 26 px.
 Graisses : 400 pour le texte, 500 pour les puces et les valeurs d'une fiche, 600 pour les boutons, les onglets et les libellés forts, 700 pour les titres.
 Le mono ne porte jamais une phrase : seulement le chiffre (« Ouverte à » en Instrument Sans, « 00:10 » en mono).
 Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: pretty` sur les paragraphes, `balance` sur les titres.
 
 ## Layout
 - Marge latérale : 16 px sur téléphone, 32 px à partir de 1100 px.
-- Rapport : une colonne de 800 px au plus. Relève et Questions : contenu, plus la colonne de sources de 380 px.
+- Informer : une colonne de 800 px au plus. Relève et Formation : contenu, plus la colonne de sources de 380 px.
+- Un élément atteint au clavier reste au-dessus du dock (`scroll-padding-bottom`). Un mot très long passe à la ligne dans sa carte.
 - Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px. Un message qui arrive est amené au-dessus du dock.
 - Espaces : 4, 8, 12, 16, 20, 28 px. Carte : 16 px de marge intérieure, 12 à 14 px entre deux cartes.
 - Alignement à gauche. Vérifié à 375 px et à 1280 px.
@@ -148,7 +161,7 @@ Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: p
 ## Elevation & Depth
 Le dock est le seul élément en verre et le seul qui porte une ombre : fond `glass`, flou de 20 px, reflet en haut, ombre douce.
 Si l'appareil demande moins de transparence, ou ne sait pas flouter, le dock devient `surface` plein.
-Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte réglée : `sunk`, sans bordure.
+Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte réglée : `sunk`, même bordure, texte `muted` (V2-4 : `.e-prob--regle`).
 
 ## Shapes
 - `sm` 8 px : numéro de citation, vignette. `md` 12 px : champs, bouton de source, bloc du pont.
@@ -170,19 +183,25 @@ Chaque réponse cite sa source : personne et heure, vidéo et minute, document e
 Sans source fiable : « Je ne sais pas. » Puis une note courte, rien d'autre.
 Message d'erreur : ce qui ne va pas, puis comment le corriger. Pas d'emoji, pas de tiret cadratin, pas de flèche « → ».
 Jamais « IA », « magique », « intelligent » dans l'interface. On montre le résultat, pas la machine.
+Une seule exception, voulue : le badge de calcul (O25) dit « aucune IA externe ». Jamais « rien ne sort du site ».
+Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dans une carte comme dans une phrase (composant `Heures`). Une minute de vidéo reste « 00:10 ».
 
 ## Components
-- Dock : onglets (48 px de haut, l'actif en `ink`), puis la barre de chat de l'écran courant (champ, appareil photo et micro sur Rapport, envoi).
+- Dock : onglets (48 px de haut, l'actif en `ink`), puis la barre de chat de l'écran courant (champ, appareil photo et micro sur Informer, envoi). Le contenu défile dessous : on le voit flou à travers le verre.
 - Bouton principal : pilule `ink`, texte `surface`, 48 px. Bouton secondaire : pilule `surface`, bordure `line-strong`.
 - Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
 - Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
 - Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied.
-- Pont vers la procédure : bloc `teal-bg`, bordure `teal-line`, puis le bouton de la vidéo de l'expert.
-- Bouton de source : icône, titre, détail en mono. Vidéo d'expert en sarcelle.
+- Pont vers la procédure : bloc `teal-bg` sans bordure (V2-4 : `.e-pont`), libellé, texte en `teal-ink`, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
+- Bouton de source : titre, détail en mono. Seule la vidéo porte une vignette neutre (sarcelle, bord `teal-edge`). Pas d'icône répétée sous chaque problème.
+- Extrait (O25) : les mots exacts du passage cité, entre guillemets, sous chaque source de la réponse. Les sources passent alors en colonne.
+- Badge de calcul (O25), sous la réponse : « Calculé sur notre machine · modèles · durée · aucune IA externe ». Modèles et durée en mono.
+- Numéro de citation : 24 px, collé à la ponctuation qui le suit.
 - États de chaque élément cliquable : survol (`sunk` ou `ink-soft`), focus clavier (anneau `ink` de 2 px, décalé de 2 px), désactivé (opacité 50 %), chargement (libellé gardé).
 - Erreur : texte `haute-text`, `role="alert"`, puis « Réessayer ».
 - Cible tactile : 44 × 44 px au moins. Chaque champ a un libellé, visible ou lu.
-- Bandeau de mode : « Données simulées », « Réponses enregistrées » ou « En direct », selon l'en-tête `x-echo-mode` de l'API. En mode rejoué, deux appuis sur « Rejouer la démo » la relancent.
+- Erreurs de plafond du serveur (`NOTE_TROP_LONGUE`, `PHOTO_TROP_GRANDE`) : son message, affiché tel quel dans la barre d'Informer.
+- Bandeau de mode : « Données simulées », « Réponses enregistrées » ou « En direct », selon l'en-tête `x-echo-mode` de l'API. Remise à zéro de la démo : le lien de scène `/api/demo/scene/depart`.
 
 ## Do's and Don'ts
 - Faire : contraste 4,5:1 pour le texte, 3:1 pour les icônes, bordures et focus.

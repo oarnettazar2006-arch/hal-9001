@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ExternalLink, FileText, Lock, MapPin, Play, X } from "lucide-react";
+import { ExternalLink, Lock, Play, X } from "lucide-react";
 
 import { useCoque, type SourceOuverte } from "@/components/hal/coque";
-import { Champs, Note, jourCourt, titreFiche } from "@/components/hal/fil";
+import {
+  Champs,
+  Extrait,
+  Heures,
+  Note,
+  jourCourt,
+  titreFiche,
+} from "@/components/hal/fil";
 import type { Fiche, Source } from "@/lib/api";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
@@ -48,8 +55,6 @@ function Vignette() {
   );
 }
 
-const ICONES = { signalement: MapPin, document: FileText };
-
 /**
  * Une source, en bouton : un appui l'ouvre dans la colonne (ordinateur) ou la fenêtre (téléphone).
  * Une vidéo de l'expert est en sarcelle : c'est le pont vers le savoir des anciens.
@@ -62,30 +67,23 @@ export function BoutonSource({
 }: SourceOuverte & { className?: string }) {
   const { ouvrirSource } = useCoque();
   const expert = source.type === "video";
-  const Icone =
-    source.type === "video"
-      ? null
-      : source.type === "signalement"
-        ? ICONES.signalement
-        : ICONES.document;
 
+  // Seule la vidéo porte une vignette : pas d'icône répétée sous chaque problème.
   return (
     <button
       type="button"
       onClick={() => ouvrirSource({ source, fiche, texte })}
       className={cn(
-        "grid min-h-12 w-full grid-cols-[auto_1fr] grid-rows-[auto_auto] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition-colors duration-150 ease-hal hover:bg-sunk",
-        expert ? "border-(--teal-edge) text-teal-text" : "border-line",
+        "grid min-h-12 w-full grid-rows-[auto_auto] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition-colors duration-150 ease-hal hover:bg-sunk",
+        expert
+          ? "grid-cols-[auto_1fr] border-(--teal-edge) text-teal-text"
+          : "grid-cols-1 border-line",
         className,
       )}
     >
-      {Icone ? (
-        <Icone className="row-span-2 size-5" aria-hidden />
-      ) : (
-        <Vignette />
-      )}
+      {expert && <Vignette />}
       <span className="min-w-0 self-end text-[15px] font-semibold [overflow-wrap:anywhere]">
-        {source.titre}
+        <Heures texte={source.titre} />
       </span>
       <span
         className={cn(
@@ -158,14 +156,27 @@ export function ListeSources({
     return true;
   });
   if (uniques.length === 0) return null;
+  // Avec les extraits (O25), les sources passent en colonne : chacune garde ses mots dessous.
+  const extraits = uniques.some((s) => s.extrait);
   return (
     <ol
       aria-label="Sources"
-      className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5"
+      className={cn(
+        "mt-3.5 grid gap-2.5",
+        extraits
+          ? "grid-cols-1"
+          : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]",
+      )}
     >
       {uniques.map((s) => (
-        <li key={`${s.id}-${s.minute ?? ""}-${s.page ?? ""}`}>
-          <BoutonSource source={s} fiche={ficheDe?.(s.id)} />
+        <li
+          key={`${s.id}-${s.minute ?? ""}-${s.page ?? ""}`}
+          className="min-w-0"
+        >
+          <div className={cn(extraits && "max-w-[360px]")}>
+            <BoutonSource source={s} fiche={ficheDe?.(s.id)} />
+          </div>
+          <Extrait texte={s.extrait} />
         </li>
       ))}
     </ol>
@@ -271,6 +282,15 @@ function Video({ source }: { source: Source }) {
             <span>{duree(total)}</span>
           </p>
         </>
+      )}
+      {source.extrait && (
+        <blockquote className="mt-3 rounded-md bg-sunk px-3.5 py-3 text-pretty">
+          <p className="mb-1 text-[13px] font-semibold text-muted-foreground">
+            Ce que dit {source.auteur} à{" "}
+            <span className="font-mono">{source.minute ?? "00:00"}</span>
+          </p>
+          « {source.extrait} »
+        </blockquote>
       )}
       <Note className="mt-2">
         Vidéo de {source.auteur}. La lecture part de la minute citée, son coupé.
@@ -417,41 +437,31 @@ export function PanneauSource() {
 
   return (
     <>
-      <aside
-        aria-label="Source consultée"
-        className="sticky top-5 hidden rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
-      >
-        <p className="text-[13px] text-muted-foreground">Source ouverte</p>
-        {montree ? (
-          <>
-            <div className="mt-0.5 mb-3 flex items-start justify-between gap-2">
-              <h2 className="text-xl leading-tight font-bold">
-                {montree.source.titre}
-              </h2>
-              {ouverte && (
-                <button
-                  type="button"
-                  aria-label="Fermer la source"
-                  onClick={fermerSource}
-                  className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-hal hover:bg-sunk hover:text-ink"
-                >
-                  <X className="size-5" aria-hidden />
-                </button>
-              )}
-            </div>
-            {large && <ContenuSource key={cleDe(montree)} {...montree} />}
-          </>
-        ) : (
-          <>
-            <h2 className="mt-0.5 mb-2 text-xl leading-tight font-bold">
-              Aucune pour l&apos;instant
+      {/* Sans source, pas de colonne vide : le fil prend la largeur (Cadre). */}
+      {montree && (
+        <aside
+          aria-label="Source consultée"
+          className="sticky top-5 hidden max-h-[calc(100dvh-40px)] overflow-y-auto rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
+        >
+          <p className="text-[13px] text-muted-foreground">Source ouverte</p>
+          <div className="mt-0.5 mb-3 flex items-start justify-between gap-2">
+            <h2 className="text-xl leading-tight font-bold">
+              <Heures texte={montree.source.titre} />
             </h2>
-            <Note>
-              Touche une source ou un numéro de citation pour l&apos;ouvrir ici.
-            </Note>
-          </>
-        )}
-      </aside>
+            {ouverte && (
+              <button
+                type="button"
+                aria-label="Fermer la source"
+                onClick={fermerSource}
+                className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-hal hover:bg-sunk hover:text-ink"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            )}
+          </div>
+          {large && <ContenuSource key={cleDe(montree)} {...montree} />}
+        </aside>
+      )}
 
       <dialog
         ref={fenetre}

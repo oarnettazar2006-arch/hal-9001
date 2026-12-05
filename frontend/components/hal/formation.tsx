@@ -6,6 +6,7 @@ import { Check, Repeat } from "lucide-react";
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte, useSourceDefaut } from "@/components/hal/coque";
 import {
+  BadgeCalcul,
   CarteEcho,
   Compteur,
   EnAttente,
@@ -324,17 +325,17 @@ function TourFormation({
             </fieldset>
           ) : !reponse.sait ? (
             <>
-              <p className="text-[26px] leading-tight font-bold">
+              <p className="text-[26px] leading-tight font-bold tracking-[-0.01em]">
                 Je ne sais pas.
               </p>
-              <Note className="mt-1.5">
-                Aucune source fiable ne répond à cette question. Écho ne devine
-                pas.
+              <Note className="mt-2">
+                Aucune source fiable à ton niveau ne répond à cette question.
+                Écho ne devine pas.
               </Note>
             </>
           ) : (
             <>
-              <p className="text-pretty">
+              <p className="max-w-[62ch] text-[17px] text-pretty">
                 <TexteCite texte={reponse.reponse} sources={reponse.sources} />
               </p>
               {etapes.length > 0 && (
@@ -360,6 +361,7 @@ function TourFormation({
               <ListeSources sources={reponse.sources} />
             </>
           )}
+          {!precision && <BadgeCalcul calcul={reponse.calcul} />}
         </CarteEcho>
       )}
     </>
@@ -431,7 +433,8 @@ function Boucle() {
       ))}
       {validee ? (
         <Fait>
-          Validée par {validee.par} à {heureCourte(validee.le)}. Elle est
+          Validée par {validee.par} à{" "}
+          <span className="font-mono">{heureCourte(validee.le)}</span>. Elle est
           maintenant citée dans Formation.
         </Fait>
       ) : (

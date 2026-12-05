@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 
-import { CarteEcho, EnAttente, Note, jourCourt } from "@/components/hal/fil";
+import {
+  CarteEcho,
+  EnAttente,
+  Heures,
+  Note,
+  jourCourt,
+} from "@/components/hal/fil";
 import { BoutonSource } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import {
+  ApiError,
   getMetrics,
+  getRecordingRequests,
+  requestRecording,
+  type DemandeEnregistrement,
   type BriefProbleme,
   type MetriqueCompte,
   type MetriquesResponse,
@@ -124,7 +135,8 @@ export function Semaine({
               </p>
             )}
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Dernier signalement : {quand(revient.dernier, m.jusqua)}.
+              Dernier signalement :{" "}
+              <Heures texte={quand(revient.dernier, m.jusqua)} />.
             </p>
             {pont && (
               <div className="mt-3 max-w-[360px]">
@@ -175,7 +187,8 @@ export function Semaine({
         )}
         <Note>
           Comptes exacts sur les fiches du secteur, sans modèle de langue, le{" "}
-          {jourCourt(m.jusqua)} à {heureCourte(m.jusqua)}.
+          <span className="font-mono">{jourCourt(m.jusqua)}</span> à{" "}
+          <span className="font-mono">{heureCourte(m.jusqua)}</span>.
           {m.simulees > 0 &&
             ` ${m.simulees} fiches d'historique sont simulées.`}
         </Note>
@@ -190,6 +203,47 @@ export function Semaine({
  */
 function Questions({ questions: q }: { questions: QuestionsMetriques }) {
   const toutes = q.simulees >= q.total;
+  const [demandes, setDemandes] = useState<
+    Partial<Record<string, DemandeEnregistrement>>
+  >({});
+  const [enCours, setEnCours] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<{ cle: string; message: string } | null>(
+    null,
+  );
+
+  // Les thèmes déjà demandés (O25) : leur bouton laisse place à la demande faite.
+  useEffect(() => {
+    let actif = true;
+    getRecordingRequests().then(
+      ({ demandes }) =>
+        actif &&
+        setDemandes(Object.fromEntries(demandes.map((d) => [d.theme, d]))),
+      () => undefined,
+    );
+    return () => {
+      actif = false;
+    };
+  }, []);
+
+  async function demander(cle: string) {
+    setEnCours(cle);
+    setErreur(null);
+    try {
+      const d = await requestRecording({ theme: cle });
+      setDemandes((ds) => ({ ...ds, [cle]: d }));
+    } catch (e) {
+      setErreur({
+        cle,
+        message:
+          e instanceof ApiError && e.code === "CONNEXION_REQUISE"
+            ? "Connecte-toi pour demander un enregistrement, en haut à droite."
+            : "La demande n'est pas partie. Vérifie la connexion, puis réessaie.",
+      });
+    } finally {
+      setEnCours(null);
+    }
+  }
+
   return (
     <section
       aria-labelledby="titre-questions"
@@ -228,6 +282,34 @@ function Questions({ questions: q }: { questions: QuestionsMetriques }) {
             {t.sans_reponse > 0 && t.exemple && (
               <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
                 « {t.exemple} »
+              </p>
+            )}
+            {t.sans_reponse > 0 &&
+              (demandes[t.cle] ? (
+                <p className="mt-1.5 flex items-start gap-2 text-sm font-semibold text-pretty">
+                  <Check className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <span>Enregistrement demandé à Michel.</span>
+                </p>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="mt-2 h-11 px-4 text-[15px]"
+                  disabled={enCours !== null}
+                  aria-describedby={
+                    erreur?.cle === t.cle ? `erreur-demande-${t.cle}` : undefined
+                  }
+                  onClick={() => demander(t.cle)}
+                >
+                  Demander un enregistrement
+                </Button>
+              ))}
+            {erreur?.cle === t.cle && (
+              <p
+                id={`erreur-demande-${t.cle}`}
+                role="alert"
+                className="mt-1.5 text-sm font-medium text-haute-text"
+              >
+                {erreur.message}
               </p>
             )}
           </li>

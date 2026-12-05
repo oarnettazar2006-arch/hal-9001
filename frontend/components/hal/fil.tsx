@@ -4,8 +4,61 @@ import { useEffect, useRef } from "react";
 import { Check, Mic } from "lucide-react";
 
 import { duree } from "@/components/hal/barre";
-import type { Gravite } from "@/lib/api";
+import type { Calcul, Gravite } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+/**
+ * Un texte dont les heures (« 9h04 », « 11h30 ») passent en Fragment Mono :
+ * une heure a la même forme partout, dans une carte comme dans une phrase.
+ */
+export function Heures({ texte }: { texte: string }) {
+  const morceaux = texte.split(/(\b\d{1,2}h\d{2}\b)/g);
+  return (
+    <>
+      {morceaux.map((m, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="font-mono">
+            {m}
+          </span>
+        ) : (
+          m
+        ),
+      )}
+    </>
+  );
+}
+
+/** « 55 ms » ou « 16,4 s ». */
+function dureeCalcul(ms: number) {
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  return `${(ms / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s`;
+}
+
+/**
+ * Où la réponse a été calculée (O25) : sur notre machine, avec les modèles locaux
+ * vraiment appelés, en combien de temps. Jamais « rien ne sort du site » (docs/API.md).
+ */
+export function BadgeCalcul({ calcul }: { calcul?: Calcul | null }) {
+  if (!calcul) return null;
+  return (
+    <p className="mt-3 text-[13px] text-pretty text-muted-foreground">
+      Calculé sur notre machine ·{" "}
+      <span className="font-mono">{calcul.modeles.join(", ")}</span> ·{" "}
+      <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> ·
+      aucune IA externe
+    </p>
+  );
+}
+
+/** Les mots exacts du passage cité (O25), sous sa source : le jury vérifie sans ouvrir la vidéo. */
+export function Extrait({ texte }: { texte?: string | null }) {
+  if (!texte) return null;
+  return (
+    <p className="mt-1.5 px-1 text-sm text-pretty text-muted-foreground [overflow-wrap:anywhere]">
+      « {texte} »
+    </p>
+  );
+}
 
 /**
  * Le fil d'un écran : les messages de l'agent à droite, les réponses d'Écho en cartes plates.

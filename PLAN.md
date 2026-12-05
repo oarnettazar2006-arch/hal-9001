@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O26 · Front d'Écho fidèle à la vitrine V2-4 · fini
+Bloquée par : J17 (PR #43), O25 · Infos manquantes : -
+Zone front reprise par Oscar à 21h05 (Tableau). Part de la tête de la PR #43 de Josué, qu'elle remplace. Aucune bibliothèque, 0 appel Ministral, aucun crédit.
+- [x] Rendu de V2-4 : un seul verre (le dock, recette exacte), cartes plates, jetons, polices, logo E1 ; onglets Informer, Formation, Relève (routes inchangées) ; sources en colonne, vidéo de Michel par défaut ; vignettes et lecteur à cadre neutre, lecture à la minute citée
+- [x] Parcours en `replay` et en fausses données : notes de démo de Léna et Marc sans micro, fiche validée, Relève de 19h00 avec le pont et la vidéo à 00:10, clôture par Marc, vue Semaine (bloc questions titré par `sans_reponse`, « Demander un enregistrement »), Formation citée, « Je ne sais pas. », niveaux par scènes, boucle ; 6 liens de scène testés
+- [x] Codes `NOTE_TROP_LONGUE` et `PHOTO_TROP_GRANDE`, connexion de la PR #42, bandeau ; O25 : badge `calcul`, `extrait` sous chaque source ; restes de la PR #43 corrigés ; `DESIGN.md` à jour
+- [x] Lint et build OK, aucun débordement à 390 px ; captures côte à côte dans `.vca-tmp/captures-o26/` ; explication `.vca-tmp/explications/O26.md`
+
 ### O25 · Savoir à enregistrer, calcul local, extrait cité · fini
 Bloquée par : O23 · Infos manquantes : -
 Thème « IA frugale, éthique, souveraine ». 9 appels Ministral (+1 jeté) sur une copie de `demo-data-o14`. Aucune bibliothèque.

@@ -13,10 +13,12 @@ import { Link2, TriangleAlert, Volume2 } from "lucide-react";
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte, useSourceDefaut } from "@/components/hal/coque";
 import {
+  BadgeCalcul,
   CarteEcho,
   Compteur,
   EnAttente,
   Fil,
+  Heures,
   MessageAgent,
   Note,
   PastilleGravite,
@@ -171,7 +173,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       <header>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-sm text-muted-foreground">
-            Brief de {QUI}, prise de service à {heureCourte(plage.debut)}
+            Brief de {QUI}, prise de service à{" "}
+            <span className="font-mono">{heureCourte(plage.debut)}</span>
           </p>
           <div className="flex items-center gap-2">
             {brief && <BoutonEcouter brief={brief} />}
@@ -182,8 +185,9 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
           {nomSecteur.replace(" · ", ", ") || "Relève"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Tout depuis {heureCourte(plage.finPrecedent)}, le{" "}
-          {jourCourt(plage.finPrecedent)}
+          Tout depuis{" "}
+          <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>,
+          le <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>
         </p>
         <nav aria-label="Vue de la relève" className="mt-4 flex gap-2">
           {(
@@ -536,10 +540,17 @@ function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
             <Link2 className="size-4" aria-hidden />
             Pont vers la procédure
           </p>
-          <p className="mb-2.5 text-pretty text-(--teal-ink)">{pont.texte}</p>
+          <p className="mb-2.5 text-pretty text-(--teal-ink)">
+            <Heures texte={pont.texte} />
+          </p>
           <div className="max-w-[320px]">
             <BoutonSource source={pont.source} />
           </div>
+          {pont.source.extrait && (
+            <p className="mt-2 text-sm text-pretty text-(--teal-ink) [overflow-wrap:anywhere]">
+              « {pont.source.extrait} »
+            </p>
+          )}
         </div>
       )}
       <footer className="mt-2.5 max-w-[320px]">
@@ -560,7 +571,9 @@ function CarteReglee({ resolu }: { resolu: BriefResolu }) {
       <h3 className="mt-2 mb-0.5 text-[19px] leading-tight font-bold">
         {titreFiche(fiche.materiel, fiche.organe)}
       </h3>
-      <p className="text-pretty text-muted-foreground">{texte}</p>
+      <p className="text-pretty text-muted-foreground">
+        <Heures texte={texte} />
+      </p>
       <footer className="mt-2.5 max-w-[320px]">
         <BoutonSource source={source} fiche={fiche} />
       </footer>
@@ -623,6 +636,7 @@ function TourReleve({
               </Note>
             </>
           )}
+          <BadgeCalcul calcul={reponse.calcul} />
         </CarteEcho>
       )}
     </>

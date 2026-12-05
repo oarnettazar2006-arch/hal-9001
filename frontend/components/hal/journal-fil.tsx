@@ -6,11 +6,13 @@ import { Camera, Check, Pencil } from "lucide-react";
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte } from "@/components/hal/coque";
 import {
+  BadgeCalcul,
   CarteEcho,
   Champs,
   EnAttente,
   Fait,
   Fil,
+  Heures,
   MessageAgent,
   Note,
   PastilleGravite,
@@ -26,6 +28,7 @@ import {
   resolveReport,
   transcribeAudio,
   transcribeText,
+  type Calcul,
   type ChampLuSurPhoto,
   type CloturePossible,
   type Fiche,
@@ -75,6 +78,8 @@ type Tour = {
   photo: Photo | null;
   /** Note de démo rejouée par un bouton, sans micro. */
   demo: boolean;
+  /** Où la fiche a été calculée (O25), si le serveur le dit. */
+  calcul: Calcul | null;
   etape: "envoi" | "cloture" | "brouillon" | "validee" | "close";
   fiche: FicheBrouillon | null;
   /** Champs lus sur la photo seule : l'agent les confirme. */
@@ -170,6 +175,7 @@ export function JournalFil({
       reparation,
       sansIA: !r.assistee,
       cloture: r.cloture_possible,
+      calcul: r.calcul ?? null,
     });
   }
 
@@ -198,6 +204,7 @@ export function JournalFil({
         voix: audio ? (ms ?? 0) : null,
         photo: jointe,
         demo: !!demo,
+        calcul: null,
         etape: "envoi",
         fiche: null,
         luSurPhoto: [],
@@ -333,7 +340,7 @@ export function JournalFil({
             disabled={envoiEnCours}
             onClick={() => envoyer(n.texte, undefined, undefined, n)}
           >
-            {n.libelle}
+            <Heures texte={n.libelle} />
           </Puce>
         ))}
       </div>
@@ -383,8 +390,7 @@ export function JournalFil({
         ])}
         {lenaValidee && !marcEnvoye && (
           <p key="suite-demo" className="entree px-1 text-sm text-pretty text-muted-foreground">
-            Suite de la démo : à 14h10, Marc dicte sa réparation. Touche « Marc,
-            14h10 ».
+            <Heures texte="Suite de la démo : à 14h10, Marc dicte sa réparation. Touche « Marc, 14h10 »." />
           </p>
         )}
       </Fil>
@@ -676,14 +682,17 @@ function FicheDuTour({
       {t.etape === "close" && (
         <div className="mt-3">
           <Fait>
-            Fiche close. Réglé par {t.reglee?.resolution?.par ?? t.auteur}
-            {t.reglee?.resolution
-              ? ` à ${heureCourte(t.reglee.resolution.le)}`
-              : ""}
-            . Le brief de la relève le dit.
+            <Heures
+              texte={`Fiche close. Réglé par ${t.reglee?.resolution?.par ?? t.auteur}${
+                t.reglee?.resolution
+                  ? ` à ${heureCourte(t.reglee.resolution.le)}`
+                  : ""
+              }. Le brief de la relève le dit.`}
+            />
           </Fait>
         </div>
       )}
+      <BadgeCalcul calcul={t.calcul} />
     </section>
   );
 }
