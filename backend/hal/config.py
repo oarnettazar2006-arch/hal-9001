@@ -58,6 +58,19 @@ class Settings(BaseSettings):
     formation_max_distance: float = Field(default=0.42, gt=0, le=2)
     formation_context_distance: float = Field(default=0.55, gt=0, le=2)
 
+    # Brief (O04). Without `depuis`, the brief covers the last 12 hours: one
+    # shift. The bridge needs the best Formation chunk under
+    # brief_bridge_max_distance from the report's description. A description
+    # is a statement, so it sits farther from a chunk than a question does.
+    # Measured with bge-m3 on the simulated video: door reports 0.41-0.45,
+    # brakes 0.29, office reports (printer, wifi) 0.50-0.56.
+    # A free question about the day also reads the sector's reports whose
+    # description is under brief_terrain_max_distance from the question.
+    brief_default_hours: float = Field(default=12, gt=0)
+    brief_bridge_max_distance: float = Field(default=0.47, gt=0, le=2)
+    brief_top_k: int = Field(default=4, gt=0)
+    brief_terrain_max_distance: float = Field(default=0.5, gt=0, le=2)
+
     # Signaler: fictional sectors and the optional business glossary, both
     # read once at startup from backend/config/.
     sectors_path: Path = BACKEND_DIR / "config" / "secteurs.json"

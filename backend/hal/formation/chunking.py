@@ -1,4 +1,4 @@
-"""Group dated transcript segments into chunks of about 30 seconds."""
+"""Group dated transcript segments into chunks of about 20 seconds."""
 
 from __future__ import annotations
 
@@ -9,10 +9,13 @@ from hal.ai.base import Segment
 
 @dataclass(frozen=True)
 class Chunk:
+    """A piece of a video (start and end in seconds) or of a document (page)."""
+
     index: int
     text: str
     start: float
     end: float
+    page: int | None = None  # PDF page from 1; None for media and plain text
 
 
 def chunk_segments(

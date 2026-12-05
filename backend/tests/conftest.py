@@ -12,7 +12,7 @@ from hal.config import Settings
 from hal.formation.answer import FormationService
 from hal.formation.ingest import ingest_media
 from hal.formation.store import FormationStore, MediaInfo, open_client
-from hal.main import Services, create_app
+from hal.main import Services, create_app, make_brief
 from hal.signaler.reference import load_glossary, load_sectors
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -114,6 +114,8 @@ def services(
     embedder: FakeEmbedder,
     chat: FakeChat,
     signaler: SignalerService,
+    repository: ReportRepository,
+    terrain: TerrainIndex,
 ) -> Services:
     formation = FormationService(
         store=store,
@@ -123,7 +125,19 @@ def services(
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
     )
-    return Services(settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler)
+    brief = make_brief(
+        settings,
+        repository=repository,
+        index=terrain,
+        formation=formation,
+        embedder=embedder,
+        chat=chat,
+        sectors=signaler.sectors,
+        clock=lambda: NOW,
+    )
+    return Services(
+        settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler, brief=brief
+    )
 
 
 @pytest.fixture

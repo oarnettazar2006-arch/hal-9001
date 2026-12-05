@@ -26,7 +26,7 @@ La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources p
 `backend/data/` (ignoré par Git) :
 
 - `chroma/` : la base de vecteurs, avec deux collections séparées : `formation` (vidéos des experts) et `terrain` (descriptions des signalements validés).
-- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité. Requêtes paramétrées uniquement.
+- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité, avec leur résolution (qui, quand, comment). Requêtes paramétrées uniquement. Une base créée avant O04 reçoit les colonnes de résolution au démarrage, sans perdre ses fiches.
 - `transcriptions/` : les transcriptions datées des vidéos, en JSON.
 
 Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
@@ -42,6 +42,9 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 
 - `HAL_FORMATION_MAX_DISTANCE` (0.42) : au-dessus, pas de source fiable, donc « Je ne sais pas. » sans appeler le modèle.
 - `HAL_FORMATION_CONTEXT_DISTANCE` (0.55) : extraits voisins lus par le modèle quand une source fiable existe.
+- `HAL_BRIEF_BRIDGE_MAX_DISTANCE` (0.47) : au-dessus, une fiche du brief n'a pas de pont vers une vidéo (`pont: null`).
+- `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.5) : fiches du secteur lues pour une question libre du brief.
+- `HAL_BRIEF_DEFAULT_HOURS` (12) : période du brief quand `depuis` manque.
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
 - `HAL_WHISPER_MODEL` (small).
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.

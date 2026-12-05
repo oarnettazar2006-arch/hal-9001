@@ -12,7 +12,7 @@ from starlette.datastructures import UploadFile
 
 from hal.audio import AudioError
 from hal.errors import ApiError
-from hal.signaler.models import DraftResponse, FicheBase, FicheResponse
+from hal.signaler.models import DraftResponse, FicheBase, FicheResponse, StatusUpdate
 from hal.signaler.service import SignalerService
 
 router = APIRouter(tags=["signaler"])
@@ -101,4 +101,12 @@ async def create(card: FicheBase, request: Request) -> FicheResponse:
     """Store the card the agent validated or corrected."""
 
     report = await run_in_threadpool(_service(request).save, card)
+    return FicheResponse(fiche=report)
+
+
+@router.patch("/signalements/{report_id}", response_model=FicheResponse)
+async def set_status(report_id: str, update: StatusUpdate, request: Request) -> FicheResponse:
+    """Resolve a report (who, server time, how) or open it again."""
+
+    report = await run_in_threadpool(_service(request).set_status, report_id, update)
     return FicheResponse(fiche=report)

@@ -50,3 +50,10 @@ def media_url(file_name: str, seconds: float) -> str:
     """Public URL of a demo media at a given second, served by Next.js."""
 
     return f"/media/{quote(file_name)}#t={max(0, int(seconds))}"
+
+
+def document_url(file_name: str, page: int | None) -> str:
+    """Public URL of a demo document, at a given page for a PDF."""
+
+    url = f"/media/{quote(file_name)}"
+    return f"{url}#page={page}" if page else url
