@@ -1,0 +1,38 @@
+{
+  "nom": "brief-question",
+  "methode": "POST",
+  "chemin": "/brief/question",
+  "requete": {},
+  "envoye": {
+    "secteur": "gare-de-lyon-suisse",
+    "depuis": "2026-12-05T06:00:00+01:00",
+    "question": "Qu'est-ce qui s'est passé aujourd'hui sur les portes ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "La porte côté homme de la rame 63B ne se verrouille pas depuis le pupitre, malgré un réarmement tenté à 9h04 [1]. À 11h30, la porte de la deuxième voiture de la même rame présentait le même problème, toujours non résolu [2].",
+    "sources": [
+      {
+        "type": "signalement",
+        "id": "sig_3a447e8aaf0b",
+        "titre": "Léna, 9h04",
+        "auteur": "Léna",
+        "date": "2026-12-05T09:04:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      {
+        "type": "signalement",
+        "id": "sig_3a0b643e515e",
+        "titre": "Inès, 11h30",
+        "auteur": "Inès",
+        "date": "2026-12-05T11:30:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      }
+    ],
+    "sait": true
+  }
+}

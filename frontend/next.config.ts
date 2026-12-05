@@ -6,9 +6,11 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   // The API routes read frontend/lib/mocks/*.json at runtime when
-  // NEXT_PUBLIC_USE_MOCKS=1: ship those files with the Vercel functions.
+  // NEXT_PUBLIC_USE_MOCKS=1, and the recorded real answers of
+  // frontend/lib/api/replay/*.json when ECHO_MODE=replay or auto (O06):
+  // ship those files with the Vercel functions.
   outputFileTracingIncludes: {
-    "/api/**": ["./lib/mocks/**/*.json"],
+    "/api/**": ["./lib/mocks/**/*.json", "./lib/api/replay/**/*.json"],
   },
   partialPrefetching: true,
   turbopack: {

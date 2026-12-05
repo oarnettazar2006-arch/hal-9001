@@ -1,0 +1,85 @@
+{
+  "nom": "propositions-toutes",
+  "methode": "GET",
+  "chemin": "/formation/propositions",
+  "requete": {},
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "propositions": [
+      {
+        "id": "prop_60deaee54d60",
+        "statut": "validee",
+        "secteur": "gare-de-lyon-suisse",
+        "organe": "Porte",
+        "titre": "Retour terrain · Porte",
+        "texte": "Problème signalé 3 fois : la porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème (Léna, le 05/12 à 9h04) ; une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau (Marc, le 05/12 à 14h24).",
+        "nombre": 3,
+        "creee_le": "2026-12-05T14:23:00+01:00",
+        "fiches": [
+          {
+            "materiel": "Rame 63B",
+            "organe": "Porte",
+            "heure": "2026-12-05T09:04:00+01:00",
+            "lieu": "gare de Lyon, voie 11",
+            "secteur": "gare-de-lyon-suisse",
+            "gravite": "moyenne",
+            "description": "La porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+            "statut": "resolu",
+            "auteur": "Léna",
+            "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas.",
+            "id": "sig_3a447e8aaf0b",
+            "resolution": {
+              "par": "Marc",
+              "le": "2026-12-05T14:24:00+01:00",
+              "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau."
+            }
+          },
+          {
+            "materiel": "Rame 71A",
+            "organe": "Porte",
+            "heure": "2026-12-05T10:15:00+01:00",
+            "lieu": "Gare de Lyon, voie 9",
+            "secteur": "gare-de-lyon-suisse",
+            "gravite": "haute",
+            "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+            "statut": "ouvert",
+            "auteur": "Sami",
+            "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+            "id": "sig_a2cf5c304958",
+            "resolution": null
+          },
+          {
+            "materiel": "Rame 63B",
+            "organe": "Porte",
+            "heure": "2026-12-05T11:30:00+01:00",
+            "lieu": "Gare de Lyon, voie 11",
+            "secteur": "gare-de-lyon-suisse",
+            "gravite": "haute",
+            "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+            "statut": "ouvert",
+            "auteur": "Inès",
+            "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+            "id": "sig_3a0b643e515e",
+            "resolution": null
+          }
+        ],
+        "decision": {
+          "par": "Nadia",
+          "le": "2026-12-05T14:24:00+01:00"
+        },
+        "source": {
+          "type": "document",
+          "id": "ret_60deaee54d60",
+          "titre": "Retour terrain · Porte",
+          "auteur": "Retour terrain",
+          "date": "2026-12-05T14:24:00+01:00",
+          "minute": null,
+          "page": null,
+          "url": null
+        }
+      }
+    ]
+  },
+  "note": "Toutes les propositions, après validation."
+}

@@ -1,0 +1,185 @@
+// Replay mode (O06): answers a request with a real backend answer recorded
+// beforehand by `uv run --project backend hal-record`.
+//
+// Files: frontend/lib/api/replay/<nom>.json (status and body) and index.json
+// (method, path, normalized query and body -> file). Matching order:
+//   1. a voice note (multipart) -> the recorded voice note of that route;
+//   2. the same path, query and body, once normalized (case, spaces, final ?!.);
+//   3. otherwise the closest recording of the same route (most equal fields),
+//      ties going to the step marked "repli" (e.g. « Je ne sais pas. »).
+// Never a 5xx: nothing recorded for the route gives 404 REJOUE_ABSENT.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+type IndexEntry = {
+  nom: string;
+  methode: string;
+  chemin: string;
+  route: string;
+  requete: Record<string, string>;
+  corps: Json;
+  champs: Record<string, string> | null;
+  audio: boolean;
+  repli: boolean;
+  fichier: string;
+  statut: number;
+};
+
+type ReplayIndex = { version: number; enregistre_le: string; entrees: IndexEntry[] };
+
+type RecordedAnswer = { statut: number; reponse: Json };
+
+export type ReplayRequest = {
+  method: string;
+  /** Backend path, without /api and without the query string. */
+  backendPath: string;
+  search: string;
+  contentType: string | null;
+  body: ArrayBuffer | undefined;
+};
+
+const REPLAY_DIR = path.join(process.cwd(), "lib", "api", "replay");
+// Generated ids in a path: sig_3f9a1c2b7d4e, prop_375196cd3d1c (same rule as backend/hal/record.py).
+const ID_SEGMENT = /^(sig|prop)_[A-Za-z0-9]+$/;
+
+/** Same rules as normalize() in backend/hal/record.py. */
+export function normalize(value: unknown): Json {
+  if (typeof value === "string") {
+    const text = value.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+    return text.replace(/[ ?!.]+$/, "");
+  }
+  if (Array.isArray(value)) return value.map(normalize);
+  if (value !== null && typeof value === "object") {
+    const out: { [key: string]: Json } = {};
+    for (const [key, item] of Object.entries(value)) out[key] = normalize(item);
+    return out;
+  }
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  return null;
+}
+
+/** Stable text of a JSON value: object keys sorted. */
+function canonical(value: Json | undefined): string {
+  if (value === undefined) return "null";
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const keys = Object.keys(value).sort();
+    return `{${keys.map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export function routePattern(backendPath: string): string {
+  return backendPath
+    .split("/")
+    .map((segment) => (ID_SEGMENT.test(segment) ? "[id]" : segment))
+    .join("/");
+}
+
+function replayError(status: number, code: string, message: string): Response {
+  return Response.json({ error: { code, message } }, { status, headers: { "x-echo-mode": "replay" } });
+}
+
+async function readJson<T>(file: string): Promise<T | null> {
+  try {
+    return JSON.parse(await readFile(file, "utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+function parseBody(request: ReplayRequest): { audio: boolean; body: Json } {
+  const type = request.contentType?.toLowerCase() ?? "";
+  if (type.startsWith("multipart/form-data")) return { audio: true, body: null };
+  if (!request.body || request.body.byteLength === 0) return { audio: false, body: null };
+  try {
+    return { audio: false, body: JSON.parse(new TextDecoder().decode(request.body)) as Json };
+  } catch {
+    return { audio: false, body: null };
+  }
+}
+
+function fields(query: Record<string, string>, body: Json | null): Record<string, Json> {
+  const merged: Record<string, Json> = { ...query };
+  if (body !== null && typeof body === "object" && !Array.isArray(body)) Object.assign(merged, body);
+  return merged;
+}
+
+/** Picks the recorded answer for this request, or null if the route was never recorded. */
+export function pickEntry(entries: IndexEntry[], request: ReplayRequest): IndexEntry | null {
+  const method = request.method.toUpperCase();
+  const route = routePattern(request.backendPath);
+  const candidates = entries.filter((entry) => entry.methode === method && entry.route === route);
+  if (candidates.length === 0) return null;
+
+  const { audio, body } = parseBody(request);
+  if (audio) {
+    const voice = candidates.find((entry) => entry.audio);
+    if (voice) return voice;
+  }
+
+  const query = normalize(Object.fromEntries(new URLSearchParams(request.search))) as Record<string, string>;
+  const normalizedBody = audio ? null : normalize(body);
+
+  const exact = candidates.find(
+    (entry) =>
+      !entry.audio &&
+      entry.chemin === request.backendPath &&
+      canonical(normalize(entry.requete)) === canonical(query) &&
+      canonical(normalize(entry.corps)) === canonical(normalizedBody),
+  );
+  if (exact) return exact;
+
+  const wanted = fields(query, normalizedBody);
+  let best: IndexEntry | null = null;
+  let bestScore = -1;
+  for (const entry of candidates) {
+    const recorded = fields(entry.requete, normalize(entry.corps ?? entry.champs));
+    let score = entry.chemin === request.backendPath ? 1 : 0;
+    for (const [key, value] of Object.entries(wanted)) {
+      if (key in recorded && canonical(normalize(recorded[key])) === canonical(value)) score += 1;
+    }
+    if (score > bestScore || (score === bestScore && entry.repli && !best?.repli)) {
+      best = entry;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** Answers from the recording. Always a 2xx or a 4xx, with x-echo-mode: replay. */
+export async function replayResponse(request: ReplayRequest): Promise<Response> {
+  const index = await readJson<ReplayIndex>(path.join(REPLAY_DIR, "index.json"));
+  if (!index || !Array.isArray(index.entrees)) {
+    return replayError(
+      404,
+      "REJOUE_ABSENT",
+      "Aucune réponse enregistrée : lance l'enregistreur (uv run --project backend hal-record), ou mets ECHO_MODE=live.",
+    );
+  }
+  const entry = pickEntry(index.entrees, request);
+  if (!entry) {
+    return replayError(
+      404,
+      "REJOUE_ABSENT",
+      `Aucune réponse enregistrée pour ${request.method.toUpperCase()} ${routePattern(request.backendPath)} : ajoute une étape au scénario de démo.`,
+    );
+  }
+  // basename: the index never points outside the replay folder.
+  const answer = await readJson<RecordedAnswer>(path.join(REPLAY_DIR, path.basename(entry.fichier)));
+  if (!answer || typeof answer.statut !== "number") {
+    return replayError(404, "REJOUE_ABSENT", `Réponse enregistrée illisible : frontend/lib/api/replay/${entry.fichier}.`);
+  }
+  // The recorder keeps only successful answers; never pass on a 5xx anyway.
+  const status = answer.statut >= 500 ? 200 : answer.statut;
+  return new Response(JSON.stringify(answer.reponse), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "x-echo-mode": "replay",
+      "x-echo-rejoue": entry.nom,
+    },
+  });
+}

@@ -1,0 +1,28 @@
+{
+  "nom": "secteurs",
+  "methode": "GET",
+  "chemin": "/secteurs",
+  "requete": {},
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "secteurs": [
+      {
+        "id": "gare-de-lyon-suisse",
+        "nom": "Gare de Lyon · trains vers la Suisse"
+      },
+      {
+        "id": "gare-de-lyon-sud-est",
+        "nom": "Gare de Lyon · trains vers le Sud-Est"
+      },
+      {
+        "id": "technicentre-villeneuve",
+        "nom": "Technicentre de Villeneuve · ateliers"
+      },
+      {
+        "id": "siege-informatique",
+        "nom": "Siège · informatique et bureaux"
+      }
+    ]
+  }
+}
