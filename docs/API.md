@@ -26,6 +26,9 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
 | `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
 | `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
+| `GET /api/formation/propositions` | à venir (relais front pas encore écrit) | `formation-propositions.json` | 200 |
+| `POST /api/formation/propositions/<id>/valider` | à venir | `formation-proposition-valider.json` | 200 |
+| `POST /api/formation/propositions/<id>/rejeter` | à venir | `formation-proposition-rejeter.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 
 ## Types communs
@@ -53,7 +56,11 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Entrée, au choix :
   - note vocale : `multipart/form-data`, champ `audio` (fichier) et champ `auteur`. Formats acceptés : tout ce que lit ffmpeg, dont webm/opus (micro du navigateur), ogg, wav, m4a, mp3. 25 Mo au plus.
   - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`.
-- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true }`
+- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null }`
+- Clôture à la voix (O05) :
+  - `nature` : la note signale un problème (`probleme`) ou une réparation (`reparation`). Donnée par le même appel à Ministral que la fiche. `""` si `assistee: false`.
+  - `cloture_possible` : pour une réparation, la fiche **ouverte** la plus proche du même secteur, sinon `null`. Exemple : `{ "id": "sig_f7cf9565295b", "texte": "Ce message règle-t-il le problème de Sami de 10h15 ?" }`. Un autre jour : « … de Léna du 04/12 à 23h10 ? ».
+  - Rien n'est clos par cette route. Si l'agent répond oui, le front appelle `PATCH /api/signalements/<id>` avec `{ "statut": "resolu", "par": <auteur de la note>, "note": <fiche.description> }`. Le brouillon de réparation n'a pas besoin d'être enregistré.
 - Règles :
   - Rien n'est enregistré : c'est un brouillon, à valider par `POST /api/signalements`.
   - Champs vides permis : un champ que la note ne donne pas vaut `""`, jamais une valeur inventée. Le front les montre à remplir.
@@ -108,7 +115,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 ```
 - `depuis` (sortie) : la période retenue, toujours remplie, ISO 8601 Europe/Paris.
 - `problemes` : les fiches **ouvertes** du secteur dont l'heure est après `depuis`. Tri : gravité (haute, moyenne, basse), puis la plus récente d'abord. Chacune a sa `source` (qui, quand).
-- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
+- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. L'expert passe d'abord. Sans passage d'expert assez proche, le pont peut citer une fiche « Retour terrain » validée (O05), par ses solutions : « Retour terrain validé : <solutions> (fiche Retour terrain · Porte · Rame 63B). Mais à … », `pont.source.auteur` vaut « Retour terrain » et `url` vaut `null`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
 - Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
 - `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
 - Listes vides : le front affiche « Rien de signalé ».
@@ -134,10 +141,51 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Sources : vidéos et audios des experts (`type: "video"`, `minute`, `url` en `#t=<secondes>`) et interviews écrites (`type: "document"`). Une même réponse peut citer les deux.
 - Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
 - `[n]` dans `reponse` désigne `sources[n-1]`. Deux extraits de la même page d'un document partagent un seul numéro.
-- Statut : réel en local (O02 vidéos, O08 documents)
+- Fiche « Retour terrain » validée (O05) : `type: "document"`, `auteur: "Retour terrain"`, `titre` comme « Retour terrain · Porte · Rame 63B », `page` et `url` à `null` (pas de fichier : son texte est dans `GET /api/formation/propositions`).
+- Statut : réel en local (O02 vidéos, O08 documents, O05 fiches validées)
 
-### Plus tard (si on a le temps)
-- `GET /api/formation/propositions` : fiches proposées au référent (boucle des 3 signalements).
+### Boucle du terrain vers la Formation (O05)
+Un problème signalé 3 fois devient une fiche de formation proposée au référent. Conditions : 3 fiches distinctes, même secteur, même organe, descriptions proches (collection « terrain », distance 0,40 au plus de la nouvelle fiche). Ouvertes ou résolues, toutes comptent. Le test se fait à chaque `POST /api/signalements`, sans modèle de langue. Une 4e fiche proche rejoint la proposition en attente. Une fiche appartient à une seule proposition ; celles d'une proposition validée ou rejetée ne comptent plus.
+
+```json
+// Proposition
+{
+  "id": "prop_375196cd3d1c",
+  "statut": "proposee | validee | rejetee",
+  "secteur": "gare-de-lyon-suisse",
+  "organe": "Porte",
+  "titre": "Retour terrain · Porte · Rame 63B",
+  "texte": "Problème signalé 3 fois : la porte de l'UM ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas (Léna, le 05/12 à 9h04) ; porte de la rame 63B bloquée : elle ne se verrouille pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; encore la porte de la 63B : verrouillage impossible, le réarmement depuis le pupitre ne change rien (Inès, le 05/12 à 11h30).\n\nSolutions notées : capteur de fin de course nettoyé, la porte se verrouille (Quentin, le 05/12 à 13h33).",
+  "nombre": 3,
+  "creee_le": "2026-12-05T13:33:00+01:00",
+  "fiches": [<Fiche avec resolution>, "..."],
+  "decision": null,
+  "source": null
+}
+```
+- `texte` : texte à trous, sans modèle de langue. « Problème signalé <n> fois : <descriptions> (<auteur>, le <jj/mm> à <heure>). Solutions notées : <notes de résolution> (<qui>, le …). » Sans résolution : « Solutions notées : aucune pour l'instant. ». En attente, il suit ses fiches (une résolution ajoutée apparaît) ; une fois décidé, il est figé.
+- `fiches` : les fiches sources, de la plus ancienne à la plus récente, avec leur `resolution`.
+- `decision` : `{ "par": "Nadia", "le": "<heure du serveur>" }` une fois validée ou rejetée.
+- `source` : la Source Formation, une fois validée (`type: "document"`, `auteur: "Retour terrain"`, `url: null`). Sinon `null`.
+
+#### `GET /api/formation/propositions?statut=<statut>`
+- `statut` (optionnel) : `proposee`, `validee` ou `rejetee`. Sans lui : toutes.
+- Sortie : `{ "propositions": [<Proposition>] }`, les `proposee` d'abord, puis la plus récente d'abord.
+- Erreurs : `REQUETE_INVALIDE` (400, statut hors liste)
+- Statut : réel en local (O05)
+
+#### `POST /api/formation/propositions/<id>/valider`
+- Entrée : `{ "par": "Nadia", "texte": "texte corrigé, optionnel" }`. Sans `texte` : le texte proposé.
+- Effet : la fiche entre dans la collection « formation », comme document de « Retour terrain », en un seul morceau. Formation (`POST /api/formation/question`) et le pont du brief peuvent la citer.
+- Sortie : `{ "proposition": <Proposition validee, avec decision et source> }`
+- Erreurs : `PROPOSITION_INCONNUE` (404), `PROPOSITION_TRAITEE` (409, déjà validée ou rejetée), `CHAMP_MANQUANT` (400, `par` vide), `MODELE_INDISPONIBLE` (503, bge-m3 éteint : rien n'est changé, réessayer)
+- Statut : réel en local (O05)
+
+#### `POST /api/formation/propositions/<id>/rejeter`
+- Entrée : `{ "par": "Nadia" }` (optionnel). Rien n'entre dans Formation.
+- Sortie : `{ "proposition": <Proposition rejetee> }`
+- Erreurs : `PROPOSITION_INCONNUE` (404), `PROPOSITION_TRAITEE` (409)
+- Statut : réel en local (O05)
 
 ## Historique
 - v1 · sam. 11h40 · création à l'étape 3, à valider par Oscar
@@ -146,3 +194,4 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - v1.3 · sam. 13h · Oscar (O08) : Source `document` pour les interviews écrites (`.txt`, `.md`, `.pdf`) : `page`, `minute: null`, `url` en `/media/<fichier>#page=<n>` ; vidéos et documents cités dans la même réponse
 - v1.4 · sam. 13h05 · Oscar (O04, écrite comme v1.3 puis renumérotée après la fusion de O08) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté. Le pont peut aussi viser une interview écrite (`source.type: "document"`, « interview de Michel, page 2 »)
 - v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
+- v1.6 · sam. 13h45 · Oscar (O05) : boucle réelle, routes `GET /api/formation/propositions`, `POST …/<id>/valider` et `POST …/<id>/rejeter` sorties de « Plus tard » (type Proposition, erreurs `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE`) ; clôture à la voix : champs `nature` et `cloture_possible` de `POST /api/signalements/transcrire` ; Source « Retour terrain » (`url: null`) citée par Formation et, à défaut d'expert, par le pont. Relais Next.js de ces routes pas encore écrit (tâche à part)

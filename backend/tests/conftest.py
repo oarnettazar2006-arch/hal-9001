@@ -12,7 +12,7 @@ from hal.config import Settings
 from hal.formation.answer import FormationService
 from hal.formation.ingest import ingest_media
 from hal.formation.store import FormationStore, MediaInfo, open_client
-from hal.main import Services, create_app, make_brief
+from hal.main import Services, create_app, make_brief, make_loop
 from hal.signaler.reference import load_glossary, load_sectors
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -104,6 +104,8 @@ def signaler(
         timezone=settings.timezone,
         extract=fake_extract,
         clock=lambda: NOW,
+        closure_max_distance=settings.closure_max_distance,
+        closure_top_k=settings.closure_top_k,
     )
 
 
@@ -124,6 +126,7 @@ def services(
         top_k=settings.formation_top_k,
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
+        glossary=load_glossary(settings.glossary_path),
     )
     brief = make_brief(
         settings,
@@ -135,8 +138,23 @@ def services(
         sectors=signaler.sectors,
         clock=lambda: NOW,
     )
+    loop = make_loop(
+        settings,
+        signaler=signaler,
+        repository=repository,
+        index=terrain,
+        store=store,
+        embedder=embedder,
+        clock=lambda: NOW,
+    )
     return Services(
-        settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler, brief=brief
+        settings=settings,
+        store=store,
+        embedder=embedder,
+        formation=formation,
+        signaler=signaler,
+        brief=brief,
+        loop=loop,
     )
 
 

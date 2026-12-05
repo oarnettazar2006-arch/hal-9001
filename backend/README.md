@@ -26,7 +26,7 @@ La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources p
 `backend/data/` (ignoré par Git) :
 
 - `chroma/` : la base de vecteurs, avec deux collections séparées : `formation` (vidéos des experts) et `terrain` (descriptions des signalements validés).
-- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité, avec leur résolution (qui, quand, comment). Requêtes paramétrées uniquement. Une base créée avant O04 reçoit les colonnes de résolution au démarrage, sans perdre ses fiches.
+- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité, avec leur résolution (qui, quand, comment). Requêtes paramétrées uniquement. Une base créée avant O04 reçoit les colonnes de résolution au démarrage, sans perdre ses fiches. Depuis O05, aussi les propositions de la boucle (tables `propositions` et `proposition_signalements`, créées au démarrage). Une proposition validée entre dans `formation` comme document de « Retour terrain » (identifiant `ret_…`).
 - `transcriptions/` : les transcriptions datées des vidéos, en JSON.
 
 Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
@@ -34,7 +34,7 @@ Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
 ## Fichiers de configuration (`backend/config/`, dans Git)
 
 - `secteurs.json` : la liste fictive des secteurs, servie par `GET /secteurs`.
-- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper et à Ministral. À compléter par l'équipe. Redémarre le serveur après un changement.
+- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper et aux prompts de Ministral (Signaler, Formation, question du brief). Seulement des termes au sens certain. À compléter par l'équipe. Redémarre le serveur après un changement.
 
 ## Réglages
 
@@ -45,6 +45,8 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_BRIEF_BRIDGE_MAX_DISTANCE` (0.47) : au-dessus, une fiche du brief n'a pas de pont vers une vidéo (`pont: null`).
 - `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.5) : fiches du secteur lues pour une question libre du brief.
 - `HAL_BRIEF_DEFAULT_HOURS` (12) : période du brief quand `depuis` manque.
+- `HAL_LOOP_MIN_REPORTS` (3) et `HAL_LOOP_MAX_DISTANCE` (0.4) : la boucle propose une fiche de formation après 3 fiches proches (même secteur, même organe).
+- `HAL_CLOSURE_MAX_DISTANCE` (0.42) : une réparation dictée propose de clore la fiche ouverte la plus proche sous ce seuil.
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
 - `HAL_WHISPER_MODEL` (small).
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.

@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 
 Gravite = Literal["haute", "moyenne", "basse", ""]
 Statut = Literal["ouvert", "resolu"]
+Nature = Literal["probleme", "reparation"]
 
 # Fields the agent must fill before a report is stored. `lieu` may stay
 # empty: the sector already says where the problem is.
@@ -96,6 +97,15 @@ class Proposal(BaseModel):
     secteur: str
     gravite: Gravite
     description: str
+    # O05, same call: does the note report a problem or a repair?
+    nature: Nature
+
+
+class CloturePossible(BaseModel):
+    """An open report the dictated repair may close. Closing still needs a PATCH."""
+
+    id: str
+    texte: str  # « Ce message règle-t-il le problème de Léna de 9h04 ? »
 
 
 class DraftResponse(BaseModel):
@@ -103,6 +113,9 @@ class DraftResponse(BaseModel):
     fiche: FicheBase
     # False when the local AI did not answer: only the description is filled.
     assistee: bool
+    # "" when the AI did not answer.
+    nature: Nature | Literal[""] = ""
+    cloture_possible: CloturePossible | None = None
 
 
 class FicheResponse(BaseModel):

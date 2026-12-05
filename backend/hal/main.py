@@ -17,6 +17,7 @@ from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
 from hal.errors import install_error_handlers
 from hal.formation.answer import FormationService
+from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
 from hal.signaler.reference import Sector, load_glossary, load_sectors
@@ -35,6 +36,7 @@ class Services:
     formation: FormationService
     signaler: SignalerService
     brief: BriefService
+    loop: LoopService
 
 
 def make_brief(
@@ -66,6 +68,31 @@ def make_brief(
     )
 
 
+def make_loop(
+    settings: Settings,
+    *,
+    signaler: SignalerService,
+    repository: ReportRepository,
+    index: TerrainIndex,
+    store: FormationStore,
+    embedder: Embedder,
+    clock: Callable[[], datetime] | None = None,
+) -> LoopService:
+    """The loop reads « terrain » after each validated report and writes to « formation »."""
+
+    loop = LoopService(
+        settings=settings,
+        reports=repository,
+        proposals=ProposalRepository(settings.sqlite_path),
+        index=index,
+        store=store,
+        embedder=embedder,
+        clock=clock,
+    )
+    signaler.on_saved = loop.on_report_saved
+    return loop
+
+
 def build_services(settings: Settings) -> Services:
     """Real adapters: Ollama for vectors and answers, ChromaDB on disk."""
 
@@ -90,6 +117,7 @@ def build_services(settings: Settings) -> Services:
         keep_alive=settings.chat_keep_alive,
         timeout=settings.ollama_timeout_seconds,
     )
+    glossary = load_glossary(settings.glossary_path)
     formation = FormationService(
         store=store,
         embedder=embedder,
@@ -97,6 +125,8 @@ def build_services(settings: Settings) -> Services:
         top_k=settings.formation_top_k,
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
+        # The same glossary for Signaler, Formation and the brief question (O05).
+        glossary=glossary,
     )
     # One SQLite repository and one « terrain » index, shared by Signaler and Brief.
     repository = ReportRepository(settings.sqlite_path)
@@ -115,8 +145,10 @@ def build_services(settings: Settings) -> Services:
         repository=repository,
         index=index,
         sectors=sectors,
-        glossary=load_glossary(settings.glossary_path),
+        glossary=glossary,
         timezone=settings.timezone,
+        closure_max_distance=settings.closure_max_distance,
+        closure_top_k=settings.closure_top_k,
     )
     brief = make_brief(
         settings,
@@ -127,8 +159,15 @@ def build_services(settings: Settings) -> Services:
         chat=chat,
         sectors=sectors,
     )
+    loop = make_loop(settings, signaler=signaler, repository=repository, index=index, store=store, embedder=embedder)
     return Services(
-        settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler, brief=brief
+        settings=settings,
+        store=store,
+        embedder=embedder,
+        formation=formation,
+        signaler=signaler,
+        brief=brief,
+        loop=loop,
     )
 
 
