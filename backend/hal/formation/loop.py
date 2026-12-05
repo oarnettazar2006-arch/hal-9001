@@ -35,7 +35,7 @@ from hal.errors import ApiError
 from hal.formation.documents import Page
 from hal.formation.ingest import ingest_pages
 from hal.formation.store import FIELD_FEEDBACK_PREFIX, FormationStore, MediaInfo
-from hal.models import Source
+from hal.models import Source, make_excerpt
 from hal.signaler.models import Fiche
 from hal.signaler.service import _fold
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -312,6 +312,8 @@ class LoopService:
                 minute=None,
                 page=None,
                 url=None,
+                # O25: the card's own text, as it entered Formation.
+                extrait=make_excerpt(row["texte"]),
             )
         return Proposition(
             id=row["id"],

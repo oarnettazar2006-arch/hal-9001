@@ -23,6 +23,28 @@ export type Source = {
    * null for a report, and for a validated « Retour terrain » card (no file).
    */
   url: string | null;
+  /**
+   * O25, optional: the exact words of the cited passage, 280 characters at most
+   * (transcript at that minute, text of the PDF page, description of the report).
+   * « … » marks a cut. Absent or null in answers recorded before O25.
+   */
+  extrait?: string | null;
+};
+
+/**
+ * O25: where an answer was computed. `modeles` lists only the local models
+ * really called (« Je ne sais pas. » without Ministral: ["bge-m3"]).
+ * Say « aucune IA externe », never « rien ne sort du site ».
+ */
+export type Calcul = {
+  local: true;
+  ia_externe: false;
+  /** In order of first call: "whisper-small", "ministral-3:14b", "bge-m3". */
+  modeles: string[];
+  /** Measured on the server, from the request read to the answer ready. */
+  duree_ms: number;
+  /** When the answer was ready (Europe/Paris). */
+  mesure: IsoDateTime;
 };
 
 export type Gravite = "haute" | "moyenne" | "basse";
@@ -158,6 +180,8 @@ export type TranscrireResponse = {
   lu_sur_photo?: ChampLuSurPhoto[];
   /** O11. Inscriptions the local AI read on the photo ("RAME 63B"), "" otherwise. */
   texte_photo?: string;
+  /** O25. Local models really called and server time. Absent in mocks and old recordings. */
+  calcul?: Calcul | null;
 };
 
 export type PropositionsResponse = { propositions: Proposition[] };
@@ -311,7 +335,32 @@ export type Reponse = {
   sources: Source[];
   /** false: "Je ne sais pas.", no sources. */
   sait: boolean;
+  /** O25. Local models really called and server time. Absent in old recordings. */
+  calcul?: Calcul | null;
 };
+
+// ---- Recording requests (O25) ----
+
+/** A theme of `metriques.questions.par_theme` that HAL asks the expert to record. */
+export type DemandeEnregistrement = {
+  /** "dem_3f9a1c2b7d4e" */
+  id: string;
+  /** Key of `metriques.questions.par_theme[].cle`, e.g. "pantographe". */
+  theme: string;
+  /** "Pantographe" */
+  libelle: string;
+  /** Latest question of the theme left without an answer (else the latest question). */
+  exemple: string;
+  statut: "a_enregistrer";
+  /** Server time of the request (Europe/Paris). */
+  creee: IsoDateTime;
+};
+
+/** POST /api/formation/demandes */
+export type DemandeEnregistrementRequest = { theme: string };
+
+/** GET /api/formation/demandes: latest first. */
+export type DemandesResponse = { demandes: DemandeEnregistrement[] };
 
 // ---- Demo state (O12, replay mode) ----
 
@@ -378,6 +427,8 @@ export type ApiErrorCode =
   | "QUESTION_VIDE"
   | "PROPOSITION_INCONNUE"
   | "PROPOSITION_TRAITEE"
+  // Recording request (O25): theme absent from the asked questions.
+  | "THEME_INCONNU"
   | "PHOTO_ILLISIBLE"
   | "PHOTO_ABSENTE"
   // Sign-in (O15):

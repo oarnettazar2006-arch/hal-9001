@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from fakes import MICHEL_PDF_PAGES, make_pdf
+from fakes import MICHEL_PDF_PAGES, answer_only, make_pdf
 
 from hal.formation.answer import FormationService
 from hal.formation.chunking import Chunk
@@ -236,6 +236,8 @@ def test_ingest_pdf_stores_pages_and_logs_four_steps(michel_pdf, settings, store
         "minute": None,
         "page": 2,
         "url": "/media/michel-interview.pdf#page=2",
+        # O25: the exact text of the cited chunk of page 2.
+        "extrait": "Question : que vérifier sur les freins avant le départ ? Réponse : on contrôle la pression du circuit de freinage avant chaque départ.",
     }
 
 
@@ -297,7 +299,7 @@ def test_video_and_document_cited_in_the_same_answer(ingested, pdf_ingested, cli
 def test_unknown_below_threshold_without_calling_the_model(pdf_ingested, client, chat):
     response = client.post("/formation/question", json={"question": "Comment remplacer un pantographe ?"})
 
-    assert response.json() == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert answer_only(response.json()) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
     assert chat.calls == []
 
 

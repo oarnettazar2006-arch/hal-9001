@@ -8,6 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 from hal.auth.accounts import max_level
 from hal.brief.models import BriefQuestionIn, BriefResponse
 from hal.brief.service import BriefService
+from hal.calcul import measure
 from hal.errors import ApiError
 from hal.metriques.questions import keep_question
 from hal.models import Answer
@@ -33,7 +34,10 @@ async def ask(body: BriefQuestionIn, request: Request) -> Answer:
     if not question:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
     level = max_level(request)
-    answer = await run_in_threadpool(_service(request).answer, body.secteur, question, level)
+    # O25: the models really called and the server time, given with the answer.
+    with measure(request.app.state.services.settings.timezone) as meter:
+        answer = await run_in_threadpool(_service(request).answer, body.secteur, question, level)
+    answer = answer.model_copy(update={"calcul": meter.result()})
     # O23: counted in GET /metriques (the sector was checked by the answer).
     sector = (body.secteur or "").strip() or None
     await run_in_threadpool(

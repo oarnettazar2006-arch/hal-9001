@@ -30,7 +30,8 @@
       "audio": true,
       "repli": true,
       "fichier": "transcrire-lena.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "signalement-lena",
@@ -177,7 +178,8 @@
       "audio": false,
       "repli": false,
       "fichier": "brief-question.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "brief-question-inconnue",
@@ -194,7 +196,8 @@
       "audio": false,
       "repli": true,
       "fichier": "brief-question-inconnue.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "signalement-resolu",
@@ -275,7 +278,8 @@
       "audio": false,
       "repli": false,
       "fichier": "formation-question-clim.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "formation-question-inconnue",
@@ -290,7 +294,8 @@
       "audio": false,
       "repli": true,
       "fichier": "formation-question-inconnue.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "propositions-toutes",
@@ -383,20 +388,108 @@
       "fichier": "fil.json",
       "statut": 200,
       "niveau": 1
+    },
+    {
+      "nom": "demande-pantographe",
+      "methode": "POST",
+      "chemin": "/formation/demandes",
+      "route": "/formation/demandes",
+      "requete": {},
+      "corps": {
+        "theme": "pantographe"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "demande-pantographe.json",
+      "statut": 201,
+      "niveau": 1
+    },
+    {
+      "nom": "demande-porte",
+      "methode": "POST",
+      "chemin": "/formation/demandes",
+      "route": "/formation/demandes",
+      "requete": {},
+      "corps": {
+        "theme": "porte"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "demande-porte.json",
+      "statut": 201,
+      "niveau": 1
+    },
+    {
+      "nom": "demande-climatisation",
+      "methode": "POST",
+      "chemin": "/formation/demandes",
+      "route": "/formation/demandes",
+      "requete": {},
+      "corps": {
+        "theme": "climatisation"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "demande-climatisation.json",
+      "statut": 201,
+      "niveau": 1
+    },
+    {
+      "nom": "demande-frein",
+      "methode": "POST",
+      "chemin": "/formation/demandes",
+      "route": "/formation/demandes",
+      "requete": {},
+      "corps": {
+        "theme": "frein"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "demande-frein.json",
+      "statut": 201,
+      "niveau": 1
+    },
+    {
+      "nom": "demande-autre",
+      "methode": "POST",
+      "chemin": "/formation/demandes",
+      "route": "/formation/demandes",
+      "requete": {},
+      "corps": {
+        "theme": "autre"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "demande-autre.json",
+      "statut": 201,
+      "niveau": 1
     }
   ],
-  "reenregistre_le": "2026-12-05T17:19:42+01:00",
+  "reenregistre_le": "2026-12-05T20:59:02+01:00",
   "reenregistre": [
     "brief-gare",
     "brief-gare-apres",
     "brief-gare-boucle",
     "brief-question",
+    "brief-question-inconnue",
     "brief-siege",
+    "demande-autre",
+    "demande-climatisation",
+    "demande-frein",
+    "demande-pantographe",
+    "demande-porte",
     "fil",
     "formation-question",
+    "formation-question-clim",
     "formation-question-cyber-referent",
     "formation-question-cyber-stagiaire",
     "formation-question-depart",
+    "formation-question-inconnue",
     "metriques-gare",
     "metriques-gare-apres",
     "metriques-siege",

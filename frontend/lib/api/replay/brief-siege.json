@@ -36,7 +36,8 @@
           "date": "2026-12-05T08:40:00+01:00",
           "minute": null,
           "page": null,
-          "url": null
+          "url": null,
+          "extrait": "L'imprimante des badges du deuxième étage ne fonctionne plus, empêchant l'impression des badges pour les nouveaux arrivants."
         },
         "pont": null
       }
@@ -47,8 +48,8 @@
       "alerte": null,
       "detail": {
         "secteur": "siege-informatique",
-        "depuis": "2026-11-28T15:54:00+01:00",
-        "jusqua": "2026-12-05T15:54:00+01:00",
+        "depuis": "2026-11-28T20:55:00+01:00",
+        "jusqua": "2026-12-05T20:55:00+01:00",
         "fuseau": "Europe/Paris",
         "total": 3,
         "ouverts": 1,
@@ -131,8 +132,8 @@
         ],
         "recurrents": [],
         "precedente": {
-          "depuis": "2026-11-21T15:54:00+01:00",
-          "jusqua": "2026-11-28T15:54:00+01:00",
+          "depuis": "2026-11-21T20:55:00+01:00",
+          "jusqua": "2026-11-28T20:55:00+01:00",
           "total": 0,
           "ouverts": 0,
           "regles": 0,
@@ -141,6 +142,48 @@
             "minutes": null,
             "texte": "aucun problème réglé"
           }
+        },
+        "questions": {
+          "total": 11,
+          "sans_reponse": 4,
+          "simulees": 11,
+          "par_theme": [
+            {
+              "cle": "porte",
+              "libelle": "Porte",
+              "nombre": 4,
+              "sans_reponse": 1,
+              "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?"
+            },
+            {
+              "cle": "pantographe",
+              "libelle": "Pantographe",
+              "nombre": 2,
+              "sans_reponse": 2,
+              "exemple": "Pantographe qui ne monte plus : quelle procédure ?"
+            },
+            {
+              "cle": "climatisation",
+              "libelle": "Climatisation",
+              "nombre": 2,
+              "sans_reponse": 0,
+              "exemple": "Comment relancer le disjoncteur du groupe de clim ?"
+            },
+            {
+              "cle": "autre",
+              "libelle": "Autre",
+              "nombre": 1,
+              "sans_reponse": 1,
+              "exemple": "Où trouver le planning des astreintes ?"
+            },
+            {
+              "cle": "frein",
+              "libelle": "Frein",
+              "nombre": 1,
+              "sans_reponse": 0,
+              "exemple": "Quelle pression faut-il atteindre à l'essai de frein ?"
+            }
+          ]
         }
       }
     }

@@ -1,0 +1,19 @@
+{
+  "nom": "demande-autre",
+  "methode": "POST",
+  "chemin": "/formation/demandes",
+  "requete": {},
+  "envoye": {
+    "theme": "autre"
+  },
+  "statut": 201,
+  "reponse": {
+    "id": "dem_5b5e9c3cb022",
+    "theme": "autre",
+    "libelle": "Autre",
+    "exemple": "Où trouver le planning des astreintes ?",
+    "statut": "a_enregistrer",
+    "creee": "2026-12-05T20:53:00+01:00"
+  },
+  "note": "O25 : demande d'enregistrement du thème autre, pour le mode rejoué."
+}

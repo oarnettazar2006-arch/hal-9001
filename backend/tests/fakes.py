@@ -22,6 +22,16 @@ def _words(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", folded) if len(w) >= 3 and w not in _STOPWORDS]
 
 
+def answer_only(body: dict) -> dict:
+    """The answer without its `calcul` (O25), after checking that part of the contract."""
+
+    calcul = body.get("calcul")
+    assert calcul is not None, "calcul attendu (O25)"
+    assert calcul["local"] is True and calcul["ia_externe"] is False
+    assert isinstance(calcul["duree_ms"], int) and calcul["duree_ms"] >= 0
+    return {key: value for key, value in body.items() if key != "calcul"}
+
+
 class FakeEmbedder:
     """Bag of words hashed into 64 dimensions: shared words mean close vectors."""
 

@@ -16,6 +16,7 @@ from starlette.datastructures import FormData, UploadFile
 from hal.audio import AudioError, AudioTooLongError
 from hal.auth.accounts import Account
 from hal.auth.terrain import field_account
+from hal.calcul import Meter, measure
 from hal.errors import ApiError
 from hal.signaler.models import DraftCard, DraftResponse, FicheResponse, StatusUpdate
 from hal.signaler.photo import MEDIA_TYPES, PHOTO_FIELD, Photo, unreadable
@@ -94,10 +95,20 @@ async def transcribe(request: Request, account: Account | None = Depends(field_a
 
     service = _service(request)
     content_type = request.headers.get("content-type", "").lower()
-    photo: Photo | None = None
+    # O25: models really called and server time. The clock restarts once the
+    # request is read: an upload through the tunnel is not computing time.
+    with measure(request.app.state.services.settings.timezone) as meter:
+        draft = await _draft(request, service, content_type, account, meter)
+    return draft.model_copy(update={"calcul": meter.result()})
 
+
+async def _draft(
+    request: Request, service: SignalerService, content_type: str, account: Account | None, meter: Meter
+) -> DraftResponse:
+    photo: Photo | None = None
     if content_type.startswith("multipart/form-data"):
         async with request.form() as form:
+            meter.restart()
             upload = form.get("audio")
             texte = form.get("texte")
             if not isinstance(upload, UploadFile) and not isinstance(texte, str):
@@ -128,7 +139,9 @@ async def transcribe(request: Request, account: Account | None = Depends(field_a
                 transcription = str(texte).strip()
     elif content_type.startswith("application/json"):
         try:
-            body = json.loads(await request.body() or b"null")
+            raw_body = await request.body()
+            meter.restart()
+            body = json.loads(raw_body or b"null")
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise ApiError(400, "REQUETE_INVALIDE", "Corps JSON mal formé.") from exc
         if not isinstance(body, dict):
