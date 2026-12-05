@@ -155,11 +155,11 @@ Bloquée par : idée choisie · Infos manquantes : -
 
 ### G02 · Extrait de Michel pour la démo · à faire
 - [ ] Confirmer ensemble qui joue Michel, Léna et Quentin. Une personne par rôle est envisagée.
-- [ ] Viser un premier extrait de 1 à 2 min avant 15h. Relever le minutage du passage utile et transmettre le fichier à Oscar.
+- [ ] Envoyer à Oscar avant 15h les deux vidéos de Michel, son interview PDF, les cinq notes vocales et la photo de porte 63B. [Liste des huit contenus](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7438163083) · [Photo](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7438513571).
 - [ ] Vérifier le clic dans le brief avec la vidéo intégrée.
 
 ### G03 · Montage et vidéo de secours · à faire
-- [ ] Filmer sur le poste local le clic depuis la fiche de Léna jusqu’au passage de Michel.
+- [ ] Préparer avec Oscar un clip local de 30 secondes : de la note vocale de Léna à la fiche proposée.
 - [ ] Giovanni incruste les sous-titres et exporte le film sans piste audio. Tester la lisibilité depuis l’URL publique et conserver une copie.
 
 ### G04 · Préparation des réponses au jury · à faire
