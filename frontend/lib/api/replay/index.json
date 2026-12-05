@@ -42,13 +42,13 @@
         "materiel": "rame 63b",
         "organe": "porte",
         "heure": "2026-12-05t09:04:00+01:00",
-        "lieu": "gare de lyon voie 11",
+        "lieu": "gare de lyon, voie 11",
         "secteur": "gare-de-lyon-suisse",
         "gravite": "haute",
         "description": "la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre",
         "statut": "ouvert",
         "auteur": "léna",
-        "transcription": "ici léna, il est 9h04, je suis à gare de lyon voie 11 sur la rame 63b, un train pour la suisse, la porte de la deuxième voiture ne se verrouille plus, j'ai fait le réarmement depuis le pupitre, ça ne suffit pas, c'est urgent, le train ne peut pas partir comme ça"
+        "transcription": "ici léna, il est 9h04. je suis gare de lyon, voie 11, sur la rame 63b, un train pour la suisse. la porte de la deuxième voiture ne se verrouille plus. j'ai fait le réarmement depuis le pupitre, ça ne suffit pas. c'est urgent, le train ne peut pas partir comme ça"
       },
       "champs": null,
       "audio": false,
@@ -93,10 +93,10 @@
         "lieu": "voie 11",
         "secteur": "gare-de-lyon-suisse",
         "gravite": "haute",
-        "description": "la porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas",
+        "description": "la porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas",
         "statut": "ouvert",
         "auteur": "inès",
-        "transcription": "ici inès, il est 11h30, gare de lyon, voie 11, sur la rame 63b, la porte de la 10ème voiture refuse encore de se verrouiller. le réarmement ne marche pas"
+        "transcription": "ici inès, il est 11h30, gare de lyon, voie 11. sur la rame 63b, la porte de la deuxième voiture refuse encore de se verrouiller. le réarmement ne marche pas"
       },
       "champs": null,
       "audio": false,
@@ -197,13 +197,13 @@
     {
       "nom": "signalement-resolu",
       "methode": "PATCH",
-      "chemin": "/signalements/sig_10c6bf8762cd",
+      "chemin": "/signalements/sig_ca80d05b1110",
       "route": "/signalements/[id]",
       "requete": {},
       "corps": {
         "statut": "resolu",
         "par": "marc",
-        "note": "nettoyage du capteur de fin de course de la porte de la deuxième voiture. problème résolu, porte se verrouille à nouveau"
+        "note": "nettoyage du capteur de fin de course de la porte de la deuxième voiture. problème de verrouillage résolu"
       },
       "champs": null,
       "audio": false,
@@ -229,7 +229,7 @@
     {
       "nom": "proposition-valider",
       "methode": "POST",
-      "chemin": "/formation/propositions/prop_320f8cc408ed/valider",
+      "chemin": "/formation/propositions/prop_6aa6a21362d1/valider",
       "route": "/formation/propositions/[id]/valider",
       "requete": {},
       "corps": {
@@ -300,8 +300,21 @@
       "statut": 200
     }
   ],
-  "reenregistre_le": "2026-12-05T15:03:16+01:00",
+  "reenregistre_le": "2026-12-05T15:26:24+01:00",
   "reenregistre": [
-    "brief-question"
+    "brief-gare",
+    "brief-gare-apres",
+    "brief-question",
+    "proposition-valider",
+    "propositions",
+    "propositions-toutes",
+    "signalement-ines",
+    "signalement-lena",
+    "signalement-resolu",
+    "signalement-sami",
+    "transcrire-ines",
+    "transcrire-lena",
+    "transcrire-lena-gare",
+    "transcrire-reparation"
   ]
 }

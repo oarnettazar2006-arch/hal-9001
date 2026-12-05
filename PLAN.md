@@ -145,6 +145,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O13 · Voix de synthèse et Whisper large-v3 · fini
+Bloquée par : O06, O12 · Infos manquantes : -
+Décisions d'Oscar : 15h14 (large-v3), puis 15h18 (deux réglages). Clôture A validée par le Chef. 8 appels Ministral, autorisés.
+- [x] Whisper en deux réglages : notes de terrain `small` (note de 19,5 s en 3,0 s), ingestion `large-v3` (16 à 18 s sur la même note) ; README et tests
+- [x] Scénario : Léna et Inès en voix de synthèse ElevenLabs (à annoncer au jury) ; étape « difficile tenu » `transcrire-lena-gare`, transcrite, jamais validée, hors index
+- [x] Clôture : la plus ancienne fiche ouverte du même problème (Léna avant Inès) ; `docs/API.md` v1.11
+- [x] Base refaite, `hal-record --only` ; note bruitée avec « rame 63B », « 9h04 », « réarmement », « pupitre » ; preuve en mode rejoué par `curl`
+
 ### O12 · Mode rejoué fidèle au parcours · fini
 Bloquée par : O06 · Infos manquantes : -
 Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministral.

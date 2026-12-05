@@ -22,9 +22,34 @@ def default(name: str) -> float:
         ("loop_max_distance", 0.231, 0.426),
         # Closing: Marc's repair to Léna 0.258 (nearest), Sami 0.379 ; Léo 0.489.
         ("closure_max_distance", 0.258, 0.489),
+        # O13 (synthetic notes): Marc's repair to Léna 0.392, Inès 0.347 (same
+        # problem, Léna is earlier) ; Sami, other train, 0.451.
+        ("closure_max_distance", 0.392, 0.451),
         # Formation: doors 0.308, air conditioning (interview page 2) 0.351 ; pantograph 0.533.
         ("formation_max_distance", 0.351, 0.533),
     ],
 )
 def test_default_threshold_sits_between_the_real_measures(name, must_accept, must_refuse):
     assert must_accept <= default(name) < must_refuse
+
+
+def test_field_notes_use_small_and_ingestion_uses_large_v3():
+    # O13 (Oscar, 15h18): the 19.5 s noisy note takes 3.0 s with small, 16-18 s
+    # with large-v3, same words. small heard « pépisseur » for « pupitre » in
+    # Michel's video, ingested once before the demo.
+    assert Settings.model_fields["whisper_notes_model"].default == "small"
+    assert Settings.model_fields["whisper_ingest_model"].default == "large-v3"
+
+
+def test_each_whisper_model_has_its_own_variable(monkeypatch):
+    monkeypatch.setenv("HAL_WHISPER_NOTES_MODEL", "medium")
+    monkeypatch.setenv("HAL_WHISPER_INGEST_MODEL", "large-v2")
+    settings = Settings()
+    assert (settings.whisper_notes_model, settings.whisper_ingest_model) == ("medium", "large-v2")
+
+
+def test_field_notes_are_wired_to_the_notes_model(tmp_path):
+    from hal.main import build_services
+
+    services = build_services(Settings(data_dir=tmp_path, whisper_notes_model="small", whisper_ingest_model="large-v3"))
+    assert services.signaler._transcriber._model_name == "small"
