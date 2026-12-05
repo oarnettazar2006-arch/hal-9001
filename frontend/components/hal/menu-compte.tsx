@@ -154,7 +154,9 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
             Compte connecté
           </p>
           <p className="mt-0.5 font-semibold">
-            {session ? (utilisateur?.nom ?? "Sans compte") : "…"}
+            {session
+              ? (utilisateur?.nom ?? (session.demo ? "Démo" : "Sans compte"))
+              : "…"}
             <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
               N{session?.niveau ?? 1}
             </span>
@@ -162,7 +164,13 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
             Une source au-dessus de ton niveau n&apos;est jamais citée.
           </p>
-          {utilisateur && (
+          {session?.demo && (
+            <p className="mt-1 text-sm text-pretty text-muted-foreground">
+              Tu vois la démo enregistrée : rien n&apos;est écrit sur le
+              serveur.
+            </p>
+          )}
+          {(utilisateur || session?.demo) && (
             <Button
               variant="outline"
               onClick={deconnecter}
@@ -175,15 +183,18 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
           )}
         </section>
 
-        <section aria-labelledby="titre-entrer-demo">
-          <h3
-            id="titre-entrer-demo"
-            className="mb-2 text-[15px] font-semibold"
-          >
-            Démo
-          </h3>
-          <EntrerEnDemo onEntre={() => window.location.reload()} />
-        </section>
+        {/* Après la lecture de la session : pas de bouton qui apparaît puis disparaît. */}
+        {session && !session.demo && (
+          <section aria-labelledby="titre-entrer-demo">
+            <h3
+              id="titre-entrer-demo"
+              className="mb-2 text-[15px] font-semibold"
+            >
+              Démo
+            </h3>
+            <EntrerEnDemo onEntre={() => window.location.reload()} />
+          </section>
+        )}
 
         {COMPTES_DEMO.some((c) => liens[c.scene]) && (
           <section aria-labelledby="titre-demo">

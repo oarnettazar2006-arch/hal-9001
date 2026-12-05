@@ -3,8 +3,7 @@
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/lib/api";
-import { loginDemo } from "@/lib/hal/demo";
+import { ApiError, loginDemo } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**

@@ -1,11 +1,6 @@
 // Demo helpers for Relève (O28): the replayed card that can be resolved,
-// the pre-generated brief PDFs, and the passwordless demo sign-in.
-import {
-  ApiError,
-  getDemoState,
-  type BriefResponse,
-  type SessionResponse,
-} from "@/lib/api";
+// and the pre-generated brief PDFs. The passwordless sign-in is loginDemo() (O27).
+import { getDemoState, type BriefResponse } from "@/lib/api";
 // The replay recording of PATCH /signalements/<id> (statut "resolu"). Whatever the id,
 // the replay answers with this card, resolved by Marc, and sets the `resolu` step.
 import resoluRejoue from "@/lib/api/replay/signalement-resolu.json";
@@ -18,11 +13,13 @@ export const SECTEUR_RELEVE = "gare-de-lyon-suisse";
 export const FICHE_REGLABLE_REJOUEE =
   resoluRejoue.chemin.split("/").pop() ?? "";
 
-/** What the replay sends and shows for that card: Marc's repair, as recorded. */
-export const REPARATION_REJOUEE: { par: string; note: string } = {
-  par: resoluRejoue.envoye.par,
-  note: resoluRejoue.envoye.note,
-};
+/** What the replay sends and shows for that card: Marc's repair, as recorded (O27: 14h10). */
+export const REPARATION_REJOUEE: { par: string; note: string; heure?: string } =
+  {
+    par: resoluRejoue.envoye.par,
+    note: resoluRejoue.envoye.note,
+    heure: resoluRejoue.envoye.heure,
+  };
 
 /**
  * The brief comes from the replay when it holds the recorded card.
@@ -48,37 +45,4 @@ export async function pdfDuBrief(): Promise<string> {
   } catch {
     return PDF_BRIEF.avant;
   }
-}
-
-/**
- * POST /api/auth/demo (O27 contract): passwordless session limited to the replay,
- * no write access to the Python server. Stand-in until O27 adds loginDemo() to @/lib/api.
- */
-export async function loginDemo(): Promise<SessionResponse> {
-  let response: Response;
-  try {
-    response = await fetch("/api/auth/demo", {
-      method: "POST",
-      cache: "no-store",
-    });
-  } catch {
-    throw new ApiError(
-      0,
-      "RESEAU_INDISPONIBLE",
-      "Impossible de joindre le serveur. Vérifie ta connexion.",
-    );
-  }
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok || body === null) {
-    const erreur =
-      typeof body === "object" && body !== null && "error" in body
-        ? (body as { error: { code?: string; message?: string } }).error
-        : null;
-    throw new ApiError(
-      response.status,
-      erreur?.code ?? "REPONSE_ILLISIBLE",
-      erreur?.message ?? `La démo ne s'ouvre pas (${response.status}). Réessaie.`,
-    );
-  }
-  return body as SessionResponse;
 }

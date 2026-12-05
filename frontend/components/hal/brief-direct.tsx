@@ -693,7 +693,8 @@ function ConfirmerReglage({
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const id = useId();
-  const envoi = reglage.rejoue
+  // En direct, pas d'heure envoyée : le serveur prend la sienne (docs/API.md, O27).
+  const envoi: { par: string; note: string; heure?: string } = reglage.rejoue
     ? REPARATION_REJOUEE
     : { par: reglage.signataire, note: note.trim() };
 
@@ -710,6 +711,7 @@ function ConfirmerReglage({
         fiche.id,
         envoi.par,
         envoi.note,
+        envoi.heure,
       );
       reglage.onReglee(
         reglee.resolution
@@ -717,7 +719,11 @@ function ConfirmerReglage({
           : {
               ...fiche,
               statut: "resolu",
-              resolution: { ...envoi, le: new Date().toISOString() },
+              resolution: {
+                par: envoi.par,
+                note: envoi.note,
+                le: envoi.heure ?? new Date().toISOString(),
+              },
             },
       );
     } catch (cause) {
