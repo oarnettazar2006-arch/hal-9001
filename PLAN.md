@@ -37,6 +37,12 @@ Bloquée par : DESIGN.md validé · Infos manquantes : -
 - [ ] Couleurs, polices, espacements de DESIGN.md
 - [ ] Composants shadcn de base
 
+### J04 · Coque de l'app à 4 onglets · fini
+Bloquée par : J01 · Infos manquantes : -
+- [x] Onglets Journal, Direct, Formation, Tendances : en bas sur téléphone, en haut sur ordinateur, fondu de 150 ms
+- [x] Bandeau « Données simulées » sur chaque écran ; `/` ouvre Journal
+- [x] Vérifiée à 375 et 1280 px
+
 ### J02 · Fausses données au format de docs/API.md · à faire
 Bloquée par : docs/API.md v1 · Infos manquantes : -
 - [ ] Une fausse donnée par route présente

@@ -1,0 +1,49 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { GraduationCap, NotebookPen, Radio, TrendingUp } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+const ONGLETS = [
+  { href: "/journal", libelle: "Journal", Icone: NotebookPen },
+  { href: "/direct", libelle: "Direct", Icone: Radio },
+  { href: "/formation", libelle: "Formation", Icone: GraduationCap },
+  { href: "/tendances", libelle: "Tendances", Icone: TrendingUp },
+] as const;
+
+/** Quatre onglets fixes : en bas sur téléphone, en haut sur ordinateur. */
+export function Navigation() {
+  const chemin = usePathname();
+
+  return (
+    <nav
+      aria-label="Onglets"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-outline/40 bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:border-b md:pb-0"
+    >
+      <ul className="mx-auto grid max-w-[680px] grid-cols-4 gap-1 px-2 py-1 md:gap-2 md:px-8 md:py-2">
+        {ONGLETS.map(({ href, libelle, Icone }) => {
+          const actif = chemin === href || chemin.startsWith(`${href}/`);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={actif ? "page" : undefined}
+                className={cn(
+                  "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-sm transition-colors duration-150 ease-hal md:flex-row md:gap-2",
+                  actif
+                    ? "bg-surface-raised font-semibold text-on-surface"
+                    : "text-muted-foreground hover:text-on-surface",
+                )}
+              >
+                <Icone className="size-5 shrink-0" aria-hidden />
+                <span>{libelle}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
