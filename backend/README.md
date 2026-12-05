@@ -18,6 +18,7 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 | Ajouter une vidéo ou un audio à la base Formation | `uv run --project backend hal-ingest <fichier> --auteur Michel --titre "Michel · portes"` |
 | Voir les morceaux proches d'une question et leur distance | `uv run --project backend hal-chercher "Comment réarmer une porte ?"` |
 | Enregistrer la démo pour le mode rejoué (serveur lancé) | `uv run --project backend hal-record --medias <dossier des notes audio>` (scénario : `config/demo-scenario.json`, sortie : `frontend/lib/api/replay/`) |
+| Réenregistrer une seule étape sur la base existante | `uv run --project backend hal-record --only brief-question` (répétable ; les autres fichiers ne bougent pas) |
 | Tests (sans Ollama ni Whisper) | `uv --directory backend run pytest` |
 
 La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources pointent vers `/media/<fichier>#t=<secondes>`.

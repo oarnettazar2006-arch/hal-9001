@@ -141,6 +141,7 @@ Partie 1 · mécanique du mode « rejoué » · fini
 Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [x] `hal-record` relancé sur les vrais fichiers : 2 vidéos et l'interview de Michel, 5 vraies notes (Whisper `large-v3`, glossaire) ; médias dans `frontend/public/media/`
 - [x] Seuils du pont, de la boucle et de la clôture revérifiés sur les vrais contenus ; seuil de la question libre du brief passé à 0,58 ; « Je ne sais pas. » seulement si aucune phrase n'est citée ; explication `.vca-tmp/explications/O06-partie2.md`
+- [x] Question libre du brief réenregistrée seule (`hal-record --only`, choix C d'Oscar) : elle cite les 3 fiches porte ; 9 appels Ministral sur 10 pour toute la partie 2
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 

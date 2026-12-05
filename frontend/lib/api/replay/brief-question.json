@@ -10,8 +10,39 @@
   },
   "statut": 200,
   "reponse": {
-    "reponse": "Je ne sais pas.",
-    "sources": [],
-    "sait": false
+    "reponse": "Aujourd’hui, la porte de la deuxième voiture de la rame 63B ne se verrouillait pas après réarmement depuis le pupitre, mais le problème a été résolu à 14h54 par Marc après nettoyage du capteur de fin de course [1]. Sur la rame 71A, une porte ne se ferme pas correctement et son verrouillage ne fonctionne pas, même après réarmement au pupitre [2]. La porte de la 10ème voiture de la rame 63B ne se verrouille toujours pas et le réarmement ne fonctionne pas [3].",
+    "sources": [
+      {
+        "type": "signalement",
+        "id": "sig_10c6bf8762cd",
+        "titre": "Léna, 9h04",
+        "auteur": "Léna",
+        "date": "2026-12-05T09:04:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      {
+        "type": "signalement",
+        "id": "sig_342534c30836",
+        "titre": "Sami, 10h15",
+        "auteur": "Sami",
+        "date": "2026-12-05T10:15:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      {
+        "type": "signalement",
+        "id": "sig_74aaaeacebfa",
+        "titre": "Inès, 11h30",
+        "auteur": "Inès",
+        "date": "2026-12-05T11:30:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      }
+    ],
+    "sait": true
   }
 }
