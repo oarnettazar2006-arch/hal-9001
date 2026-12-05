@@ -34,8 +34,8 @@ Si un membre ne livre plus, qui reprend sa zone (décidé au lancement) : zone d
 
 ### J01 · Page de référence /design · fini
 Bloquée par : DESIGN.md validé · Infos manquantes : -
-- [ ] Couleurs, polices, espacements de DESIGN.md
-- [ ] Composants shadcn de base
+- [x] Couleurs, polices, espacements de DESIGN.md (jetons dans `app/globals.css`)
+- [x] Composants shadcn de base réglés (bouton et champ 48 px, carte), bandeau, badges de gravité, étiquette de source
 
 ### J04 · Coque de l'app à 4 onglets · fini
 Bloquée par : J01 · Infos manquantes : -
@@ -43,9 +43,9 @@ Bloquée par : J01 · Infos manquantes : -
 - [x] Bandeau « Données simulées » sur chaque écran ; `/` ouvre Journal
 - [x] Vérifiée à 375 et 1280 px
 
-### J02 · Fausses données au format de docs/API.md · à faire
+### J02 · Fausses données au format de docs/API.md · fini
 Bloquée par : docs/API.md v1 · Infos manquantes : -
-- [ ] Une fausse donnée par route présente
+- [x] Une fausse donnée par route de `docs/API.md` v1.4, dans `frontend/lib/mocks/` (liste des cas : `README.md` du dossier)
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
@@ -92,12 +92,16 @@ Bloquée par : O02 · Infos manquantes : -
 - [x] `GET /secteurs` : liste fictive (`backend/config/secteurs.json`) ; glossaire métier optionnel
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O03.md`)
 
-### O04 · Feature Brief et pont · à faire
-Bloquée par : O02, O03 · Infos manquantes : -
-- [ ] `GET /brief` : problèmes du secteur triés par gravité, chacun avec sa source
-- [ ] Pont vers la vidéo de Michel au-dessus d'un seuil de similarité, sinon `null`
-- [ ] `POST /brief/question` : question libre sur la journée, réponse citée
-- [ ] Explication écrite pour Oscar
+### O04 · Brief, pont et statut résolu · fini
+Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revérifier le seuil du pont (`HAL_BRIEF_BRIDGE_MAX_DISTANCE`, 0,47)
+- [x] `GET /brief` : problèmes ouverts du secteur depuis `depuis` (défaut : 12 h avant), triés par gravité puis heure, chacun avec sa source
+- [x] Liste `resolus` : fiches réglées sur la période, avec qui, quand et comment, jamais présentées comme un danger actuel
+- [x] Pont vers la vidéo de l'expert au-dessus d'un seuil de similarité, texte à trous sans modèle de langue, sinon `null`
+- [x] `PATCH /signalements/<id>` : résolu (qui, heure du serveur, comment) ou rouvert ; SQLite et vecteurs « terrain » à jour
+- [x] `POST /brief/question` : question libre, réponse citée (fiches du secteur et Formation), « Je ne sais pas. » sans appeler Ministral
+- [x] Secteur fictif `siege-informatique` ; `docs/API.md` v1.4 (écrite comme v1.3, renumérotée après la fusion de O08)
+- [x] Pont aussi vers une interview écrite (O08) : « interview de Michel, page 2 »
+- [x] Tests métier (27 du brief, 105 en tout) ; explication écrite pour Oscar (`.vca-tmp/explications/O04.md`)
 
 ### O05 · Ajouts · à faire
 Bloquée par : O04 · Infos manquantes : -

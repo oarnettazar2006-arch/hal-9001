@@ -1,0 +1,9 @@
+{
+  "secteurs": [
+    {
+      "id": "gare-de-lyon-suisse",
+      "nom": "Gare de Lyon · trains vers la Suisse"
+    },
+    { "id": "siege-informatique", "nom": "Siège · informatique" }
+  ]
+}

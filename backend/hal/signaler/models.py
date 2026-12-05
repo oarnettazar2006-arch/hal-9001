@@ -45,10 +45,40 @@ class FicheBase(BaseModel):
         return [name for name in REQUIRED_FIELDS if not getattr(self, name)]
 
 
+class Resolution(BaseModel):
+    """Who closed a report, at what server time, and how."""
+
+    par: str
+    le: str  # ISO 8601, Europe/Paris, set by the server
+    note: str
+
+
 class Fiche(FicheBase):
-    """A stored report, with its id (sig_...)."""
+    """A stored report, with its id (sig_...). `resolution` is null while open."""
 
     id: str
+    resolution: Resolution | None = None
+
+
+class StatusUpdate(BaseModel):
+    """Body of PATCH /signalements/<id>.
+
+    Resolve: { "statut": "resolu", "par": "Quentin", "note": "Capteur remplacé." }
+    Reopen:  { "statut": "ouvert" }
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    statut: Statut
+    par: str = ""
+    note: str = ""
+
+    @field_validator("par", "note", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        if value is None:
+            return ""
+        return value.strip() if isinstance(value, str) else value
 
 
 class Proposal(BaseModel):
