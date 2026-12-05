@@ -55,7 +55,7 @@ export function PlanVoies({
   return (
     <section
       aria-label={`Plan des voies, ${gare}`}
-      className="rounded-[20px] bg-surface-raised px-3 pt-4 pb-3 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.14)]"
+      className="rounded-[14px] bg-surface-raised px-3 pt-4 pb-3 ring-1 ring-border"
     >
       <h2 className="flex items-baseline justify-between px-2 text-[17px] font-semibold tracking-[-0.01em]">
         {gare}
@@ -68,8 +68,8 @@ export function PlanVoies({
           d="M6 90H326M6 120H326M28 120L52 90M70 90L100 60H326M122 60L152 30H326M72 120L102 150H326"
           fill="none"
           stroke="var(--on-surface)"
-          strokeOpacity="0.24"
-          strokeWidth="2"
+          strokeOpacity="0.22"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -86,7 +86,7 @@ export function PlanVoies({
               x="350"
               y={y + 4}
               textAnchor="end"
-              className="fill-muted-foreground text-[12px] font-medium tabular-nums"
+              className="fill-muted-foreground font-mono text-[12px] tabular-nums"
             >
               {v}
             </text>
@@ -167,7 +167,7 @@ export function PlanVoies({
                     x={gauche + largeur / 2}
                     y={y + 4.5}
                     textAnchor="middle"
-                    fill="var(--surface)"
+                    fill="var(--on-primary)"
                     className="text-[12px] font-bold"
                   >
                     {bulle}

@@ -20,7 +20,7 @@ export function Navigation() {
   return (
     <nav
       aria-label="Onglets"
-      className="verre fixed inset-x-0 bottom-0 z-10 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.12)] pb-[env(safe-area-inset-bottom)] md:static md:shadow-[inset_0_-0.5px_0_rgb(255_255_255/0.12)] md:pb-0"
+      className="verre fixed inset-x-0 bottom-0 z-10 shadow-[inset_0_1px_0_var(--filet)] pb-[env(safe-area-inset-bottom)] md:static md:shadow-[inset_0_-1px_0_var(--filet)] md:pb-0"
     >
       <ul className="mx-auto grid max-w-[680px] grid-cols-4 gap-1 px-2 pt-1.5 pb-2 md:gap-2 md:px-8 md:py-2">
         {ONGLETS.map(({ href, libelle, Icone }) => {

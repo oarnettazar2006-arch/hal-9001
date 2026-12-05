@@ -186,9 +186,9 @@ export function JournalFil({
   const texteSaisi = brouillon.trim();
 
   return (
-    <div className="flex flex-col gap-5 pb-28">
+    <div className="flex flex-col gap-5 pb-44">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-[34px] leading-[1.1] font-bold tracking-[-0.022em]">
+        <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.04em]">
           Journal
         </h1>
         <p className="text-muted-foreground">
@@ -231,8 +231,8 @@ export function JournalFil({
                 id={`note-${n.id}`}
                 onClick={() => setChoisie(n.id)}
                 className={cn(
-                  "grid cursor-pointer grid-cols-[52px_18px_1fr] items-start gap-2.5 px-4 py-3.5 transition-colors duration-150 not-first:shadow-[inset_0_1px_0_rgb(117_134_170/0.25)] active:bg-on-surface/10 md:px-8",
-                  n.id === choisie && "bg-on-surface/[0.06]",
+                  "grid cursor-pointer grid-cols-[52px_18px_1fr] items-start gap-2.5 px-4 py-3.5 transition-colors duration-150 not-first:shadow-[inset_0_1px_0_var(--filet)] active:bg-on-surface/[0.06] md:px-8",
+                  n.id === choisie && "bg-surface-raised",
                   estNouvelle &&
                     "ligne-ok animate-in fade-in slide-in-from-top-2 duration-250 ease-hal",
                 )}
@@ -245,7 +245,7 @@ export function JournalFil({
                 </time>
                 <span
                   aria-hidden
-                  className="mt-[3px] grid size-[18px] place-items-center rounded-full bg-black/60"
+                  className="mt-[3px] grid size-[18px] place-items-center"
                 >
                   <span className={cn("size-2.5 rounded-full", g.point)} />
                 </span>
@@ -298,7 +298,7 @@ export function JournalFil({
             setBrouillon("");
             envoyerTexte(texteSaisi);
           }}
-          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[664px] flex-col gap-1 rounded-[24px] py-3 pr-2.5 pl-4 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.18),0_8px_24px_rgb(0_0_0/0.4)] md:bottom-6"
+          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[664px] flex-col gap-1 rounded-[22px] py-3 pr-2.5 pl-4 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_8px_28px_rgb(0_0_0/0.1)] md:bottom-6"
         >
           <label htmlFor="saisie-note" className="sr-only">
             Note écrite
@@ -319,7 +319,7 @@ export function JournalFil({
             {texteSaisi ? (
               <button
                 type="submit"
-                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary shadow-[0_4px_14px_rgb(0_0_0/0.35)] transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
+                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
               >
                 <ArrowUp className="size-5" strokeWidth={2.6} aria-hidden />
                 Envoyer
@@ -331,7 +331,7 @@ export function JournalFil({
                   setErreur(null);
                   setFeuille({ etape: "ecoute" });
                 }}
-                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary shadow-[0_4px_14px_rgb(0_0_0/0.35)] transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
+                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
               >
                 <AudioLines className="size-5" strokeWidth={2.4} aria-hidden />
                 Parler
@@ -347,13 +347,13 @@ export function JournalFil({
             type="button"
             aria-label="Fermer"
             onClick={fermer}
-            className="absolute inset-0 bg-black/50 animate-in fade-in duration-250"
+            className="absolute inset-0 bg-black/30 animate-in fade-in duration-250"
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Nouvelle note"
-            className="relative flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-y-auto rounded-t-[22px] bg-surface-raised px-6 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] shadow-[0_8px_24px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:mb-8 md:rounded-[22px]"
+            className="relative flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-y-auto rounded-t-[22px] bg-surface-raised px-6 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(0_0_0/0.12)] animate-in slide-in-from-bottom duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:mb-8 md:rounded-[22px]"
           >
             <span
               aria-hidden
@@ -387,7 +387,7 @@ export function JournalFil({
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="h-12 animate-pulse rounded-md bg-surface"
+                    className="h-12 animate-pulse rounded-md bg-muted"
                   />
                 ))}
               </div>
@@ -680,7 +680,7 @@ function FicheProposee({
                 "flex min-h-12 items-center gap-2 rounded-full pr-[18px] pl-3.5 ring-inset transition-[background-color,transform] duration-100 ease-out active:scale-[0.97]",
                 fiche.gravite === g.valeur
                   ? cn("font-semibold ring-[1.5px]", g.fond, g.texte)
-                  : "text-on-surface ring-1 ring-outline/60",
+                  : "text-on-surface ring-1 ring-outline/50",
               )}
             >
               <span
@@ -721,9 +721,9 @@ function FicheProposee({
         )}
       </div>
 
-      <div className="sticky bottom-0 -mx-6 flex flex-col gap-2 bg-surface-raised px-6 pt-3 pb-3 shadow-[0_-1px_0_rgb(117_134_170/0.25)]">
+      <div className="sticky bottom-0 -mx-6 flex flex-col gap-2 bg-surface-raised px-6 pt-3 pb-3 shadow-[0_-1px_0_var(--filet)]">
         <Button
-          className="h-14 w-full rounded-full text-[17px] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_18px_rgb(0_0_0/0.35)] hover:bg-primary-hover active:scale-[0.97]"
+          className="h-14 w-full rounded-full text-[17px] hover:bg-primary-hover active:scale-[0.97]"
           disabled={envoi}
           onClick={async () => {
             setEnvoi(true);

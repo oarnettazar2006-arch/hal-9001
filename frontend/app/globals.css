@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Jetons de DESIGN.md (« Graphite et bleu iOS »). Thème unique, sombre. */
+/* Jetons de DESIGN.md (« Papier et bleu »). Thème unique, clair. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -64,18 +64,19 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --surface: #191c22;
-  --surface-raised: #242830;
-  --on-surface: #f3f1ec;
-  --primary-hover: #409cff;
+  --surface: #f5f5f7;
+  --surface-raised: #ffffff;
+  --on-surface: #1d1d1f;
+  --primary-hover: #0055ad;
   --on-primary: #ffffff;
-  --outline: #7586aa;
-  --danger: #ff453a;
-  --warning: #ff9f0a;
-  --success: #30d158;
-  --info: #64d2ff;
+  --outline: #8e8e93;
+  --filet: #e3e3e8;
+  --danger: #d70015;
+  --warning: #b25000;
+  --success: #1d8a3c;
+  --info: #0071a4;
 
   --background: var(--surface);
   --foreground: var(--on-surface);
@@ -83,16 +84,16 @@
   --card-foreground: var(--on-surface);
   --popover: var(--surface-raised);
   --popover-foreground: var(--on-surface);
-  --primary: #0a84ff;
+  --primary: #0066cc;
   --primary-foreground: var(--on-primary);
-  --secondary: var(--surface-raised);
+  --secondary: #ebebef;
   --secondary-foreground: var(--on-surface);
-  --muted: var(--surface-raised);
-  --muted-foreground: #aeb6c8;
-  --accent: var(--surface-raised);
+  --muted: #ebebef;
+  --muted-foreground: #6e6e73;
+  --accent: #ebebef;
   --accent-foreground: var(--on-surface);
   --destructive: var(--danger);
-  --border: var(--outline);
+  --border: var(--filet);
   --input: var(--outline);
   --ring: var(--primary);
   --radius: 12px;
@@ -119,11 +120,11 @@
 
 /* Matière translucide des barres (onglets, saisie) */
 .verre {
-  background: rgb(25 28 34 / 0.72);
+  background: rgb(245 245 247 / 0.8);
   backdrop-filter: blur(24px) saturate(180%);
 }
 .verre-carte {
-  background: rgb(36 40 48 / 0.8);
+  background: rgb(255 255 255 / 0.86);
   backdrop-filter: blur(24px) saturate(180%);
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -191,14 +192,13 @@
     background: rgb(48 209 88 / 0);
   }
   20% {
-    background: rgb(48 209 88 / 0.12);
+    background: rgb(29 138 60 / 0.1);
   }
 }
 .vu {
   position: relative;
   display: flex;
   color: var(--success);
-  filter: drop-shadow(0 0 6px rgb(48 209 88 / 0.55));
   animation: vu-vie 1800ms var(--ease-hal) forwards;
 }
 .vu path {
