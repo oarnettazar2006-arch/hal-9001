@@ -126,10 +126,10 @@ def prepare(
                 raise unreadable("Photo illisible : la conversion HEIC n'a pas donné un JPEG.")
         original = folder / f"original.{kind}"
         original.write_bytes(data)
-        try:
-            small = shrink(original, folder / f"modele.{kind}", MODEL_MAX_SIDE)
-        except ApiError:
-            small = None  # the model reads the full photo: slower, not wrong
+        # On the Mac, sips decodes the image to shrink it: a broken file fails
+        # here with PHOTO_ILLISIBLE. Without sips (Linux CI) only the first
+        # bytes are checked.
+        small = shrink(original, folder / f"modele.{kind}", MODEL_MAX_SIDE)
         model_data = small.read_bytes() if small is not None and small.exists() else data
     return Photo(data=data, extension=kind, model_data=model_data)
 
@@ -150,7 +150,12 @@ class PhotoStore:
 
         self._folder.mkdir(parents=True, exist_ok=True)
         target = self.path(report_id, photo.extension)
-        target.write_bytes(photo.data)
+        try:
+            target.write_bytes(photo.data)
+        except OSError:
+            # Disk full or similar: no half-written photo left behind.
+            target.unlink(missing_ok=True)
+            raise
         return target.name
 
     def find(self, file_name: str) -> Path | None:

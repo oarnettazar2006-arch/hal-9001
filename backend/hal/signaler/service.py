@@ -238,9 +238,17 @@ class SignalerService:
         from_photo: list[PhotoField] = []
 
         def checked(name: PhotoField, value: str) -> str:
-            """Note first; else the inscriptions read on the photo, flagged; else ""."""
+            """Numbers: in the note, else in the photo's inscriptions, else "".
 
+            Provenance is checked apart: a value the note does not contain,
+            with or without a number, is flagged as read on the photo.
+            """
+
+            if not value:
+                return ""
             if grounded(value, transcription):
+                if photo is not None and _fold(value) not in _fold(transcription):
+                    from_photo.append(name)
                 return value
             if visible and grounded(value, visible):
                 from_photo.append(name)
@@ -249,11 +257,10 @@ class SignalerService:
 
         materiel = checked("materiel", proposal.materiel)
         lieu = checked("lieu", proposal.lieu)
-        if photo is not None and proposal.organe and _fold(proposal.organe) not in _fold(transcription):
-            from_photo.append("organe")
+        organe = checked("organe", proposal.organe)
         card = FicheBase(
             materiel=materiel,
-            organe=proposal.organe,
+            organe=organe,
             heure=self._note_time(proposal.heure),
             lieu=lieu,
             secteur=proposal.secteur if proposal.secteur in self._sector_ids else "",
