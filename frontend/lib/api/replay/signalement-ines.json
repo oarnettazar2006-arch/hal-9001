@@ -10,10 +10,10 @@
     "lieu": "voie 11",
     "secteur": "gare-de-lyon-suisse",
     "gravite": "haute",
-    "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
+    "description": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
     "statut": "ouvert",
     "auteur": "Inès",
-    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
   },
   "statut": 201,
   "reponse": {
@@ -24,11 +24,11 @@
       "lieu": "voie 11",
       "secteur": "gare-de-lyon-suisse",
       "gravite": "haute",
-      "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
+      "description": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
       "statut": "ouvert",
       "auteur": "Inès",
-      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
-      "id": "sig_74aaaeacebfa",
+      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+      "id": "sig_5b6f78a576f7",
       "resolution": null,
       "photo_url": null
     }

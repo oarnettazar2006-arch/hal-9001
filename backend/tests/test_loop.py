@@ -349,6 +349,30 @@ def test_dictated_repair_offers_to_close_the_close_open_report(client, chat):
     assert client.get("/brief", params={"secteur": SUISSE}).json()["problemes"][0]["fiche"]["statut"] == "ouvert"
 
 
+def test_repair_offers_the_earliest_report_of_the_same_problem(client, chat):
+    # O13: Inès tells Léna's problem again, in words nearer to the repair.
+    lena = report(client, DOORS[0])
+    report(client, REPAIR, auteur="Inès", heure="2026-12-05T11:30:00+01:00", materiel="rame 63 b")
+    chat.answer = repair_answer()
+
+    draft = client.post("/signalements/transcrire", json={"texte": REPAIR, "auteur": "Marc"}).json()
+
+    assert draft["cloture_possible"] == {
+        "id": lena["id"],
+        "texte": "Ce message règle-t-il le problème de Léna de 9h04 ?",
+    }
+
+
+def test_an_earlier_report_on_other_equipment_is_not_offered(client, chat):
+    report(client, DOORS[0], auteur="Sami", heure="2026-12-05T08:00:00+01:00", materiel="Rame 71A")
+    ines = report(client, REPAIR, auteur="Inès", heure="2026-12-05T11:30:00+01:00")
+    chat.answer = repair_answer()
+
+    draft = client.post("/signalements/transcrire", json={"texte": REPAIR, "auteur": "Marc"}).json()
+
+    assert draft["cloture_possible"]["id"] == ines["id"]
+
+
 def test_dictated_repair_without_a_close_open_report_offers_nothing(client, chat):
     report(client, BRAKES, auteur="Sami")
     chat.answer = repair_answer()

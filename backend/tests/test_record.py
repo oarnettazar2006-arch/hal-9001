@@ -121,17 +121,24 @@ def test_the_shipped_scenario_follows_the_demo():
     assert len(names) == len(set(names))
     # At most 10 Ministral calls for a full recording (task O06, part 2).
     assert sum(step.ministral for step in steps) <= 10
-    # The 5 real voice notes of Giovanni (part 2). Léna's is the fallback of
-    # transcrire; the others are written to their file but never replayed
-    # (the relay answers any voice note with Léna's).
+    # Voice notes: Léna and Inès are synthetic voices (O13, ElevenLabs), the
+    # others are Giovanni's real notes (part 2; Sami's voice is in the file
+    # named lena-porte-63b.m4a). Léna's is the fallback of transcrire; the
+    # relay picks the others by `auteur` (O12).
     audio = {step.nom: step for step in steps if step.audio}
-    assert sorted(step.audio for step in audio.values()) == [
-        "ines-porte-63b.m4a",
-        "lena-porte-63b.m4a",
-        "leo-badges.m4a",
-        "reparation-porte-63b.m4a",
-        "sami-porte-71a.m4a",
-    ]
+    assert {nom: step.audio for nom, step in audio.items()} == {
+        "transcrire-lena": "lena-porte-63b-synth.m4a",
+        "transcrire-sami": "lena-porte-63b.m4a",
+        "transcrire-ines": "ines-porte-63b-synth.m4a",
+        "transcrire-lena-gare": "lena-porte-63b-gare.m4a",
+        "transcrire-leo": "leo-badges.m4a",
+        "transcrire-reparation": "reparation-porte-63b.m4a",
+    }
+    # « Difficile tenu »: Léna's note in station noise is only transcribed,
+    # never validated, and recorded apart from the index.
+    noisy = audio["transcrire-lena-gare"]
+    assert noisy.champs == {"auteur": "Léna"} and not noisy.indexer and not noisy.repli
+    assert not any("transcrire-lena-gare" in json.dumps(step.corps) + step.route for step in steps)
     assert [nom for nom, step in audio.items() if step.repli] == ["transcrire-lena"]
     assert all(not step.indexer for nom, step in audio.items() if nom != "transcrire-lena")
     # Marc's yes closes the report offered by cloture_possible.

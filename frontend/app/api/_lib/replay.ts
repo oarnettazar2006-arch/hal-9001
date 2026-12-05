@@ -2,7 +2,11 @@
 // beforehand by `uv run --project backend hal-record`.
 //
 // Files: frontend/lib/api/replay/<nom>.json (status and body) and index.json
-// (method, path, normalized query and body -> file). Matching order:
+// (method, path, normalized query and body -> file).
+// O12, first: POST /signalements/transcrire and POST /signalements give the
+// recording of the person named in `auteur` (unknown: Léna), and the demo
+// state cookie switches GET /brief to the brief after the repair.
+// Matching order for every other request:
 //   1. a voice note (multipart) -> the recorded voice note of that route;
 //   2. the same path, query and body, once normalized (case, spaces, final ?!.);
 //   3. otherwise the closest recording of the same route (most equal fields),
@@ -38,7 +42,119 @@ export type ReplayRequest = {
   search: string;
   contentType: string | null;
   body: ArrayBuffer | undefined;
+  /** Incoming Cookie header: carries the demo state (O12). */
+  cookie: string | null;
 };
+
+// --- Demo state (O12) -------------------------------------------------------
+// Each visitor replays the demo on their own: a cookie keeps the steps done,
+// with no personal data and no server storage.
+//   lena   : Léna's card was validated (POST /signalements, auteur Léna);
+//   resolu : Marc's repair was validated, or a card was marked resolved
+//            (POST /signalements by Marc, or PATCH statut "resolu").
+// GET /brief then gives the brief after the repair (Léna in "resolus").
+// POST /api/demo/reset clears the cookie. No cookie: the starting state.
+export const DEMO_COOKIE = "hal_demo";
+const DEMO_STEPS = ["lena", "resolu"] as const;
+export type DemoStep = (typeof DEMO_STEPS)[number];
+const DEMO_COOKIE_MAX_AGE = 24 * 60 * 60;
+
+export function readDemoSteps(cookieHeader: string | null): Set<DemoStep> {
+  const steps = new Set<DemoStep>();
+  for (const part of (cookieHeader ?? "").split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name !== DEMO_COOKIE) continue;
+    for (const value of rest.join("=").split(".")) {
+      if ((DEMO_STEPS as readonly string[]).includes(value)) steps.add(value as DemoStep);
+    }
+  }
+  return steps;
+}
+
+/** Steps in a fixed order, for the cookie value and the JSON of /api/demo. */
+export function demoStepList(steps: Set<DemoStep>): DemoStep[] {
+  return DEMO_STEPS.filter((step) => steps.has(step));
+}
+
+/** Set-Cookie value: the steps, or an expired cookie when there are none. */
+export function demoCookieHeader(steps: Set<DemoStep>): string {
+  const value = demoStepList(steps).join(".");
+  const maxAge = value ? DEMO_COOKIE_MAX_AGE : 0;
+  return `${DEMO_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; SameSite=Lax; HttpOnly`;
+}
+
+// --- Recorded answer chosen by author (O12) ----------------------------------
+// The recorder keeps one voice note and one card per person. These files are
+// read by name, even when index.json does not list them (indexer: false).
+// Unknown author: Léna's.
+const AUTHOR_FILES: Record<string, Record<string, string>> = {
+  "POST /signalements/transcrire": {
+    lena: "transcrire-lena",
+    sami: "transcrire-sami",
+    ines: "transcrire-ines",
+    leo: "transcrire-leo",
+    marc: "transcrire-reparation",
+  },
+  "POST /signalements": {
+    lena: "signalement-lena",
+    sami: "signalement-sami",
+    ines: "signalement-ines",
+    leo: "signalement-leo",
+  },
+};
+const DEFAULT_AUTHOR = "lena";
+// Whisper wrote "Samy" in the recording: same person.
+const AUTHOR_ALIASES: Record<string, string> = { samy: "sami" };
+
+/** "Léna", " LENA ", "Inès Dupont" -> "lena", "ines". Accents and case ignored. */
+export function authorKey(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const word = raw
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .trim()
+    .split(/[^a-z]+/)[0];
+  return AUTHOR_ALIASES[word] ?? word;
+}
+
+function isMultipart(request: ReplayRequest): boolean {
+  return (request.contentType?.toLowerCase() ?? "").startsWith("multipart/form-data");
+}
+
+/** The JSON body as an object, or null (empty, multipart, not JSON). */
+function jsonObject(request: ReplayRequest): Record<string, unknown> | null {
+  if (isMultipart(request) || !request.body || request.body.byteLength === 0) return null;
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(request.body));
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Field `auteur` of a JSON body, of a multipart form, or of its `fiche` field (JSON text). */
+async function requestAuthor(request: ReplayRequest): Promise<unknown> {
+  if (!isMultipart(request)) return jsonObject(request)?.auteur;
+  if (!request.body) return undefined;
+  let form: FormData;
+  try {
+    form = await new Response(request.body, { headers: { "content-type": request.contentType ?? "" } }).formData();
+  } catch {
+    return undefined;
+  }
+  const auteur = form.get("auteur");
+  if (typeof auteur === "string" && auteur.trim()) return auteur;
+  const fiche = form.get("fiche");
+  if (typeof fiche !== "string") return undefined;
+  try {
+    return (JSON.parse(fiche) as { auteur?: unknown }).auteur;
+  } catch {
+    return undefined;
+  }
+}
 
 const REPLAY_DIR = path.join(process.cwd(), "lib", "api", "replay");
 // Generated ids in a path: sig_3f9a1c2b7d4e, prop_375196cd3d1c (same rule as backend/hal/record.py).
@@ -149,37 +265,71 @@ export function pickEntry(entries: IndexEntry[], request: ReplayRequest): IndexE
   return best;
 }
 
-/** Answers from the recording. Always a 2xx or a 4xx, with x-echo-mode: replay. */
+/**
+ * Answers from the recording. Always a 2xx or a 4xx, with x-echo-mode: replay.
+ * Follows the visitor's demo state (cookie hal_demo) and sends it back when a step is done.
+ */
 export async function replayResponse(request: ReplayRequest): Promise<Response> {
-  const index = await readJson<ReplayIndex>(path.join(REPLAY_DIR, "index.json"));
-  if (!index || !Array.isArray(index.entrees)) {
-    return replayError(
-      404,
-      "REJOUE_ABSENT",
-      "Aucune réponse enregistrée : lance l'enregistreur (uv run --project backend hal-record), ou mets ECHO_MODE=live.",
-    );
+  const method = request.method.toUpperCase();
+  const route = routePattern(request.backendPath);
+  const steps = readDemoSteps(request.cookie);
+  const stepsBefore = demoStepList(steps).join(".");
+
+  // 1. Routes recorded once per person: the author's file.
+  let nom: string | null = null;
+  const byAuthor = AUTHOR_FILES[`${method} ${route}`];
+  if (byAuthor) {
+    const author = authorKey(await requestAuthor(request));
+    nom = byAuthor[author] ?? byAuthor[DEFAULT_AUTHOR];
+    if (route === "/signalements") {
+      if (author === "lena") steps.add("lena");
+      if (author === "marc") steps.add("resolu");
+    }
   }
-  const entry = pickEntry(index.entrees, request);
-  if (!entry) {
-    return replayError(
-      404,
-      "REJOUE_ABSENT",
-      `Aucune réponse enregistrée pour ${request.method.toUpperCase()} ${routePattern(request.backendPath)} : ajoute une étape au scénario de démo.`,
-    );
+  // Resolve or reopen a card: the recorded answer stays the same, the state moves.
+  if (method === "PATCH" && route === "/signalements/[id]") {
+    const statut = jsonObject(request)?.statut;
+    if (statut === "resolu") steps.add("resolu");
+    if (statut === "ouvert") steps.delete("resolu");
   }
-  // basename: the index never points outside the replay folder.
-  const answer = await readJson<RecordedAnswer>(path.join(REPLAY_DIR, path.basename(entry.fichier)));
+
+  // 2. Every other route: the index (exact request, else the closest one).
+  if (!nom) {
+    const index = await readJson<ReplayIndex>(path.join(REPLAY_DIR, "index.json"));
+    if (!index || !Array.isArray(index.entrees)) {
+      return replayError(
+        404,
+        "REJOUE_ABSENT",
+        "Aucune réponse enregistrée : lance l'enregistreur (uv run --project backend hal-record), ou mets ECHO_MODE=live.",
+      );
+    }
+    const entry = pickEntry(index.entrees, request);
+    if (!entry) {
+      return replayError(
+        404,
+        "REJOUE_ABSENT",
+        `Aucune réponse enregistrée pour ${method} ${route} : ajoute une étape au scénario de démo.`,
+      );
+    }
+    nom = path.basename(entry.fichier, ".json");
+  }
+
+  // 3. After the repair, the station brief shows Léna in "resolus".
+  if (nom === "brief-gare" && steps.has("resolu")) nom = "brief-gare-apres";
+
+  // basename: never read outside the replay folder.
+  const file = `${path.basename(nom)}.json`;
+  const answer = await readJson<RecordedAnswer>(path.join(REPLAY_DIR, file));
   if (!answer || typeof answer.statut !== "number") {
-    return replayError(404, "REJOUE_ABSENT", `Réponse enregistrée illisible : frontend/lib/api/replay/${entry.fichier}.`);
+    return replayError(404, "REJOUE_ABSENT", `Réponse enregistrée absente ou illisible : frontend/lib/api/replay/${file}.`);
   }
   // The recorder keeps only successful answers; never pass on a 5xx anyway.
   const status = answer.statut >= 500 ? 200 : answer.statut;
-  return new Response(JSON.stringify(answer.reponse), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "x-echo-mode": "replay",
-      "x-echo-rejoue": entry.nom,
-    },
+  const headers = new Headers({
+    "content-type": "application/json; charset=utf-8",
+    "x-echo-mode": "replay",
+    "x-echo-rejoue": nom,
   });
+  if (demoStepList(steps).join(".") !== stepsBefore) headers.set("set-cookie", demoCookieHeader(steps));
+  return new Response(JSON.stringify(answer.reponse), { status, headers });
 }

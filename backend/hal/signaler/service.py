@@ -197,7 +197,14 @@ class SignalerService:
             return None
 
     def closure(self, card: FicheBase) -> CloturePossible | None:
-        """The nearest open report of the sector, for a dictated repair. Closes nothing."""
+        """The open report a dictated repair settles. Closes nothing.
+
+        The nearest open report of the sector under closure_max_distance gives
+        the problem. Other open reports under the threshold on the same
+        equipment and part are the same problem told again (Inès after Léna):
+        the earliest one, where the problem started, is offered. Measured on
+        the demo (O13): Marc's repair 0.289 from Inès, 0.354 from Léna.
+        """
 
         if card.secteur not in self._sector_ids or not card.description:
             return None
@@ -206,17 +213,27 @@ class SignalerService:
         except AiUnavailableError as exc:
             log.warning("Embeddings unavailable, no closing proposed: %s", exc)
             return None
+        candidates = []
         for hit in self._index.search(vector, self._closure_top_k, sector=card.secteur):
             if hit.distance > self._closure_max_distance:
                 break
             fiche = self._repository.get(hit.report_id)  # SQLite is the truth (status)
             if fiche is None or fiche.statut != "ouvert" or fiche.secteur != card.secteur:
                 continue
-            moment = datetime.fromisoformat(fiche.heure).astimezone(self._zone)
-            hour = f"{moment.hour}h{moment.minute:02d}"
-            day = "de " + hour if moment.date() == self.now().date() else f"du {moment:%d/%m} à {hour}"
-            return CloturePossible(id=fiche.id, texte=f"Ce message règle-t-il le problème de {fiche.auteur} {day} ?")
-        return None
+            candidates.append(fiche)
+        if not candidates:
+            return None
+        nearest = candidates[0]
+        same_problem = [
+            fiche
+            for fiche in candidates
+            if _fold(fiche.materiel) == _fold(nearest.materiel) and _fold(fiche.organe) == _fold(nearest.organe)
+        ]
+        fiche = min(same_problem, key=lambda item: datetime.fromisoformat(item.heure))
+        moment = datetime.fromisoformat(fiche.heure).astimezone(self._zone)
+        hour = f"{moment.hour}h{moment.minute:02d}"
+        day = "de " + hour if moment.date() == self.now().date() else f"du {moment:%d/%m} à {hour}"
+        return CloturePossible(id=fiche.id, texte=f"Ce message règle-t-il le problème de {fiche.auteur} {day} ?")
 
     def draft(self, transcription: str, author: str, photo: Photo | None = None) -> DraftResponse:
         """Propose a card, and for a repair the report it may close. Never stores anything.

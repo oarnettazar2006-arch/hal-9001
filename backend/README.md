@@ -18,7 +18,7 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 | Ajouter une vidéo ou un audio à la base Formation | `uv run --project backend hal-ingest <fichier> --auteur Michel --titre "Michel · portes"` |
 | Voir les morceaux proches d'une question et leur distance | `uv run --project backend hal-chercher "Comment réarmer une porte ?"` |
 | Enregistrer la démo pour le mode rejoué (serveur lancé) | `uv run --project backend hal-record --medias <dossier des notes audio>` (scénario : `config/demo-scenario.json`, sortie : `frontend/lib/api/replay/`) |
-| Réenregistrer une seule étape sur la base existante | `uv run --project backend hal-record --only brief-question` (répétable ; les autres fichiers ne bougent pas) |
+| Réenregistrer une seule étape sur la base existante (notes de démo : voix de synthèse pour Léna et Inès, note bruitée `transcrire-lena-gare`, voir `config/demo-scenario.json`) | `uv run --project backend hal-record --only brief-question` (répétable ; les autres fichiers ne bougent pas) |
 | Tests (sans Ollama ni Whisper) | `uv --directory backend run pytest` |
 
 La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources pointent vers `/media/<fichier>#t=<secondes>`.
@@ -51,7 +51,8 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_LOOP_MIN_REPORTS` (3) et `HAL_LOOP_MAX_DISTANCE` (0.4) : la boucle propose une fiche de formation après 3 fiches proches (même secteur, même organe).
 - `HAL_CLOSURE_MAX_DISTANCE` (0.42) : une réparation dictée propose de clore la fiche ouverte la plus proche sous ce seuil.
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
-- `HAL_WHISPER_MODEL` (small). Pour ingérer les vidéos de démo et enregistrer la démo : `large-v3`. Sur la vraie vidéo de Michel, `small` entend « pépisseur » au lieu de « pupitre ».
+- `HAL_WHISPER_NOTES_MODEL` (small) : Whisper des notes de terrain (`POST /signalements/transcrire`). Mesuré sur le Mac de démo (CPU, int8) : note de Léna dans le bruit d'une gare (19,5 s) en 3,0 s ; avec `large-v3`, 16 à 18 s, plus 10 s au premier chargement. Mêmes mots sur les notes de démo.
+- `HAL_WHISPER_INGEST_MODEL` (large-v3) : Whisper de `hal-ingest` (vidéos et audios des experts), lancé une fois avant la démo. Sur la vraie vidéo de Michel, `small` entend « pépisseur » au lieu de « pupitre » ; `large-v3` transcrit la vidéo des portes en 56 s.
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.
 - `HAL_AUDIO_MAX_BYTES` (25 Mo) : taille maximale d'une note vocale.
 - `HAL_PHOTO_MAX_BYTES` (10 Mo) : taille maximale d'une photo (JPEG, PNG ou HEIC converti par `sips`).

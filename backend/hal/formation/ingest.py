@@ -106,7 +106,7 @@ def ingest_media(
         log(f"      [{format_minute(segment.start)} -> {format_minute(segment.end)}] {segment.text}")
     if len(segments) > 6:
         log(f"      ... ({len(segments) - 6} autres)")
-    transcript_path = save_transcript(settings.transcripts_dir, media, segments, settings.whisper_model)
+    transcript_path = save_transcript(settings.transcripts_dir, media, segments, settings.whisper_ingest_model)
 
     chunks = chunk_segments(
         segments,
@@ -286,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
             media,
             settings=settings,
             transcriber=WhisperTranscriber(
-                model_name=settings.whisper_model,
+                model_name=settings.whisper_ingest_model,
                 device=settings.whisper_device,
                 compute_type=settings.whisper_compute_type,
                 language=settings.whisper_language,

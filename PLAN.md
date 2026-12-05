@@ -59,6 +59,12 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 Bloquée par : O09 · Infos manquantes : -
 - [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
 
+### J06 · Journal : noter à la voix ou au texte · à faire
+Bloquée par : J02, J04 · Infos manquantes : -
+- [ ] Gros bouton « Noter », écoute de 20 s, transcription mot à mot, repli au clavier
+- [ ] Fiche proposée, « Valider » ou « Corriger », confirmation « Noté »
+- [ ] Cas de démo : Léna, 9h04, rame 63B, porte
+
 ### J08 · Formation : questions et réponses structurées · fini
 Bloquée par : - · Infos manquantes : métier de la démo (questions provisoires) ; champs `etapes`, `precision`, `occasion` du contrat (prompt de zone prêt, pas envoyé)
 - [x] Champ de question, 5 questions fréquentes cliquables (`frontend/lib/mocks/formation-demo.json`, un seul fichier)
@@ -66,7 +72,28 @@ Bloquée par : - · Infos manquantes : métier de la démo (questions provisoire
 - [x] Question de précision à options (2 au plus), puis la réponse ; marche aussi avec la réponse actuelle sans étapes
 - [x] États : vide, chargement, erreur avec « Réessayer », champ vide, « Je ne sais pas. » ; vérifiée à 375 et 1280 px
 
-### J09 · Direct : Mon service (créneau de l'agent) · à faire
+### J09 · Pages impeccables · à faire
+Bloquée par : J05, J06, J08 · Infos manquantes : -
+- [ ] États vide, chargement et erreur sur chaque écran
+- [ ] Textes relus selon la voix de `DESIGN.md`
+- [ ] Vérifiées à 375 et 1280 px, cibles de 48 px, focus visible
+
+### J10 · Transitions et détails · à faire
+Bloquée par : J09 · Infos manquantes : -
+- [ ] Animations de la partie « Motion » de `DESIGN.md`, rien au-delà de 400 ms
+- [ ] Fondu seul si les animations sont réduites
+
+### J11 · Vraies données de démo · à faire
+Bloquée par : J10 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/`
+- [ ] Parcours complet : Léna 9h04, Quentin 19h00, Michel 12:34
+- [ ] Données de test retirées
+
+### J12 · Tests du parcours, puis mise en ligne · à faire
+Bloquée par : J11 · Infos manquantes : -
+- [ ] Parcours joué trois fois de suite sans accroc en local
+- [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
+
+### J13 · Direct : Mon service (créneau de l'agent) · à faire
 Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
 - [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
 - [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
@@ -156,6 +183,22 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [x] Question libre du brief réenregistrée seule (`hal-record --only`, choix C d'Oscar) : elle cite les 3 fiches porte ; 9 appels Ministral sur 10 pour toute la partie 2
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
+
+### O13 · Voix de synthèse et Whisper large-v3 · fini
+Bloquée par : O06, O12 · Infos manquantes : -
+Décisions d'Oscar : 15h14 (large-v3), puis 15h18 (deux réglages). Clôture A validée par le Chef. 8 appels Ministral, autorisés.
+- [x] Whisper en deux réglages : notes de terrain `small` (note de 19,5 s en 3,0 s), ingestion `large-v3` (16 à 18 s sur la même note) ; README et tests
+- [x] Scénario : Léna et Inès en voix de synthèse ElevenLabs (à annoncer au jury) ; étape « difficile tenu » `transcrire-lena-gare`, transcrite, jamais validée, hors index
+- [x] Clôture : la plus ancienne fiche ouverte du même problème (Léna avant Inès) ; `docs/API.md` v1.11
+- [x] Base refaite, `hal-record --only` ; note bruitée avec « rame 63B », « 9h04 », « réarmement », « pupitre » ; preuve en mode rejoué par `curl`
+
+### O12 · Mode rejoué fidèle au parcours · fini
+Bloquée par : O06 · Infos manquantes : -
+Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministral.
+- [x] `transcrire` et `signalements` rendent l'enregistrement de la personne nommée dans `auteur` (Léna, Sami, Inès, Léo, Marc ; inconnu : Léna), en JSON comme en multipart
+- [x] Cookie de démo `hal_demo` (étapes `lena`, `resolu`) : brief de la gare avant ou après la réparation, par visiteur, sans serveur Python ni base
+- [x] `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()` ; `live` et `auto` inchangés
+- [x] Preuve par `curl`, backend arrêté ; `docs/API.md` v1.10 ; explication `.vca-tmp/explications/O12.md`
 
 ### O10 · Mode direct pour la finale · à faire
 Bloquée par : O06 · Infos manquantes : outil de tunnel à adresse fixe (oui d'Oscar pour l'installer)
