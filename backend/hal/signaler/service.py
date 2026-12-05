@@ -26,6 +26,7 @@ from pydantic import ValidationError
 from hal.ai.base import ChatModel, Embedder, Transcriber
 from hal.audio import extract_audio
 from hal.errors import AiUnavailableError, ApiError
+from hal.heures import in_range
 from hal.signaler.models import (
     PHOTO_URL,
     CloturePossible,
@@ -331,7 +332,11 @@ class SignalerService:
             raise ApiError(400, "CHAMP_MANQUANT", "Champs à remplir : " + ", ".join(missing) + ".")
         if card.secteur not in self._sector_ids:
             raise ApiError(400, "SECTEUR_INCONNU", f"Secteur inconnu : {card.secteur}.")
-        return self._parse_time(card.heure)
+        moment = self._parse_time(card.heure)
+        # O29: outside 2000-2100, the conversion to Paris time overflowed (500).
+        if not in_range(moment):
+            raise ApiError(400, "REQUETE_INVALIDE", "Heure invalide : format ISO 8601 attendu (2026-12-05T09:04:00+01:00).")
+        return moment
 
     def save(self, card: FicheBase, photo: Photo | bytes | None = None, *, account_id: str | None = None) -> Fiche:
         """Store the card exactly as the agent validated or corrected it."""
@@ -433,7 +438,11 @@ class SignalerService:
         now = self.now()
         if not said:
             return now
-        moment = self._parse_time(said).astimezone(self._zone).replace(second=0, microsecond=0)
+        moment = self._parse_time(said)
+        # O29: a time outside 2000-2100 is impossible too (and overflowed when converted).
+        if not in_range(moment):
+            return now
+        moment = moment.astimezone(self._zone).replace(second=0, microsecond=0)
         reported = self._parse_time(report.heure).astimezone(self._zone)
         if moment > now or moment < reported:
             return now

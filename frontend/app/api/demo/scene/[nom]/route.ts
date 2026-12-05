@@ -17,7 +17,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ nom:
     );
   }
   const { nom } = await params;
-  const scene = findScene(decodeURIComponent(nom));
+  // O29: Next.js has already decoded the name once. A second decoding of « % »
+  // (/api/demo/scene/%25) threw URIError, a 500: such a name is just unknown.
+  let decoded: string | null;
+  try {
+    decoded = decodeURIComponent(nom);
+  } catch {
+    decoded = null;
+  }
+  const scene = decoded === null ? undefined : findScene(decoded);
   if (!scene) {
     return Response.json(
       {

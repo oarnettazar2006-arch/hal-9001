@@ -10,8 +10,22 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from hal.calcul import Calcul
+from hal.errors import ApiError
 
 UNKNOWN_ANSWER = "Je ne sais pas."
+# O29: a Formation or brief question is this long at most, in characters. Without
+# an account, Formation is open to everyone (O27, option B), and the question is
+# kept for the metrics (O23): its text can become a theme's example.
+QUESTION_MAX_CHARS = 500
+
+
+def check_question_length(question: str) -> None:
+    """400 QUESTION_TROP_LONGUE above the cap: before any model call, never kept."""
+
+    if len(question) > QUESTION_MAX_CHARS:
+        raise ApiError(
+            400, "QUESTION_TROP_LONGUE", f"Question trop longue : {QUESTION_MAX_CHARS} caractères au plus. Raccourcis-la."
+        )
 # O25: the cited passage shown with a source, so the jury can check the citation.
 EXCERPT_MAX = 280
 ELLIPSIS = "…"

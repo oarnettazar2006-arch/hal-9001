@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from hal.errors import ApiError
+from hal.heures import in_range
 from hal.metriques.keys import label, plural
 from hal.metriques.models import (
     BriefMetriques,
@@ -89,6 +90,9 @@ class MetricsService:
             return None
         try:
             moment = datetime.fromisoformat(raw.strip())
+            # O29: outside 2000-2100, the conversion to Paris time overflowed (500).
+            if not in_range(moment):
+                raise ValueError(f"{name} hors de 2000-2100")
         except ValueError as exc:
             raise ApiError(
                 400, "REQUETE_INVALIDE", f"{name} invalide : format ISO 8601 attendu (2026-12-05T07:00:00+01:00)."

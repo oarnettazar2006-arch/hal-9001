@@ -11,7 +11,7 @@ from hal.brief.service import BriefService
 from hal.calcul import measure
 from hal.errors import ApiError
 from hal.metriques.questions import keep_question
-from hal.models import Answer
+from hal.models import Answer, check_question_length
 
 router = APIRouter(prefix="/brief", tags=["brief"])
 
@@ -33,6 +33,7 @@ async def ask(body: BriefQuestionIn, request: Request) -> Answer:
     question = (body.question or "").strip()
     if not question:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
+    check_question_length(question)
     level = max_level(request)
     # O25: the models really called and the server time, given with the answer.
     with measure(request.app.state.services.settings.timezone) as meter:

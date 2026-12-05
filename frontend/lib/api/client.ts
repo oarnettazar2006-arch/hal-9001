@@ -208,13 +208,32 @@ export function getFeed({ depuis, limite }: FilParams = {}): Promise<FilResponse
   return request<FilResponse>(query ? `/fil?${query}` : "/fil");
 }
 
+/** O29: a Formation or brief question is 500 characters at most (same cap as the server). */
+export const QUESTION_MAX_CARACTERES = 500;
+/** The server's message for QUESTION_TROP_LONGUE, word for word. */
+export const MESSAGE_QUESTION_TROP_LONGUE = "Question trop longue : 500 caractères au plus. Raccourcis-la.";
+
+/** True above the cap. Counts characters (not UTF-16 units), without the spaces around, like Python. */
+export function questionTropLongue(question: string): boolean {
+  return [...question.trim()].length > QUESTION_MAX_CARACTERES;
+}
+
+/** O29: refused before any request, in every mode (the replay does not check it). */
+function checkQuestion(question: string | undefined): void {
+  if (questionTropLongue(question ?? "")) {
+    throw new ApiError(400, "QUESTION_TROP_LONGUE", MESSAGE_QUESTION_TROP_LONGUE);
+  }
+}
+
 /** POST /api/brief/question: free question on the sector's reports and the Formation base. */
-export function askBrief(payload: BriefQuestionRequest): Promise<Reponse> {
+export async function askBrief(payload: BriefQuestionRequest): Promise<Reponse> {
+  checkQuestion(payload.question);
   return postJson<Reponse>("/brief/question", payload);
 }
 
 /** POST /api/formation/question: cited answer from the experts' videos and interviews. */
-export function askFormation(payload: FormationQuestionRequest): Promise<Reponse> {
+export async function askFormation(payload: FormationQuestionRequest): Promise<Reponse> {
+  checkQuestion(payload.question);
   return postJson<Reponse>("/formation/question", payload);
 }
 
