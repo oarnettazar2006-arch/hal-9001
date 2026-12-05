@@ -12,9 +12,9 @@
     "auteur": "Léna",
     "transcription": "Rame 63B, voie 11, la porte ne se verrouille plus. J'ai réarmé depuis le pupitre, ça ne suffit pas. Il faut quelqu'un ce soir.",
     "resolution": {
-      "par": "Quentin",
-      "le": "2026-12-05T19:20:00+01:00",
-      "note": "Capteur de fin de course remplacé."
+      "par": "Marc",
+      "le": "2026-12-05T14:10:00+01:00",
+      "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
     }
   }
 }

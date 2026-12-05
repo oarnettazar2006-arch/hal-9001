@@ -53,7 +53,11 @@ export type Statut = "ouvert" | "resolu";
 /** `resolution` field of a resolved report. */
 export type Resolution = {
   par: string;
-  /** Server time of the PATCH (Europe/Paris). */
+  /**
+   * When the problem was settled (Europe/Paris). O27: the `heure` sent with the PATCH
+   * (time said in the repair note) when it lies between the report and now, else the
+   * server time of the PATCH.
+   */
   le: IsoDateTime;
   note: string;
 };
@@ -109,7 +113,11 @@ export type Secteur = { id: string; nom: string };
 
 export type TranscrireTexteRequest = { texte: string; auteur: string };
 
-export type ResoudreRequest = { statut: "resolu"; par: string; note: string };
+/**
+ * `heure` (O27, optional): the `fiche.heure` of the repair draft (« il est 14h10 »).
+ * Becomes `resolution.le` if it lies between the report and now; else the server time.
+ */
+export type ResoudreRequest = { statut: "resolu"; par: string; note: string; heure?: IsoDateTime };
 export type RouvrirRequest = { statut: "ouvert" };
 export type PatchSignalementRequest = ResoudreRequest | RouvrirRequest;
 
@@ -406,10 +414,18 @@ export type Utilisateur = { identifiant: string; nom: string; role: Role; niveau
 export type ConnexionRequest = { identifiant: string; mot_de_passe: string };
 
 /**
- * POST /api/auth/connexion, POST /api/auth/deconnexion, GET /api/auth/moi.
+ * POST /api/auth/connexion, POST /api/auth/deconnexion, GET /api/auth/moi, POST /api/auth/demo.
  * Without session: `{ utilisateur: null, niveau: 1, voit_tout: false }`.
+ * O27, demo session (loginDemo): `{ utilisateur: null, niveau: 1, voit_tout: false, demo: true }`.
+ * No account behind it: show « Démo », never a person's name.
  */
-export type SessionResponse = { utilisateur: Utilisateur | null; niveau: Niveau; voit_tout: boolean };
+export type SessionResponse = {
+  utilisateur: Utilisateur | null;
+  niveau: Niveau;
+  voit_tout: boolean;
+  /** O27: true only for the demo session (recorded answers only). Absent otherwise. */
+  demo?: boolean;
+};
 
 // ---- Errors ----
 

@@ -421,8 +421,28 @@ class SignalerService:
 
     # Step 3: status (O04) ---------------------------------------------------
 
+    def repair_time(self, said: str, report: Fiche) -> datetime:
+        """When the repair was done (O27): the time said in the repair note, else now.
+
+        Marc says « il est 14h10 » and validates the closing at 15h54: the
+        problem was settled at 14h10. The front sends the repair draft's
+        `fiche.heure`. A time in the future, or before the report it closes,
+        cannot be the repair time: the server time is kept, as before O27.
+        """
+
+        now = self.now()
+        if not said:
+            return now
+        moment = self._parse_time(said).astimezone(self._zone).replace(second=0, microsecond=0)
+        reported = self._parse_time(report.heure).astimezone(self._zone)
+        if moment > now or moment < reported:
+            return now
+        return moment
+
     def set_status(self, report_id: str, update: StatusUpdate) -> Fiche:
-        """Resolve a report (who, server time, how) or open it again.
+        """Resolve a report (who, when, how) or open it again.
+
+        When: `update.heure` if the repair note gave a plausible time (O27), else the server time.
 
         SQLite and the « terrain » metadata change together: if ChromaDB
         fails, SQLite gets its previous values back.
@@ -436,7 +456,7 @@ class SignalerService:
             missing = [name for name in ("par", "note") if not getattr(update, name)]
             if missing:
                 raise ApiError(400, "CHAMP_MANQUANT", "Champs à remplir : " + ", ".join(missing) + ".")
-            moment = self.now()
+            moment = self.repair_time(update.heure, before)
             resolution = Resolution(par=update.par, le=moment.isoformat(), note=update.note)
             self._repository.set_status(report_id, resolution, resolved_utc=moment.astimezone(UTC).isoformat())
         else:

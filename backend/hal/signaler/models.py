@@ -54,10 +54,12 @@ class FicheBase(BaseModel):
 
 
 class Resolution(BaseModel):
-    """Who closed a report, at what server time, and how."""
+    """Who closed a report, when, and how."""
 
     par: str
-    le: str  # ISO 8601, Europe/Paris, set by the server
+    # ISO 8601, Europe/Paris. O27: the time said in the repair note when it is
+    # plausible (between the report and now), else the server time of the PATCH.
+    le: str
     note: str
 
 
@@ -83,6 +85,8 @@ class StatusUpdate(BaseModel):
     """Body of PATCH /signalements/<id>.
 
     Resolve: { "statut": "resolu", "par": "Quentin", "note": "Capteur remplacé." }
+    Resolve from a repair note (O27): the same, plus "heure", the `fiche.heure`
+    of the repair draft (« il est 14h10 » -> "2026-12-05T14:10:00+01:00").
     Reopen:  { "statut": "ouvert" }
     """
 
@@ -91,8 +95,10 @@ class StatusUpdate(BaseModel):
     statut: Statut
     par: str = ""
     note: str = ""
+    # O27, optional: when the repair was done, as said in the note (ISO 8601).
+    heure: str = ""
 
-    @field_validator("par", "note", mode="before")
+    @field_validator("par", "note", "heure", mode="before")
     @classmethod
     def _strip(cls, value: object) -> object:
         if value is None:

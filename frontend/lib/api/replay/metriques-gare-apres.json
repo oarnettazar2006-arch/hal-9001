@@ -9,8 +9,8 @@
   "statut": 200,
   "reponse": {
     "secteur": "gare-de-lyon-suisse",
-    "depuis": "2026-11-28T20:36:00+01:00",
-    "jusqua": "2026-12-05T20:36:00+01:00",
+    "depuis": "2026-11-28T23:01:00+01:00",
+    "jusqua": "2026-12-05T23:01:00+01:00",
     "fuseau": "Europe/Paris",
     "total": 23,
     "ouverts": 5,
@@ -19,8 +19,8 @@
     "ecart": 23,
     "resolution_moyenne": {
       "nombre": 18,
-      "minutes": 421,
-      "texte": "7 h 01 min"
+      "minutes": 415,
+      "texte": "6 h 55 min"
     },
     "par_organe": [
       {
@@ -247,8 +247,8 @@
       }
     ],
     "precedente": {
-      "depuis": "2026-11-21T20:36:00+01:00",
-      "jusqua": "2026-11-28T20:36:00+01:00",
+      "depuis": "2026-11-21T23:01:00+01:00",
+      "jusqua": "2026-11-28T23:01:00+01:00",
       "total": 0,
       "ouverts": 0,
       "regles": 0,
