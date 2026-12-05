@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import base64
 import json
+import shutil
 import sqlite3
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import httpx
 import pytest
@@ -15,7 +18,9 @@ from fakes import FAKE_HEIC, FAKE_JPEG, FakeChat, make_png
 from hal.ai.ollama import OllamaChat
 from hal.errors import AiUnavailableError, ApiError
 from hal.signaler import photo as photo_module
+from hal.signaler.models import Fiche
 from hal.signaler.photo import prepare, sniff
+from hal.signaler.store import ReportRepository
 
 # A written note with no equipment number: the number can only come from the photo.
 NOTE = "Gare de Lyon voie 11, la porte ne se verrouille plus, le réarmement depuis le pupitre ne suffit pas."
@@ -45,6 +50,12 @@ CARD = {
 }
 
 PNG = make_png()
+# A decodable, grey 8 x 8 JPEG (FAKE_JPEG only imitates a JPEG header).
+JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcI"
+    "CAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABKAAEAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAEAEA"
+    "AAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgACAAIAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8AAA//2Q=="
+)
 
 
 @pytest.fixture
@@ -256,7 +267,63 @@ def test_failed_vector_store_removes_the_photo(client, settings, terrain, monkey
     assert sqlite_rows(settings) == []
 
 
-def test_incomplete_card_with_a_photo_stores_nothing(client, settings):
+def test_recovery_preserves_linked_photos_and_reconciles_both_crash_states(tmp_path):
+    repository = ReportRepository(tmp_path / "reports.db")
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    kept, missing = "sig_ab1234567890", "sig_cd1234567890"
+    for report_id in (kept, missing):
+        fiche = Fiche(id=report_id, **CARD)
+        repository.insert(fiche, heure_utc=fiche.heure, created_at=fiche.heure, photo=f"{report_id}.png")
+    (folder / f"{kept}.png").write_bytes(PNG)
+    orphan = folder / "sig_001122334455.jpg"
+    orphan.write_bytes(JPEG)
+    (folder / "notes.txt").write_text("keep")
+
+    for _ in range(2):
+        repository.reconcile_photos(photo_module.PhotoStore(folder))
+
+    assert repository.get(missing).photo_url is None
+    assert repository.get(kept).photo_url
+    assert (folder / f"{kept}.png").read_bytes() == PNG
+    assert (folder / "notes.txt").is_file()
+    assert not orphan.exists()
+    recovered, = (folder.parent / "photos-orphaned").glob("*.jpg")
+    assert recovered.read_bytes() == JPEG
+
+
+def test_recovery_waits_for_in_flight_photo(tmp_path):
+    repository = ReportRepository(tmp_path / "reports.db")
+    photos = photo_module.PhotoStore(tmp_path / "photos")
+    fiche = Fiche(id="sig_1234567890ab", **CARD)
+    photo = prepare(PNG, shrink=lambda *_: None)
+    written, release = Event(), Event()
+
+    def write_photo():
+        photos.save(fiche.id, photo)
+        written.set()
+        assert release.wait(timeout=5)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        insert = pool.submit(
+            repository.insert, fiche, heure_utc=fiche.heure, created_at=fiche.heure,
+            photo=f"{fiche.id}.png", write_photo=write_photo,
+        )
+        assert written.wait(timeout=5)
+        recover = pool.submit(repository.reconcile_photos, photos)
+        try:
+            with pytest.raises(TimeoutError):
+                recover.result(timeout=0.1)
+        finally:
+            release.set()
+        insert.result(timeout=5)
+        recover.result(timeout=5)
+    assert repository.get(fiche.id).photo_url
+    assert photos.find(f"{fiche.id}.png").read_bytes() == PNG
+
+
+def test_incomplete_card_with_a_photo_stores_nothing(client, settings, signaler, monkeypatch):
+    monkeypatch.setattr(signaler, "prepare_photo", lambda data: pytest.fail("decoded an invalid card's photo"))
     response = save(client, card={**CARD, "materiel": ""})
 
     assert (response.status_code, response.json()["error"]["code"]) == (400, "CHAMP_MANQUANT")
@@ -303,12 +370,26 @@ def test_type_comes_from_the_content_not_the_name(client, settings):
     fiche = client.post(
         "/signalements",
         data={"fiche": json.dumps(CARD)},
-        files={"photo": ("porte.png", FAKE_JPEG, "image/png")},
+        files={"photo": ("porte.png", JPEG, "image/png")},
     ).json()["fiche"]
 
     served = client.get(f"/signalements/{fiche['id']}/photo")
     assert served.headers["content-type"] == "image/jpeg"
-    assert served.content == FAKE_JPEG
+    assert served.content == JPEG
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="FFmpeg integration")
+def test_without_sips_the_image_is_decoded_and_corrupt_data_is_refused(monkeypatch):
+    which = shutil.which
+    monkeypatch.setattr(photo_module.shutil, "which", lambda name: None if name == "sips" else which(name))
+    for photo in (PNG, JPEG):
+        checked = prepare(photo)
+        assert checked.data == photo
+        assert sniff(checked.model_data) == checked.extension
+    for photo in (FAKE_JPEG, PNG[:35]):
+        with pytest.raises(ApiError) as error:
+            prepare(photo)
+        assert error.value.code == "PHOTO_ILLISIBLE"
 
 
 # --- HEIC (iPhone) -------------------------------------------------------------------

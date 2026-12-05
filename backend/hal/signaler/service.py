@@ -121,6 +121,8 @@ class SignalerService:
         self._transcriber = transcriber
         self._embedder = embedder
         self._repository = repository
+        if photos is not None:
+            repository.reconcile_photos(photos)
         self._index = index
         self.sectors = sectors
         self._sector_ids = {sector.id for sector in sectors}
@@ -269,8 +271,8 @@ class SignalerService:
         def checked(name: PhotoField, value: str) -> str:
             """Numbers: in the note, else in the photo's inscriptions, else "".
 
-            Provenance is checked apart: a value the note does not contain,
-            with or without a number, is flagged as read on the photo.
+            Outside the note, the source is the model's image interpretation.
+            The flag requests human confirmation, including for words without digits.
             """
 
             if not value:
@@ -321,19 +323,18 @@ class SignalerService:
             moment = moment.replace(tzinfo=self._zone)
         return moment
 
-    def save(self, card: FicheBase, photo: Photo | None = None) -> Fiche:
-        """Store the card exactly as the agent validated or corrected it.
-
-        With a photo (O11): the file goes to backend/data/photos/<id>.<ext>,
-        its name to SQLite. Any failure removes both: no half-stored report.
-        """
-
+    def validate_card(self, card: FicheBase) -> datetime:
         missing = card.missing_fields()
         if missing:
             raise ApiError(400, "CHAMP_MANQUANT", "Champs à remplir : " + ", ".join(missing) + ".")
         if card.secteur not in self._sector_ids:
             raise ApiError(400, "SECTEUR_INCONNU", f"Secteur inconnu : {card.secteur}.")
-        moment = self._parse_time(card.heure)
+        return self._parse_time(card.heure)
+
+    def save(self, card: FicheBase, photo: Photo | None = None) -> Fiche:
+        """Store the card exactly as the agent validated or corrected it."""
+
+        moment = self.validate_card(card)
 
         # A new report is always open: resolving one goes through set_status(),
         # which records who, when and how.
@@ -350,10 +351,17 @@ class SignalerService:
         )
         # Vector first: if Ollama is off, nothing is stored and the agent retries.
         [vector] = self._embedder.embed([report.description])
-        photo_name = photos.save(report.id, photo) if photo is not None and photos is not None else None
+        photo_name = photos.path(report.id, photo.extension).name if photo is not None and photos is not None else None
+        photo_written = False
+
+        def write_photo() -> None:
+            nonlocal photo_written
+            if photos is not None and photo is not None:
+                photos.save(report.id, photo)
+                photo_written = True
 
         def forget_photo() -> None:
-            if photo_name and photos is not None:
+            if photo_written and photo_name and photos is not None:
                 photos.delete(photo_name)
 
         try:
@@ -362,6 +370,7 @@ class SignalerService:
                 heure_utc=moment.astimezone(UTC).isoformat(),
                 created_at=self.now().isoformat(),
                 photo=photo_name,
+                write_photo=write_photo if photo_name else None,
             )
         except Exception:
             forget_photo()

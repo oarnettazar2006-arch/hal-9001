@@ -41,14 +41,14 @@ function sign(payload: string): string {
   return b64url(createHmac("sha256", secret()).update(payload).digest());
 }
 
-export function createToken(identifiant: string): string {
-  const claims = { u: identifiant, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS };
+function createReplayToken(identifiant: string): string {
+  const claims = { u: identifiant, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS, aud: "replay" };
   const payload = b64url(Buffer.from(JSON.stringify(claims), "utf8"));
   return `${payload}.${sign(payload)}`;
 }
 
 /** The identifiant of a valid token; null if forged, altered or expired. */
-export function readToken(token: string | null | undefined): string | null {
+export function readToken(token: string | null | undefined, audience?: "live" | "replay"): string | null {
   if (!token) return null;
   const [payload, signature, ...rest] = token.split(".");
   if (!payload || !signature || rest.length > 0) return null;
@@ -56,7 +56,9 @@ export function readToken(token: string | null | undefined): string | null {
   const given = Buffer.from(signature);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
-    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown; exp?: unknown };
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown; exp?: unknown; aud?: unknown };
+    if (claims.aud !== "live" && claims.aud !== "replay") return null;
+    if (audience && claims.aud !== audience) return null;
     if (typeof claims.u !== "string" || typeof claims.exp !== "number") return null;
     return Date.now() / 1000 < claims.exp ? claims.u : null;
   } catch {
@@ -116,7 +118,7 @@ function setCookie(value: string, maxAge: number, https: boolean): string {
 export async function sessionCookieFor(identifiant: string | null, https: boolean): Promise<string> {
   if (!identifiant) return setCookie("", 0, https);
   const account = (await readAccounts()).find((item) => item.identifiant === identifiant);
-  return account ? setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS, https) : setCookie("", 0, https);
+  return account ? setCookie(createReplayToken(account.identifiant), SESSION_TTL_SECONDS, https) : setCookie("", 0, https);
 }
 
 /** O16: the demo account of a valid session cookie, or null. */
@@ -229,5 +231,5 @@ export async function localAuth(request: LocalRequest): Promise<Response> {
   if (!account || !matches) {
     return error(401, "IDENTIFIANTS_INVALIDES", "Identifiant ou mot de passe incorrect.");
   }
-  return json(sessionBody(account), 200, setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS, request.https));
+  return json(sessionBody(account), 200, setCookie(createReplayToken(account.identifiant), SESSION_TTL_SECONDS, request.https));
 }

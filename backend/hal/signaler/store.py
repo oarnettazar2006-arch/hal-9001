@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +20,7 @@ from typing import Any
 
 from hal.metriques.keys import lieu_key, materiel_key, organe_key
 from hal.signaler.models import PHOTO_URL, Fiche, Resolution
+from hal.signaler.photo import PhotoStore
 
 TERRAIN_COLLECTION = "terrain"
 
@@ -150,7 +152,10 @@ class ReportRepository:
         connection.row_factory = sqlite3.Row
         return connection
 
-    def insert(self, fiche: Fiche, *, heure_utc: str, created_at: str, photo: str | None = None) -> None:
+    def insert(
+        self, fiche: Fiche, *, heure_utc: str, created_at: str, photo: str | None = None,
+        write_photo: Callable[[], None] | None = None,
+    ) -> None:
         values = {
             **fiche.model_dump(exclude={"resolution", "photo_url"}),
             "heure_utc": heure_utc,
@@ -159,6 +164,24 @@ class ReportRepository:
         with closing(self._connect()) as connection, connection:
             keys = (organe_key(fiche.organe), materiel_key(fiche.materiel), lieu_key(fiche.lieu))
             connection.execute(_INSERT, (*(values[column] for column in _COLUMNS), photo, *keys))
+            # The uncommitted INSERT holds the same write lock as recovery.
+            # Readers only see the photo link after the file is fully written.
+            if write_photo is not None:
+                write_photo()
+
+    def reconcile_photos(self, photos: PhotoStore) -> None:
+        """Repair links after a crash or a restore, without racing another server's insert."""
+
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            rows = connection.execute("SELECT id, photo FROM signalements WHERE photo IS NOT NULL").fetchall()
+            linked: set[str] = set()
+            for row in rows:
+                if photos.find(row["photo"]) is not None:
+                    linked.add(row["photo"])
+                else:
+                    connection.execute("UPDATE signalements SET photo = NULL WHERE id = ?", (row["id"],))
+            photos.quarantine_orphans(linked)
 
     def photo(self, report_id: str) -> str | None:
         """File name of the report's photo in backend/data/photos/, or None."""

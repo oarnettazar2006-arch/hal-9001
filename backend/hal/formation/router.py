@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from hal.auth.accounts import max_level
+from hal.auth.accounts import Account, max_level
+from hal.auth.terrain import field_account, referent_account
 from hal.errors import ApiError
 from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
 from hal.models import Answer
@@ -36,7 +37,7 @@ def _loop(request: Request) -> LoopService:
     return request.app.state.services.loop
 
 
-@router.get("/propositions", response_model=PropositionsResponse)
+@router.get("/propositions", response_model=PropositionsResponse, dependencies=[Depends(field_account)])
 async def proposals(request: Request, statut: str | None = None) -> PropositionsResponse:
     """Pending proposals first, then the decided ones, each with its reports."""
 
@@ -45,16 +46,21 @@ async def proposals(request: Request, statut: str | None = None) -> Propositions
 
 
 @router.post("/propositions/{proposal_id}/valider", response_model=PropositionResponse)
-async def validate(proposal_id: str, body: ValidationIn, request: Request) -> PropositionResponse:
+async def validate(proposal_id: str, body: ValidationIn, request: Request, account: Account | None = Depends(referent_account)) -> PropositionResponse:
     """The referent validates (text corrected if sent): the card enters Formation."""
 
+    if account is not None:
+        body = body.model_copy(update={"par": account.nom})
     item = await run_in_threadpool(_loop(request).validate, proposal_id, body)
     return PropositionResponse(proposition=item)
 
 
 @router.post("/propositions/{proposal_id}/rejeter", response_model=PropositionResponse)
-async def reject(proposal_id: str, request: Request, body: RejectionIn | None = None) -> PropositionResponse:
+async def reject(proposal_id: str, request: Request, body: RejectionIn | None = None, account: Account | None = Depends(referent_account)) -> PropositionResponse:
     """The referent sets the proposal aside: nothing enters Formation."""
 
-    item = await run_in_threadpool(_loop(request).reject, proposal_id, body or RejectionIn())
+    body = body or RejectionIn()
+    if account is not None:
+        body = body.model_copy(update={"par": account.nom})
+    item = await run_in_threadpool(_loop(request).reject, proposal_id, body)
     return PropositionResponse(proposition=item)

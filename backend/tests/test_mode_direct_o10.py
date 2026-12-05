@@ -72,7 +72,9 @@ def test_without_the_key_every_route_is_refused(keyed, headers, method, path):
 
 def test_with_the_key_routes_answer(keyed):
     assert keyed.get("/secteurs", headers={RELAY_KEY_HEADER: KEY}).status_code == 200
-    assert keyed.get("/fil", headers={RELAY_KEY_HEADER: KEY}).status_code == 200
+    response = keyed.get("/fil", headers={RELAY_KEY_HEADER: KEY})
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "CONNEXION_REQUISE"
 
 
 def test_health_without_key_says_only_ok(keyed):

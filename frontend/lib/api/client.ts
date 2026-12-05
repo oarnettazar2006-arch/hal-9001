@@ -1,6 +1,7 @@
 // Typed client of the API, one function per route of docs/API.md v1.9.
 // Always calls the Next.js routes under /api/...; they relay to the Python
 // backend, or serve frontend/lib/mocks/ when NEXT_PUBLIC_USE_MOCKS=1.
+import { changesFieldData, UNKNOWN_WRITE } from "./write-outcome";
 import type {
   ApiErrorBody,
   BriefParams,
@@ -48,7 +49,13 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, { cache: "no-store", ...init });
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, { cache: "no-store", ...init });
+  } catch {
+    if (changesFieldData(init?.method, path)) throw new ApiError(0, UNKNOWN_WRITE.code, UNKNOWN_WRITE.message);
+    throw new ApiError(0, "RESEAU_INDISPONIBLE", "Impossible de joindre le serveur. Vérifie ta connexion.");
+  }
   let body: unknown = null;
   try {
     body = await response.json();
@@ -57,9 +64,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok) {
     if (isErrorBody(body)) throw new ApiError(response.status, body.error.code, body.error.message);
+    if (response.status >= 500 && changesFieldData(init?.method, path)) {
+      throw new ApiError(response.status, UNKNOWN_WRITE.code, UNKNOWN_WRITE.message);
+    }
     throw new ApiError(response.status, "REPONSE_ILLISIBLE", `Réponse inattendue du serveur (${response.status}).`);
   }
   if (body === null) {
+    if (changesFieldData(init?.method, path)) throw new ApiError(response.status, UNKNOWN_WRITE.code, UNKNOWN_WRITE.message);
     throw new ApiError(response.status, "REPONSE_ILLISIBLE", "Réponse vide ou illisible du serveur.");
   }
   return body as T;

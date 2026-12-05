@@ -11,11 +11,11 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
 - Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Erreur du serveur Python lancé avec une clé de relais (O10) : `RELAIS_REFUSE` (401, en-tête `x-hal-relay-key` absent ou faux ; voir « Mode direct »). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
 - En-tête de réponse `x-echo-mode` sur toutes les routes `/api` : `live` (réponse du serveur Python), `replay` (réponse réelle enregistrée d'avance) ou `mock` (fausse donnée écrite à la main). Pour l'indicateur du mode à l'écran. Voir « Modes du relais ».
-- Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Types du contrat dans `frontend/lib/api/types.ts`.
+- Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Si le navigateur ne reçoit aucune réponse HTTP, le code est `RESEAU_INDISPONIBLE` et le statut vaut 0. Types du contrat dans `frontend/lib/api/types.ts`.
 
 ## Fausses données (mocks)
 - Si `NEXT_PUBLIC_USE_MOCKS=1`, chaque route `/api/...` rend le fichier `frontend/lib/mocks/<fichier>` au lieu d'appeler le serveur Python. Le front ne change rien : il appelle les mêmes routes.
-- Un fichier = la réponse réussie de la route, au format exact de ce contrat. Fichier absent : 503 `MOCK_ABSENT`. Le build passe sans ces fichiers.
+- Les fichiers suivent le format de la réponse réussie. Pour un changement de statut, le relais applique la transition à la fiche simulée demandée. Fichier absent : 503 `MOCK_ABSENT`. Le build passe sans ces fichiers.
 - Sur Vercel, les mocks sont des résultats réels calculés en local ; `frontend/next.config.ts` les inclut au déploiement.
 
 | Route | Fonction de `@/lib/api` | Fichier attendu | Statut rendu |
@@ -24,7 +24,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur }, photo?)`, `transcribeAudio(blob, auteur, nom?, photo?)` | `signalements-transcrire.json` | 200 |
 | `POST /api/signalements` | `createReport(fiche, photo?)` | `signalements.json` | 201 |
 | `GET /api/signalements/<id>/photo` | aucune : `fiche.photo_url` dans `<img src>` | aucun : une fausse fiche met `photo_url` vers `/media/<fichier>` ; la route rend 404 `PHOTO_ABSENTE` | 200 |
-| `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | `signalement-patch.json` | 200 |
+| `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | Fiche de `brief.json` avec le statut demandé et sa résolution. Le changement est simulé pour cette réponse. | 200 |
 | `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
 | `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
 | `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
@@ -117,6 +117,14 @@ Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par t
 - Type `SceneDemo` et champs ajoutés à `DemoStateResponse` dans `@/lib/api`. Les liens s'ouvrent dans le navigateur : pas de fonction client.
 
 ## Connexion et niveaux d'accès (O15)
+
+En direct, les fiches de terrain, les photos, le fil, le brief, les métriques et les propositions sont réservés aux comptes de l’équipe. Tous ces comptes partagent les signalements. Le serveur utilise le nom du compte pour les créations et résolutions. Seuls les référents et administrateurs valident ou rejettent les propositions. Une session manque ou a expiré : HTTP 401 `CONNEXION_REQUISE`. Un rôle insuffisant donne HTTP 403 `ACCES_REFUSE`. L’écran Direct propose la connexion.
+
+Les sessions portent une audience signée. Une session de scène ou de connexion hors ligne ouvre les données rejouées uniquement. Les utilisateurs déjà connectés avant cette modification doivent se reconnecter. L’enregistreur local peut travailler sans session sur un serveur lié à la boucle locale, appelé directement, sans relais ni clé de tunnel.
+
+Le relais et le backend limitent le corps complet avant de traiter les données : 1 Mio en JSON, 11 Mio pour une création multipart et 36 Mio pour une transcription multipart avec les limites de fichiers par défaut. Un dépassement donne HTTP 413 `REQUETE_TROP_LOURDE`. Chaque fichier garde également sa propre limite.
+
+Si une réponse se perd après l’envoi d’une écriture, le client rend `ECRITURE_A_VERIFIER`. Consulter le fil ou la liste des propositions, puis vérifier la fiche avant un nouvel envoi. Une écriture directe dont le résultat est incertain ne déclenche aucune simulation de succès.
 Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
 
 | Compte de démo (fictif) | `role` | `niveau` | Lit |
@@ -235,7 +243,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
   - Ministral lit la photo dans le **même appel** que la fiche. Il lit le matériel seulement (numéro de rame, plaque, panneau, organe visible). Il ne décrit jamais une personne. Consigne à l'écran : « Photographiez le matériel, pas les personnes. »
   - `texte_photo` : les inscriptions lues sur la photo, par exemple `"RAME 63B"`. `""` sans photo ou sans texte lisible.
   - `lu_sur_photo` : les champs dont la valeur vient **seulement** de la photo, pas de la note : `"materiel"`, `"lieu"`, `"organe"`. Exemple : `["materiel"]`. Le front marque ces champs « lu sur la photo, à confirmer ». `[]` sans photo.
-  - Un numéro (rame, voie) qui n'est ni dans la note ni dans `texte_photo` est refusé : le champ vaut `""`.
+  - Un numéro (rame, voie) qui n'est ni dans la note ni dans `texte_photo` est refusé : le champ vaut `""`. Le modèle produit aussi `texte_photo`. L’agent compare la proposition à la photo avant validation.
   - La photo n'est pas gardée : le front la garde à l'écran et la renvoie avec la fiche validée (`POST /api/signalements`).
 - Clôture à la voix (O05) :
   - `nature` : la note signale un problème (`probleme`) ou une réparation (`reparation`). Donnée par le même appel à Ministral que la fiche. `""` si `assistee: false`.

@@ -137,7 +137,7 @@ class DraftResponse(BaseModel):
     # "" when the AI did not answer.
     nature: Nature | Literal[""] = ""
     cloture_possible: CloturePossible | None = None
-    # O11. Fields read on the photo only (not in the note): to confirm on screen.
+    # O11. Model-attributed image fields absent from the note. Confirm against the original.
     lu_sur_photo: list[PhotoField] = []
     # O11. Inscriptions read on the photo, "" without photo or without text.
     texte_photo: str = ""

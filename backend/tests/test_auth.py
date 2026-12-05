@@ -9,6 +9,8 @@ reads everything; without a session, level 1.
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
 from pathlib import Path
 
@@ -100,6 +102,31 @@ def test_password_hash_is_scrypt_salted_and_checked():
     assert not verify_password("rame-63c", first)
     assert not verify_password("rame-63b", "pbkdf2$abc")
     assert not verify_password("rame-63b", "scrypt$pas$un$hash")
+
+
+def test_live_field_data_requires_a_team_account(client):
+    relay = {"x-forwarded-proto": "https"}
+    for path in ("/brief", "/fil", "/metriques", "/formation/propositions", "/signalements/unknown/photo"):
+        response = client.get(path, headers=relay)
+        assert response.status_code == 401, path
+        assert response.json()["error"]["code"] == "CONNEXION_REQUISE"
+    assert login(client, "technicien").status_code == 200
+    assert client.get("/fil", headers=relay).status_code == 200
+    assert client.post("/formation/propositions/unknown/valider", headers=relay, json={}).status_code == 403
+    assert login(client, "referent").status_code == 200
+    assert client.post("/formation/propositions/unknown/rejeter", headers=relay, json={}).status_code == 404
+
+
+@pytest.mark.parametrize("audience", ["replay", None])
+def test_scene_and_legacy_sessions_cannot_authorize_live_requests(audience):
+    codec = SessionCodec(SECRET, ttl_seconds=3600, clock=lambda: 1000)
+    claims = {"u": "referent", "exp": 2000}
+    if audience is not None:
+        claims["aud"] = audience
+    payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=")
+    signature = base64.urlsafe_b64encode(hmac.digest(SECRET, payload, hashlib.sha256)).rstrip(b"=")
+    assert codec.read((payload + b"." + signature).decode()) is None
+    assert codec.read(codec.create("referent")) == "referent"
 
 
 def test_demo_accounts_file_has_the_four_roles_and_no_clear_password():

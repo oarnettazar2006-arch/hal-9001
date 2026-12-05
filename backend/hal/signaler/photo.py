@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 import subprocess
 import tempfile
@@ -91,12 +92,30 @@ def sips_to_jpeg(source: Path, destination: Path) -> Path:
     return destination
 
 
-def sips_shrink(source: Path, destination: Path, max_side: int) -> Path | None:
-    """A copy whose longest side is at most `max_side`, or None without sips."""
+def shrink_photo(source: Path, destination: Path, max_side: int) -> Path:
+    """Decode and resize with sips on macOS or the project's FFmpeg elsewhere."""
 
-    if shutil.which("sips") is None:
-        return None
-    _sips(["-Z", str(max_side), str(source), "--out", str(destination)])
+    if shutil.which("sips"):
+        _sips(["-Z", str(max_side), str(source), "--out", str(destination)])
+    else:
+        binary = shutil.which("ffmpeg")
+        if not binary:
+            raise unreadable("Aucun décodeur de photo disponible sur le serveur.")
+        # Use an image demuxer for the checked type. Limit decoded dimensions
+        # before allocating the frame and fail on decoding errors.
+        image_format = "mjpeg" if source.suffix == ".jpg" else "png_pipe"
+        scale = f"scale='min(iw,{max_side})':'min(ih,{max_side})':force_original_aspect_ratio=decrease"
+        try:
+            subprocess.run(
+                [binary, "-nostdin", "-v", "error", "-xerror", "-err_detect", "explode",
+                 "-f", image_format, "-max_pixels", "50000000", "-i", str(source),
+                 "-vf", scale, "-frames:v", "1", "-update", "1", str(destination)],
+                timeout=_SIPS_TIMEOUT_SECONDS, check=True, capture_output=True,
+            )
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            raise unreadable("Photo illisible : le décodage a échoué.") from exc
+    if not destination.is_file() or destination.stat().st_size == 0:
+        raise unreadable("Photo illisible : aucune image décodée.")
     return destination
 
 
@@ -108,7 +127,7 @@ def prepare(
     data: bytes,
     *,
     convert_heic: Converter = sips_to_jpeg,
-    shrink: Shrinker = sips_shrink,
+    shrink: Shrinker = shrink_photo,
 ) -> Photo:
     """Check a received photo, convert HEIC, and make the model's copy."""
 
@@ -126,9 +145,6 @@ def prepare(
                 raise unreadable("Photo illisible : la conversion HEIC n'a pas donné un JPEG.")
         original = folder / f"original.{kind}"
         original.write_bytes(data)
-        # On the Mac, sips decodes the image to shrink it: a broken file fails
-        # here with PHOTO_ILLISIBLE. Without sips (Linux CI) only the first
-        # bytes are checked.
         small = shrink(original, folder / f"modele.{kind}", MODEL_MAX_SIDE)
         model_data = small.read_bytes() if small is not None and small.exists() else data
     return Photo(data=data, extension=kind, model_data=model_data)
@@ -170,6 +186,29 @@ class PhotoStore:
         path = self.find(file_name)
         if path is not None:
             path.unlink(missing_ok=True)
+
+    def quarantine_orphans(self, linked: set[str]) -> None:
+        """Keep unlinked, server-named files for recovery outside the serving directory."""
+
+        if not self._folder.is_dir():
+            return
+        quarantine = self._folder.parent / "photos-orphaned"
+        for path in self._folder.iterdir():
+            if path.name in linked or not re.fullmatch(r"sig_[0-9a-f]{12}\.(jpg|png)", path.name):
+                continue
+            if not path.is_file() or path.is_symlink():
+                continue
+            quarantine.mkdir(exist_ok=True)
+            # Reserve a unique destination; never overwrite a previously recovered copy.
+            with tempfile.NamedTemporaryFile(
+                dir=quarantine, prefix=path.stem + "-", suffix=path.suffix, delete=False,
+            ) as reserved:
+                dest = Path(reserved.name)
+            try:
+                path.replace(dest)
+            except OSError:
+                dest.unlink(missing_ok=True)
+                raise
 
     def count(self) -> int:
         return sum(1 for _ in self._folder.glob("*")) if self._folder.exists() else 0
