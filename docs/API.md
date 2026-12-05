@@ -24,7 +24,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur }, photo?)`, `transcribeAudio(blob, auteur, nom?, photo?)` | `signalements-transcrire.json` | 200 |
 | `POST /api/signalements` | `createReport(fiche, photo?)` | `signalements.json` | 201 |
 | `GET /api/signalements/<id>/photo` | aucune : `fiche.photo_url` dans `<img src>` | aucun : une fausse fiche met `photo_url` vers `/media/<fichier>` ; la route rend 404 `PHOTO_ABSENTE` | 200 |
-| `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | Fiche de `brief.json` avec le statut demandé et sa résolution. Le changement est simulé pour cette réponse. | 200 |
+| `PATCH /api/signalements/<id>` | `resolveReport(id, par, note, heure?)`, `reopenReport(id)` | Fiche de `brief.json` avec le statut demandé et sa résolution. Le changement est simulé pour cette réponse. `heure` suit la règle du serveur (O27) | 200 |
 | `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
 | `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
 | `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
@@ -32,6 +32,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/formation/propositions/<id>/valider` | `validateProposal(id, par, texte?)` | `formation-proposition-valider.json` | 200 |
 | `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
 | `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (O15) | `login(identifiant, motDePasse)`, `logout()`, `getSession()` | aucun : les comptes de démo sont vérifiés dans Next.js, comme en `replay` | 200 |
+| `POST /api/auth/demo` (O27) | `loginDemo()` | aucun : calculé dans Next.js, dans tous les modes | 200 |
 | `GET /api/metriques` | `getMetrics({ secteur, depuis, jusqua })` | `metriques.json` | 200 |
 | `GET /api/fil` (O10) | `getFeed({ depuis, limite })` | `fil.json` | 200 |
 | `POST /api/formation/demandes` (O25) | `requestRecording({ theme })` | `formation-demande.json` | 201 |
@@ -46,8 +47,10 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 |---|---|---|
 | vide ou `live` (défaut) | Le serveur Python, tel quel. Avec `NEXT_PUBLIC_USE_MOCKS=1` : les fausses données de `frontend/lib/mocks/` | `live` (ou `mock`) |
 | `replay` | Les vraies réponses enregistrées dans `frontend/lib/api/replay/`, sans serveur Python. `NEXT_PUBLIC_USE_MOCKS` est ignoré | `replay` |
-| `auto` | Le serveur Python s'il répond à `/health` (`{"statut": "ok"}`) en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay`. Aussi `replay` (O10) : erreur du tunnel (en-tête `ngrok-error-code`, par exemple `ERR_NGROK_3200` tunnel coupé, `ERR_NGROK_8012` Mac sans serveur), clé refusée (401 avec `x-hal-relay: refuse`), page HTML au lieu de JSON. Depuis la PR #42, un 401 `CONNEXION_REQUISE` passe tel quel, sans rejoué (voir « Mise en ligne ») | `live` ou `replay`, requête par requête |
+| `auto` | Le serveur Python s'il répond à `/health` (`{"statut": "ok"}`) en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay`. Aussi `replay` (O10) : erreur du tunnel (en-tête `ngrok-error-code`, par exemple `ERR_NGROK_3200` tunnel coupé, `ERR_NGROK_8012` Mac sans serveur), clé refusée (401 avec `x-hal-relay: refuse`), page HTML au lieu de JSON. O27 (option B) : sans session valide, un 401 `CONNEXION_REQUISE` est rejoué (en-tête `x-echo-repli: connexion`) ; avec une session refusée par le serveur, il passe tel quel | `live` ou `replay`, requête par requête |
 
+- **Session rejouée** (O27) : une session de scène (`stagiaire`, `referent`) ou de démo (`POST /api/auth/demo`) est rendue par le rejoué **dans tous les modes**, `live` compris. Ses requêtes n'atteignent jamais le serveur Python, et le relais ne lui envoie jamais ce cookie. Seule une vraie connexion (`POST /api/auth/connexion`, mot de passe) part vers le serveur, sans ce cookie. Avec `NEXT_PUBLIC_USE_MOCKS=1` en `live`, les fausses données passent d'abord.
+- **Option B** (O27, décision d'Oscar après O20) : en `auto`, sans session valide, les routes de terrain (brief, métriques, fil, `transcrire`, `signalements`, propositions, demandes) reçoivent 401 `CONNEXION_REQUISE` du serveur, avant toute écriture : le relais rend alors le rejoué, avec `x-echo-repli: connexion`. Les liens de scène marchent tunnel ouvert. Les questions de Formation (`POST /api/formation/question`, ouverte à tous au niveau 1) passent en direct, sans connexion. Un autre 401 (`IDENTIFIANTS_INVALIDES`) ou une session valide refusée par le serveur passent tels quels. En `live`, rien ne change.
 - **Enregistrement** : `uv run --project backend hal-record --medias <dossier>` joue `backend/config/demo-scenario.json` (méthode, route, corps ou note audio, nom) sur le serveur Python lancé. Chaque réponse réelle va dans `frontend/lib/api/replay/<nom>.json` (`statut`, `reponse`, et ce qui a été envoyé). `index.json` relie (méthode, chemin, paramètres et corps normalisés) au fichier. Une étape en échec : rien n'est écrit.
 - **Choix de la réponse rejouée**, dans l'ordre :
   1. Choix par auteur (O12). `POST /api/signalements/transcrire` (JSON ou multipart, note vocale ou écrite) et `POST /api/signalements` (JSON, ou multipart avec le champ `fiche`) rendent l'enregistrement de la personne nommée dans `auteur`. Accents et majuscules ne comptent pas ; seul le premier mot compte.
@@ -116,7 +119,7 @@ Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par t
 ```
 
 - `scene` vaut `null` quand les cookies ne correspondent à aucune scène (état atteint à la main).
-- Sécurité : la scène connecte un compte de démo sans mot de passe. Elle sert la battle en `replay`. En `auto` avec le serveur Python lancé et le même `HAL_SESSION_SECRET`, ce cookie vaut aussi côté Python : coupe les scènes (`HAL_DEMO_SCENES=0`) dès qu'un vrai document de niveau 2 ou 3 entre dans la base.
+- Sécurité : la scène connecte un compte de démo sans mot de passe, avec l'audience `replay`. Le serveur Python refuse cette audience (PR #42) et, depuis O27, le relais ne la lui envoie plus : la session de scène lit seulement le rejoué, dans tous les modes. Coupe quand même les scènes (`HAL_DEMO_SCENES=0`) après la finale.
 - Type `SceneDemo` et champs ajoutés à `DemoStateResponse` dans `@/lib/api`. Les liens s'ouvrent dans le navigateur : pas de fonction client.
 
 ## Connexion et niveaux d'accès (O15)
@@ -159,9 +162,20 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 - Statut : réel en local et en `replay` (O15)
 
 ### `GET /api/auth/moi`
-- Sortie (200) : la Session (`utilisateur: null` sans cookie).
+- Sortie (200) : la Session (`utilisateur: null` sans cookie). Session de démo (O27) : `{ "utilisateur": null, "niveau": 1, "voit_tout": false, "demo": true }`.
 - Erreurs : `SESSION_INVALIDE` (401, cookie falsifié, modifié ou expiré ; le cookie est effacé : montrer l'écran de connexion)
 - Statut : réel en local et en `replay` (O15)
+
+### `POST /api/auth/demo` (O27)
+Bouton « Entrer en démo » : une session sans mot de passe et sans compte, limitée au rejoué. Fonction `loginDemo()`.
+- Entrée : rien (un corps éventuel est ignoré).
+- Sortie (200) : `{ "utilisateur": null, "niveau": 1, "voit_tout": false, "demo": true }`, et `set-cookie: hal_session=...` (12 h, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS). `x-echo-mode: replay`.
+- Ensuite, chaque appel `/api/...` de ce visiteur est rendu par le rejoué, **dans tous les modes** (`replay`, `auto`, `live`) : `x-echo-mode: replay`. Rien n'atteint le serveur Python, ni lecture ni écriture. Le cookie de démo `hal_demo` et ses étapes (O12) marchent comme sans session.
+- Une personne par fonction : aucun compte derrière la session, donc aucun nom de compte ne remplace la personne de la démo. Le front envoie `auteur` (« Léna », « Marc ») et `par` (« Marc », « Nadia ») comme les boutons de démo, et le rejoué rend la note de Léna, la clôture de Marc, la validation de Nadia. Afficher « Démo », jamais un prénom tiré de la session.
+- Niveau 1 : la question cybersécurité rend « Je ne sais pas. », comme sans compte.
+- Sortir : `logout()`. Une vraie connexion (`login()`) remplace la session de démo.
+- Le jeton porte l'audience `replay` et `demo: true`, signé par `HAL_SESSION_SECRET`. Python refuse cette audience ; le relais ne la lui envoie jamais. Toujours actif, même avec `HAL_DEMO_SCENES=0` : il n'ouvre que le rejoué, déjà public en `replay`.
+- Statut : réel dans tous les modes (O27). Preuve : `node --test frontend/app/api/_lib/o27-acces-demo.test.mjs` (faux serveur Python qui compte ses requêtes : 0 en `auto` et en `live`).
 
 ## Mise en ligne (Vercel) (O19)
 Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (Settings, Environment Variables, Production), côté serveur seulement :
@@ -176,13 +190,14 @@ Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (
 | `BACKEND_URL` | seulement en mode direct : `https://emphatic-tank-barman.ngrok-free.dev` (O10) | Inutile en `replay` |
 | `HAL_RELAY_KEY` | seulement en mode direct : le contenu de `.vca-tmp/relay-secret` du Mac d'Oscar (O10) | Le relais l'envoie en `x-hal-relay-key` ; sans elle, le serveur Python rend 401 et le relais rejoue |
 
-**Finale, mode direct (O10)** : les mêmes variables, sauf `ECHO_MODE=auto`, plus `BACKEND_URL` et `HAL_RELAY_KEY` ci-dessus. Changer une variable sur Vercel demande un redéploiement. Si le Mac ou le tunnel tombe, `auto` rejoue tout seul, sauf les deux cas de la PR #42 ci-dessous. Après la finale : retirer `HAL_RELAY_KEY` et `BACKEND_URL`, repasser en `replay`, effacer `.vca-tmp/relay-secret`.
+**Finale, mode direct (O10)** : les mêmes variables, sauf `ECHO_MODE=auto`, plus `BACKEND_URL` et `HAL_RELAY_KEY` ci-dessus. Changer une variable sur Vercel demande un redéploiement. Si le Mac ou le tunnel tombe, `auto` rejoue tout seul, sauf l'écriture coupée ci-dessous. Après la finale : retirer `HAL_RELAY_KEY` et `BACKEND_URL`, repasser en `replay`, effacer `.vca-tmp/relay-secret`.
 
-**Ce que la PR #42 change en direct** (mesuré par O20, sam. 22h10, `next start` en `auto` vers le tunnel)
-- Sans session en direct, le serveur Python rend 401 `CONNEXION_REQUISE` sur le brief, les métriques, le fil, les propositions, les demandes, `transcrire` et `signalements`. Ce 401 arrive tel quel au navigateur : `auto` ne rejoue pas. Sans compte, seuls Formation et `GET /api/secteurs` répondent.
-- Mac lancé et `ECHO_MODE=auto`, 7 liens de scène sur 10 montrent la connexion ou un refus. Seules les scènes de Formation marchent, et `stagiaire` et `referent` restent rejouées : leur session a l'audience `replay`.
-- Le direct demande donc une connexion avant la démo, sur le poste qui la montre : compte `referent` pour valider la boucle. Mot de passe : 32 caractères aléatoires, jamais dans le Tableau.
-- En direct, chaque fiche et chaque clôture portent le nom du compte connecté (« Nadia (référente formation) »), jamais le prénom de la note de démo. La note de Léna crée une 2e fiche à 9h04 : la Relève affiche « 8 portes en 7 jours » au lieu de 7.
+**Ce que la PR #42 change en direct** (mesuré par O20, sam. 22h10, `next start` en `auto` vers le tunnel), **et ce qu'O27 (option B) corrige**
+- Sans session en direct, le serveur Python rend 401 `CONNEXION_REQUISE` sur le brief, les métriques, le fil, les propositions, les demandes, `transcrire` et `signalements`. O20 : ce 401 arrivait tel quel, et 7 liens de scène sur 10 montraient la connexion. **Depuis O27** : en `auto`, ce 401 sans session est rejoué (`x-echo-repli: connexion`). Les liens de scène remarchent tunnel ouvert ; seules les questions de Formation passent en direct (13 à 18 s de Ministral mesurées par O20).
+- Formation en direct, sans boucle validée en direct : la réponse porte ne cite pas « Retour terrain » (risque accepté de l'option B).
+- « Entrer en démo » (`POST /api/auth/demo`, O27) : tout le parcours en rejoué, même tunnel ouvert. Aucune requête vers le Mac.
+- Pour un direct complet (option C, non codée), il faut encore une connexion avec un vrai compte sur le poste de la démo : compte `referent` pour valider la boucle. Mot de passe : 32 caractères aléatoires, jamais dans le Tableau.
+- Avec un vrai compte, chaque fiche et chaque clôture portent le nom du compte connecté (« Nadia (référente formation) »), jamais le prénom de la note de démo. La note de Léna crée une 2e fiche à 9h04 : la Relève affiche « 8 portes en 7 jours » au lieu de 7. La session de démo n'a pas ce défaut : elle ne touche jamais le serveur.
 - Une écriture coupée pendant l'envoi (Mac ou tunnel qui tombe) rend 503 `ECRITURE_A_VERIFIER` : l'écran affiche un message, pas le rejoué.
 - Après une bascule, les écrans déjà chargés gardent les chiffres du direct ; les suivants lisent le rejoué.
 - Plafonds : si `HAL_PHOTO_MAX_BYTES` ou `HAL_AUDIO_MAX_BYTES` changent, mettre la même valeur sur Vercel et sur le Mac.
@@ -196,7 +211,7 @@ Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (
    - Tour 2 : `<site>/api/demo/scene/apres-marc?vers=/direct?vue=semaine` (remplace `?vers=/tendances`, qui marche encore par une redirection de plus), puis `<site>/api/demo/scene/apres-marc?vers=/formation`. Secours : `<site>/api/demo/scene/boucle?vers=/formation`.
    - Tour 3 : `<site>/api/demo/scene/stagiaire?vers=/formation`, puis `<site>/api/demo/scene/referent?vers=/formation`.
    - Tour 4 : `<site>/api/demo/scene/apres-marc?vers=/direct`, puis `<site>/api/demo/scene/apres-marc?vers=/journal` (bouton « Marc, 14h10 »).
-4. Direct (`auto`) seulement sur décision d'Oscar : `bash backend/bin/mode-direct.sh`, variables du direct, redéploiement, connexion sur le poste de la démo avant de monter sur scène, puis `x-echo-mode: live` vérifié sur `/api/brief`.
+4. Direct (`auto`, option B) seulement sur décision d'Oscar : `bash backend/bin/mode-direct.sh`, variables du direct, redéploiement. Sans connexion : liens de scène en rejoué (`x-echo-repli: connexion` sur `/api/brief`), question de Formation en direct (`x-echo-mode: live` sur `/api/formation/question`). Avec un vrai compte : `x-echo-mode: live` sur `/api/brief`.
 
 - Cookie `Secure`, règle commune au relais Next.js et au serveur Python : `1` toujours, `0` jamais, vide selon la requête. Le relais transmet `x-forwarded-proto` au serveur Python. En local en `http://`, rien ne change : la connexion marche.
 - Le secret de session ne va jamais dans le dépôt, le Tableau ou un log. Tire-le avec `openssl rand -hex 16`.
@@ -218,9 +233,9 @@ Pour la finale : le site Vercel parle au serveur Python du Mac d'Oscar par un tu
   4. lance le serveur Python avec cette base et la clé, Whisper préchargé (`HAL_WHISPER_PRELOAD=1`), Ministral gardé en mémoire (`HAL_CHAT_KEEP_ALIVE=-1m`, chargé tout de suite, sans génération) ;
   5. ouvre `ngrok http 8000 --url <domaine>` ; 6. lance `caffeinate` (pas de veille) ; 7. affiche l'état.
   - Ctrl-C arrête seulement ses processus (par leur PID) et décharge Ministral. Option `--sans-tunnel` pour un essai en local.
-- **Remise à zéro avant la scène** : Ctrl-C, puis relancer la commande. La base repart de la copie sauvegardée. Côté navigateur, ouvrir `/api/demo/scene/depart?vers=/direct` (cookies de démo), puis se connecter : depuis la PR #42, la Relève en direct demande un compte.
+- **Remise à zéro avant la scène** : Ctrl-C, puis relancer la commande. La base repart de la copie sauvegardée. Côté navigateur, ouvrir `/api/demo/scene/depart?vers=/direct` (cookies de démo). Sans connexion, la Relève est rejouée (option B, O27) ; avec un vrai compte, elle est en direct.
 - **Clé partagée** : serveur Python lancé avec `HAL_RELAY_KEY` ; chaque requête doit porter `x-hal-relay-key`, sinon 401 `RELAIS_REFUSE` avec l'en-tête `x-hal-relay: refuse` (une mauvaise connexion reste un 401 `IDENTIFIANTS_INVALIDES`, sans cet en-tête). Exception : `GET /health` reste ouvert, réduit à `{ "statut": "ok" }` sans la clé. Le relais Next.js envoie la clé et `ngrok-skip-browser-warning` à chaque appel. `hal-record` envoie aussi la clé si `HAL_RELAY_KEY` est posée.
-- **Bascule** (`ECHO_MODE=auto`) : tunnel coupé, Mac éteint, serveur arrêté, clé refusée, 5xx ou page d'erreur ngrok donnent la réponse rejouée (voir « Modes du relais »). Exceptions depuis la PR #42 : 401 `CONNEXION_REQUISE` et écriture coupée pendant l'envoi (voir « Mise en ligne »). Mesure d'O20 : serveur arrêté en plein parcours, les 6 étapes suivantes rejouées, aucun 5xx.
+- **Bascule** (`ECHO_MODE=auto`) : tunnel coupé, Mac éteint, serveur arrêté, clé refusée, 5xx ou page d'erreur ngrok donnent la réponse rejouée (voir « Modes du relais »). Exception : écriture coupée pendant l'envoi (voir « Mise en ligne »). Un 401 `CONNEXION_REQUISE` sans session est rejoué depuis O27 (option B). Mesure d'O20 : serveur arrêté en plein parcours, les 6 étapes suivantes rejouées, aucun 5xx.
 - **Plan gratuit de ngrok** : un seul agent à la fois, un seul domaine fixe, volume de requêtes et de données limité par mois. Rafraîchir le fil toutes les 5 s au plus. Les vidéos et PDF sont servis par Vercel (`/media/`), jamais par le tunnel.
 
 ### `GET /api/fil?depuis=<heure>&limite=<n>` (O10)
@@ -321,11 +336,19 @@ Champ `calcul` des réponses de `POST /api/formation/question`, `POST /api/brief
 
 ### `PATCH /api/signalements/<id>`
 - Résoudre : `{ "statut": "resolu", "par": "Quentin", "note": "Capteur de fin de course remplacé." }`. Le serveur ajoute l'heure (`resolution.le`).
+- Résoudre depuis une note de réparation (O27, bouton « C'est réglé » après « Ce message règle-t-il le problème de Léna de 9h04 ? ») : ajouter `heure`, la `fiche.heure` du brouillon de réparation. Fonction `resolveReport(id, par, note, brouillon.fiche.heure)`.
+
+```json
+{ "statut": "resolu", "par": "Marc", "note": "Nettoyage du capteur de fin de course…", "heure": "2026-12-05T14:10:00+01:00" }
+```
+
+- `resolution.le` vaut alors l'heure dite dans la note (14h10), pas celle de la validation (15h54). Le brief dit « Réglé à 14h10 par Marc », la boucle « (Marc, le 05/12 à 14h10) », et le temps moyen de résolution compte jusqu'à 14h10.
+- Règle de `heure` : lue en Europe/Paris si sans fuseau, coupée à la minute. Gardée si elle tombe entre l'heure de la fiche et maintenant. Dans le futur, ou avant la fiche qu'elle clôt : heure du serveur, comme sans `heure`. Illisible : 400 `REQUETE_INVALIDE`.
 - Rouvrir : `{ "statut": "ouvert" }`. `resolution` repasse à `null`.
 - Sortie (200) : `{ "fiche": <Fiche avec id et resolution> }`
 - Règles : `par` (qui) et `note` (comment) sont obligatoires pour résoudre. Résoudre une fiche déjà résolue remplace sa résolution.
-- Erreurs : `SIGNALEMENT_INCONNU` (404), `CHAMP_MANQUANT` (400, le message liste `par` ou `note`), `REQUETE_INVALIDE` (400, statut hors liste)
-- Statut : réel en local (O04)
+- Erreurs : `SIGNALEMENT_INCONNU` (404), `CHAMP_MANQUANT` (400, le message liste `par` ou `note`), `REQUETE_INVALIDE` (400, statut hors liste ou `heure` illisible)
+- Statut : réel en local (O04) ; `heure` réelle en local (O27). Rejoué : `signalement-resolu` réenregistré le 05.12 à 23h01, `resolution.le` 14h10.
 
 ### `GET /api/brief?secteur=<id>&depuis=<heure>`
 - Entrée : `secteur` (obligatoire), `depuis` (heure de la dernière prise de service, ISO 8601). Sans `depuis` : 12 h avant l'heure du serveur. Sans fuseau : lu en Europe/Paris.
@@ -528,3 +551,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.18 · sam. 21h00 · Oscar (O24) : erreurs `NOTE_TROP_LONGUE` (400, note vocale de plus de 120 s, `HAL_AUDIO_NOTE_MAX_SECONDS`) et `PHOTO_TROP_GRANDE` (400, photo de plus de 50 millions de pixels, `HAL_PHOTO_MAX_PIXELS`) sur `POST /api/signalements/transcrire`, et `PHOTO_TROP_GRANDE` sur `POST /api/signalements`. Pas de changement de format
 - v1.19 · sam. 21h30 · Oscar (O25) : champ `calcul` (`local`, `ia_externe`, `modeles` vraiment appelés, `duree_ms`, `mesure`) de `POST /api/formation/question`, `POST /api/brief/question` et `POST /api/signalements/transcrire` (type `Calcul`) ; champ facultatif `extrait` de chaque Source, pont du brief compris (280 caractères au plus, mots exacts) ; routes `POST` et `GET /api/formation/demandes` (fonctions `requestRecording`, `getRecordingRequests` ; types `DemandeEnregistrement`, `DemandesResponse` ; erreur `THEME_INCONNU`) ; mode rejoué des demandes par le cookie `hal_demandes` ; fausses données `formation-demande.json` et `formation-demandes.json`. Ajouts seulement : aucun champ existant ne change
 - v1.20 · sam. 22h15 · Oscar (O20) : partie « Mise en ligne » corrigée pour la PR #42 (401 `CONNEXION_REQUISE` sans rejoué en `auto`, liens de scène en direct, fiches au nom du compte, `ECRITURE_A_VERIFIER`, plafonds des deux côtés) ; check-list du jour J avec les liens des 4 tours sur les adresses de V2-4 ; bascule mesurée. Aucun changement de route ni de format
+- v1.21 · sam. 23h15 · Oscar (O27) : heure de réparation, champ facultatif `heure` de `PATCH /api/signalements/<id>` (`resolution.le` = heure dite dans la note si elle tombe entre la fiche et maintenant, sinon heure du serveur ; `resolveReport(id, par, note, heure?)`) ; rejoués réenregistrés : `signalement-resolu`, `brief-gare-apres`, `brief-gare-boucle`, `metriques-gare-apres`, `propositions`, `proposition-valider`, `propositions-toutes` (« Réglé à 14h10 par Marc »). Route `POST /api/auth/demo` (fonction `loginDemo()`, champ `demo` de `SessionResponse`) : session sans compte, rejouée dans tous les modes. Option B en `auto` : 401 `CONNEXION_REQUISE` sans session rejoué (`x-echo-repli: connexion`) ; une session rejouée n'atteint jamais le serveur Python, même en `live`. Ajouts seulement : aucun champ existant ne change
