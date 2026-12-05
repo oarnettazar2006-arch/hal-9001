@@ -132,9 +132,27 @@ Bloquée par : O05 · Infos manquantes : -
 - [x] Preuve de bout en bout par Next.js, base à part, 1 appel Ministral ; `docs/API.md` v1.7 ; explication `.vca-tmp/explications/O09.md`
 
 ### O06 · Enregistreur de démo et mise en ligne · à faire
-Bloquée par : O04 · Infos manquantes : URL Vercel
-- [ ] Script qui joue le scénario de `docs/DEMO.md` et sauvegarde les vraies réponses pour Vercel
+Bloquée par : O04, fichiers de démo de Giovanni (15h00) · Infos manquantes : URL Vercel
+Format décidé à 13h59 : battle en option B (mode « rejoué »), finale en option C (mode direct, O10). Tableau, commentaire 7438383305.
+- [ ] Script qui joue le scénario de `docs/DEMO.md` sur le vrai backend et sauvegarde les vraies réponses comme fausses données du site (mode « rejoué »)
+- [ ] Seuils du pont, de la boucle et de la clôture revérifiés sur les vrais contenus
+- [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
+
+### O10 · Mode direct pour la finale · à faire
+Bloquée par : O06 · Infos manquantes : outil de tunnel à adresse fixe (oui d'Oscar pour l'installer)
+- [ ] Tunnel à adresse fixe du site Vercel vers le serveur Python du Mac d'Oscar
+- [ ] Clé secrète entre le relais `/api` et le serveur Python ; rien d'autre ne passe
+- [ ] Bascule automatique sur le mode « rejoué » si le Mac ne répond pas
+- [ ] Essai complet samedi soir
+
+### O11 · Photo jointe au signalement · à faire
+Bloquée par : O06 · Infos manquantes : photo de démo de la porte de la 63B (Giovanni)
+Décision d'Oscar à 14h08. Ministral (`ministral-3:14b`) lit les images en local : rien ne sort du Mac.
+- [ ] Niveau 1 : photo jointe à la note (multipart), rangée avec la fiche, servie au front, affichée dans la fiche et le brief
+- [ ] Niveau 2 : Ministral lit la photo dans le même appel que la fiche (numéro de rame, organe), avec les mêmes contrôles du serveur
+- [ ] Niveau 3 (si le temps) : une phrase décrivant la photo sert aussi à chercher le pont
+- [ ] Matériel seulement : consigne à l'écran, aucune analyse des personnes ; `docs/API.md` à jour
 
 ### O08 · Formation : interviews écrites et PDF · fini
 Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à ingérer avec `hal-ingest`)
