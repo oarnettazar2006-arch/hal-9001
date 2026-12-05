@@ -45,6 +45,12 @@ Bloquée par : docs/API.md v1 · Infos manquantes : -
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
 
+### X04 · Barème du jury dans HACKATHON.md · à faire · cédée à G
+Bloquée par : - · Infos manquantes : -
+- [ ] Grille de la finale (Tableau, Oscar, 05.12 10h58) reprise dans `HACKATHON.md`
+- [ ] Colonnes « Ce qui le maximise » et « Propriétaire » remplies
+- [ ] Ligne « BONUS : Ship Clean » (qualité du code, outils, mentoring)
+
 ### X03 · Mail de dépôt avant 14h00 · à faire
 Bloquée par : version battle · Infos manquantes : -
 - [ ] Mail envoyé par le chef d'équipe (art. 5.2 bis), même après une élimination (art. 6.1)
