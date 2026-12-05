@@ -5,7 +5,8 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 ## Base
 - En local : `http://localhost:3000/api` · en ligne (dès dim. 08h00) : `<url>/api`
-- Les routes Next.js de `frontend/app/api/` relaient vers le serveur Python local (`backend/`, FastAPI). Adresse du serveur Python : à fixer par Oscar.
+- Les routes Next.js de `frontend/app/api/` relaient vers le serveur Python local (`backend/`, FastAPI). Adresse du serveur Python : `http://127.0.0.1:8000`, lue côté serveur dans la variable `BACKEND_URL` (jamais `NEXT_PUBLIC_`). Le serveur Python expose les mêmes chemins sans le préfixe `/api` (par exemple `POST /formation/question`).
+- Vidéos et documents de démo : `frontend/public/media/` (servis en `/media/...`, en local comme sur Vercel). Accord de Josué demandé dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
 - Mocks : si `NEXT_PUBLIC_USE_MOCKS=1`, le client lit `frontend/lib/mocks/<route>.json`. Sur Vercel, les mocks sont des résultats réels calculés en local.
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
@@ -57,6 +58,13 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Erreurs : `SECTEUR_INCONNU`
 - Statut : simulé puis réel en local
 
+### `POST /api/brief/question`
+- Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
+- Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
+- Règles : la réponse s'appuie seulement sur les signalements du secteur et sur la base Formation ; chaque affirmation cite sa source.
+- Erreurs : `QUESTION_VIDE`, `SECTEUR_INCONNU`
+- Statut : simulé puis réel en local
+
 ### `GET /api/secteurs`
 - Sortie : `{ "secteurs": [{ "id": "gare-de-lyon-suisse", "nom": "Gare de Lyon · trains vers la Suisse" }] }`
 - Statut : simulé
@@ -73,3 +81,4 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 ## Historique
 - v1 · sam. 11h40 · création à l'étape 3, à valider par Oscar
+- v1.1 · sam. 11h50 · validée par Oscar : adresse du serveur Python (`BACKEND_URL`), route `POST /api/brief/question`, dossier `frontend/public/media/`
