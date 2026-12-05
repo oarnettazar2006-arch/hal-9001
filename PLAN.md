@@ -58,11 +58,11 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
 
-### X04 · Barème du jury dans HACKATHON.md · à faire · cédée à G
+### X04 · Barème du jury dans HACKATHON.md · fini · cédée à G
 Bloquée par : - · Infos manquantes : -
-- [ ] Grille de la finale (Tableau, Oscar, 05.12 10h58) reprise dans `HACKATHON.md`
-- [ ] Colonnes « Ce qui le maximise » et « Propriétaire » remplies
-- [ ] Ligne « BONUS : Ship Clean » (qualité du code, outils, mentoring)
+- [x] Grille de la finale (Tableau, Oscar, 05.12 10h58) reprise dans `HACKATHON.md`
+- [x] Colonnes « Ce qui le maximise » et « Propriétaire » remplies
+- [x] Ligne « BONUS : Ship Clean » (qualité du code, outils, mentoring)
 
 ### X03 · Mail de dépôt avant 14h00 · à faire
 Bloquée par : version battle · Infos manquantes : -
@@ -79,11 +79,12 @@ Bloquée par : - · Infos manquantes : -
 - [x] Tâches O01 à O06 écrites ici
 - [x] `docs/API.md` v1.1 : adresse du serveur Python, route `POST /api/brief/question`, dossier des vidéos
 
-### O01 · Client de l'API et interrupteur des fausses données · à faire
+### O01 · Client de l'API et interrupteur des fausses données · fini
 Bloquée par : docs/API.md v1.1 · Infos manquantes : -
-- [ ] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/`
-- [ ] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/`
-- [ ] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL`
+- [x] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/` (import `@/lib/api`)
+- [x] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/` (noms dans `docs/API.md` v1.5 ; absente : 503 `MOCK_ABSENT`)
+- [x] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL` (éteint : 503 `BACKEND_INDISPONIBLE`)
+- [x] Preuve de bout en bout par `curl` (note vocale, fiche, résolution, brief) et explication `.vca-tmp/explications/O01.md`
 
 ### O02 · Feature Formation, avec le socle du serveur · fini
 Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00) : les ingérer, puis vérifier le seuil avec `hal-chercher`
@@ -127,6 +128,14 @@ Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à i
 - [x] `POST /formation/question` cite un document à la bonne page (`type: "document"`, `url` en `#page=<n>`), vidéos et documents ensemble
 - [x] `docs/API.md` v1.3 : cas document ; tests sans Ollama ni Whisper ; essai réel sur une interview simulée en PDF
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O08.md`)
+
+### O07 · Outils partenaires RTK et CybeDefend · fini
+Bloquée par : - · Infos manquantes : -
+Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK ni à CybeDefend.
+- [x] RTK 1.3.0 installé par le script officiel, sans hook ni télémétrie ; mesure sur `pytest` du backend (97 % d'octets en moins sur la suite verte)
+- [x] Scan CybeDefend opengrep 1.0.0 en local (SARIF, sans `--upload`) : 28 fichiers de `backend/hal` analysés, `backend/tests` ignoré par défaut (40 fichiers en forçant)
+- [x] 1 alerte `python-sql-string-format` (migration O04) corrigée avec un test ; scan relancé : 0 alerte
+- [x] Explication écrite pour Oscar (`.vca-tmp/explications/O07.md`)
 
 ## Giovanni · projet, jury, pitch
 
