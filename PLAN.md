@@ -93,10 +93,10 @@ Bloquée par : J11 · Infos manquantes : -
 - [ ] Parcours joué trois fois de suite sans accroc en local
 - [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
 
-### J13 · Direct : Mon service (créneau de l'agent) · à faire
-Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
-- [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
-- [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
+### J13 · Direct : Mon service (créneau de l'agent) · fini
+Bloquée par : J05 · Infos manquantes : jour de la finale (`JOUR_DEMO` dans `frontend/lib/service/mon-service.ts`, fixé au 05.12)
+- [x] Bouton « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer », erreur si même heure
+- [x] Brief depuis la fin du service précédent (`depuis` envoyé au serveur), filtré côté front jusqu'au départ ; défaut 19:00 à 07:00, gardé en sessionStorage ; vérifiée à 375 et 1280 px
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
