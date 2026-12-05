@@ -426,7 +426,9 @@ export function PanneauSource() {
   const { ouverte, fermerSource, sourceDefaut } = useCoque();
   const large = useEcranLarge();
   const fenetre = useRef<HTMLDialogElement>(null);
+  const colonne = useRef<HTMLElement>(null);
   const montree = ouverte ?? sourceDefaut;
+  const avecColonne = !!montree && large;
 
   useEffect(() => {
     const d = fenetre.current;
@@ -435,13 +437,40 @@ export function PanneauSource() {
     if ((!ouverte || large) && d.open) d.close();
   }, [ouverte, large]);
 
+  // O30 : la colonne s'arrête 28 px au-dessus du dock (DESIGN.md, Layout), sous l'en-tête
+  // comme une fois collée en haut.
+  // Sa hauteur suit sa position à l'écran (--colonne-haut) ; le reste défile dans la colonne.
+  useEffect(() => {
+    const el = colonne.current;
+    if (!avecColonne || !el) return;
+    let image = 0;
+    const caler = () => {
+      image = 0;
+      const haut = Math.max(0, Math.round(el.getBoundingClientRect().top));
+      el.style.setProperty("--colonne-haut", `${haut}px`);
+    };
+    const demander = () => {
+      if (!image) image = requestAnimationFrame(caler);
+    };
+    caler();
+    window.addEventListener("scroll", demander, { passive: true });
+    window.addEventListener("resize", demander);
+    return () => {
+      cancelAnimationFrame(image);
+      window.removeEventListener("scroll", demander);
+      window.removeEventListener("resize", demander);
+    };
+  }, [avecColonne]);
+
   return (
     <>
       {/* Sans source, pas de colonne vide : le fil prend la largeur (Cadre). */}
+      {/* Le dock passe devant la colonne : elle s'arrête au-dessus de lui et défile seule (O30, 1280 x 800). */}
       {montree && (
         <aside
+          ref={colonne}
           aria-label="Source consultée"
-          className="sticky top-5 hidden max-h-[calc(100dvh-40px)] overflow-y-auto rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
+          className="sticky top-5 hidden max-h-[calc(100dvh-var(--colonne-haut,20px)-var(--dock)-28px)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
         >
           <p className="text-[13px] text-muted-foreground">Source ouverte</p>
           <div className="mt-0.5 mb-3 flex items-start justify-between gap-2">

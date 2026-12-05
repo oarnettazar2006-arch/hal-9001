@@ -1,5 +1,5 @@
 {
-  "reponse": "Oui. Ce matin à 9h04, Léna a signalé que la porte de la rame 63B ne se verrouille plus et que le réarmement ne suffit pas [1]. La procédure habituelle est le réarmement depuis le pupitre [2].",
+  "reponse": "Aujourd’hui, la porte de la deuxième voiture de la rame 63B ne se verrouille pas après réarmement depuis le pupitre, et ce problème persiste malgré plusieurs tentatives [1][2]. Sur la rame 71A, une porte ne se ferme pas correctement et son verrouillage ne fonctionne pas, même après réarmement au pupitre [3]. Ces deux problèmes sont toujours en cours à 15h22 [1][3][2].",
   "sources": [
     {
       "type": "signalement",
@@ -12,14 +12,24 @@
       "url": null
     },
     {
-      "type": "video",
-      "id": "vid_michel_portes",
-      "titre": "Michel · portes (vidéo provisoire)",
-      "auteur": "Michel",
-      "date": null,
-      "minute": "12:34",
+      "type": "signalement",
+      "id": "sig_a1c3e5f70911",
+      "titre": "Inès, 11h30",
+      "auteur": "Inès",
+      "date": "2026-12-05T11:30:00+01:00",
+      "minute": null,
       "page": null,
-      "url": "/media/michel-portes.mp4#t=754"
+      "url": null
+    },
+    {
+      "type": "signalement",
+      "id": "sig_7c2e9b4d1a60",
+      "titre": "Sami, 10h15",
+      "auteur": "Sami",
+      "date": "2026-12-05T10:15:00+01:00",
+      "minute": null,
+      "page": null,
+      "url": null
     }
   ],
   "sait": true

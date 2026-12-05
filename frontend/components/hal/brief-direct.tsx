@@ -52,8 +52,11 @@ import {
   QUI_RELEVE,
   REPARATION_REJOUEE,
   briefRejoue,
+  briefSimule,
+  nomAffiche,
   pdfDuBrief,
 } from "@/lib/hal/demo";
+import questionInconnue from "@/lib/mocks/brief-question-inconnue.json";
 import { heureCourte } from "@/lib/hal/types";
 import {
   creneau,
@@ -98,17 +101,25 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const [erreurBarre, setErreurBarre] = useState<string | null>(null);
   const [signataire, setSignataire] = useState(QUI);
   const [annonce, setAnnonce] = useState("");
+  // Fiches passées en réglé sur cet écran : la vue Semaine les compte (données simulées).
+  const [reglees, setReglees] = useState<Fiche[]>([]);
   const titreRegle = useRef<HTMLHeadingElement>(null);
   const compteur = useRef(0);
 
   const nomSecteur = etat.etat === "pret" ? etat.nomSecteur : "";
-  useContexte(`${QUI}, technicien`, "Prise de service");
+  // Un seul nom selon le mode (O30) : le compte connecté, la session de démo, sinon Quentin.
+  const [qui, setQui] = useState(QUI);
+  useContexte(qui, "Technicien, prise de service");
 
   // « C'est réglé » signe du compte connecté ; sans compte, de la personne de la Relève.
   useEffect(() => {
     let actif = true;
     getSession().then(
-      (s) => actif && s.utilisateur && setSignataire(s.utilisateur.nom),
+      (s) => {
+        if (!actif) return;
+        setQui(nomAffiche(s, QUI));
+        if (s.utilisateur) setSignataire(s.utilisateur.nom);
+      },
       () => undefined,
     );
     return () => {
@@ -163,6 +174,9 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const rejoue = brief ? briefRejoue(brief) : false;
   const reglable = (p: BriefProbleme) =>
     !rejoue || p.fiche.id === FICHE_REGLABLE_REJOUEE;
+  // Données simulées : un fichier fixe ne voit pas « C'est réglé ». En direct et en
+  // rejoué, le serveur recompte la semaine lui-même (O30).
+  const simule = brief ? briefSimule(brief) : false;
 
   /** La fiche passe de « À surveiller » à « Réglé », avec qui, quand et comment. */
   function regler(probleme: BriefProbleme, fiche: Fiche) {
@@ -185,6 +199,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         },
       };
     });
+    setReglees((rs) => [...rs.filter((r) => r.id !== fiche.id), fiche]);
     setAnnonce(
       `${titreFiche(fiche.materiel, fiche.organe)} passe dans « Réglé ».`,
     );
@@ -198,11 +213,18 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
 
   async function chercher(tour: Tour) {
     try {
-      const reponse = await askBrief({
-        secteur,
-        depuis: plage.finPrecedent,
-        question: tour.question,
-      });
+      // Données simulées : seule la question enregistrée a sa réponse citée ; une autre
+      // reçoit « Je ne sais pas. », comme en rejoué (O30).
+      const inconnue =
+        simule &&
+        tour.question.trim().toLowerCase() !== EXEMPLE.toLowerCase();
+      const reponse = inconnue
+        ? (questionInconnue as Reponse)
+        : await askBrief({
+            secteur,
+            depuis: plage.finPrecedent,
+            question: tour.question,
+          });
       modifier(tour.cle, { etat: "reponse", reponse });
     } catch {
       modifier(tour.cle, { etat: "erreur" });
@@ -313,7 +335,11 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       )}
 
       {brief && vue === "semaine" && (
-        <Semaine secteur={secteur} problemes={brief.problemes} />
+        <Semaine
+          secteur={secteur}
+          problemes={brief.problemes}
+          reglees={simule ? reglees : []}
+        />
       )}
 
       {brief && vue === "service" && (

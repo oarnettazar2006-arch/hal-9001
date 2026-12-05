@@ -1,25 +1,27 @@
 {
-  "reponse": "Réarmez la porte depuis le pupitre : appuyez trois secondes sur le bouton de réarmement, puis vérifiez que le voyant vert s'allume [1]. Si le voyant reste éteint, contrôlez le capteur de fin de course au-dessus du vantail [2].",
+  "reponse": "Quand une porte ne se verrouille plus, on appuie trois secondes sur le bouton de réarmement depuis le pupitre du conducteur [1]. On vérifie ensuite que le voyant vert s’allume pour confirmer le réarmement [1]. Si le problème persiste, on condamne la porte et on signale immédiatement l’incident à l’équipe suivante [2].",
   "sources": [
     {
       "type": "video",
       "id": "vid_michel_portes",
-      "titre": "Michel · portes (vidéo provisoire)",
+      "titre": "Michel · portes",
       "auteur": "Michel",
       "date": null,
-      "minute": "12:34",
+      "minute": "00:10",
       "page": null,
-      "url": "/media/michel-portes.mp4#t=754"
+      "url": "/media/michel-portes.mp4#t=10",
+      "extrait": "Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume."
     },
     {
-      "type": "document",
-      "id": "doc_michel_interview",
-      "titre": "Michel · interview écrite",
+      "type": "video",
+      "id": "vid_michel_portes",
+      "titre": "Michel · portes",
       "auteur": "Michel",
       "date": null,
-      "minute": null,
-      "page": 2,
-      "url": "/media/michel-interview.pdf#page=2"
+      "minute": "00:36",
+      "page": null,
+      "url": "/media/michel-portes.mp4#t=36",
+      "extrait": "En hiver, ce capteur peut aussi givrer. On le sache avant de réarmer, sinon on perd du temps. Et si la porte ne se verrouille toujours pas, on ne prend aucun risque. On condamne la porte, on pose l'étiquette et on le signale tout de suite pour l'équipe suivante."
     }
   ],
   "sait": true

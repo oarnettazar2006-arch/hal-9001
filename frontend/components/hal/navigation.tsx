@@ -19,11 +19,11 @@ const ONGLETS = [
 
 const SECTEUR = "Gare de Lyon, trains vers la Suisse";
 
-// Avant que l'écran ne donne son contexte : celui de la démo.
+// Avant que l'écran ne donne son contexte : celui de la démo, sans compte (O30 : un seul nom).
 const CONTEXTES: Record<string, Contexte> = {
   "/journal": { qui: "Léna", ou: SECTEUR },
-  "/formation": { qui: "Sans compte", ou: "Niveau 1" },
-  "/direct": { qui: "Quentin, technicien", ou: SECTEUR },
+  "/formation": { qui: "Quentin", ou: "Niveau 1" },
+  "/direct": { qui: "Quentin", ou: "Technicien, prise de service" },
 };
 
 /** En-tête : le logo à gauche ; qui tient l'écran et où, à droite (un appui ouvre le compte). */

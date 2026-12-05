@@ -1,178 +1,55 @@
 {
-  "_note": "Provisoire tant que le métier de la démo n'est pas fixé. Toutes les questions et réponses de l'onglet Formation sont ici : les changer en une fois. Format : docs/API.md (POST /api/formation/question), avec les champs proposés à Oscar (etapes, precision, occasion).",
+  "_note": "Questions de l'onglet Formation en données simulées. Mêmes questions et mêmes réponses que le mode rejoué au départ de la démo, lecteur de niveau 1 (frontend/lib/api/replay/formation-question-depart.json, formation-question-cyber-stagiaire.json, formation-question-inconnue.json). Une autre question reçoit « Je ne sais pas. » (formation-question-inconnue.json). Format : docs/API.md (POST /api/formation/question).",
   "poste": "Agent de maintenance, Gare de Lyon",
   "questions": [
     {
       "id": "porte",
       "libelle": "Comment débloquer une porte qui ne se verrouille plus ?",
       "reponse": {
-        "reponse": "",
-        "sources": [],
-        "sait": true,
-        "etapes": [],
-        "precision": {
-          "question": "Quel train ?",
-          "options": ["Rame 63B", "Rame 41A", "Autre train"]
-        }
-      },
-      "apres_precision": {
-        "Rame 63B": {
-          "reponse": "Sur la 63B, réarmez d'abord la porte depuis le pupitre ; si elle refuse encore, nettoyez le capteur de fin de course [1].",
-          "etapes": [
-            "Appuyez trois secondes sur le bouton de réarmement du pupitre [1].",
-            "Vérifiez que le voyant vert s'allume [1].",
-            "Voyant éteint : ouvrez le cache au-dessus du vantail et nettoyez le capteur de fin de course [2].",
-            "Refermez, puis réarmez une seconde fois [2]."
-          ],
-          "sources": [
-            {
-              "type": "video",
-              "id": "vid_michel_portes",
-              "titre": "Michel · portes (vidéo provisoire)",
-              "auteur": "Michel",
-              "date": null,
-              "occasion": "Vidéo de formation des nouveaux",
-              "minute": "12:34",
-              "page": null,
-              "url": "/media/michel-portes.mp4#t=754"
-            },
-            {
-              "type": "document",
-              "id": "retour_terrain_porte_63b",
-              "titre": "Retour terrain · Porte · Rame 63B",
-              "auteur": "Retour terrain",
-              "date": "2026-12-05T13:33:00+01:00",
-              "occasion": "Solution de Quentin, validée par Nadia",
-              "minute": null,
-              "page": null,
-              "url": null
-            }
-          ],
-          "sait": true,
-          "precision": null
-        },
-        "Rame 41A": {
-          "reponse": "Réarmez la porte depuis le pupitre : appuyez trois secondes sur le bouton de réarmement, puis vérifiez le voyant vert [1].",
-          "etapes": [
-            "Appuyez trois secondes sur le bouton de réarmement du pupitre [1].",
-            "Vérifiez que le voyant vert s'allume [1].",
-            "Voyant éteint : condamnez la porte et signalez-la dans le Journal [1]."
-          ],
-          "sources": [
-            {
-              "type": "video",
-              "id": "vid_michel_portes",
-              "titre": "Michel · portes (vidéo provisoire)",
-              "auteur": "Michel",
-              "date": null,
-              "occasion": "Vidéo de formation des nouveaux",
-              "minute": "12:34",
-              "page": null,
-              "url": "/media/michel-portes.mp4#t=754"
-            }
-          ],
-          "sait": true,
-          "precision": null
-        },
-        "Autre train": {
-          "reponse": "Je ne sais pas.",
-          "etapes": [],
-          "sources": [],
-          "sait": false,
-          "precision": null
-        }
-      }
-    },
-    {
-      "id": "clim",
-      "libelle": "La climatisation d'une voiture ne refroidit plus : que faire ?",
-      "reponse": {
-        "reponse": "Relancez le disjoncteur du groupe de climatisation, puis contrôlez la température après dix minutes [1].",
-        "etapes": [
-          "Ouvrez l'armoire électrique de la voiture concernée [1].",
-          "Coupez puis relancez le disjoncteur du groupe de climatisation [1].",
-          "Attendez dix minutes et contrôlez la température [1]."
-        ],
-        "sources": [
-          {
-            "type": "document",
-            "id": "doc_michel_interview",
-            "titre": "Michel · interview écrite",
-            "auteur": "Michel",
-            "date": null,
-            "occasion": "Interview écrite, novembre 2026",
-            "minute": null,
-            "page": 2,
-            "url": "/media/michel-interview.pdf#page=2"
-          }
-        ],
-        "sait": true,
-        "precision": null
-      }
-    },
-    {
-      "id": "grave",
-      "libelle": "Qui prévenir en cas de défaut grave en ligne ?",
-      "reponse": {
-        "reponse": "Prévenez d'abord le régulateur, puis votre chef d'équipe ; le régulateur décide de retirer la rame ou non [1].",
-        "etapes": [
-          "Appelez le régulateur et donnez la rame, le lieu et le défaut [1].",
-          "Prévenez votre chef d'équipe [1].",
-          "Signalez le défaut dans le Journal pour l'équipe suivante [1]."
-        ],
-        "sources": [
-          {
-            "type": "document",
-            "id": "doc_michel_interview",
-            "titre": "Michel · interview écrite",
-            "auteur": "Michel",
-            "date": null,
-            "occasion": "Interview écrite, novembre 2026",
-            "minute": null,
-            "page": 3,
-            "url": "/media/michel-interview.pdf#page=3"
-          }
-        ],
-        "sait": true,
-        "precision": null
-      }
-    },
-    {
-      "id": "passation",
-      "libelle": "Que dire à l'équipe suivante en fin de service ?",
-      "reponse": {
-        "reponse": "Donnez les problèmes encore ouverts, du plus grave au moins grave, avec ce que vous avez déjà essayé [1].",
-        "etapes": [
-          "Relisez le brief de votre service dans l'onglet Direct [1].",
-          "Pour chaque problème ouvert, dites ce que vous avez essayé [1].",
-          "Signalez ce qui reste à surveiller pendant la nuit [1]."
-        ],
+        "reponse": "Quand une porte ne se verrouille plus, on appuie trois secondes sur le bouton de réarmement depuis le pupitre du conducteur [1]. On vérifie ensuite que le voyant vert s’allume pour confirmer le réarmement [1]. Si le problème persiste, on condamne la porte et on signale immédiatement l’incident à l’équipe suivante [2].",
         "sources": [
           {
             "type": "video",
-            "id": "vid_michel_passation",
-            "titre": "Michel · passation (vidéo provisoire)",
+            "id": "vid_michel_portes",
+            "titre": "Michel · portes",
             "auteur": "Michel",
             "date": null,
-            "occasion": "Vidéo de formation des nouveaux",
-            "minute": "03:10",
+            "minute": "00:10",
             "page": null,
-            "url": "/media/michel-portes.mp4#t=190"
+            "url": "/media/michel-portes.mp4#t=10",
+            "extrait": "Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume."
+          },
+          {
+            "type": "video",
+            "id": "vid_michel_portes",
+            "titre": "Michel · portes",
+            "auteur": "Michel",
+            "date": null,
+            "minute": "00:36",
+            "page": null,
+            "url": "/media/michel-portes.mp4#t=36",
+            "extrait": "En hiver, ce capteur peut aussi givrer. On le sache avant de réarmer, sinon on perd du temps. Et si la porte ne se verrouille toujours pas, on ne prend aucun risque. On condamne la porte, on pose l'étiquette et on le signale tout de suite pour l'équipe suivante."
           }
         ],
-        "sait": true,
-        "precision": null
+        "sait": true
+      }
+    },
+    {
+      "id": "cyber",
+      "libelle": "Que faire si un courriel me demande mon mot de passe ?",
+      "reponse": {
+        "reponse": "Je ne sais pas.",
+        "sources": [],
+        "sait": false
       }
     },
     {
       "id": "pantographe",
-      "libelle": "Le pantographe ne monte pas : par où commencer ?",
+      "libelle": "Comment remplacer un pantographe ?",
       "reponse": {
         "reponse": "Je ne sais pas.",
-        "etapes": [],
         "sources": [],
-        "sait": false,
-        "precision": null
+        "sait": false
       }
     }
   ]
