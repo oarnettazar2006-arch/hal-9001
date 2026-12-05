@@ -142,24 +142,6 @@ export function Formation() {
         </p>
       </header>
 
-      {tours.length > 0 && (
-        <Fil
-          nombre={tours.length + tours.filter((t) => t.etat !== "envoi").length}
-        >
-          {tours.map((t) => (
-            <TourFormation
-              key={t.cle}
-              tour={t}
-              occupe={occupe}
-              onReessayer={() => reessayer(t)}
-              onPreciser={(question, choix) =>
-                poser(t.question, [...t.precisions, { question, choix }])
-              }
-            />
-          ))}
-        </Fil>
-      )}
-
       <section aria-labelledby="titre-frequentes">
         <h2
           id="titre-frequentes"
@@ -196,6 +178,25 @@ export function Formation() {
       </section>
 
       <Boucle />
+
+      {/* Le fil s'écrit sous les questions fréquentes : elles restent en haut, comme les premiers messages. */}
+      {tours.length > 0 && (
+        <Fil
+          nombre={tours.length + tours.filter((t) => t.etat !== "envoi").length}
+        >
+          {tours.map((t) => (
+            <TourFormation
+              key={t.cle}
+              tour={t}
+              occupe={occupe}
+              onReessayer={() => reessayer(t)}
+              onPreciser={(question, choix) =>
+                poser(t.question, [...t.precisions, { question, choix }])
+              }
+            />
+          ))}
+        </Fil>
+      )}
 
       <BarreDock
         libelle="Ta question"
