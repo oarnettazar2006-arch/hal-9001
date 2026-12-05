@@ -1,0 +1,16 @@
+{
+  "fiche": {
+    "id": "sig_8b2e7f41c0d9",
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "2026-12-05T09:04:00+01:00",
+    "lieu": "Gare de Lyon, voie 11",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "moyenne",
+    "description": "Porte 4 côté quai : le verrouillage lâche après le départ. Le réarmement tient une minute.",
+    "statut": "ouvert",
+    "auteur": "Léna",
+    "transcription": "Rame 63 B, la porte lâche après le départ, je crois que c'est la quatre.",
+    "resolution": null
+  }
+}

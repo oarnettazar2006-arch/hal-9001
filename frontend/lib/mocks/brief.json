@@ -1,0 +1,132 @@
+{
+  "secteur": "gare-de-lyon-suisse",
+  "depuis": "2026-12-04T19:00:00+01:00",
+  "problemes": [
+    {
+      "fiche": {
+        "id": "sig_45394577e534",
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "2026-12-05T09:04:00+01:00",
+        "lieu": "Gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+        "statut": "ouvert",
+        "auteur": "Léna",
+        "transcription": "Rame 63B, voie 11, la porte ne se verrouille plus. J'ai réarmé depuis le pupitre, ça ne suffit pas. Il faut quelqu'un ce soir.",
+        "resolution": null
+      },
+      "source": {
+        "type": "signalement",
+        "id": "sig_45394577e534",
+        "titre": "Léna, 9h04",
+        "auteur": "Léna",
+        "date": "2026-12-05T09:04:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      "pont": {
+        "texte": "Procédure habituelle : quand une porte ne se verrouille plus, on réarme la porte depuis le pupitre, on appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume (vidéo de Michel, 12:34). Mais à 9h04, Léna a signalé que la porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+        "source": {
+          "type": "video",
+          "id": "vid_michel_portes",
+          "titre": "Michel · portes (vidéo provisoire)",
+          "auteur": "Michel",
+          "date": null,
+          "minute": "12:34",
+          "page": null,
+          "url": "/media/michel-portes.mp4#t=754"
+        }
+      }
+    },
+    {
+      "fiche": {
+        "id": "sig_c7d1a9e20f36",
+        "materiel": "Rame 41A",
+        "organe": "Porte <B> & quai 2",
+        "heure": "2026-12-05T14:10:00+01:00",
+        "lieu": "Gare de Lyon, quai 2",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "Le marchepied de la porte <B> sort à moitié & grince. Vérifier avant le prochain départ.",
+        "statut": "ouvert",
+        "auteur": "Inès",
+        "transcription": "Porte B quai 2, le marchepied sort à moitié et grince.",
+        "resolution": null
+      },
+      "source": {
+        "type": "signalement",
+        "id": "sig_c7d1a9e20f36",
+        "titre": "Inès, 14h10",
+        "auteur": "Inès",
+        "date": "2026-12-05T14:10:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      "pont": null
+    },
+    {
+      "fiche": {
+        "id": "sig_2a8f6b3d91e4",
+        "materiel": "Voiture 7, rame 63B",
+        "organe": "Éclairage",
+        "heure": "2026-12-05T16:45:00+01:00",
+        "lieu": "Gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "basse",
+        "description": "Deux plafonniers clignotent dans la voiture 7.",
+        "statut": "ouvert",
+        "auteur": "Samir",
+        "transcription": "Voiture sept, deux plafonniers qui clignotent.",
+        "resolution": null
+      },
+      "source": {
+        "type": "signalement",
+        "id": "sig_2a8f6b3d91e4",
+        "titre": "Samir, 16h45",
+        "auteur": "Samir",
+        "date": "2026-12-05T16:45:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      "pont": null
+    }
+  ],
+  "resolus": [
+    {
+      "fiche": {
+        "id": "sig_3c41f20b0373",
+        "materiel": "Voiture 3, rame 63B",
+        "organe": "Climatisation",
+        "heure": "2026-12-05T08:30:00+01:00",
+        "lieu": "Gare de Lyon, voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "La voiture 3 ne refroidit plus.",
+        "statut": "resolu",
+        "auteur": "Inès",
+        "transcription": "Voiture trois, la clim ne refroidit plus.",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-05T12:51:00+01:00",
+          "note": "Disjoncteur du groupe de clim relancé, la voiture refroidit."
+        }
+      },
+      "source": {
+        "type": "signalement",
+        "id": "sig_3c41f20b0373",
+        "titre": "Inès, 8h30",
+        "auteur": "Inès",
+        "date": "2026-12-05T08:30:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
+      "texte": "Réglé à 12h51 par Quentin : disjoncteur du groupe de clim relancé, la voiture refroidit. Signalé à 8h30 par Inès."
+    }
+  ]
+}
