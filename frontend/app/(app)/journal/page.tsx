@@ -14,6 +14,8 @@ export default function PageJournal() {
       auteur="Léna"
       poste="Agente de maintenance"
       lieu="Gare de Lyon, voie 11"
+      // Quentin, technicien du service suivant : c'est lui qui lit le brief de 19h00.
+      destinataire="Quentin"
       secteurParDefaut="gare-de-lyon-suisse"
       notesInitiales={journal.notes as Fiche[]}
     />

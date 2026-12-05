@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   ArrowUp,
   AudioLines,
   Camera,
@@ -11,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 
-import { Onde } from "@/components/hal/onde";
 import { voieDe } from "@/components/hal/plan-voies";
 import { Button } from "@/components/ui/button";
 import {
@@ -108,12 +108,15 @@ export function JournalFil({
   auteur,
   poste,
   lieu,
+  destinataire,
   secteurParDefaut,
   notesInitiales,
 }: {
   auteur: string;
   poste: string;
   lieu: string;
+  /** Qui reçoit les notes : l'équipe du service suivant. */
+  destinataire: string;
   secteurParDefaut: string;
   notesInitiales: Fiche[];
 }) {
@@ -327,19 +330,17 @@ export function JournalFil({
         paddingBottom: saisieVisible ? Math.max(0, hauteurSaisie - 8) : 0,
       }}
     >
-      <header className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-[1.2] font-semibold tracking-[-0.04em]">
-            Émettre
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {auteur}
-            <span className="hidden md:inline"> · {poste}</span> · {lieu}
-          </p>
-        </div>
-        <Onde active={ecoute || enCours?.etape === "envoi"} />
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl leading-[1.2] font-semibold tracking-[-0.04em]">
+          Émettre
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {auteur}
+          <span className="hidden md:inline"> · {poste}</span> · {lieu}
+        </p>
         <p className="text-sm text-muted-foreground tabular-nums">
-          {notes.length} {notes.length > 1 ? "notes" : "note"} aujourd&apos;hui
+          {notes.length} {notes.length > 1 ? "notes" : "note"} pour{" "}
+          {destinataire}
           {graves > 0 && (
             <span className="text-danger">
               {" "}
@@ -349,11 +350,11 @@ export function JournalFil({
         </p>
       </header>
 
-      {/* Le fil : chaque fiche y est accrochée par un point de sa couleur. */}
-      <div className="relative mt-4 pl-7">
+      {/* Le fil de relais : chaque information y est accrochée par un point, sans boîte. */}
+      <div className="relative mt-8 pl-7">
         <span
           aria-hidden
-          className="absolute top-0 bottom-6 left-[7px] w-px bg-border"
+          className="absolute top-2 bottom-4 left-[7px] w-px bg-border"
         />
         <ol aria-label="Notes du jour" className="flex flex-col">
           {notes.length === 0 && !enCours && (
@@ -370,7 +371,7 @@ export function JournalFil({
               <Point
                 couleur="bg-on-surface"
                 className={cn(
-                  "top-[15px]",
+                  "top-[7px]",
                   enCours.etape === "envoi" && "animate-pulse",
                 )}
               />
@@ -399,25 +400,27 @@ export function JournalFil({
                 </li>
               )}
               {e.cle === courante ? (
-                <li className="relative pb-4 animate-in fade-in duration-250 ease-hal">
+                <li className="relative pb-8 animate-in fade-in duration-250 ease-hal">
                   <Point
                     couleur={couleurDe(e.fiche.gravite)}
-                    className="top-[15px]"
+                    className="top-[7px]"
                   />
-                  <CarteFiche
+                  <RelaisOuvert
                     fiche={e.fiche}
                     photo={e.photo}
                     nouvelle={e.cle === nouvelle}
+                    destinataire={destinataire}
                   />
                 </li>
               ) : (
                 <li className="relative">
                   <Point
                     couleur={couleurDe(e.fiche.gravite)}
-                    className="top-1/2 -translate-y-1/2"
+                    className="top-[19px]"
                   />
-                  <LigneFiche
+                  <RelaisLigne
                     fiche={e.fiche}
+                    destinataire={destinataire}
                     onOuvrir={() => setChoix(e.cle)}
                   />
                 </li>
@@ -611,13 +614,15 @@ function Vignette({ photo }: { photo: string }) {
   );
 }
 
-/** Une donnée de la fiche : son nom, puis sa valeur en Geist Mono. */
-function Donnee({ libelle, valeur }: { libelle: string; valeur: string }) {
+/** Qui a donné l'information, et à qui elle va. */
+function Relais({ de, vers }: { de: string; vers: string }) {
   return (
-    <div className="flex min-w-0 flex-col px-3.5 py-2">
-      <dt className="text-sm text-muted-foreground">{libelle}</dt>
-      <dd className="truncate font-mono text-sm tabular-nums">{valeur}</dd>
-    </div>
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <span className="truncate">{de}</span>
+      <ArrowRight className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
+      <span className="sr-only">pour</span>
+      <span className="truncate">{vers}</span>
+    </span>
   );
 }
 
@@ -651,12 +656,14 @@ function Point({
   );
 }
 
-/** Une fiche passée, sur une ligne : titre, gravité en barres, heure. Un appui l'ouvre. */
-function LigneFiche({
+/** Une information passée : titre et barres de gravité, puis le relais et l'heure. Un appui l'ouvre. */
+function RelaisLigne({
   fiche,
+  destinataire,
   onOuvrir,
 }: {
   fiche: Fiche;
+  destinataire: string;
   onOuvrir: () => void;
 }) {
   const g = GRAVITES.find((x) => x.valeur === fiche.gravite) ?? GRAVITES[0];
@@ -664,35 +671,42 @@ function LigneFiche({
     <button
       type="button"
       onClick={onOuvrir}
-      className="-mx-3 flex min-h-12 w-[calc(100%+24px)] items-center gap-3 rounded-md px-3 text-left transition-colors duration-150 ease-hal hover:bg-muted"
+      className="group flex w-full flex-col gap-0.5 py-3 text-left"
     >
-      <span className="min-w-0 flex-1 truncate">
-        {fiche.materiel} · {fiche.organe}
+      <span className="flex items-center gap-3">
+        <span className="min-w-0 flex-1 truncate font-semibold transition-colors duration-150 ease-hal group-hover:text-primary-hover">
+          {fiche.materiel} · {fiche.organe}
+        </span>
+        <span className="sr-only">, {g.mot}</span>
+        <Barres niveau={g.barres} className={g.texte} />
       </span>
-      <span className="sr-only">, {g.mot}</span>
-      <Barres niveau={g.barres} className={g.texte} />
-      <span className="w-12 shrink-0 text-right font-mono text-sm text-muted-foreground tabular-nums">
-        {heureCourte(fiche.heure)}
+      <span className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        <Relais de={fiche.auteur || "Équipe"} vers={destinataire} />
+        <span className="shrink-0 font-mono tabular-nums">
+          {heureCourte(fiche.heure)}
+        </span>
       </span>
     </button>
   );
 }
 
-/** La fiche courante : gravité, titre, description, puis la ligne de données. */
-function CarteFiche({
+/** L'information du moment, en entier : gravité, titre, description, puis le relais et les données. */
+function RelaisOuvert({
   fiche,
   photo,
   nouvelle,
+  destinataire,
 }: {
   fiche: Fiche;
   photo: string | null;
   nouvelle: boolean;
+  destinataire: string;
 }) {
   const g = GRAVITES.find((x) => x.valeur === fiche.gravite) ?? GRAVITES[0];
   const voie = voieDe(fiche.lieu);
   return (
-    <article className="overflow-hidden rounded-md bg-surface-raised ring-1 ring-border">
-      <div className="flex h-10 items-center justify-between gap-3 px-3.5">
+    <article className="flex flex-col gap-2">
+      <div className="flex h-6 items-center justify-between gap-3">
         <p
           className={cn(
             "flex items-center gap-2 text-sm font-semibold",
@@ -724,39 +738,35 @@ function CarteFiche({
           </span>
         )}
       </div>
-      <div className="flex items-start gap-3 px-3.5 pb-3.5">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="font-semibold">
+      <div className="flex items-start gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2 className="text-xl leading-tight font-semibold tracking-[-0.02em]">
             {fiche.materiel} · {fiche.organe}
           </h2>
           <p className="text-pretty text-on-surface/75">{fiche.description}</p>
         </div>
         {photo && <Vignette photo={photo} />}
       </div>
-      <dl className="grid grid-cols-3 divide-x divide-border border-t">
-        <Donnee
-          libelle={voie ? "Voie" : "Lieu"}
-          valeur={voie ? `V${voie}` : fiche.lieu || "Non noté"}
-        />
-        <Donnee libelle="Heure" valeur={heureCourte(fiche.heure)} />
-        <Donnee libelle="Fiche" valeur={numero(fiche.id)} />
-      </dl>
+      <p className="flex items-center justify-between gap-3 pt-1 text-sm text-muted-foreground">
+        <Relais de={fiche.auteur || "Équipe"} vers={destinataire} />
+        <span className="shrink-0 font-mono tabular-nums">
+          {voie ? `V${voie} · ` : ""}
+          {heureCourte(fiche.heure)} · {numero(fiche.id)}
+        </span>
+      </p>
     </article>
   );
 }
 
-/** La note part : la fiche se prépare, à la forme de la carte qui arrive. */
+/** La note part : l'information se prépare, à la forme de celle qui arrive. */
 function MiseEnFiche({ photo }: { photo: string | null }) {
   return (
-    <div
-      role="status"
-      className="overflow-hidden rounded-md bg-surface-raised ring-1 ring-border"
-    >
-      <p className="flex h-10 items-center gap-2 px-3.5 text-sm font-semibold text-muted-foreground">
+    <div role="status" className="flex flex-col gap-2">
+      <p className="flex h-6 items-center gap-2 text-sm font-semibold text-muted-foreground">
         <Barres niveau={3} className="barres-attente" />
         Mise en fiche
       </p>
-      <div className="flex items-start gap-3 px-3.5 pb-4">
+      <div className="flex items-start gap-4">
         <div className="flex flex-1 flex-col gap-2.5" aria-hidden>
           <span className="h-4 w-2/5 animate-pulse rounded-sm bg-muted" />
           <span className="h-4 w-4/5 animate-pulse rounded-sm bg-muted" />
@@ -805,11 +815,8 @@ function FicheProposee({
     "w-full rounded-sm bg-muted px-2.5 text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
-    <section
-      aria-label="Fiche proposée"
-      className="overflow-hidden rounded-md bg-surface-raised ring-1 ring-border"
-    >
-      <div className="flex h-10 items-center justify-between gap-3 px-3.5">
+    <section aria-label="Fiche proposée" className="flex flex-col">
+      <div className="flex h-6 items-center justify-between gap-3 mb-2">
         <h2 className="text-sm font-semibold">Fiche proposée</h2>
         <p className="text-sm text-muted-foreground">À valider</p>
       </div>
@@ -819,7 +826,7 @@ function FicheProposee({
           <div
             key={cle}
             className={cn(
-              "grid grid-cols-[84px_1fr] gap-3 border-b px-3.5",
+              "grid grid-cols-[84px_1fr] gap-3 border-b",
               correction ? "items-center py-1.5" : "items-baseline py-2.5",
             )}
           >
@@ -873,18 +880,18 @@ function FicheProposee({
           </div>
         ))}
         {photo && (
-          <div className="grid grid-cols-[84px_1fr] items-center gap-3 border-b px-3.5 py-2.5">
+          <div className="grid grid-cols-[84px_1fr] items-center gap-3 border-b py-2.5">
             <p className="text-sm text-muted-foreground">Photo</p>
             <Vignette photo={photo} />
           </div>
         )}
         {textePhoto && (
-          <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 border-b px-3.5 py-2.5">
+          <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 border-b py-2.5">
             <p className="text-sm text-muted-foreground">Sur la photo</p>
             <p className="font-mono text-sm">{textePhoto}</p>
           </div>
         )}
-        <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 px-3.5 py-2.5">
+        <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 py-2.5">
           <p className="text-sm text-muted-foreground">Heure</p>
           <p className="font-mono text-sm tabular-nums">
             {fiche.heure ? heureCourte(fiche.heure) : "À compléter"}
@@ -895,7 +902,7 @@ function FicheProposee({
       <div
         role="group"
         aria-labelledby="fiche-gravite"
-        className="flex flex-col gap-2 border-t px-3.5 pt-2.5 pb-3.5"
+        className="flex flex-col gap-2 border-t pt-2.5 pb-4"
       >
         <p id="fiche-gravite" className="text-sm text-muted-foreground">
           Gravité
@@ -929,7 +936,7 @@ function FicheProposee({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5 border-t p-3.5">
+      <div className="flex flex-col gap-1.5 border-t pt-4">
         <Button
           className="h-13 w-full rounded-full active:scale-[0.98]"
           disabled={envoi}

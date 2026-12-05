@@ -112,25 +112,26 @@ Choix de Bonvin le 05.12.2026 à 15h18 (« thème noir »). Valeurs mesurées le
 - `filet` (#23252A) : séparateurs et contours de fiches, 1 px. `outline` (#34343A) : voies du plan, fiche choisie.
 - Gravité : `danger` = grave, `warning` = à surveiller, gris `muted` = info. `success` = résolu et coche d'enregistrement. Rien d'autre n'est en couleur.
 - Gravité en trois barres (une, deux, trois), toujours avec son mot.
-- Fil du Journal : un trait `filet` de 1 px à gauche. Chaque fiche y est accrochée par un point de 11 px dans la couleur de sa gravité ; la fiche en cours a un point blanc.
+- Fil de relais du Journal : un trait `filet` de 1 px à gauche. Chaque information y est accrochée par un point de 11 px dans la couleur de sa gravité ; la fiche en cours a un point blanc. Aucune boîte ni carte autour des informations.
 - Une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), jamais par la seule couleur.
 - Barres (onglets, saisie) : matière translucide floutée (`.verre`, `.verre-carte`), pleine si l'appareil demande moins de transparence.
 
 ## Typography
 Geist pour le texte (choisie au duel de polices). Geist Mono pour les données seulement : heure, voie (« V11 »), numéro de fiche, minuteur. Déjà chargées dans le squelette.
 Trois tailles : titre 24 px, texte 16 px, petit texte 14 px. Deux graisses : 400 et 600.
-Grand chiffre d'heure du brief : 32 px, graisse 600, seule exception.
+Grand chiffre d'heure du brief : 32 px, graisse 600. Titre de l'information ouverte du Journal : 20 px, graisse 600. Ce sont les deux seules exceptions.
 Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 
 ## Layout
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Journal : une seule page qui réagit. Les mots de l'agent ne s'affichent pas. La fiche la plus récente est en haut, sous l'onde, en entier ; les autres tiennent sur une ligne (titre, barres de gravité, heure), un appui les ouvre. Pendant une note, toutes se replient et la fiche proposée prend la place. Photo jointe : vignette de 64 px dans la fiche.
-- Fiche : gravité (barres + mot), titre « matériel · organe », description, puis une bande de trois données (Voie, Heure, Fiche). Une fiche enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
-- Fiche proposée : dans la page, pas dans une feuille. Lignes libellé et valeur, correction sur place, gravité en trois segments, « Valider la fiche ».
+- Journal (choix de Bonvin, 05.12.2026, 17h36 : « fil de relais ») : une seule page qui réagit. Les mots de l'agent ne s'affichent pas. L'information la plus récente est en haut, ouverte ; les autres tiennent sur deux lignes (titre et barres de gravité, puis relais et heure), un appui les ouvre. Pendant une note, toutes se replient et la fiche proposée prend la place. Photo jointe : vignette de 64 px.
+- Relais : qui a donné l'information, une flèche dessinée (icône, jamais le caractère), qui la reçoit (« Léna », flèche, « Quentin »). Texte `muted` 14 px ; heure, voie et numéro en Geist Mono.
+- Information ouverte : gravité (barres + mot), titre « matériel · organe » en 20 px, description, puis la ligne de relais et « V11 · 9h04 · E534 ». Une information enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
+- Fiche proposée : dans la page, sans cadre. Lignes libellé et valeur séparées par des filets, correction sur place, gravité en trois segments, « Valider la fiche ».
 - Saisie du Journal : barre en bas, au-dessus des onglets. Appareil photo, champ « Écrire une note », pilule blanche « Parler » ; dès qu'on écrit, elle devient « Envoyer ». L'écoute se fait dans la barre : niveau du micro, minuteur, « Terminer ».
-- En-tête du Journal : titre, agent et lieu, puis l'onde (96 px de haut, pleine largeur), puis le compte des notes. L'onde est une image fixe (`components/hal/onde.tsx`) en attendant l'onde animée de la session design ; elle passe du gris au blanc pendant l'écoute et la mise en fiche.
+- En-tête du Journal : titre, agent et lieu, puis « 3 notes pour Quentin · 1 grave ». L'onde est en pause : elle n'est pas dans la page.
 - Alignement à gauche. Testé à 375 px et à 1280 px.
 
 ## Elevation & Depth
