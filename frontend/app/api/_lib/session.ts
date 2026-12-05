@@ -79,8 +79,33 @@ export function sessionCookieForBackend(cookieHeader: string | null): string | n
   return token ? `${SESSION_COOKIE}=${token}` : null;
 }
 
-function setCookie(value: string, maxAge: number): string {
-  const secure = process.env.HAL_SESSION_SECURE_COOKIE === "1" ? "; Secure" : "";
+/**
+ * O19: did the browser reach the site over HTTPS? The first value of
+ * x-forwarded-proto (set by Vercel), else the scheme of the request URL.
+ */
+export function requestIsHttps(request: Request): boolean {
+  const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (forwarded) return forwarded === "https";
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * O19: Secure flag of hal_session. HAL_SESSION_SECURE_COOKIE=1 forces it, 0 turns
+ * it off; empty: on when the request came over HTTPS (Vercel), off on http://localhost.
+ */
+export function secureCookie(https: boolean): boolean {
+  const forced = process.env.HAL_SESSION_SECURE_COOKIE?.trim();
+  if (forced === "1") return true;
+  if (forced === "0") return false;
+  return https;
+}
+
+function setCookie(value: string, maxAge: number, https: boolean): string {
+  const secure = secureCookie(https) ? "; Secure" : "";
   return `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
 }
 
@@ -88,10 +113,10 @@ function setCookie(value: string, maxAge: number): string {
  * O16, demo scenes: Set-Cookie that signs this demo account in (a fresh signed
  * token), or signs the visitor out (null). Unknown account: signed out.
  */
-export async function sessionCookieFor(identifiant: string | null): Promise<string> {
-  if (!identifiant) return setCookie("", 0);
+export async function sessionCookieFor(identifiant: string | null, https: boolean): Promise<string> {
+  if (!identifiant) return setCookie("", 0, https);
   const account = (await readAccounts()).find((item) => item.identifiant === identifiant);
-  return account ? setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS) : setCookie("", 0);
+  return account ? setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS, https) : setCookie("", 0, https);
 }
 
 /** O16: the demo account of a valid session cookie, or null. */
@@ -168,16 +193,16 @@ function error(status: number, code: string, message: string, setCookieValue?: s
   return json({ error: { code, message } }, status, setCookieValue);
 }
 
-type LocalRequest = { backendPath: string; body: ArrayBuffer | undefined; cookie: string | null };
+type LocalRequest = { backendPath: string; body: ArrayBuffer | undefined; cookie: string | null; https: boolean };
 
 /** POST /auth/connexion, POST /auth/deconnexion, GET /auth/moi without the Python server. */
 export async function localAuth(request: LocalRequest): Promise<Response> {
-  if (request.backendPath === "/auth/deconnexion") return json(sessionBody(null), 200, setCookie("", 0));
+  if (request.backendPath === "/auth/deconnexion") return json(sessionBody(null), 200, setCookie("", 0, request.https));
 
   if (request.backendPath === "/auth/moi") {
     const { token, account } = await accountFromCookie(request.cookie);
     if (token && !account) {
-      return error(401, "SESSION_INVALIDE", "Session invalide ou expirée : reconnecte-toi.", setCookie("", 0));
+      return error(401, "SESSION_INVALIDE", "Session invalide ou expirée : reconnecte-toi.", setCookie("", 0, request.https));
     }
     return json(sessionBody(account), 200);
   }
@@ -204,5 +229,5 @@ export async function localAuth(request: LocalRequest): Promise<Response> {
   if (!account || !matches) {
     return error(401, "IDENTIFIANTS_INVALIDES", "Identifiant ou mot de passe incorrect.");
   }
-  return json(sessionBody(account), 200, setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS));
+  return json(sessionBody(account), 200, setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS, request.https));
 }

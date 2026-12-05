@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -140,8 +140,15 @@ class Settings(BaseSettings):
     accounts_path: Path = BACKEND_DIR / "config" / "comptes.json"
     session_secret: SecretStr = SecretStr("")
     session_hours: float = Field(default=12, gt=0)
-    # True once served over HTTPS; the demo runs on http://localhost.
-    session_secure_cookie: bool = False
+    # Secure flag of the session cookie (O19). Empty: automatic, Secure when the
+    # request came over HTTPS (x-forwarded-proto: https, as on Vercel); 1: always;
+    # 0: never. On http://localhost the automatic mode leaves it off.
+    session_secure_cookie: bool | None = None
+
+    @field_validator("session_secure_cookie", mode="before")
+    @classmethod
+    def _empty_means_auto(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @property
     def chroma_dir(self) -> Path:

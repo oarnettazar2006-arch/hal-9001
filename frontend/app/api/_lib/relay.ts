@@ -16,7 +16,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
 import { replayResponse, type ReplayRequest } from "./replay";
-import { sessionCookieForBackend } from "./session";
+import { requestIsHttps, sessionCookieForBackend } from "./session";
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
 
@@ -124,6 +124,8 @@ async function forward(request: ReplayRequest, timeoutMs: number): Promise<Respo
   // O15: the session decides the Formation level. Only this cookie is sent.
   const session = sessionCookieForBackend(request.cookie);
   if (session) headers.set("cookie", session);
+  // O19: tell Python how the browser came in, so it marks hal_session Secure over HTTPS.
+  headers.set("x-forwarded-proto", request.https ? "https" : "http");
 
   const upstream = await fetch(target, {
     method: request.method,
@@ -181,6 +183,7 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
     body: hasBody ? await request.arrayBuffer() : undefined,
     // The demo state (replay only) and the session (O15, the only cookie sent to the backend).
     cookie: request.headers.get("cookie"),
+    https: requestIsHttps(request),
   };
   const offline = options.offline ?? replayResponse;
 

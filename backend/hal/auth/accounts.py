@@ -95,9 +95,10 @@ def load_accounts(path: Path) -> dict[str, Account]:
 
 
 class AuthService:
-    def __init__(self, accounts: dict[str, Account], codec: SessionCodec, *, secure_cookie: bool = False) -> None:
+    def __init__(self, accounts: dict[str, Account], codec: SessionCodec, *, secure_cookie: bool | None = None) -> None:
         self.accounts = accounts
         self.codec = codec
+        # True: always Secure; False: never; None: Secure when the request came over HTTPS (O19).
         self.secure_cookie = secure_cookie
         # Checked for an unknown account, so that it costs the same scrypt work
         # as a wrong password: the timing does not tell which accounts exist (O17).
@@ -113,6 +114,19 @@ class AuthService:
         if account is None or not matches:
             raise ApiError(401, "IDENTIFIANTS_INVALIDES", "Identifiant ou mot de passe incorrect.")
         return account
+
+    def cookie_secure(self, request: Request) -> bool:
+        """Secure flag of the session cookie for this request (O19).
+
+        Forced by HAL_SESSION_SECURE_COOKIE=1 or 0; otherwise on when the browser
+        reached the site over HTTPS: the URL scheme, or the first value of
+        x-forwarded-proto set by the proxy (Vercel, or the Next.js relay).
+        """
+
+        if self.secure_cookie is not None:
+            return self.secure_cookie
+        forwarded = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        return forwarded == "https" or request.url.scheme == "https"
 
     def account_from_token(self, token: str | None) -> Account | None:
         identifiant = self.codec.read(token)
