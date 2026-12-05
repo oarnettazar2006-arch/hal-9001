@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 
 from hal import __version__
 from collections.abc import Callable
@@ -15,6 +15,7 @@ from hal.ai.base import ChatModel, Embedder
 from hal.auth.accounts import AuthService, load_accounts
 from hal.auth.router import router as auth_router
 from hal.auth.sessions import SessionCodec, new_secret
+from hal.auth.terrain import field_account
 from hal.brief.router import router as brief_router
 from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
@@ -29,6 +30,7 @@ from hal.metriques.router import router as metriques_router
 from hal.metriques.service import MetricsService
 from hal.metriques.store import MetricsRepository
 from hal.relay_guard import has_valid_key, install_relay_guard
+from hal.request_size import RequestSizeLimit
 from hal.signaler.reference import Sector, load_glossary, load_sectors
 from hal.signaler.photo import PhotoStore
 from hal.signaler.router import router as signaler_router
@@ -240,6 +242,7 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     app = FastAPI(title="HAL 9001 · serveur local", version=__version__, lifespan=lifespan)
     install_error_handlers(app)
+    app.add_middleware(RequestSizeLimit)
     # O10: with HAL_RELAY_KEY set, only the Next.js relay gets an answer.
     install_relay_guard(app)
 
@@ -258,10 +261,10 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     app.include_router(formation_router)
     app.include_router(signaler_router)
-    app.include_router(brief_router)
-    app.include_router(metriques_router)
+    app.include_router(brief_router, dependencies=[Depends(field_account)])
+    app.include_router(metriques_router, dependencies=[Depends(field_account)])
     app.include_router(auth_router)
-    app.include_router(fil_router)
+    app.include_router(fil_router, dependencies=[Depends(field_account)])
     return app
 
 

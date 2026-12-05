@@ -20,10 +20,13 @@ import {
 import { BoutonMonService } from "@/components/hal/mon-service";
 import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
+  ApiError,
   askBrief,
   getBrief,
   getSectors,
+  login,
   type BriefProbleme,
   type BriefResolu,
   type BriefResponse,
@@ -45,6 +48,7 @@ const EXEMPLE = "Qu'est-ce qui s'est passé aujourd'hui sur les portes ?";
 
 type Etat =
   | { etat: "chargement" }
+  | { etat: "connexion" }
   | { etat: "erreur" }
   | { etat: "pret"; brief: BriefResponse; nomSecteur: string };
 
@@ -102,7 +106,13 @@ export function Releve({ secteur }: { secteur: string }) {
             secteurs.find((s) => s.id === brief.secteur)?.nom ?? brief.secteur,
         });
       })
-      .catch(() => actif && setEtat({ etat: "erreur" }));
+      .catch((e: unknown) => {
+        if (!actif) return;
+        // En direct, le brief demande un compte (docs/API.md).
+        const connexion =
+          e instanceof ApiError && e.code === "CONNEXION_REQUISE";
+        setEtat({ etat: connexion ? "connexion" : "erreur" });
+      });
     return () => {
       actif = false;
     };
@@ -209,6 +219,15 @@ export function Releve({ secteur }: { secteur: string }) {
             <div key={i} className="h-32 rounded-lg bg-sunk" />
           ))}
         </div>
+      )}
+
+      {etat.etat === "connexion" && (
+        <Connexion
+          onConnecte={() => {
+            setEtat({ etat: "chargement" });
+            setEssai((n) => n + 1);
+          }}
+        />
       )}
 
       {etat.etat === "erreur" && (
@@ -337,6 +356,76 @@ export function Releve({ secteur }: { secteur: string }) {
         occupe={occupe || !brief}
       />
     </div>
+  );
+}
+
+/** En direct, le brief se lit avec un compte : identifiant et mot de passe. */
+function Connexion({ onConnecte }: { onConnecte: () => void }) {
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function connecter(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const champs = new FormData(e.currentTarget);
+    setEnCours(true);
+    setErreur(null);
+    try {
+      await login(
+        String(champs.get("identifiant")),
+        String(champs.get("mot_de_passe")),
+      );
+      onConnecte();
+    } catch (cause) {
+      setErreur(
+        cause instanceof ApiError
+          ? cause.message
+          : "La connexion a échoué. Vérifie l'identifiant, puis réessaie.",
+      );
+    } finally {
+      setEnCours(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={connecter}
+      className="flex max-w-sm flex-col gap-4 rounded-lg border border-line bg-surface p-4"
+    >
+      <h2 className="text-xl leading-tight font-bold">
+        Connecte-toi pour lire ton brief
+      </h2>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="identifiant" className="text-sm font-semibold">
+          Identifiant
+        </label>
+        <Input
+          id="identifiant"
+          name="identifiant"
+          autoComplete="username"
+          required
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="mot-de-passe" className="text-sm font-semibold">
+          Mot de passe
+        </label>
+        <Input
+          id="mot-de-passe"
+          name="mot_de_passe"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+      </div>
+      {erreur && (
+        <p role="alert" className="font-medium text-haute-text">
+          {erreur}
+        </p>
+      )}
+      <Button type="submit" disabled={enCours}>
+        Se connecter
+      </Button>
+    </form>
   );
 }
 

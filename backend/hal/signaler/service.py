@@ -8,6 +8,7 @@ Two steps, on purpose:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
@@ -17,6 +18,7 @@ import unicodedata
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
@@ -27,6 +29,7 @@ from hal.errors import AiUnavailableError, ApiError
 from hal.signaler.models import (
     PHOTO_URL,
     CloturePossible,
+    DraftCard,
     DraftResponse,
     Fiche,
     FicheBase,
@@ -38,7 +41,7 @@ from hal.signaler.models import (
 )
 from hal.signaler.photo import Photo, PhotoStore, prepare
 from hal.signaler.reference import Sector, glossary_block, whisper_prompt
-from hal.signaler.store import ReportRepository, TerrainIndex
+from hal.signaler.store import CreateOperation, ReportRepository, TerrainIndex
 
 log = logging.getLogger(__name__)
 
@@ -258,7 +261,7 @@ class SignalerService:
         if proposal is None:
             # The AI is off: the note becomes the description, the agent fills the rest.
             # The time is the server's, as for any note that does not say it.
-            card = FicheBase(heure=self.now().isoformat(), description=transcription, auteur=author, transcription=transcription)
+            card = DraftCard(operation_id=uuid4(), heure=self.now().isoformat(), description=transcription, auteur=author, transcription=transcription)
             return DraftResponse(transcription=transcription, fiche=card, assistee=False)
 
         visible = ""
@@ -269,8 +272,8 @@ class SignalerService:
         def checked(name: PhotoField, value: str) -> str:
             """Numbers: in the note, else in the photo's inscriptions, else "".
 
-            Provenance is checked apart: a value the note does not contain,
-            with or without a number, is flagged as read on the photo.
+            Outside the note, the source is the model's image interpretation.
+            The flag requests human confirmation, including for words without digits.
             """
 
             if not value:
@@ -287,7 +290,8 @@ class SignalerService:
         materiel = checked("materiel", proposal.materiel)
         lieu = checked("lieu", proposal.lieu)
         organe = checked("organe", proposal.organe)
-        card = FicheBase(
+        card = DraftCard(
+            operation_id=uuid4(),
             materiel=materiel,
             organe=organe,
             heure=self._note_time(proposal.heure),
@@ -321,58 +325,81 @@ class SignalerService:
             moment = moment.replace(tzinfo=self._zone)
         return moment
 
-    def save(self, card: FicheBase, photo: Photo | None = None) -> Fiche:
-        """Store the card exactly as the agent validated or corrected it.
-
-        With a photo (O11): the file goes to backend/data/photos/<id>.<ext>,
-        its name to SQLite. Any failure removes both: no half-stored report.
-        """
-
+    def validate_card(self, card: FicheBase) -> datetime:
         missing = card.missing_fields()
         if missing:
             raise ApiError(400, "CHAMP_MANQUANT", "Champs à remplir : " + ", ".join(missing) + ".")
         if card.secteur not in self._sector_ids:
             raise ApiError(400, "SECTEUR_INCONNU", f"Secteur inconnu : {card.secteur}.")
-        moment = self._parse_time(card.heure)
+        return self._parse_time(card.heure)
+
+    def save(self, card: FicheBase, photo: Photo | bytes | None = None, *, account_id: str | None = None) -> Fiche:
+        """Store the card exactly as the agent validated or corrected it."""
+
+        operation = None
+        if isinstance(card, DraftCard) and card.operation_id is not None:
+            if isinstance(photo, bytes):
+                photo_digest = hashlib.sha256(photo).hexdigest()
+            elif photo is not None:
+                photo_digest = photo.source_digest or hashlib.sha256(photo.data).hexdigest()
+            else:
+                photo_digest = None
+            content = json.dumps([card.model_dump(exclude={"operation_id"}), photo_digest], sort_keys=True)
+            operation = CreateOperation(account_id or "", str(card.operation_id), hashlib.sha256(content.encode()).hexdigest())
+            previous = self._repository.previous_creation(operation)
+            if previous is not None:
+                return previous
+
+        moment = self.validate_card(card)
+        if isinstance(photo, bytes):
+            photo = self.prepare_photo(photo)
 
         # A new report is always open: resolving one goes through set_status(),
         # which records who, when and how.
         photos = self._photos
         if photo is not None and photos is None:
             raise ApiError(400, "PHOTO_ILLISIBLE", "Ce serveur ne range pas de photo.")
-        report_id = f"sig_{secrets.token_hex(6)}"
+        # A retry also reuses the external storage paths after a process interruption.
+        if operation is None:
+            report_id = f"sig_{secrets.token_hex(6)}"
+        else:
+            identity = json.dumps([operation.owner, operation.key]).encode()
+            report_id = "sig_" + hashlib.sha256(identity).hexdigest()[:12]
         report = Fiche(
             id=report_id,
-            **card.model_dump(exclude={"heure", "statut"}),
+            **card.model_dump(exclude={"heure", "statut", "operation_id"}),
             heure=moment.isoformat(),
             statut="ouvert",
             photo_url=PHOTO_URL.format(id=report_id) if photo is not None else None,
         )
         # Vector first: if Ollama is off, nothing is stored and the agent retries.
         [vector] = self._embedder.embed([report.description])
-        photo_name = photos.save(report.id, photo) if photo is not None and photos is not None else None
+        photo_name = photos.path(report.id, photo.extension).name if photo is not None and photos is not None else None
+        photo_written = False
+        index_started = False
 
-        def forget_photo() -> None:
-            if photo_name and photos is not None:
-                photos.delete(photo_name)
-
-        try:
-            self._repository.insert(
-                report,
-                heure_utc=moment.astimezone(UTC).isoformat(),
-                created_at=self.now().isoformat(),
-                photo=photo_name,
-            )
-        except Exception:
-            forget_photo()
-            raise
-        try:
+        def write_storage() -> None:
+            nonlocal photo_written, index_started
+            if photos is not None and photo is not None:
+                photos.save(report.id, photo)
+                photo_written = True
+            index_started = True
             self._index.add(report, vector)
-        except Exception:
-            # Keep SQLite, ChromaDB and the photo in step: no report without its vector.
-            self._repository.delete(report.id)
-            forget_photo()
-            raise
+
+        def undo_storage() -> None:
+            try:
+                if index_started:
+                    self._index.remove(report.id)
+            finally:
+                if photo_written and photo_name and photos is not None:
+                    photos.delete(photo_name)
+
+        previous = self._repository.insert(
+            report, heure_utc=moment.astimezone(UTC).isoformat(), created_at=self.now().isoformat(), photo=photo_name,
+            operation=operation, before_commit=write_storage, undo_storage=undo_storage,
+        )
+        if previous is not None:
+            return previous
         if self.on_saved is not None:
             try:
                 self.on_saved(report, vector)

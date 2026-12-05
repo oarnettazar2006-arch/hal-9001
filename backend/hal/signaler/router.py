@@ -7,15 +7,17 @@ import json
 import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from starlette.datastructures import FormData, UploadFile
 
 from hal.audio import AudioError
+from hal.auth.accounts import Account
+from hal.auth.terrain import field_account
 from hal.errors import ApiError
-from hal.signaler.models import DraftResponse, FicheBase, FicheResponse, StatusUpdate
+from hal.signaler.models import DraftCard, DraftResponse, FicheResponse, StatusUpdate
 from hal.signaler.photo import MEDIA_TYPES, PHOTO_FIELD, Photo, unreadable
 from hal.signaler.service import SignalerService
 
@@ -52,8 +54,8 @@ async def _save_upload(upload: UploadFile, folder: Path, max_bytes: int) -> Path
     return target
 
 
-async def _read_photo(request: Request, form: FormData) -> Photo | None:
-    """The optional `photo` field (O11): checked, HEIC converted, 10 MB at most."""
+async def _read_photo(request: Request, form: FormData) -> bytes | None:
+    """Read the optional `photo` field within its configured upload limit."""
 
     upload = form.get(PHOTO_FIELD)
     if upload is None or (isinstance(upload, str) and not upload):
@@ -68,7 +70,7 @@ async def _read_photo(request: Request, form: FormData) -> Photo | None:
             raise unreadable(f"Photo trop lourde (plus de {max_bytes // (1024 * 1024)} Mo).")
     if not data:
         raise unreadable("La photo est vide.")
-    return await run_in_threadpool(_service(request).prepare_photo, bytes(data))
+    return bytes(data)
 
 
 def _validation_message(exc: ValidationError) -> str:
@@ -83,7 +85,7 @@ def sectors(request: Request) -> dict:
 
 
 @router.post("/signalements/transcrire", response_model=DraftResponse)
-async def transcribe(request: Request) -> DraftResponse:
+async def transcribe(request: Request, account: Account | None = Depends(field_account)) -> DraftResponse:
     """Voice note (multipart `audio`) or written note (JSON or multipart `texte`) -> draft card.
 
     Multipart may also carry a `photo` (O11), read by the model in the same
@@ -95,28 +97,29 @@ async def transcribe(request: Request) -> DraftResponse:
     photo: Photo | None = None
 
     if content_type.startswith("multipart/form-data"):
-        form = await request.form()
-        upload = form.get("audio")
-        texte = form.get("texte")
-        if not isinstance(upload, UploadFile) and not isinstance(texte, str):
-            raise ApiError(
-                400,
-                "REQUETE_INVALIDE",
-                "Champ « audio » (fichier de la note vocale) ou « texte » (note écrite) attendu.",
-            )
-        author = _author(form.get("auteur"))
-        # Photo checked before the slow transcription: a bad file fails fast.
-        photo = await _read_photo(request, form)
-        if isinstance(upload, UploadFile):
-            max_bytes = request.app.state.services.settings.audio_max_bytes
-            with tempfile.TemporaryDirectory(prefix="hal-upload-") as tmp:
-                path = await _save_upload(upload, Path(tmp), max_bytes)
-                try:
-                    transcription = await run_in_threadpool(service.transcribe_file, path)
-                except AudioError as exc:
-                    raise ApiError(400, "AUDIO_ILLISIBLE", f"Note vocale illisible : {exc}") from exc
-        else:
-            transcription = str(texte).strip()
+        async with request.form() as form:
+            upload = form.get("audio")
+            texte = form.get("texte")
+            if not isinstance(upload, UploadFile) and not isinstance(texte, str):
+                raise ApiError(
+                    400,
+                    "REQUETE_INVALIDE",
+                    "Champ « audio » (fichier de la note vocale) ou « texte » (note écrite) attendu.",
+                )
+            author = account.nom if account else _author(form.get("auteur"))
+            raw_photo = await _read_photo(request, form)
+            if raw_photo is not None:
+                photo = await run_in_threadpool(service.prepare_photo, raw_photo)
+            if isinstance(upload, UploadFile):
+                max_bytes = request.app.state.services.settings.audio_max_bytes
+                with tempfile.TemporaryDirectory(prefix="hal-upload-") as tmp:
+                    path = await _save_upload(upload, Path(tmp), max_bytes)
+                    try:
+                        transcription = await run_in_threadpool(service.transcribe_file, path)
+                    except AudioError as exc:
+                        raise ApiError(400, "AUDIO_ILLISIBLE", f"Note vocale illisible : {exc}") from exc
+            else:
+                transcription = str(texte).strip()
     elif content_type.startswith("application/json"):
         try:
             body = json.loads(await request.body() or b"null")
@@ -126,7 +129,7 @@ async def transcribe(request: Request) -> DraftResponse:
             raise ApiError(400, "REQUETE_INVALIDE", "Objet JSON attendu : { \"texte\": \"...\", \"auteur\": \"...\" }.")
         texte = body.get("texte")
         transcription = texte.strip() if isinstance(texte, str) else ""
-        author = _author(body.get("auteur"))
+        author = account.nom if account else _author(body.get("auteur"))
     else:
         raise ApiError(
             400,
@@ -139,8 +142,16 @@ async def transcribe(request: Request) -> DraftResponse:
     return await run_in_threadpool(service.draft, transcription, author, photo)
 
 
+def _parse_card(raw: str | bytes, account: Account | None) -> DraftCard:
+    try:
+        card = DraftCard.model_validate_json(raw)
+    except ValidationError as exc:
+        raise ApiError(400, "REQUETE_INVALIDE", _validation_message(exc)) from exc
+    return card.model_copy(update={"auteur": account.nom}) if account is not None else card
+
+
 @router.post("/signalements", response_model=FicheResponse, status_code=201)
-async def create(request: Request) -> FicheResponse:
+async def create(request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
     """Store the card the agent validated or corrected.
 
     JSON: the card. Multipart (O11, with a photo): field `fiche` (the card as
@@ -148,25 +159,23 @@ async def create(request: Request) -> FicheResponse:
     """
 
     content_type = request.headers.get("content-type", "").lower()
-    photo: Photo | None = None
+    photo: bytes | None = None
     if content_type.startswith("multipart/form-data"):
-        form = await request.form()
-        raw = form.get("fiche")
-        if not isinstance(raw, str):
-            raise ApiError(400, "REQUETE_INVALIDE", "Champ « fiche » attendu : la fiche en JSON.")
-        photo = await _read_photo(request, form)
+        async with request.form() as form:
+            raw = form.get("fiche")
+            if not isinstance(raw, str):
+                raise ApiError(400, "REQUETE_INVALIDE", "Champ « fiche » attendu : la fiche en JSON.")
+            card = _parse_card(raw, account)
+            if card.operation_id is None:
+                _service(request).validate_card(card)
+            photo = await _read_photo(request, form)
     else:
-        raw = (await request.body()).decode("utf-8", errors="replace")
-    try:
-        card = FicheBase.model_validate_json(raw or "null")
-    except ValidationError as exc:
-        raise ApiError(400, "REQUETE_INVALIDE", _validation_message(exc)) from exc
-
-    report = await run_in_threadpool(_service(request).save, card, photo)
+        card = _parse_card(await request.body(), account)
+    report = await run_in_threadpool(_service(request).save, card, photo, account_id=account.identifiant if account else None)
     return FicheResponse(fiche=report)
 
 
-@router.get("/signalements/{report_id}/photo")
+@router.get("/signalements/{report_id}/photo", dependencies=[Depends(field_account)])
 def photo(report_id: str, request: Request) -> FileResponse:
     """The photo joined to a validated report (O11)."""
 
@@ -174,13 +183,15 @@ def photo(report_id: str, request: Request) -> FileResponse:
     return FileResponse(
         path,
         media_type=MEDIA_TYPES.get(path.suffix.lstrip("."), "application/octet-stream"),
-        headers={"cache-control": "private, max-age=3600"},
+        headers={"cache-control": "private, no-store"},
     )
 
 
 @router.patch("/signalements/{report_id}", response_model=FicheResponse)
-async def set_status(report_id: str, update: StatusUpdate, request: Request) -> FicheResponse:
+async def set_status(report_id: str, update: StatusUpdate, request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
     """Resolve a report (who, server time, how) or open it again."""
 
+    if account is not None:
+        update = update.model_copy(update={"par": account.nom})
     report = await run_in_threadpool(_service(request).set_status, report_id, update)
     return FicheResponse(fiche=report)

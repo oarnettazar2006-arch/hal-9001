@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import shutil
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -15,7 +16,10 @@ from fakes import FAKE_HEIC, FAKE_JPEG, FakeChat, make_png
 from hal.ai.ollama import OllamaChat
 from hal.errors import AiUnavailableError, ApiError
 from hal.signaler import photo as photo_module
+from hal.signaler.models import Fiche
 from hal.signaler.photo import prepare, sniff
+from hal.signaler.quarantine import quarantine_unlinked_photos
+from hal.signaler.store import ReportRepository
 
 # A written note with no equipment number: the number can only come from the photo.
 NOTE = "Gare de Lyon voie 11, la porte ne se verrouille plus, le réarmement depuis le pupitre ne suffit pas."
@@ -45,6 +49,12 @@ CARD = {
 }
 
 PNG = make_png()
+# A decodable, grey 8 x 8 JPEG (FAKE_JPEG only imitates a JPEG header).
+JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcI"
+    "CAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABKAAEAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAEAEA"
+    "AAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgACAAIAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8AAA//2Q=="
+)
 
 
 @pytest.fixture
@@ -256,7 +266,91 @@ def test_failed_vector_store_removes_the_photo(client, settings, terrain, monkey
     assert sqlite_rows(settings) == []
 
 
-def test_incomplete_card_with_a_photo_stores_nothing(client, settings):
+def test_offline_quarantine_moves_only_unlinked_files(tmp_path):
+    database = tmp_path / "reports.db"
+    repository = ReportRepository(database)
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    kept, missing = "sig_ab1234567890", "sig_cd1234567890"
+    for report_id in (kept, missing):
+        fiche = Fiche(id=report_id, **CARD)
+        repository.insert(fiche, heure_utc=fiche.heure, created_at=fiche.heure, photo=f"{report_id}.png")
+    (folder / f"{kept}.png").write_bytes(PNG)
+    orphan = folder / "sig_001122334455.jpg"
+    orphan.write_bytes(JPEG)
+    (folder / "notes.txt").write_text("keep")
+
+    for _ in range(2):
+        quarantine_unlinked_photos(database, folder)
+
+    assert repository.photo(missing) == f"{missing}.png"
+    assert repository.get(kept).photo_url
+    assert (folder / f"{kept}.png").read_bytes() == PNG
+    assert (folder / "notes.txt").is_file()
+    assert not orphan.exists()
+    recovered, = (folder.parent / "photos-orphaned").glob("*.jpg")
+    assert recovered.read_bytes() == JPEG
+
+
+def test_offline_quarantine_requires_an_existing_database(tmp_path):
+    database = tmp_path / "absent.db"
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    pending = folder / "sig_001122334455.png"
+    pending.write_bytes(PNG)
+
+    with pytest.raises(sqlite3.OperationalError):
+        quarantine_unlinked_photos(database, folder)
+    assert not database.exists()
+    assert pending.read_bytes() == PNG
+
+
+@pytest.mark.parametrize("storage_state", ["absent", "empty", "inaccessible"])
+def test_photo_link_recovers_when_storage_returns(request, repository, settings, monkeypatch, storage_state):
+    fiche = Fiche(id="sig_ab1234567890", **CARD)
+    folder = settings.photos_dir
+    name = f"{fiche.id}.png"
+    repository.insert(fiche, heure_utc=fiche.heure, created_at=fiche.heure, photo=name)
+    photo_url = f"/signalements/{fiche.id}/photo"
+    if storage_state != "absent":
+        folder.mkdir()
+
+    with monkeypatch.context() as scope:
+        if storage_state == "inaccessible":
+            original_iterdir = Path.iterdir
+
+            def iterdir(path):
+                if path == folder:
+                    raise PermissionError("photo directory unavailable")
+                return original_iterdir(path)
+
+            scope.setattr(Path, "iterdir", iterdir)
+        client = request.getfixturevalue("client")
+    assert client.get(photo_url).status_code == 404
+    folder.mkdir(exist_ok=True)
+    (folder / name).write_bytes(PNG)
+    response = client.get(photo_url)
+    assert response.status_code == 200
+    assert response.content == PNG
+
+
+def test_startup_preserves_an_older_writers_photo_before_its_insert(request, repository, settings):
+    fiche = Fiche(id="sig_1234567890ab", **CARD)
+    photos = photo_module.PhotoStore(settings.photos_dir)
+    # Older versions write the file before acquiring any SQLite lock.
+    name = photos.save(fiche.id, prepare(PNG, shrink=lambda *_: None))
+    client = request.getfixturevalue("client")
+    photo_url = f"/signalements/{fiche.id}/photo"
+    assert client.get(photo_url).status_code == 404
+
+    repository.insert(fiche, heure_utc=fiche.heure, created_at=fiche.heure, photo=name)
+    response = client.get(photo_url)
+    assert response.status_code == 200
+    assert response.content == PNG
+
+
+def test_incomplete_card_with_a_photo_stores_nothing(client, settings, signaler, monkeypatch):
+    monkeypatch.setattr(signaler, "prepare_photo", lambda data: pytest.fail("decoded an invalid card's photo"))
     response = save(client, card={**CARD, "materiel": ""})
 
     assert (response.status_code, response.json()["error"]["code"]) == (400, "CHAMP_MANQUANT")
@@ -303,12 +397,26 @@ def test_type_comes_from_the_content_not_the_name(client, settings):
     fiche = client.post(
         "/signalements",
         data={"fiche": json.dumps(CARD)},
-        files={"photo": ("porte.png", FAKE_JPEG, "image/png")},
+        files={"photo": ("porte.png", JPEG, "image/png")},
     ).json()["fiche"]
 
     served = client.get(f"/signalements/{fiche['id']}/photo")
     assert served.headers["content-type"] == "image/jpeg"
-    assert served.content == FAKE_JPEG
+    assert served.content == JPEG
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="FFmpeg integration")
+def test_without_sips_the_image_is_decoded_and_corrupt_data_is_refused(monkeypatch):
+    which = shutil.which
+    monkeypatch.setattr(photo_module.shutil, "which", lambda name: None if name == "sips" else which(name))
+    for photo in (PNG, JPEG):
+        checked = prepare(photo)
+        assert checked.data == photo
+        assert sniff(checked.model_data) == checked.extension
+    for photo in (FAKE_JPEG, PNG[:35]):
+        with pytest.raises(ApiError) as error:
+            prepare(photo)
+        assert error.value.code == "PHOTO_ILLISIBLE"
 
 
 # --- HEIC (iPhone) -------------------------------------------------------------------

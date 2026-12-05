@@ -20,8 +20,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
+import { readRelayBody } from "./request-body";
 import { replayResponse, type ReplayRequest } from "./replay";
-import { requestIsHttps, sessionCookieForBackend } from "./session";
+import { cookieValue, readToken, requestIsHttps, SESSION_COOKIE, sessionCookieForBackend } from "./session";
+import { changesFieldData, unknownWriteError, verificationCookie, verificationPath, VERIFY_COOKIE } from "../../../lib/api/write-outcome";
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
 
@@ -207,17 +209,44 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
 
   const mode = echoMode();
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  const contentType = request.headers.get("content-type");
+  const body = hasBody ? await readRelayBody(request, options.backendPath) : undefined;
+  if (body instanceof Response) return body;
   const outgoing: ReplayRequest = {
     method: request.method,
     backendPath: options.backendPath,
     search: new URL(request.url).search,
-    contentType: request.headers.get("content-type"),
+    contentType,
     // Read once: auto mode may need it twice (backend, then replay).
-    body: hasBody ? await request.arrayBuffer() : undefined,
+    body,
     // The demo state (replay only) and the session (O15, the only cookie sent to the backend).
     cookie: request.headers.get("cookie"),
     https: requestIsHttps(request),
   };
+  const url = new URL(request.url);
+  const collection = options.backendPath;
+  const explicitVerification = url.searchParams.get("verification") === "direct";
+  const verify = request.method === "GET" && (collection === "/fil" || collection === "/formation/propositions")
+    && (explicitVerification || cookieValue(outgoing.cookie, VERIFY_COOKIE) === "1");
+  if (verify) {
+    url.searchParams.delete("verification");
+    outgoing.search = url.search;
+    const unavailable = () => Response.json({ error: {
+      code: "VERIFICATION_DIRECT_INDISPONIBLE",
+      message: "Vérification en direct indisponible. Garde la modification en attente.",
+    } }, { status: 503, headers: { "cache-control": "no-store" } });
+    if (mode === "replay" || (mode === "live" && mocksEnabled()) || readToken(cookieValue(outgoing.cookie, SESSION_COOKIE), "replay")) {
+      return unavailable();
+    }
+    try {
+      const { response, failed } = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
+      if (failed) return unavailable();
+      response.headers.set("cache-control", "no-store");
+      return response;
+    } catch {
+      return unavailable();
+    }
+  }
   const offline = options.offline ?? replayResponse;
 
   // The hand-written fake data only apply to the default live mode:
@@ -230,7 +259,20 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
 
   if (mode === "replay") return offline(outgoing);
 
+  // Once a write has been forwarded, an interrupted response cannot tell
+  // us whether it was saved. Replaying a success would hide that uncertainty.
+  const writes = changesFieldData(outgoing.method, outgoing.backendPath);
+  const unknownWrite = () => Response.json({ error: unknownWriteError(outgoing.backendPath) }, {
+    status: 503, headers: {
+      "x-echo-mode": "live", "cache-control": "no-store",
+      "set-cookie": verificationCookie(verificationPath(outgoing.backendPath)),
+    },
+  });
+
   if (mode === "auto") {
+    if (outgoing.backendPath !== "/auth/connexion" && readToken(cookieValue(outgoing.cookie, SESSION_COOKIE), "replay")) {
+      return offline(outgoing);
+    }
     if (!(await backendAlive())) return offline(outgoing);
     try {
       const { response: live, failed } = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
@@ -238,18 +280,22 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
       // refused key (O10) must not reach the jury.
       if (failed) {
         lastHealth = null;
+        if (writes) return unknownWrite();
         return offline(outgoing);
       }
       return live;
     } catch {
       lastHealth = null;
+      if (writes) return unknownWrite();
       return offline(outgoing);
     }
   }
 
   try {
-    return (await forward(outgoing, BACKEND_TIMEOUT_MS)).response;
+    const { response, failed } = await forward(outgoing, BACKEND_TIMEOUT_MS);
+    return failed && writes ? unknownWrite() : response;
   } catch (error) {
+    if (writes) return unknownWrite();
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     const response = errorResponse(
       503,

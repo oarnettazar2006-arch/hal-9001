@@ -33,8 +33,12 @@ def extract_audio(source: Path, destination: Path, *, timeout_seconds: int = 900
         "error",
         "-nostdin",
         "-y",
+        # A regular file on stdin stays seekable with fd: (unlike pipe:0).
+        # No input protocol may open a second file or a network resource.
+        "-protocol_whitelist",
+        "fd",
         "-i",
-        str(source),
+        "fd:",
         "-vn",
         "-ac",
         "1",
@@ -45,7 +49,12 @@ def extract_audio(source: Path, destination: Path, *, timeout_seconds: int = 900
         str(destination),
     ]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=timeout_seconds, check=False)
+        with source.open("rb") as audio:
+            completed = subprocess.run(
+                command, stdin=audio, capture_output=True, text=True, timeout=timeout_seconds, check=False
+            )
+    except OSError as exc:
+        raise AudioError(f"Impossible de lire le fichier avec ffmpeg : {exc}") from exc
     except subprocess.TimeoutExpired as exc:
         raise AudioError(f"ffmpeg a dépassé {timeout_seconds} s.") from exc
     if completed.returncode != 0:

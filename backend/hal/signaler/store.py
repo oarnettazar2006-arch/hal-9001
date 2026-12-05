@@ -12,11 +12,13 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from hal.errors import ApiError
 from hal.metriques.keys import lieu_key, materiel_key, organe_key
 from hal.signaler.models import PHOTO_URL, Fiche, Resolution
 
@@ -113,6 +115,35 @@ _SELECT_PHOTO = "SELECT photo FROM signalements WHERE id = ?"
 _DELETE_ONE = "DELETE FROM signalements WHERE id = ?"
 _COUNT = "SELECT COUNT(*) FROM signalements"
 
+_CREATE_OPERATIONS = """
+CREATE TABLE IF NOT EXISTS signalement_operations (
+    owner TEXT NOT NULL, operation_id TEXT NOT NULL, fingerprint TEXT NOT NULL, receipt TEXT NOT NULL,
+    report_id TEXT NOT NULL REFERENCES signalements(id) ON DELETE CASCADE,
+    PRIMARY KEY (owner, operation_id)
+)
+"""
+_SELECT_OPERATION = """
+SELECT fingerprint, receipt FROM signalement_operations WHERE owner = ? AND operation_id = ?
+"""
+_INSERT_OPERATION = """
+INSERT INTO signalement_operations (owner, operation_id, fingerprint, report_id, receipt) VALUES (?, ?, ?, ?, ?)
+"""
+
+
+@dataclass(frozen=True)
+class CreateOperation:
+    owner: str
+    key: str
+    fingerprint: str
+
+    def previous(self, connection: sqlite3.Connection) -> Fiche | None:
+        row = connection.execute(_SELECT_OPERATION, (self.owner, self.key)).fetchone()
+        if row is None:
+            return None
+        if row["fingerprint"] != self.fingerprint:
+            raise ApiError(409, "OPERATION_EN_CONFLIT", "Ce brouillon a déjà servi à enregistrer une autre version de la fiche.")
+        return Fiche.model_validate_json(row["receipt"])
+
 
 def _to_fiche(row: sqlite3.Row) -> Fiche:
     data: dict[str, Any] = {key: row[key] for key in row.keys() if key not in _HIDDEN_COLUMNS}
@@ -133,6 +164,7 @@ class ReportRepository:
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as connection, connection:
             connection.execute(_CREATE_TABLE)
+            connection.execute(_CREATE_OPERATIONS)
             present = {row["name"] for row in connection.execute(_TABLE_INFO)}
             for name in (*_RESOLUTION_COLUMNS, _PHOTO_COLUMN, *_KEY_COLUMNS):
                 if name not in present:
@@ -148,17 +180,44 @@ class ReportRepository:
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self._path)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
         return connection
 
-    def insert(self, fiche: Fiche, *, heure_utc: str, created_at: str, photo: str | None = None) -> None:
+    def previous_creation(self, operation: CreateOperation) -> Fiche | None:
+        with closing(self._connect()) as connection:
+            return operation.previous(connection)
+
+    def insert(
+        self, fiche: Fiche, *, heure_utc: str, created_at: str, photo: str | None = None,
+        operation: CreateOperation | None = None, before_commit: Callable[[], None] | None = None,
+        undo_storage: Callable[[], None] | None = None,
+    ) -> Fiche | None:
+        """Return the original receipt on a retry. Only the creator writes the file and vector."""
         values = {
             **fiche.model_dump(exclude={"resolution", "photo_url"}),
             "heure_utc": heure_utc,
             "cree_le": created_at,
         }
         with closing(self._connect()) as connection, connection:
+            if operation is not None:
+                connection.execute("BEGIN IMMEDIATE")
+                previous = operation.previous(connection)
+                if previous is not None:
+                    return previous
             keys = (organe_key(fiche.organe), materiel_key(fiche.materiel), lieu_key(fiche.lieu))
             connection.execute(_INSERT, (*(values[column] for column in _COLUMNS), photo, *keys))
+            if operation is not None:
+                connection.execute(_INSERT_OPERATION, (operation.owner, operation.key, operation.fingerprint, fiche.id, fiche.model_dump_json()))
+            try:
+                if before_commit is not None:
+                    before_commit()
+                connection.commit()
+            except Exception:
+                # Undo external writes before a waiting creator can retry the same ID.
+                if undo_storage is not None:
+                    undo_storage()
+                raise
+        return None
 
     def photo(self, report_id: str) -> str | None:
         """File name of the report's photo in backend/data/photos/, or None."""
@@ -265,6 +324,9 @@ class TerrainIndex:
             resolu_le=resolution.le if resolution else "",
         )
         self._collection.update(ids=[fiche.id], metadatas=[metadata])
+
+    def remove(self, report_id: str) -> None:
+        self._collection.delete(ids=[report_id])
 
     def get_metadata(self, report_id: str) -> dict[str, Any] | None:
         result = self._collection.get(ids=[report_id], include=["metadatas"])

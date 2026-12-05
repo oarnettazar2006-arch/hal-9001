@@ -88,8 +88,9 @@ def test_extract_audio_rejects_a_missing_file(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg absent")
-def test_extract_audio_writes_a_16k_mono_wav(tmp_path):
-    source = tmp_path / "tone.mp3"
+@pytest.mark.parametrize("extension", ["mp3", "m4a"])
+def test_extract_audio_writes_a_16k_mono_wav(tmp_path, extension):
+    source = tmp_path / f"tone.{extension}"
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", str(source)],
         check=True,
