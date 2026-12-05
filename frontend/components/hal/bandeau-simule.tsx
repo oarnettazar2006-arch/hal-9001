@@ -1,38 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RotateCcw } from "lucide-react";
 
 import { resetDemo } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type Mode = "mock" | "replay" | "live";
 
-const MODES: Record<Mode, { mot: string; court: string; lu: string }> = {
-  mock: { mot: "Simulé", court: "Simulé", lu: "Données simulées" },
-  replay: {
-    mot: "Réponses enregistrées",
-    court: "Rejoué",
-    lu: "Réponses réelles, enregistrées d'avance",
+const MODES: Record<Mode, { titre: string; suite: string }> = {
+  mock: {
+    titre: "Données simulées.",
+    suite: "Opérateur ferroviaire fictif.",
   },
-  live: { mot: "En direct", court: "Direct", lu: "Réponses en direct" },
+  replay: {
+    titre: "Données simulées.",
+    suite:
+      "Opérateur ferroviaire fictif ; réponses calculées en local sur notre machine, puis rejouées ici.",
+  },
+  live: {
+    titre: "En direct.",
+    suite:
+      "Opérateur ferroviaire fictif ; réponses calculées en local sur notre machine.",
+  },
 };
 
-// Sans réponse de l'API, la mention « Simulé » reste si les fausses données sont actives.
-const REPLI: Mode | null =
-  process.env.NEXT_PUBLIC_USE_MOCKS === "1" ? "mock" : null;
-
-const FORME =
-  "verre fixed top-3 right-3 z-40 rounded-full px-2.5 py-0.5 text-xs font-semibold text-muted-foreground ring-1 ring-outline/50 ring-inset";
-
 /**
- * Pastille de mode, en haut à droite de chaque écran, jamais masquée :
- * « Simulé » (fausses données), « Réponses enregistrées » ou « En direct ».
+ * Bandeau du haut, sur chaque écran, jamais masqué.
  * Le mode vient de l'en-tête `x-echo-mode` de l'API (docs/API.md, « Modes du relais »).
- * En mode rejoué, deux appuis sur la pastille relancent la démo.
+ * Avant la réponse de l'API, il dit déjà que l'opérateur est fictif.
+ * En mode rejoué, deux appuis sur « Rejouer la démo » la relancent.
  */
 export function BandeauSimule() {
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<Mode>("mock");
   const [arme, setArme] = useState(false);
   const [remise, setRemise] = useState(false);
 
@@ -44,8 +43,8 @@ export function BandeauSimule() {
         () => null,
       )
       .then((m) => {
-        if (actif)
-          setMode(m === "mock" || m === "replay" || m === "live" ? m : REPLI);
+        if (actif && (m === "mock" || m === "replay" || m === "live"))
+          setMode(m);
       });
     return () => {
       actif = false;
@@ -59,27 +58,6 @@ export function BandeauSimule() {
     return () => clearTimeout(t);
   }, [arme]);
 
-  if (!mode) return null;
-  const { mot, court, lu } = MODES[mode];
-  const libelle = (
-    <>
-      <span className="md:max-lg:hidden">{mot}</span>
-      <span className="hidden md:max-lg:inline">{court}</span>
-    </>
-  );
-
-  if (mode !== "replay")
-    return (
-      <div
-        role="status"
-        title={lu}
-        className={cn(FORME, "pointer-events-none")}
-      >
-        <span className="sr-only">{lu}</span>
-        <span aria-hidden>{libelle}</span>
-      </div>
-    );
-
   async function rejouer() {
     if (!arme) return setArme(true);
     setRemise(true);
@@ -92,23 +70,26 @@ export function BandeauSimule() {
     }
   }
 
+  const { titre, suite } = MODES[mode];
+
   return (
-    <button
-      type="button"
-      title={lu}
-      onClick={rejouer}
-      disabled={remise}
-      aria-label={
-        arme ? "Confirmer : rejouer la démo" : `${lu}. Rejouer la démo`
-      }
-      className={cn(
-        FORME,
-        "flex items-center gap-1.5 transition-colors duration-150 ease-hal before:absolute before:-inset-3 before:content-[''] hover:text-on-surface disabled:opacity-50",
-        arme && "text-on-surface ring-on-surface",
+    <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-surface px-4 py-2 text-[13px] leading-[1.4] text-muted-foreground min-[1100px]:px-8">
+      <p role="note" className="min-w-0 flex-1 text-pretty">
+        <b className="font-semibold text-ink">{titre}</b> {suite}
+      </p>
+      {mode === "replay" && (
+        <button
+          type="button"
+          onClick={rejouer}
+          disabled={remise}
+          className={cn(
+            "-my-2 inline-flex min-h-11 shrink-0 items-center rounded-sm px-1 font-semibold underline underline-offset-2 transition-colors duration-150 ease-hal hover:text-ink disabled:opacity-50",
+            arme && "text-ink",
+          )}
+        >
+          {arme ? "Confirmer ?" : "Rejouer la démo"}
+        </button>
       )}
-    >
-      <RotateCcw className="size-3 shrink-0" strokeWidth={2.4} aria-hidden />
-      {arme ? "Rejouer la démo ?" : libelle}
-    </button>
+    </div>
   );
 }

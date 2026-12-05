@@ -12,7 +12,12 @@ import {
   type MonService,
 } from "@/lib/service/mon-service";
 
-/** "Mon service" button: shows the current shift, opens the settings sheet. */
+/** « 19h00 » à partir de « 19:00 ». */
+function heure(h: string) {
+  return h.replace(":", "h");
+}
+
+/** Bouton « Mon service » : il montre le créneau en cours et ouvre son réglage. */
 export function BoutonMonService() {
   const service = useMonService();
   const [ouvert, setOuvert] = useState(false);
@@ -20,15 +25,15 @@ export function BoutonMonService() {
   return (
     <>
       <Button
-        variant="secondary"
+        variant="outline"
         onClick={() => setOuvert(true)}
         aria-haspopup="dialog"
-        aria-label={`Mon service, de ${service.arrivee} à ${service.depart}. Modifier`}
-        className="gap-2 px-3"
+        aria-label={`Mon service, de ${heure(service.arrivee)} à ${heure(service.depart)}. Modifier`}
+        className="h-11 gap-2 px-3.5"
       >
         <Clock aria-hidden />
         <span className="font-mono text-sm">
-          {service.arrivee} à {service.depart}
+          {heure(service.arrivee)} à {heure(service.depart)}
         </span>
       </Button>
       {ouvert && (
@@ -48,14 +53,13 @@ function FeuilleService({
   const [arrivee, setArrivee] = useState(service.arrivee);
   const [depart, setDepart] = useState(service.depart);
   const [erreur, setErreur] = useState<string | null>(null);
-  const premierChamp = useRef<HTMLInputElement>(null);
+  const fenetre = useRef<HTMLDialogElement>(null);
 
+  // Fenêtre native : elle passe au-dessus du dock, garde le focus et le rend en se fermant.
   useEffect(() => {
-    premierChamp.current?.focus();
-    const touche = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
-    window.addEventListener("keydown", touche);
-    return () => window.removeEventListener("keydown", touche);
-  }, [onFermer]);
+    const d = fenetre.current;
+    if (d && !d.open) d.showModal();
+  }, []);
 
   const deNuit =
     heureValide(arrivee) && heureValide(depart) && depart < arrivee;
@@ -64,59 +68,57 @@ function FeuilleService({
     e.preventDefault();
     if (!heureValide(arrivee) || !heureValide(depart)) {
       setErreur(
-        "Une heure manque. Indiquez l'arrivée et le départ, puis enregistrez.",
+        "Une heure manque. Indique l'arrivée et le départ, puis enregistre.",
       );
       return;
     }
     if (arrivee === depart) {
       setErreur(
-        "L'arrivée et le départ sont à la même heure. Corrigez le départ.",
+        "L'arrivée et le départ sont à la même heure. Corrige le départ.",
       );
       return;
     }
     enregistrerService({ arrivee, depart });
-    onFermer();
+    fenetre.current?.close();
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center md:items-center">
-      <button
-        type="button"
-        aria-label="Fermer"
-        onClick={onFermer}
-        className="absolute inset-0 bg-black/50 animate-in fade-in duration-250"
-      />
+    <dialog
+      ref={fenetre}
+      aria-labelledby="titre-mon-service"
+      onClose={onFermer}
+      onClick={(e) => {
+        // Un appui sur le fond ferme la fenêtre.
+        if (e.target === e.currentTarget) e.currentTarget.close();
+      }}
+      className="m-auto w-[min(92vw,440px)] rounded-xl border border-line bg-surface p-0 text-ink"
+    >
       <form
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titre-mon-service"
         onSubmit={enregistrer}
         noValidate
-        className="relative flex w-full max-w-[480px] flex-col gap-6 rounded-t-lg bg-surface-raised p-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_8px_24px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom duration-250 ease-hal md:rounded-lg md:pb-6 md:fade-in md:slide-in-from-bottom-4"
+        className="flex flex-col gap-5 p-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h2
               id="titre-mon-service"
-              className="text-2xl font-semibold leading-tight"
+              className="text-xl leading-tight font-bold"
             >
               Mon service
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Le brief part de la fin de votre service précédent et
-              s&apos;arrête à votre départ.
+            <p className="text-sm text-pretty text-muted-foreground">
+              Le brief part de la fin de ton service précédent et s&apos;arrête
+              à ton départ.
             </p>
           </div>
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="icon"
-            className="-mt-2 -mr-3"
             aria-label="Fermer"
-            onClick={onFermer}
+            onClick={() => fenetre.current?.close()}
+            className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-150 ease-hal hover:bg-sunk"
           >
-            <X aria-hidden />
-          </Button>
+            <X className="size-5" aria-hidden />
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -125,7 +127,6 @@ function FeuilleService({
             libelle="Arrivée"
             valeur={arrivee}
             onChange={setArrivee}
-            refChamp={premierChamp}
             invalide={!!erreur}
             onSaisie={() => setErreur(null)}
           />
@@ -139,15 +140,18 @@ function FeuilleService({
           />
         </div>
 
-        <p
-          className="-mt-2 min-h-5 text-sm text-muted-foreground"
-          aria-live="polite"
-        >
-          {deNuit && "Service de nuit : départ le lendemain."}
-        </p>
+        {deNuit && (
+          <p className="-mt-2 text-sm text-muted-foreground">
+            Service de nuit : départ le lendemain.
+          </p>
+        )}
 
         {erreur && (
-          <p id="service-erreur" className="-mt-4 text-sm text-danger">
+          <p
+            id="service-erreur"
+            role="alert"
+            className="-mt-2 font-medium text-haute-text"
+          >
             {erreur}
           </p>
         )}
@@ -156,7 +160,7 @@ function FeuilleService({
           Enregistrer
         </Button>
       </form>
-    </div>
+    </dialog>
   );
 }
 
@@ -165,7 +169,6 @@ function ChampHeure({
   libelle,
   valeur,
   onChange,
-  refChamp,
   invalide,
   onSaisie,
 }: {
@@ -173,7 +176,6 @@ function ChampHeure({
   libelle: string;
   valeur: string;
   onChange: (v: string) => void;
-  refChamp?: React.Ref<HTMLInputElement>;
   invalide: boolean;
   onSaisie: () => void;
 }) {
@@ -184,7 +186,6 @@ function ChampHeure({
       </label>
       <Input
         id={id}
-        ref={refChamp}
         type="time"
         step={300}
         value={valeur}
@@ -194,7 +195,7 @@ function ChampHeure({
         }}
         aria-invalid={invalide || undefined}
         aria-describedby={invalide ? "service-erreur" : undefined}
-        className="font-mono [color-scheme:dark]"
+        className="font-mono"
       />
     </div>
   );

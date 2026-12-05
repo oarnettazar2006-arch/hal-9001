@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { EcranVide } from "@/components/hal/ecran-vide";
-
-export const metadata: Metadata = { title: "Fréquences · HAL 9001" };
-
+/**
+ * Les tendances de la semaine sont dans la Relève, en tête du brief.
+ * L'adresse reste : les liens de démo (/tendances) ouvrent la Relève.
+ */
 export default function PageTendances() {
-  return (
-    <EcranVide
-      titre="Fréquences"
-      message="Aucun problème récurrent cette semaine."
-    />
-  );
+  redirect("/direct");
 }

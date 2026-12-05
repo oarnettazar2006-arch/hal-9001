@@ -1,54 +1,117 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, NotebookPen, Radio, TrendingUp } from "lucide-react";
 
+import { useCoque, type Contexte } from "@/components/hal/coque";
+import { MotEcho, Symbole } from "@/components/hal/logo";
 import { cn } from "@/lib/utils";
 
-// Vocabulaire de l'onde : les adresses gardent les anciens noms.
+// Les adresses gardent les noms d'origine : les liens de démo ne changent pas.
 const ONGLETS = [
-  { href: "/journal", libelle: "Émettre", Icone: NotebookPen },
-  { href: "/direct", libelle: "Réception", Icone: Radio },
-  { href: "/formation", libelle: "Résonance", Icone: GraduationCap },
-  { href: "/tendances", libelle: "Fréquences", Icone: TrendingUp },
+  { href: "/journal", libelle: "Rapport" },
+  { href: "/direct", libelle: "Relève" },
+  { href: "/formation", libelle: "Questions" },
 ] as const;
 
-/** Quatre onglets fixes : en bas sur téléphone, collés en haut sur ordinateur (64 px). */
-export function Navigation() {
+const SECTEUR = "Gare de Lyon, trains vers la Suisse";
+
+// Avant que l'écran ne donne son contexte : celui de la démo.
+const CONTEXTES: Record<string, Contexte> = {
+  "/journal": { qui: "Léna", ou: SECTEUR },
+  "/formation": { qui: "Lecteur", ou: SECTEUR },
+  "/direct": { qui: "Quentin, technicien", ou: SECTEUR },
+};
+
+/** En-tête : le logo à gauche, qui tient l'écran et où à droite. */
+export function EnTete() {
   const chemin = usePathname();
+  const { contexte } = useCoque();
+  const { qui, ou } = contexte ??
+    CONTEXTES[chemin] ?? { qui: "Écho", ou: SECTEUR };
 
   return (
-    <nav
-      aria-label="Onglets"
-      className="verre fixed inset-x-0 bottom-0 z-10 shadow-[inset_0_1px_0_var(--filet)] pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:bottom-auto md:z-20 md:shadow-[inset_0_-1px_0_var(--filet)] md:pb-0"
+    <header className="mx-auto flex w-full max-w-[1304px] items-center gap-3 px-4 py-3.5 min-[1100px]:px-8 min-[1100px]:py-4">
+      <Link
+        href="/journal"
+        aria-label="Écho, accueil"
+        className="flex min-h-11 items-center gap-2 rounded-sm text-ink"
+      >
+        <Symbole />
+        <MotEcho />
+      </Link>
+      <p className="ml-auto text-right text-[13px] leading-[1.35] text-muted-foreground">
+        <strong className="block font-semibold text-ink">{qui}</strong>
+        {ou}
+      </p>
+    </header>
+  );
+}
+
+/**
+ * Le dock : le seul verre de l'app. Il porte les trois onglets et la barre de chat
+ * de l'écran courant. Pendant la dictée, les onglets se replient et la barre grandit.
+ */
+export function Dock() {
+  const chemin = usePathname();
+  const { setEmplacementBarre, ecoute } = useCoque();
+  const dock = useRef<HTMLDivElement>(null);
+
+  // Les écrans gardent la place du dock, même quand il grandit (photo, erreur, dictée).
+  useEffect(() => {
+    const el = dock.current;
+    if (!el) return;
+    const mesurer = () =>
+      document.documentElement.style.setProperty(
+        "--dock",
+        `${el.offsetHeight + 12}px`,
+      );
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(el);
+    return () => {
+      observateur.disconnect();
+      document.documentElement.style.removeProperty("--dock");
+    };
+  }, []);
+
+  return (
+    <div
+      ref={dock}
+      className="verre-dock fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[768px] rounded-2xl p-2"
     >
-      <ul className="mx-auto grid max-w-[680px] grid-cols-4 gap-1 px-2 pt-1.5 pb-2 md:gap-2 md:px-8 md:py-2">
-        {ONGLETS.map(({ href, libelle, Icone }) => {
-          const actif = chemin === href || chemin.startsWith(`${href}/`);
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={actif ? "page" : undefined}
-                className={cn(
-                  "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[11px] tracking-[0.01em] transition-colors duration-150 ease-hal md:flex-row md:gap-2 md:text-sm",
-                  actif
-                    ? "font-semibold text-primary"
-                    : "font-medium text-muted-foreground hover:text-on-surface",
-                )}
-              >
-                <Icone
-                  className="size-6 shrink-0 md:size-5"
-                  strokeWidth={actif ? 2.2 : 1.8}
-                  aria-hidden
-                />
-                <span>{libelle}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      <nav
+        aria-label="Onglets"
+        className="dock-onglets"
+        data-plie={ecoute}
+        inert={ecoute}
+      >
+        <div>
+          <ul className="grid grid-cols-3 gap-1 pb-2">
+            {ONGLETS.map(({ href, libelle }) => {
+              const actif = chemin === href || chemin.startsWith(`${href}/`);
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={actif ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-150 ease-hal",
+                      actif
+                        ? "bg-ink text-surface"
+                        : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
+                    )}
+                  >
+                    {libelle}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+      <div ref={setEmplacementBarre} />
+    </div>
   );
 }

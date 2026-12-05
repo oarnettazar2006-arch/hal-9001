@@ -98,6 +98,13 @@ Bloquée par : J05 · Infos manquantes : jour de la finale (`JOUR_DEMO` dans `fr
 - [x] Bouton « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer », erreur si même heure
 - [x] Brief depuis la fin du service précédent (`depuis` envoyé au serveur), filtré côté front jusqu'au départ ; défaut 19:00 à 07:00, gardé en sessionStorage ; vérifiée à 375 et 1280 px
 
+### J17 · Interface « Un seul verre » (vitrine V2-4) sur le vrai site · en cours
+Bloquée par : J09 · Infos manquantes : -
+- [x] Jetons clairs, Instrument Sans et Fragment Mono, logo Écho, bandeau, en-tête, dock en verre (onglets et barre de chat)
+- [x] Rapport, Relève et Questions (noms choisis par Josué, 19h58) en fil, branchés sur l'API ; sources en colonne (1100 px et plus) ou en fenêtre
+- [x] `/tendances` renvoie à la Relève ; `DESIGN.md` réécrit ; tutoiement partout
+- [ ] Relue par l'agent vérificateur à 1280 et 375 px, puis fusion sur le oui de Josué
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
