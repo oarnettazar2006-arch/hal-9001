@@ -191,7 +191,7 @@ export function Formation() {
         </p>
         <Note className="mt-1">
           Une source au-dessus de ton niveau n&apos;est jamais citée. Change de
-          compte avec ton nom, en haut à droite.
+          compte dans les paramètres, en haut à droite.
         </Note>
       </section>
 

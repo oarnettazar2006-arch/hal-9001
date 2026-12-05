@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, LogOut, X } from "lucide-react";
+import { LogOut, PanelRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,18 +41,19 @@ export function MenuCompte({ qui, ou }: { qui: string; ou: string }) {
 
   return (
     <>
+      <p className="ml-auto text-right text-[13px] leading-[1.35] text-muted-foreground">
+        <strong className="block font-semibold text-ink">{qui}</strong>
+        {ou}
+      </p>
       <button
         type="button"
         onClick={() => setOuvert(true)}
         aria-haspopup="dialog"
-        aria-label={`Compte : ${qui}. Ouvrir le menu du compte`}
-        className="-mr-2 ml-auto flex min-h-11 items-center gap-1.5 rounded-md py-1 pr-2 pl-3 text-right text-[13px] leading-[1.35] text-muted-foreground transition-colors duration-150 ease-hal hover:bg-sunk"
+        aria-label="Ouvrir les paramètres"
+        title="Paramètres"
+        className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink transition-colors duration-150 ease-hal hover:bg-sunk"
       >
-        <span>
-          <strong className="block font-semibold text-ink">{qui}</strong>
-          {ou}
-        </span>
-        <ChevronRight className="size-4 shrink-0" aria-hidden />
+        <PanelRight className="size-5" aria-hidden />
       </button>
       {ouvert && <Tiroir onFermer={() => setOuvert(false)} />}
     </>
@@ -135,7 +136,7 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
       <div className="flex h-full flex-col gap-6 overflow-y-auto p-5">
         <div className="flex items-start justify-between gap-4">
           <h2 id="titre-compte" className="text-xl leading-tight font-bold">
-            Compte
+            Paramètres
           </h2>
           <button
             type="button"
@@ -152,7 +153,7 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
           className="rounded-lg bg-sunk p-4"
         >
           <p className="text-[13px] font-semibold text-muted-foreground">
-            Connecté
+            Compte connecté
           </p>
           <p className="mt-0.5 font-semibold">
             {session ? (utilisateur?.nom ?? "Sans compte") : "…"}
