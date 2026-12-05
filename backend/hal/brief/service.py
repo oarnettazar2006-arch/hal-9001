@@ -23,6 +23,7 @@ from hal.brief.models import BriefResponse, Pont, Probleme, Resolu
 from hal.errors import AiUnavailableError, ApiError
 from hal.formation.answer import Citable, FormationService, cite
 from hal.formation.store import Hit
+from hal.heures import in_range
 from hal.metriques.service import MetricsService
 from hal.models import UNKNOWN_ANSWER, Answer, Source, make_excerpt
 from hal.signaler.models import Fiche
@@ -253,6 +254,9 @@ class BriefService:
         if not depuis or not depuis.strip():
             return self.now() - timedelta(hours=self._default_hours)
         try:
+            # O29: outside 2000-2100, the conversion to Paris time overflowed (500).
+            if not in_range(datetime.fromisoformat(depuis.strip())):
+                raise ValueError("depuis hors de 2000-2100")
             return self._local(depuis.strip())
         except ValueError as exc:
             raise ApiError(

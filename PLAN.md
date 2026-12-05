@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O29 · Troisième audit de sécurité avec CybeDefend · fini
+Bloquée par : O17, PR #42, O23 à O28 · Infos manquantes : -
+Demande d'Oscar à 23h25, pour le bonus Ship Clean. Rien envoyé à CybeDefend (aucun compte, aucun `--upload`, `--network none`). Aucune bibliothèque, aucun crédit.
+- [x] Scan opengrep 1.0.0 (même image, même digest, script d'O17) sur `backend/` et `frontend/` : 0 alerte avant (347423d, 121 fichiers lus), 0 après (020b3b1, 128) ; témoin piégé exprès : 5 alertes sur 5
+- [x] Relecture à la main de la PR #42 et d'O23 à O28 ; O27 : 0 requête vers Python sur 25 routes, en `auto` et en `live`
+- [x] Corrigé (oui d'Oscar à 23h46) : heure hors des années 2000 à 2100 (500 devenu 400, ou heure du serveur pour le `PATCH`) ; scène mal encodée (500 devenu 404) ; « Entrer en démo » envoyé par un autre site (403 `ORIGINE_REFUSEE`) ; question de plus de 500 caractères (`QUESTION_TROP_LONGUE`, message dans la barre du dock de Formation et de Relève)
+- [x] Tests `test_securite_o29.py` (13) et `o29-securite.test.mjs` (12), qui échouaient avant ; `docs/API.md` v1.22 (dont `resolution.le` depuis O27) ; explication `.vca-tmp/explications/O29.md`
+
 ### O28 · Front : « Entrer en démo », « Voir mon brief », « C'est réglé » · fini
 Bloquée par : O27 (`loginDemo`, heure de Marc) · Infos manquantes : -
 Décision d'Oscar à 22h35. Zone front reprise par Oscar. Aucune bibliothèque, aucun appel à une IA, aucun crédit.

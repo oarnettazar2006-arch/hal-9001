@@ -24,6 +24,8 @@ import {
   getDemoState,
   getProposals,
   getSession,
+  MESSAGE_QUESTION_TROP_LONGUE,
+  questionTropLongue,
   validateProposal,
   type Proposition,
   type SessionResponse,
@@ -65,6 +67,8 @@ type Tour = {
 };
 
 function messageErreur(e: unknown) {
+  // O29 : le plafond de la question, dit tel quel (ce qui ne va pas, puis quoi faire).
+  if (e instanceof ApiError && e.code === "QUESTION_TROP_LONGUE") return e.message;
   if (
     e instanceof ApiError &&
     (e.code === "BACKEND_INDISPONIBLE" ||
@@ -83,6 +87,7 @@ function messageErreur(e: unknown) {
 export function Formation() {
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
+  const [erreurBarre, setErreurBarre] = useState<string | null>(null);
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [scenes, setScenes] = useState<Partial<Record<string, string>>>({});
   const compteur = useRef(0);
@@ -137,6 +142,12 @@ export function Formation() {
   function poser(question: string, precisions: Precision[] = []) {
     const texte = question.trim();
     if (!texte || occupe) return;
+    // O29 : 500 caractères au plus. La question reste dans le champ pour être raccourcie.
+    if (questionTropLongue(texte)) {
+      setErreurBarre(MESSAGE_QUESTION_TROP_LONGUE);
+      return;
+    }
+    setErreurBarre(null);
     const role = session?.utilisateur
       ? `, ${session.utilisateur.nom}`
       : ", sans compte";
@@ -251,9 +262,14 @@ export function Formation() {
         libelle="Ta question"
         placeholder="Pose ta question"
         valeur={saisie}
-        onValeur={setSaisie}
+        onValeur={(valeur) => {
+          setSaisie(valeur);
+          if (!questionTropLongue(valeur)) setErreurBarre(null);
+        }}
         onTexte={poser}
         occupe={occupe}
+        erreur={erreurBarre}
+        onErreur={setErreurBarre}
       />
     </div>
   );

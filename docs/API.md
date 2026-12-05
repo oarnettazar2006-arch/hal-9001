@@ -110,7 +110,7 @@ Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par t
 
 - `vers` : une page de ce site seulement (commence par `/`). Une adresse complète ou `//hôte` renvoie à la page de la scène.
 - La redirection est relative : le navigateur reste sur l'hôte demandé (localhost, 127.0.0.1, Vercel), et les cookies suivent.
-- Nom inconnu : 404 `SCENE_INCONNUE` avec la liste. `ECHO_MODE=live`, ou `HAL_DEMO_SCENES=0` : 404 `SCENES_INDISPONIBLES`.
+- Nom inconnu, ou mal encodé (`/api/demo/scene/%25`, O29 : avant, 500) : 404 `SCENE_INCONNUE` avec la liste. `ECHO_MODE=live`, ou `HAL_DEMO_SCENES=0` : 404 `SCENES_INDISPONIBLES`.
 - `GET /api/demo` rend aussi la scène courante et la liste :
 
 ```json
@@ -169,6 +169,7 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 ### `POST /api/auth/demo` (O27)
 Bouton « Entrer en démo » : une session sans mot de passe et sans compte, limitée au rejoué. Fonction `loginDemo()`.
 - Entrée : rien (un corps éventuel est ignoré).
+- Refus (O29) : envoyée par un autre site (en-tête du navigateur `Sec-Fetch-Site: cross-site`, par exemple un formulaire caché ailleurs), 403 `ORIGINE_REFUSEE`, « « Entrer en démo » s'ouvre depuis le site d'Écho. », sans cookie : la session du visiteur, vrai compte compris, reste en place. Le bouton du site envoie `same-origin` ; un client sans cet en-tête (`curl`) passe comme avant.
 - Sortie (200) : `{ "utilisateur": null, "niveau": 1, "voit_tout": false, "demo": true }`, et `set-cookie: hal_session=...` (12 h, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS). `x-echo-mode: replay`.
 - Ensuite, chaque appel `/api/...` de ce visiteur est rendu par le rejoué, **dans tous les modes** (`replay`, `auto`, `live`) : `x-echo-mode: replay`. Rien n'atteint le serveur Python, ni lecture ni écriture. Le cookie de démo `hal_demo` et ses étapes (O12) marchent comme sans session.
 - Une personne par fonction : aucun compte derrière la session, donc aucun nom de compte ne remplace la personne de la démo. Le front envoie `auteur` (« Léna », « Marc ») et `par` (« Marc », « Nadia ») comme les boutons de démo, et le rejoué rend la note de Léna, la clôture de Marc, la validation de Nadia. Afficher « Démo », jamais un prénom tiré de la session.
@@ -270,7 +271,8 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 ```
 
 - `extrait` (O25, facultatif) : le texte exact du passage cité, 280 caractères au plus, pour que le jury vérifie la citation sans ouvrir la vidéo. Vidéo ou audio : la transcription de Whisper à cette minute (le morceau cité, fautes comprises). Document : le texte de la page du PDF (le morceau cité). Signalement : sa `description`. Fiche « Retour terrain » : son texte. Seuls les espaces sont réduits ; `…` marque une coupe, au début ou à la fin. Texte trop long : la fenêtre de phrases qui partage le plus de mots avec la réponse qui le cite (sans modèle). Pont du brief : l'extrait commence à la phrase de l'expert citée. Absent ou `null` dans les réponses enregistrées avant O25 : le front le traite comme facultatif.
-- `resolution.le` est l'heure du serveur au moment du `PATCH` (Europe/Paris), jamais une heure envoyée par le front.
+- `resolution.le` (Europe/Paris) : depuis O27, l'heure dite dans la note de réparation (`heure` du `PATCH`, 14h10 pour Marc) quand elle tombe entre l'heure de la fiche et maintenant ; sinon, ou sans `heure`, l'heure du serveur au moment du `PATCH`. Voir `PATCH /api/signalements/<id>`.
+- Heures envoyées au serveur (`heure` d'une fiche ou d'un `PATCH`, `depuis` et `jusqua` du brief, des métriques et du fil) : ISO 8601, années 2000 à 2100 (O29). Hors de cette plage : refusées comme illisibles (400 `REQUETE_INVALIDE`), sauf l'`heure` d'un `PATCH`, remplacée par l'heure du serveur comme toute heure impossible.
 - Une source de type `signalement` a `minute`, `page` et `url` à `null` ; `titre` vaut « auteur, heure » (« Léna, 9h04 »).
 - `photo_url` (O11) : `"/api/signalements/<id>/photo"` si une photo a été jointe à la validation, sinon `null`. Le serveur le remplit ; une valeur envoyée par le front est ignorée. La fiche du brief (`problemes[].fiche`, `resolus[].fiche`) et celles des propositions le portent aussi.
 
@@ -343,7 +345,7 @@ Champ `calcul` des réponses de `POST /api/formation/question`, `POST /api/brief
 ```
 
 - `resolution.le` vaut alors l'heure dite dans la note (14h10), pas celle de la validation (15h54). Le brief dit « Réglé à 14h10 par Marc », la boucle « (Marc, le 05/12 à 14h10) », et le temps moyen de résolution compte jusqu'à 14h10.
-- Règle de `heure` : lue en Europe/Paris si sans fuseau, coupée à la minute. Gardée si elle tombe entre l'heure de la fiche et maintenant. Dans le futur, ou avant la fiche qu'elle clôt : heure du serveur, comme sans `heure`. Illisible : 400 `REQUETE_INVALIDE`.
+- Règle de `heure` : lue en Europe/Paris si sans fuseau, coupée à la minute. Gardée si elle tombe entre l'heure de la fiche et maintenant. Dans le futur, avant la fiche qu'elle clôt, ou hors des années 2000 à 2100 (O29) : heure du serveur, comme sans `heure`. Illisible : 400 `REQUETE_INVALIDE`.
 - Rouvrir : `{ "statut": "ouvert" }`. `resolution` repasse à `null`.
 - Sortie (200) : `{ "fiche": <Fiche avec id et resolution> }`
 - Règles : `par` (qui) et `note` (comment) sont obligatoires pour résoudre. Résoudre une fiche déjà résolue remplace sa résolution.
@@ -447,7 +449,7 @@ Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`,
 - Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
 - Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true, "calcul": <Calcul> }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false, "calcul": { ..., "modeles": ["bge-m3"] } }`. Voir « Calcul » (O25).
 - Règles : la réponse s'appuie seulement sur les signalements du secteur (ouverts ou résolus, toutes dates : la question peut porter sur l'historique) et sur la base Formation ; chaque phrase cite sa source, `[1]` = `sources[0]`. Un signalement résolu est dit réglé, avec qui et quand. Sans source au-dessus du seuil : « Je ne sais pas. », sans appeler le modèle. `depuis` est accepté mais ne filtre pas.
-- Erreurs : `QUESTION_VIDE`, `SECTEUR_INCONNU`, `MODELE_INDISPONIBLE` (503, Ministral éteint)
+- Erreurs : `QUESTION_VIDE`, `QUESTION_TROP_LONGUE` (400, voir `POST /api/formation/question`), `SECTEUR_INCONNU`, `MODELE_INDISPONIBLE` (503, Ministral éteint)
 - Statut : réel en local (O04)
 
 ### `GET /api/secteurs`
@@ -458,7 +460,7 @@ Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`,
 ### `POST /api/formation/question`
 - Entrée : `{ "question": "Comment débloquer une porte qui ne se verrouille plus ?" }`
 - Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true, "calcul": <Calcul> }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false, "calcul": { ..., "modeles": ["bge-m3"] } }`. Voir « Calcul » (O25). Chaque source porte son `extrait`.
-- Erreurs : `QUESTION_VIDE`
+- Erreurs : `QUESTION_VIDE`, `QUESTION_TROP_LONGUE` (400, O29 : plus de 500 caractères, espaces autour exclus ; message « Question trop longue : 500 caractères au plus. Raccourcis-la. » ; refusée avant tout appel de modèle, jamais comptée dans les métriques). Le client (`askFormation`, `askBrief`) la refuse avant l'envoi, dans tous les modes, rejoué compris : constantes `QUESTION_MAX_CARACTERES`, `MESSAGE_QUESTION_TROP_LONGUE`, fonction `questionTropLongue()`. Formation et Relève affichent ce message dans la barre du dock et gardent la question dans le champ.
 - Sources : vidéos et audios des experts (`type: "video"`, `minute`, `url` en `#t=<secondes>`) et interviews écrites (`type: "document"`). Une même réponse peut citer les deux.
 - Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
 - `[n]` dans `reponse` désigne `sources[n-1]`. Deux extraits de la même page d'un document partagent un seul numéro.
@@ -552,3 +554,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.19 · sam. 21h30 · Oscar (O25) : champ `calcul` (`local`, `ia_externe`, `modeles` vraiment appelés, `duree_ms`, `mesure`) de `POST /api/formation/question`, `POST /api/brief/question` et `POST /api/signalements/transcrire` (type `Calcul`) ; champ facultatif `extrait` de chaque Source, pont du brief compris (280 caractères au plus, mots exacts) ; routes `POST` et `GET /api/formation/demandes` (fonctions `requestRecording`, `getRecordingRequests` ; types `DemandeEnregistrement`, `DemandesResponse` ; erreur `THEME_INCONNU`) ; mode rejoué des demandes par le cookie `hal_demandes` ; fausses données `formation-demande.json` et `formation-demandes.json`. Ajouts seulement : aucun champ existant ne change
 - v1.20 · sam. 22h15 · Oscar (O20) : partie « Mise en ligne » corrigée pour la PR #42 (401 `CONNEXION_REQUISE` sans rejoué en `auto`, liens de scène en direct, fiches au nom du compte, `ECRITURE_A_VERIFIER`, plafonds des deux côtés) ; check-list du jour J avec les liens des 4 tours sur les adresses de V2-4 ; bascule mesurée. Aucun changement de route ni de format
 - v1.21 · sam. 23h15 · Oscar (O27) : heure de réparation, champ facultatif `heure` de `PATCH /api/signalements/<id>` (`resolution.le` = heure dite dans la note si elle tombe entre la fiche et maintenant, sinon heure du serveur ; `resolveReport(id, par, note, heure?)`) ; rejoués réenregistrés : `signalement-resolu`, `brief-gare-apres`, `brief-gare-boucle`, `metriques-gare-apres`, `propositions`, `proposition-valider`, `propositions-toutes` (« Réglé à 14h10 par Marc »). Route `POST /api/auth/demo` (fonction `loginDemo()`, champ `demo` de `SessionResponse`) : session sans compte, rejouée dans tous les modes. Option B en `auto` : 401 `CONNEXION_REQUISE` sans session rejoué (`x-echo-repli: connexion`) ; une session rejouée n'atteint jamais le serveur Python, même en `live`. Ajouts seulement : aucun champ existant ne change
+- v1.22 · dim. 00h15 · Oscar (O29, troisième audit de sécurité) : erreur `QUESTION_TROP_LONGUE` (400, question de plus de 500 caractères) sur `POST /api/formation/question` et `POST /api/brief/question`, refusée aussi par le client (`questionTropLongue`, `QUESTION_MAX_CARACTERES`, `MESSAGE_QUESTION_TROP_LONGUE`) ; erreur `ORIGINE_REFUSEE` (403) sur `POST /api/auth/demo` envoyée par un autre site ; heures hors des années 2000 à 2100 : 400 `REQUETE_INVALIDE` au lieu d'un 500 (fiche, brief, métriques, fil), heure du serveur pour l'`heure` d'un `PATCH` ; nom de scène mal encodé : 404 `SCENE_INCONNUE` au lieu d'un 500. Correction : `resolution.le` suit l'heure dite dans la note depuis O27 (« Types communs »). Aucun champ ne change

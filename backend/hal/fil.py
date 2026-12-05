@@ -16,6 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from hal.errors import ApiError
+from hal.heures import in_range
 from hal.signaler.models import Fiche
 from hal.signaler.store import ReportRepository
 
@@ -49,6 +50,9 @@ class FeedService:
             return None
         try:
             moment = datetime.fromisoformat(depuis.strip())
+            # O29: outside 2000-2100, the conversion to Paris time overflowed (500).
+            if not in_range(moment):
+                raise ValueError("depuis hors de 2000-2100")
         except ValueError as exc:
             raise ApiError(
                 400, "REQUETE_INVALIDE", "depuis invalide : format ISO 8601 attendu (2026-12-06T09:00:00+01:00)."

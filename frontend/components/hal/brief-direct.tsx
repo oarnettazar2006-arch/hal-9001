@@ -37,6 +37,8 @@ import {
   getSectors,
   getSession,
   login,
+  MESSAGE_QUESTION_TROP_LONGUE,
+  questionTropLongue,
   resolveReport,
   type BriefProbleme,
   type BriefResolu,
@@ -93,6 +95,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const [essai, setEssai] = useState(0);
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
+  const [erreurBarre, setErreurBarre] = useState<string | null>(null);
   const [signataire, setSignataire] = useState(QUI);
   const [annonce, setAnnonce] = useState("");
   const titreRegle = useRef<HTMLHeadingElement>(null);
@@ -209,6 +212,12 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   function poser(question: string) {
     const texte = question.trim();
     if (!texte || occupe) return;
+    // O29 : 500 caractères au plus. La question reste dans le champ pour être raccourcie.
+    if (questionTropLongue(texte)) {
+      setErreurBarre(MESSAGE_QUESTION_TROP_LONGUE);
+      return;
+    }
+    setErreurBarre(null);
     const tour: Tour = {
       cle: ++compteur.current,
       question: texte,
@@ -433,9 +442,14 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         libelle="Ta question sur la journée"
         placeholder="Question sur la journée"
         valeur={saisie}
-        onValeur={setSaisie}
+        onValeur={(valeur) => {
+          setSaisie(valeur);
+          if (!questionTropLongue(valeur)) setErreurBarre(null);
+        }}
         onTexte={poser}
         occupe={occupe || !brief}
+        erreur={erreurBarre}
+        onErreur={setErreurBarre}
       />
     </div>
   );

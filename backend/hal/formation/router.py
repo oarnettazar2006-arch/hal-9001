@@ -13,7 +13,7 @@ from hal.errors import ApiError
 from hal.formation.demandes import Demande, DemandeIn, DemandesResponse, RecordingRequests
 from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
 from hal.metriques.questions import keep_question
-from hal.models import Answer
+from hal.models import Answer, check_question_length
 
 router = APIRouter(prefix="/formation", tags=["formation"])
 
@@ -27,6 +27,7 @@ async def ask(body: QuestionIn, request: Request) -> Answer:
     question = (body.question or "").strip()
     if not question:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
+    check_question_length(question)
     services = request.app.state.services
     service = services.formation
     # Embeddings and the model are blocking calls: keep the event loop free.
