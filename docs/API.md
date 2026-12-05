@@ -46,7 +46,7 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 |---|---|---|
 | vide ou `live` (défaut) | Le serveur Python, tel quel. Avec `NEXT_PUBLIC_USE_MOCKS=1` : les fausses données de `frontend/lib/mocks/` | `live` (ou `mock`) |
 | `replay` | Les vraies réponses enregistrées dans `frontend/lib/api/replay/`, sans serveur Python. `NEXT_PUBLIC_USE_MOCKS` est ignoré | `replay` |
-| `auto` | Le serveur Python s'il répond à `/health` (`{"statut": "ok"}`) en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay`. Aussi `replay` (O10) : erreur du tunnel (en-tête `ngrok-error-code`, par exemple `ERR_NGROK_3200` tunnel coupé, `ERR_NGROK_8012` Mac sans serveur), clé refusée (401 avec `x-hal-relay: refuse`), page HTML au lieu de JSON | `live` ou `replay`, requête par requête |
+| `auto` | Le serveur Python s'il répond à `/health` (`{"statut": "ok"}`) en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay`. Aussi `replay` (O10) : erreur du tunnel (en-tête `ngrok-error-code`, par exemple `ERR_NGROK_3200` tunnel coupé, `ERR_NGROK_8012` Mac sans serveur), clé refusée (401 avec `x-hal-relay: refuse`), page HTML au lieu de JSON. Depuis la PR #42, un 401 `CONNEXION_REQUISE` passe tel quel, sans rejoué (voir « Mise en ligne ») | `live` ou `replay`, requête par requête |
 
 - **Enregistrement** : `uv run --project backend hal-record --medias <dossier>` joue `backend/config/demo-scenario.json` (méthode, route, corps ou note audio, nom) sur le serveur Python lancé. Chaque réponse réelle va dans `frontend/lib/api/replay/<nom>.json` (`statut`, `reponse`, et ce qui a été envoyé). `index.json` relie (méthode, chemin, paramètres et corps normalisés) au fichier. Une étape en échec : rien n'est écrit.
 - **Choix de la réponse rejouée**, dans l'ordre :
@@ -176,7 +176,27 @@ Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (
 | `BACKEND_URL` | seulement en mode direct : `https://emphatic-tank-barman.ngrok-free.dev` (O10) | Inutile en `replay` |
 | `HAL_RELAY_KEY` | seulement en mode direct : le contenu de `.vca-tmp/relay-secret` du Mac d'Oscar (O10) | Le relais l'envoie en `x-hal-relay-key` ; sans elle, le serveur Python rend 401 et le relais rejoue |
 
-**Finale, mode direct (O10)** : les mêmes variables, sauf `ECHO_MODE=auto`, plus `BACKEND_URL` et `HAL_RELAY_KEY` ci-dessus. Changer une variable sur Vercel demande un redéploiement. Si le Mac ou le tunnel tombe, `auto` rejoue tout seul : le jury ne voit jamais d'erreur. Après la finale : retirer `HAL_RELAY_KEY` et `BACKEND_URL`, repasser en `replay`, effacer `.vca-tmp/relay-secret`.
+**Finale, mode direct (O10)** : les mêmes variables, sauf `ECHO_MODE=auto`, plus `BACKEND_URL` et `HAL_RELAY_KEY` ci-dessus. Changer une variable sur Vercel demande un redéploiement. Si le Mac ou le tunnel tombe, `auto` rejoue tout seul, sauf les deux cas de la PR #42 ci-dessous. Après la finale : retirer `HAL_RELAY_KEY` et `BACKEND_URL`, repasser en `replay`, effacer `.vca-tmp/relay-secret`.
+
+**Ce que la PR #42 change en direct** (mesuré par O20, sam. 22h10, `next start` en `auto` vers le tunnel)
+- Sans session en direct, le serveur Python rend 401 `CONNEXION_REQUISE` sur le brief, les métriques, le fil, les propositions, les demandes, `transcrire` et `signalements`. Ce 401 arrive tel quel au navigateur : `auto` ne rejoue pas. Sans compte, seuls Formation et `GET /api/secteurs` répondent.
+- Mac lancé et `ECHO_MODE=auto`, 7 liens de scène sur 10 montrent la connexion ou un refus. Seules les scènes de Formation marchent, et `stagiaire` et `referent` restent rejouées : leur session a l'audience `replay`.
+- Le direct demande donc une connexion avant la démo, sur le poste qui la montre : compte `referent` pour valider la boucle. Mot de passe : 32 caractères aléatoires, jamais dans le Tableau.
+- En direct, chaque fiche et chaque clôture portent le nom du compte connecté (« Nadia (référente formation) »), jamais le prénom de la note de démo. La note de Léna crée une 2e fiche à 9h04 : la Relève affiche « 8 portes en 7 jours » au lieu de 7.
+- Une écriture coupée pendant l'envoi (Mac ou tunnel qui tombe) rend 503 `ECRITURE_A_VERIFIER` : l'écran affiche un message, pas le rejoué.
+- Après une bascule, les écrans déjà chargés gardent les chiffres du direct ; les suivants lisent le rejoué.
+- Plafonds : si `HAL_PHOTO_MAX_BYTES` ou `HAL_AUDIO_MAX_BYTES` changent, mettre la même valeur sur Vercel et sur le Mac.
+- Un nouveau `HAL_SESSION_SECRET` fait tomber les sessions ouvertes avant : se reconnecter.
+
+**Check-list du jour J** (dim. 08h00, battles en `replay`)
+1. Poser les variables du tableau : `ECHO_MODE=replay`, `HAL_SESSION_SECRET` tiré le jour même, ni `BACKEND_URL` ni `HAL_RELAY_KEY`. Déployer.
+2. En fenêtre privée, à 1280 et 390 px, ouvrir les liens des 4 tours. Attendu : `x-echo-mode: replay`, aucun 5xx, aucun écran de connexion.
+3. Liens des 4 tours, adresses d'écran de V2-4 (`<site>` = l'adresse Vercel), dans le même onglet :
+   - Tour 1 : `<site>/api/demo/scene/depart?vers=/direct`, puis `<site>/api/demo/scene/depart?vers=/journal` (bouton « Léna, 9h04 »).
+   - Tour 2 : `<site>/api/demo/scene/apres-marc?vers=/direct?vue=semaine` (remplace `?vers=/tendances`, qui marche encore par une redirection de plus), puis `<site>/api/demo/scene/apres-marc?vers=/formation`. Secours : `<site>/api/demo/scene/boucle?vers=/formation`.
+   - Tour 3 : `<site>/api/demo/scene/stagiaire?vers=/formation`, puis `<site>/api/demo/scene/referent?vers=/formation`.
+   - Tour 4 : `<site>/api/demo/scene/apres-marc?vers=/direct`, puis `<site>/api/demo/scene/apres-marc?vers=/journal` (bouton « Marc, 14h10 »).
+4. Direct (`auto`) seulement sur décision d'Oscar : `bash backend/bin/mode-direct.sh`, variables du direct, redéploiement, connexion sur le poste de la démo avant de monter sur scène, puis `x-echo-mode: live` vérifié sur `/api/brief`.
 
 - Cookie `Secure`, règle commune au relais Next.js et au serveur Python : `1` toujours, `0` jamais, vide selon la requête. Le relais transmet `x-forwarded-proto` au serveur Python. En local en `http://`, rien ne change : la connexion marche.
 - Le secret de session ne va jamais dans le dépôt, le Tableau ou un log. Tire-le avec `openssl rand -hex 16`.
@@ -198,9 +218,9 @@ Pour la finale : le site Vercel parle au serveur Python du Mac d'Oscar par un tu
   4. lance le serveur Python avec cette base et la clé, Whisper préchargé (`HAL_WHISPER_PRELOAD=1`), Ministral gardé en mémoire (`HAL_CHAT_KEEP_ALIVE=-1m`, chargé tout de suite, sans génération) ;
   5. ouvre `ngrok http 8000 --url <domaine>` ; 6. lance `caffeinate` (pas de veille) ; 7. affiche l'état.
   - Ctrl-C arrête seulement ses processus (par leur PID) et décharge Ministral. Option `--sans-tunnel` pour un essai en local.
-- **Remise à zéro avant la scène** : Ctrl-C, puis relancer la commande. La base repart de la copie sauvegardée. Côté navigateur, ouvrir aussi `/api/demo/scene/depart?vers=/direct` (cookies de démo).
+- **Remise à zéro avant la scène** : Ctrl-C, puis relancer la commande. La base repart de la copie sauvegardée. Côté navigateur, ouvrir `/api/demo/scene/depart?vers=/direct` (cookies de démo), puis se connecter : depuis la PR #42, la Relève en direct demande un compte.
 - **Clé partagée** : serveur Python lancé avec `HAL_RELAY_KEY` ; chaque requête doit porter `x-hal-relay-key`, sinon 401 `RELAIS_REFUSE` avec l'en-tête `x-hal-relay: refuse` (une mauvaise connexion reste un 401 `IDENTIFIANTS_INVALIDES`, sans cet en-tête). Exception : `GET /health` reste ouvert, réduit à `{ "statut": "ok" }` sans la clé. Le relais Next.js envoie la clé et `ngrok-skip-browser-warning` à chaque appel. `hal-record` envoie aussi la clé si `HAL_RELAY_KEY` est posée.
-- **Bascule** (`ECHO_MODE=auto`) : tunnel coupé, Mac éteint, serveur arrêté, clé refusée, 5xx ou page d'erreur ngrok donnent la réponse rejouée (voir « Modes du relais »).
+- **Bascule** (`ECHO_MODE=auto`) : tunnel coupé, Mac éteint, serveur arrêté, clé refusée, 5xx ou page d'erreur ngrok donnent la réponse rejouée (voir « Modes du relais »). Exceptions depuis la PR #42 : 401 `CONNEXION_REQUISE` et écriture coupée pendant l'envoi (voir « Mise en ligne »). Mesure d'O20 : serveur arrêté en plein parcours, les 6 étapes suivantes rejouées, aucun 5xx.
 - **Plan gratuit de ngrok** : un seul agent à la fois, un seul domaine fixe, volume de requêtes et de données limité par mois. Rafraîchir le fil toutes les 5 s au plus. Les vidéos et PDF sont servis par Vercel (`/media/`), jamais par le tunnel.
 
 ### `GET /api/fil?depuis=<heure>&limite=<n>` (O10)
@@ -507,3 +527,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.17 · sam. 20h30 · Oscar (O23) : champ facultatif `questions` de `GET /api/metriques` (types `QuestionsMetriques`, `ThemeQuestions`) : questions posées, `sans_reponse`, `simulees`, 5 thèmes trouvés sans IA. Questions simulées dans `hal-historique`. `metriques-gare` et `metriques-gare-apres` réenregistrées ; fausse donnée `frontend/lib/mocks/metriques.json` créée. Pas d'autre changement de format
 - v1.18 · sam. 21h00 · Oscar (O24) : erreurs `NOTE_TROP_LONGUE` (400, note vocale de plus de 120 s, `HAL_AUDIO_NOTE_MAX_SECONDS`) et `PHOTO_TROP_GRANDE` (400, photo de plus de 50 millions de pixels, `HAL_PHOTO_MAX_PIXELS`) sur `POST /api/signalements/transcrire`, et `PHOTO_TROP_GRANDE` sur `POST /api/signalements`. Pas de changement de format
 - v1.19 · sam. 21h30 · Oscar (O25) : champ `calcul` (`local`, `ia_externe`, `modeles` vraiment appelés, `duree_ms`, `mesure`) de `POST /api/formation/question`, `POST /api/brief/question` et `POST /api/signalements/transcrire` (type `Calcul`) ; champ facultatif `extrait` de chaque Source, pont du brief compris (280 caractères au plus, mots exacts) ; routes `POST` et `GET /api/formation/demandes` (fonctions `requestRecording`, `getRecordingRequests` ; types `DemandeEnregistrement`, `DemandesResponse` ; erreur `THEME_INCONNU`) ; mode rejoué des demandes par le cookie `hal_demandes` ; fausses données `formation-demande.json` et `formation-demandes.json`. Ajouts seulement : aucun champ existant ne change
+- v1.20 · sam. 22h15 · Oscar (O20) : partie « Mise en ligne » corrigée pour la PR #42 (401 `CONNEXION_REQUISE` sans rejoué en `auto`, liens de scène en direct, fiches au nom du compte, `ECRITURE_A_VERIFIER`, plafonds des deux côtés) ; check-list du jour J avec les liens des 4 tours sur les adresses de V2-4 ; bascule mesurée. Aucun changement de route ni de format
