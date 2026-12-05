@@ -4,6 +4,10 @@
   the file name are ignored). HEIC (iPhone) is converted to JPEG by macOS
   `sips`, called with an argument list, never through a shell.
 - 10 MB at most. An empty, unknown or broken file is refused: PHOTO_ILLISIBLE.
+- 50 million pixels at most (O24), read from the file header before any
+  decoding: PNG IHDR, JPEG SOF, HEIC through `sips -g` (properties only).
+  Above: PHOTO_TROP_GRANDE. A small file can announce a huge image, and
+  decoding it would fill the memory of the demo Mac.
 - The model gets a copy shrunk to 1024 px (fewer image tokens, same
   inscriptions). The stored photo is the agent's photo, as sent (HEIC
   converted).
@@ -17,6 +21,7 @@ import hashlib
 import logging
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -29,6 +34,8 @@ log = logging.getLogger(__name__)
 
 PHOTO_FIELD = "photo"
 MODEL_MAX_SIDE = 1024
+# Default of HAL_PHOTO_MAX_PIXELS: a 48 MP iPhone photo (8064 x 6048) passes.
+DEFAULT_MAX_PIXELS = 50_000_000
 _SIPS_TIMEOUT_SECONDS = 60
 
 _JPEG = b"\xff\xd8\xff"
@@ -70,12 +77,80 @@ def sniff(data: bytes) -> str | None:
     return None
 
 
-def _sips(arguments: list[str]) -> None:
-    """Run macOS sips with an argument list: no shell, no string to inject into."""
+def too_large(max_pixels: int) -> ApiError:
+    millions = max_pixels / 1_000_000
+    shown = f"{millions:g} millions de pixels" if millions >= 1 else f"{max_pixels} pixels"
+    return ApiError(400, "PHOTO_TROP_GRANDE", f"Photo trop grande : {shown} au plus. Envoie une photo plus petite.")
 
+
+# JPEG start-of-frame markers (C0-CF), except DHT (C4), JPG (C8) and DAC (CC).
+_JPEG_SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+_JPEG_STANDALONE = {0x01, *range(0xD0, 0xD8)}
+
+
+def _jpeg_size(data: bytes) -> tuple[int, int] | None:
+    """(width, height) from the first SOF segment, without decoding pixels."""
+
+    position = 2  # After SOI.
+    while position + 4 <= len(data):
+        if data[position] != 0xFF:
+            return None
+        marker = data[position + 1]
+        if marker == 0xFF:  # Fill byte.
+            position += 1
+            continue
+        position += 2
+        if marker in _JPEG_STANDALONE:
+            continue
+        if marker in (0xD9, 0xDA):  # End of image or scan data before any frame header.
+            return None
+        if position + 2 > len(data):
+            return None
+        (length,) = struct.unpack(">H", data[position : position + 2])
+        if length < 2:
+            return None
+        if marker in _JPEG_SOF:
+            if position + 7 > len(data):
+                return None
+            height, width = struct.unpack(">HH", data[position + 3 : position + 7])
+            return width, height
+        position += length
+    return None
+
+
+def header_size(data: bytes, kind: str) -> tuple[int, int] | None:
+    """(width, height) of a PNG or JPEG, read from its header only."""
+
+    if kind == "png":
+        if len(data) < 24:
+            return None
+        width, height = struct.unpack(">II", data[16:24])
+        return width, height
+    if kind == "jpg":
+        return _jpeg_size(data)
+    return None
+
+
+def check_pixels(size: tuple[int, int] | None, max_pixels: int) -> None:
+    """Refuse a photo whose header gives no size, a zero size or too many pixels."""
+
+    if size is None or size[0] <= 0 or size[1] <= 0:
+        raise unreadable("Photo illisible : dimensions introuvables.")
+    if size[0] * size[1] > max_pixels:
+        raise too_large(max_pixels)
+
+
+def _sips_executable() -> str:
     executable = shutil.which("sips")
     if executable is None:
         raise unreadable("Photo HEIC : la conversion demande macOS (sips). Envoie un JPEG ou un PNG.")
+    return executable
+
+
+def _sips(arguments: list[str]) -> None:
+    """Run macOS sips with an argument list: no shell, no string to inject into."""
+
+    executable = _sips_executable()
     try:
         subprocess.run(
             [executable, *arguments],
@@ -85,6 +160,29 @@ def _sips(arguments: list[str]) -> None:
         )
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         raise unreadable("Photo illisible : la conversion a échoué.") from exc
+
+
+_SIPS_PROPERTY = re.compile(r"^\s*(pixelWidth|pixelHeight):\s*(\d+)\s*$", re.MULTILINE)
+
+
+def sips_size(source: Path) -> tuple[int, int] | None:
+    """(width, height) from `sips -g`: image properties, no pixel decoding."""
+
+    executable = _sips_executable()
+    try:
+        completed = subprocess.run(
+            [executable, "-g", "pixelWidth", "-g", "pixelHeight", str(source)],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=_SIPS_TIMEOUT_SECONDS,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise unreadable("Photo illisible : dimensions introuvables.") from exc
+    found = dict(_SIPS_PROPERTY.findall(completed.stdout))
+    if "pixelWidth" not in found or "pixelHeight" not in found:
+        return None
+    return int(found["pixelWidth"]), int(found["pixelHeight"])
 
 
 def sips_to_jpeg(source: Path, destination: Path) -> Path:
@@ -110,7 +208,7 @@ def shrink_photo(source: Path, destination: Path, max_side: int) -> Path:
         try:
             subprocess.run(
                 [binary, "-nostdin", "-v", "error", "-xerror", "-err_detect", "explode",
-                 "-f", image_format, "-max_pixels", "50000000", "-i", str(source),
+                 "-f", image_format, "-max_pixels", str(DEFAULT_MAX_PIXELS), "-i", str(source),
                  "-vf", scale, "-frames:v", "1", "-update", "1", str(destination)],
                 timeout=_SIPS_TIMEOUT_SECONDS, check=True, capture_output=True,
             )
@@ -123,6 +221,7 @@ def shrink_photo(source: Path, destination: Path, max_side: int) -> Path:
 
 Converter = Callable[[Path, Path], Path]
 Shrinker = Callable[[Path, Path, int], Path | None]
+Measurer = Callable[[Path], tuple[int, int] | None]
 
 
 def prepare(
@@ -130,22 +229,32 @@ def prepare(
     *,
     convert_heic: Converter = sips_to_jpeg,
     shrink: Shrinker = shrink_photo,
+    measure_heic: Measurer = sips_size,
+    max_pixels: int = DEFAULT_MAX_PIXELS,
 ) -> Photo:
-    """Check a received photo, convert HEIC, and make the model's copy."""
+    """Check a received photo, convert HEIC, and make the model's copy.
+
+    The pixel count is checked from the header before sips or FFmpeg decode
+    anything, and again on the JPEG made from a HEIC.
+    """
 
     kind = sniff(data)
     if kind is None:
         raise unreadable("Photo illisible : JPEG, PNG ou HEIC attendu.")
     source_digest = hashlib.sha256(data).hexdigest()
+    if kind != "heic":
+        check_pixels(header_size(data, kind), max_pixels)
     with tempfile.TemporaryDirectory(prefix="hal-photo-") as tmp:
         folder = Path(tmp)
         if kind == "heic":
             source = folder / "photo.heic"
             source.write_bytes(data)
+            check_pixels(measure_heic(source), max_pixels)
             data = convert_heic(source, folder / "photo.jpg").read_bytes()
             kind = sniff(data)
             if kind != "jpg":
                 raise unreadable("Photo illisible : la conversion HEIC n'a pas donné un JPEG.")
+            check_pixels(header_size(data, kind), max_pixels)
         original = folder / f"original.{kind}"
         original.write_bytes(data)
         small = shrink(original, folder / f"modele.{kind}", MODEL_MAX_SIDE)

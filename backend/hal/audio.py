@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import wave
 from pathlib import Path
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
@@ -13,12 +14,45 @@ class AudioError(Exception):
     """The file could not be read as audio."""
 
 
+class AudioTooLongError(AudioError):
+    """The sound lasts longer than the allowed maximum (voice notes, O24)."""
+
+    def __init__(self, max_seconds: float) -> None:
+        self.max_seconds = max_seconds
+        super().__init__(f"plus de {max_seconds:g} s de son.")
+
+
+# ffmpeg writes a little past the limit, so a note right at the limit passes
+# and a longer one is seen as longer.
+_OVERRUN_SECONDS = 1.0
+
+
+def wav_seconds(path: Path) -> float:
+    """Duration of a WAV written by ffmpeg, from its sample count."""
+
+    with wave.open(str(path), "rb") as sound:
+        return sound.getnframes() / sound.getframerate()
+
+
 def media_type(path: Path) -> str:
     return "video" if path.suffix.lower() in VIDEO_EXTENSIONS else "audio"
 
 
-def extract_audio(source: Path, destination: Path, *, timeout_seconds: int = 900) -> Path:
-    """Write the soundtrack of `source` to `destination` (WAV, mono, 16 kHz)."""
+def extract_audio(
+    source: Path,
+    destination: Path,
+    *,
+    timeout_seconds: int = 900,
+    max_seconds: float | None = None,
+) -> Path:
+    """Write the soundtrack of `source` to `destination` (WAV, mono, 16 kHz).
+
+    With `max_seconds` (voice notes), ffmpeg stops writing just past the
+    limit (`-t`): a long or looping file costs at most that much decoding.
+    The length is measured on the decoded sound, never read from the file's
+    own metadata, which a sender controls. Above the limit: AudioTooLongError.
+    Formation (videos, long audio) calls without a limit.
+    """
 
     binary = shutil.which("ffmpeg")
     if binary is None:
@@ -40,6 +74,7 @@ def extract_audio(source: Path, destination: Path, *, timeout_seconds: int = 900
         "-i",
         "fd:",
         "-vn",
+        *(["-t", f"{max_seconds + _OVERRUN_SECONDS:g}"] if max_seconds is not None else []),
         "-ac",
         "1",
         "-ar",
@@ -61,4 +96,12 @@ def extract_audio(source: Path, destination: Path, *, timeout_seconds: int = 900
         raise AudioError(f"ffmpeg a échoué : {completed.stderr.strip()[:300]}")
     if not destination.is_file() or destination.stat().st_size <= 44:
         raise AudioError("ffmpeg n'a produit aucun son (fichier sans piste audio ?).")
+    if max_seconds is not None:
+        try:
+            seconds = wav_seconds(destination)
+        except (wave.Error, EOFError, ZeroDivisionError) as exc:
+            raise AudioError("ffmpeg a produit un son illisible.") from exc
+        if seconds > max_seconds:
+            destination.unlink(missing_ok=True)
+            raise AudioTooLongError(max_seconds)
     return destination

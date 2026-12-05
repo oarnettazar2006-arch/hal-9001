@@ -68,7 +68,7 @@ def test_ingest_logs_each_step(settings, store, embedder):
     assert steps == ["1/5", "2/5", "3/5", "4/5", "5/5"]
 
 
-def test_default_ids():
+def test_default_ids(tmp_path):
     assert slugify("Michel Portes Été") == "michel_portes_ete"
-    assert default_media_id(Path("/tmp/Michel Portes.mp4")) == "vid_michel_portes"
+    assert default_media_id(tmp_path / "Michel Portes.mp4") == "vid_michel_portes"
     assert default_media_id(Path("note.m4a")) == "aud_note"
