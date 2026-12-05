@@ -55,7 +55,10 @@ class SessionCodec:
         if not token:
             return None
         payload, _, signature = token.partition(".")
-        if not payload or not signature or not hmac.compare_digest(signature, self._sign(payload)):
+        if not payload or not signature:
+            return None
+        # Bytes, not str: compare_digest raises TypeError on a non-ASCII str (O17).
+        if not hmac.compare_digest(signature.encode(), self._sign(payload).encode()):
             return None
         try:
             claims = json.loads(_decode(payload))

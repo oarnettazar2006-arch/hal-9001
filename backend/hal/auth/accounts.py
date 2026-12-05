@@ -8,6 +8,7 @@ never in Git.
 from __future__ import annotations
 
 import json
+import secrets
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -15,7 +16,7 @@ from typing import Literal
 from fastapi import Request
 from pydantic import BaseModel
 
-from hal.auth.passwords import verify_password
+from hal.auth.passwords import hash_password, verify_password
 from hal.auth.sessions import COOKIE_NAME, SessionCodec
 from hal.errors import ApiError
 
@@ -98,14 +99,18 @@ class AuthService:
         self.accounts = accounts
         self.codec = codec
         self.secure_cookie = secure_cookie
+        # Checked for an unknown account, so that it costs the same scrypt work
+        # as a wrong password: the timing does not tell which accounts exist (O17).
+        self._decoy_hash = hash_password(secrets.token_urlsafe(16))
 
     def login(self, identifiant: str | None, password: str | None) -> Account:
         missing = [name for name, value in (("identifiant", identifiant), ("mot_de_passe", password)) if not (value or "").strip()]
         if missing:
             raise ApiError(400, "CHAMP_MANQUANT", f"Champ à remplir : {', '.join(missing)}.")
         account = self.accounts.get((identifiant or "").strip().lower())
-        # Same answer for an unknown account and a wrong password.
-        if account is None or not verify_password(password or "", account.password_hash):
+        # Same answer, and the same scrypt work, for an unknown account and a wrong password.
+        matches = verify_password(password or "", account.password_hash if account else self._decoy_hash)
+        if account is None or not matches:
             raise ApiError(401, "IDENTIFIANTS_INVALIDES", "Identifiant ou mot de passe incorrect.")
         return account
 
