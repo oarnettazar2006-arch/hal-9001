@@ -59,6 +59,38 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 Bloquée par : O09 · Infos manquantes : -
 - [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
 
+### J06 · Journal : noter à la voix ou au texte · à faire
+Bloquée par : J02, J04 · Infos manquantes : -
+- [ ] Gros bouton « Noter », écoute de 20 s, transcription mot à mot, repli au clavier
+- [ ] Fiche proposée, « Valider » ou « Corriger », confirmation « Noté »
+- [ ] Cas de démo : Léna, 9h04, rame 63B, porte
+
+### J08 · Formation : question libre et cours des anciens · à faire
+Bloquée par : J02, J04 · Infos manquantes : -
+- [ ] Question libre, 2 ou 3 cours d'anciens avec 3 étapes et leur source à la bonne minute ou page
+- [ ] « Je ne sais pas. » sans source
+
+### J09 · Pages impeccables · à faire
+Bloquée par : J05, J06, J08 · Infos manquantes : -
+- [ ] États vide, chargement et erreur sur chaque écran
+- [ ] Textes relus selon la voix de `DESIGN.md`
+- [ ] Vérifiées à 375 et 1280 px, cibles de 48 px, focus visible
+
+### J10 · Transitions et détails · à faire
+Bloquée par : J09 · Infos manquantes : -
+- [ ] Animations de la partie « Motion » de `DESIGN.md`, rien au-delà de 400 ms
+- [ ] Fondu seul si les animations sont réduites
+
+### J11 · Vraies données de démo · à faire
+Bloquée par : J10 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/`
+- [ ] Parcours complet : Léna 9h04, Quentin 19h00, Michel 12:34
+- [ ] Données de test retirées
+
+### J12 · Tests du parcours, puis mise en ligne · à faire
+Bloquée par : J11 · Infos manquantes : -
+- [ ] Parcours joué trois fois de suite sans accroc en local
+- [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
