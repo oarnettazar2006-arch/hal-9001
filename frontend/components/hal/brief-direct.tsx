@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link2, TriangleAlert, Volume2 } from "lucide-react";
+import { Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte } from "@/components/hal/coque";
@@ -65,21 +65,6 @@ type Tour = {
   reponse?: Reponse;
 };
 
-/** Ce que la voix lit : les chiffres, puis chaque problème, puis ce qui est réglé. */
-function texteParle(brief: BriefResponse) {
-  return [
-    brief.metriques?.texte,
-    brief.metriques?.alerte,
-    ...brief.problemes.map(
-      (p) =>
-        `${titreFiche(p.fiche.materiel, p.fiche.organe)}. ${p.fiche.description} ${VIDEOS_VISIBLES ? (p.pont?.texte ?? "") : ""}`,
-    ),
-    ...brief.resolus.map((r) => r.texte),
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
-
 /**
  * Relève : le brief de la prise de service. Ce qui reste à surveiller, ce qui est réglé,
  * et le pont vers la procédure de l'expert. Une question sur la journée reçoit une réponse citée.
@@ -91,7 +76,6 @@ export function Releve({ secteur }: { secteur: string }) {
   const [essai, setEssai] = useState(0);
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
-  const [lecture, setLecture] = useState(false);
   const [vue, setVue] = useState<"service" | "semaine">("service");
   const compteur = useRef(0);
 
@@ -124,9 +108,6 @@ export function Releve({ secteur }: { secteur: string }) {
       actif = false;
     };
   }, [essai, plage, secteur]);
-
-  // La voix s'arrête quand on quitte l'écran.
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   const brief = etat.etat === "pret" ? etat.brief : null;
   const fiches = useMemo(() => {
@@ -169,22 +150,6 @@ export function Releve({ secteur }: { secteur: string }) {
     chercher(tour);
   }
 
-  function ecouter() {
-    const voix = window.speechSynthesis;
-    if (!voix || !brief) return;
-    voix.cancel();
-    if (lecture) {
-      setLecture(false);
-      return;
-    }
-    const phrase = new SpeechSynthesisUtterance(texteParle(brief));
-    phrase.lang = "fr-FR";
-    phrase.onend = () => setLecture(false);
-    phrase.onerror = () => setLecture(false);
-    setLecture(true);
-    voix.speak(phrase);
-  }
-
   const rien =
     brief && brief.problemes.length === 0 && brief.resolus.length === 0;
 
@@ -196,17 +161,6 @@ export function Releve({ secteur }: { secteur: string }) {
             Brief de {QUI}, prise de service à {heureCourte(plage.debut)}
           </p>
           <div className="flex items-center gap-2">
-            {brief && !rien && (
-              <Button
-                variant="outline"
-                onClick={ecouter}
-                aria-pressed={lecture}
-                className="h-11"
-              >
-                <Volume2 aria-hidden />
-                {lecture ? "Arrêter" : "Écouter"}
-              </Button>
-            )}
             <BoutonMonService />
           </div>
         </div>
