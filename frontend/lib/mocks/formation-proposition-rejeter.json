@@ -1,0 +1,65 @@
+{
+  "proposition": {
+    "id": "prop_375196cd3d1c",
+    "statut": "rejetee",
+    "secteur": "gare-de-lyon-suisse",
+    "organe": "Porte",
+    "titre": "Retour terrain · Porte · Rame 63B",
+    "texte": "Problème signalé 3 fois : la porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas (Léna, le 05/12 à 9h04) ; porte de la rame 63B bloquée : elle ne se verrouille pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; encore la porte de la 63B : verrouillage impossible, le réarmement depuis le pupitre ne change rien (Inès, le 05/12 à 11h30).\n\nSolutions notées : capteur de fin de course nettoyé, la porte se verrouille (Quentin, le 05/12 à 13h33).",
+    "nombre": 3,
+    "creee_le": "2026-12-05T13:33:00+01:00",
+    "fiches": [
+      {
+        "id": "sig_45394577e534",
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "2026-12-05T09:04:00+01:00",
+        "lieu": "Gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+        "statut": "resolu",
+        "auteur": "Léna",
+        "transcription": "Rame 63B, voie 11, la porte ne se verrouille plus. J'ai réarmé depuis le pupitre, ça ne suffit pas. Il faut quelqu'un ce soir.",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-05T13:33:00+01:00",
+          "note": "Capteur de fin de course nettoyé, la porte se verrouille."
+        }
+      },
+      {
+        "id": "sig_8c2e41f09a6d",
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "2026-12-05T10:15:00+01:00",
+        "lieu": "Gare de Lyon, voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Porte de la rame 63B bloquée : elle ne se verrouille pas, même après réarmement au pupitre.",
+        "statut": "ouvert",
+        "auteur": "Sami",
+        "transcription": "Porte de la 63B bloquée, elle se verrouille pas, même après réarmement au pupitre.",
+        "resolution": null
+      },
+      {
+        "id": "sig_d17b5a3e62c0",
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "2026-12-05T11:30:00+01:00",
+        "lieu": "Gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Encore la porte de la 63B : verrouillage impossible, le réarmement depuis le pupitre ne change rien.",
+        "statut": "ouvert",
+        "auteur": "Inès",
+        "transcription": "Encore la porte de la 63B, impossible de verrouiller, le réarmement au pupitre change rien.",
+        "resolution": null
+      }
+    ],
+    "decision": {
+      "par": "Nadia",
+      "le": "2026-12-05T14:10:00+01:00"
+    },
+    "source": null
+  }
+}

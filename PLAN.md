@@ -55,6 +55,10 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 - [x] États : chargement, erreur avec « Réessayer », pont absent (carte seule), brief vide, problèmes réglés
 - [x] Branché sur `getBrief` et `getSectors` (`@/lib/api`) ; fausses données par `NEXT_PUBLIC_USE_MOCKS=1`
 
+### J07 · Fausses données de la boucle (O09) · fini
+Bloquée par : O09 · Infos manquantes : -
+- [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
