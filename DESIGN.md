@@ -91,6 +91,12 @@ Outil généraliste pour toute entreprise à équipes postées. La démo habille
 Mobile d'abord : l'agent signale debout, d'une main, sans aucune compétence technique. Une action par écran, un gros bouton.
 Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
 
+## Structure de l'app
+Figée par Josué le 05.12.2026 à 12h57 : la structure ne bouge plus, seul le contenu des pages évolue.
+Même interface pour tous les rôles. Quatre onglets fixes en bas de l'écran (en haut sur ordinateur) : Journal, Direct, Formation, Tendances.
+Onglet actif en `on-surface` sur fond `surface-raised`, les autres en `muted`. Cible de 48 × 48 px. Changement d'onglet par fondu de 150 ms.
+Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
+
 ## Colors
 Thème unique sombre : bleu nuit en fond, texte crème, champagne pour l'action.
 Sens : le bleu nuit dit confiance et sécurité ; le champagne dit chaleur humaine, le savoir qui passe d'une personne à l'autre.
