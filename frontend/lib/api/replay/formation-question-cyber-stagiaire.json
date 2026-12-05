@@ -1,0 +1,16 @@
+{
+  "nom": "formation-question-cyber-stagiaire",
+  "methode": "POST",
+  "chemin": "/formation/question",
+  "requete": {},
+  "envoye": {
+    "question": "Que faire si un courriel me demande mon mot de passe ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "Je ne sais pas.",
+    "sources": [],
+    "sait": false
+  },
+  "note": "O15 : la stagiaire (niveau 1) pose la question cybersécurité. Le document « Formation cybersécurité interne » (simulé) est au niveau 3 : « Je ne sais pas. », sans Ministral. Rendue en mode rejoué à un lecteur de niveau 1 ou 2, ou sans connexion."
+}

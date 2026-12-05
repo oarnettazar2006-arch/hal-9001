@@ -6,6 +6,7 @@ import type {
   BriefParams,
   BriefQuestionRequest,
   BriefResponse,
+  ConnexionRequest,
   DemoStateResponse,
   FicheBase,
   FicheResponse,
@@ -18,6 +19,7 @@ import type {
   StatutProposition,
   ValiderPropositionRequest,
   SecteursResponse,
+  SessionResponse,
   TranscrireResponse,
   TranscrireTexteRequest,
 } from "./types";
@@ -187,4 +189,31 @@ export function resetDemo(): Promise<DemoStateResponse> {
 export function rejectProposal(id: string, par?: string): Promise<PropositionResponse> {
   const payload: RejeterPropositionRequest = par ? { par } : {};
   return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/rejeter`, payload);
+}
+
+// ---- Sign-in and access levels (O15) ----
+// The session lives in the HttpOnly cookie hal_session: the browser sends it
+// with every /api call, the front never reads it. Formation, the brief bridge
+// and the brief question then answer at the signed-in level (1 without session).
+
+/**
+ * POST /api/auth/connexion. Errors: IDENTIFIANTS_INVALIDES (401, same message for an
+ * unknown account and a wrong password), CHAMP_MANQUANT (400).
+ */
+export function login(identifiant: string, motDePasse: string): Promise<SessionResponse> {
+  const payload: ConnexionRequest = { identifiant, mot_de_passe: motDePasse };
+  return postJson<SessionResponse>("/auth/connexion", payload);
+}
+
+/** POST /api/auth/deconnexion: back to level 1. */
+export function logout(): Promise<SessionResponse> {
+  return request<SessionResponse>("/auth/deconnexion", { method: "POST" });
+}
+
+/**
+ * GET /api/auth/moi: `utilisateur` null without session. Error SESSION_INVALIDE (401):
+ * forged or expired cookie, cleared by the server; show the sign-in screen again.
+ */
+export function getSession(): Promise<SessionResponse> {
+  return request<SessionResponse>("/auth/moi");
 }

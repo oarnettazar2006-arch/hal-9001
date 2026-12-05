@@ -365,6 +365,8 @@ class LoopService:
             author=FIELD_FEEDBACK_AUTHOR,
             media_type="document",
             date=now,
+            # O15: a field feedback card is for everyone, trainees included.
+            niveau=1,
         )
         # Vectors first: if Ollama is off, nothing changes and the referent retries.
         ingest_pages(

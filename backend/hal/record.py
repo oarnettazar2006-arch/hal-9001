@@ -36,6 +36,9 @@ DEFAULT_SCENARIO = BACKEND_DIR / "config" / "demo-scenario.json"
 DEFAULT_OUTPUT = BACKEND_DIR.parent / "frontend" / "lib" / "api" / "replay"
 DEFAULT_BACKEND = "http://127.0.0.1:8000"
 INDEX_FILE = "index.json"
+ACCOUNTS_FILE = "comptes.json"
+# Clear passwords of the demo accounts: Oscar's untracked file, never in Git.
+DEFAULT_PASSWORDS = BACKEND_DIR.parent / ".vca-tmp" / "comptes-demo.json"
 INDEX_VERSION = 1
 # Whisper + Ministral on a laptop can take a while on the first call.
 STEP_TIMEOUT_SECONDS = 300.0
@@ -94,6 +97,9 @@ class Step:
     indexer: bool = True
     ministral: bool = False
     note: str = ""
+    # O15: the step runs signed in with this demo account (password from
+    # --mots-de-passe, never in Git). Its level goes into the index.
+    compte: str | None = None
 
 
 def load_scenario(path: Path) -> list[Step]:
@@ -137,6 +143,7 @@ def load_scenario(path: Path) -> list[Step]:
                 indexer=bool(item.get("indexer", True)),
                 ministral=bool(item.get("ministral", False)),
                 note=str(item.get("note", "")),
+                compte=str(item["compte"]) if item.get("compte") else None,
             )
         )
     return steps
@@ -207,6 +214,7 @@ class Recorded:
     sent: Any
     status: int
     body: Any
+    niveau: int = 1  # level of the account the step ran with (O15); 1 without account
 
 
 
@@ -218,6 +226,7 @@ def play(
     today: str,
     log: Callable[[str], None] = print,
     results: dict[str, Any] | None = None,
+    passwords: dict[str, str] | None = None,
 ) -> list[Recorded]:
     """Plays the steps in order on an httpx-like client. Stops at the first failure.
 
@@ -233,6 +242,7 @@ def play(
         path = split.path
         query = dict(parse_qsl(split.query, keep_blank_values=True))
         log(f"{position:>2}/{len(steps)} {step.methode} {target}" + (" (Ministral)" if step.ministral else ""))
+        niveau = sign_in(client, step, passwords or {}, log)
 
         if step.audio is not None:
             if medias is None:
@@ -264,11 +274,32 @@ def play(
             body = response.json()
         except ValueError:
             body = {"texte": response.text}
-        recorded.append(Recorded(step=step, path=path, query=query, sent=sent, status=response.status_code, body=body))
+        if step.compte:
+            client.post("/auth/deconnexion")
+            client.cookies.clear()
+        recorded.append(
+            Recorded(step=step, path=path, query=query, sent=sent, status=response.status_code, body=body, niveau=niveau)
+        )
         if not 200 <= response.status_code < 300:
             raise StepFailed(step, response.status_code, body)
         results[step.nom] = body
     return recorded
+
+
+def sign_in(client: Any, step: Step, passwords: dict[str, str], log: Callable[[str], None]) -> int:
+    """O15: signs in with the step's account. Returns the level the answer is recorded for."""
+
+    client.cookies.clear()
+    if not step.compte:
+        return 1
+    if step.compte not in passwords:
+        raise ScenarioError(f"Étape « {step.nom} » : mot de passe de « {step.compte} » absent (--mots-de-passe).")
+    response = client.post("/auth/connexion", json={"identifiant": step.compte, "mot_de_passe": passwords[step.compte]})
+    if response.status_code != 200:
+        raise StepFailed(step, response.status_code, response.json())
+    session = response.json()
+    log(f"      connecté : {step.compte} (niveau {session['niveau']}{', voit tout' if session['voit_tout'] else ''})")
+    return int(session["niveau"])
 
 
 class StepFailed(Exception):
@@ -298,12 +329,14 @@ def index_entry(item: Recorded) -> dict[str, Any]:
         "repli": step.repli,
         "fichier": f"{step.nom}.json",
         "statut": item.status,
+        # O15: the replay gives this answer only to a reader of this level or more.
+        "niveau": item.niveau,
     }
 
 
 def match_key(entry: dict[str, Any]) -> str:
     return json.dumps(
-        [entry["methode"], entry["chemin"], entry["requete"], entry["corps"], entry["audio"]],
+        [entry["methode"], entry["chemin"], entry["requete"], entry["corps"], entry["audio"], entry.get("niveau", 1)],
         sort_keys=True,
         ensure_ascii=False,
     )
@@ -369,9 +402,11 @@ def update_recording(output: Path, recorded: list[Recorded], *, now: str) -> lis
         if item.step.indexer:
             entry = index_entry(item)
             positions = [i for i, old in enumerate(entries) if old.get("nom") == item.step.nom]
-            if not positions:
-                raise ScenarioError(f"--only : « {item.step.nom} » absent de l'index, refais l'enregistrement complet.")
-            entries[positions[0]] = entry
+            if positions:
+                entries[positions[0]] = entry
+            else:
+                # A step new to the scenario (O15) joins the index.
+                entries.append(entry)
         written.extend(write_records(output, [item]))
     index["entrees"] = entries
     index["reenregistre_le"] = now
@@ -400,6 +435,23 @@ def write_records(output: Path, recorded: list[Recorded]) -> list[Path]:
         target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         written.append(target)
     return written
+
+
+def write_accounts(output: Path, accounts_path: Path) -> Path | None:
+    """O15: copies the demo accounts (hashes, never passwords) for the sign-in of the replay mode."""
+
+    if not accounts_path.is_file():
+        return None
+    raw = json.loads(accounts_path.read_text(encoding="utf-8"))
+    public = {
+        "_note": "Copie de backend/config/comptes.json écrite par hal-record (O15) : connexion du mode rejoué, sans serveur Python. Hashes scrypt seulement.",
+        "comptes": [
+            {key: item[key] for key in ("identifiant", "nom", "role", "niveau", "hash")} for item in raw.get("comptes", [])
+        ],
+    }
+    target = output / ACCOUNTS_FILE
+    target.write_text(json.dumps(public, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return target
 
 
 def write_recording(output: Path, recorded: list[Recorded], index: dict[str, Any]) -> list[Path]:
@@ -435,9 +487,21 @@ def main(argv: list[str] | None = None) -> int:
         metavar="ETAPE",
         help="rejoue seulement cette étape (répétable) sur la base existante ; les autres fichiers ne bougent pas",
     )
+    parser.add_argument(
+        "--mots-de-passe",
+        type=Path,
+        default=DEFAULT_PASSWORDS,
+        help="JSON {identifiant: mot de passe} des comptes de démo, hors Git (défaut : .vca-tmp/comptes-demo.json)",
+    )
     args = parser.parse_args(argv)
 
     import httpx
+
+    from hal.config import get_settings
+
+    passwords: dict[str, str] = {}
+    if args.mots_de_passe.is_file():
+        passwords = json.loads(args.mots_de_passe.read_text(encoding="utf-8"))
 
     try:
         steps = load_scenario(args.scenario)
@@ -467,7 +531,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Erreur : le backend ne répond pas sur {backend} ({exc}). Lance-le : uv run --project backend hal-serve", file=sys.stderr)
             return 1
         try:
-            recorded = play(steps, client, medias=args.medias, today=today, results=previous)
+            recorded = play(steps, client, medias=args.medias, today=today, results=previous, passwords=passwords)
         except (ScenarioError, StepFailed, httpx.HTTPError) as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             print("Rien n'est écrit : l'enregistrement précédent reste en place.", file=sys.stderr)
@@ -479,6 +543,7 @@ def main(argv: list[str] | None = None) -> int:
         except ScenarioError as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 1
+        write_accounts(args.sortie, get_settings().accounts_path)
         print(f"{len(written) - 1} réponse(s) réécrite(s) dans {args.sortie}, index mis à jour ; le reste ne bouge pas")
         for item in recorded:
             print(f"  {item.status} {item.step.nom}.json")
@@ -488,6 +553,7 @@ def main(argv: list[str] | None = None) -> int:
     for warning in warnings:
         print(f"Attention : {warning}")
     written = write_recording(args.sortie, recorded, index)
+    write_accounts(args.sortie, get_settings().accounts_path)
     print(f"{len(written) - 1} réponses et l'index écrits dans {args.sortie}")
     for item in recorded:
         flags = [flag for flag, on in (("repli", item.step.repli), ("audio", item.step.audio is not None), ("non indexé", not item.step.indexer)) if on]

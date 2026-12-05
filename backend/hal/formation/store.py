@@ -18,6 +18,8 @@ from hal.formation.chunking import Chunk
 from hal.models import Source, document_url, format_minute, media_url
 
 COLLECTION = "formation"
+# Chunks stored before O15 have no level: they are read as level 1.
+DEFAULT_LEVEL = 1
 # A training card validated from field reports (O05): written by « Retour
 # terrain », not by an expert, and with no file under /media.
 FIELD_FEEDBACK_PREFIX = "ret_"
@@ -31,6 +33,9 @@ class MediaInfo:
     author: str
     media_type: str  # "video", "audio" or "document"
     date: str | None = None  # ISO 8601 recording date, if known
+    # Access level (O15): 1 for everyone, 2 technicians and up, 3 referents
+    # and up. The administrator reads every level.
+    niveau: int = 1
 
 
 @dataclass(frozen=True)
@@ -49,6 +54,7 @@ class Hit:
     date: str | None
     media_type: str = "video"
     page: int | None = None  # PDF page from 1; None for media and plain text
+    niveau: int = 1  # access level of the chunk (O15)
 
     @property
     def is_document(self) -> bool:
@@ -101,6 +107,25 @@ class FormationStore:
             metadata={"hnsw:space": "cosine"},
             embedding_function=None,
         )
+        self._backfill_levels()
+
+    def _backfill_levels(self) -> None:
+        """A base made before O15 gets `niveau: 1` on every chunk, at startup.
+
+        The level filter runs inside the Chroma query (`where`): a chunk with
+        no level would be invisible to everyone but the administrator.
+        """
+
+        if self._collection.count() == 0:
+            return
+        existing = self._collection.get(include=["metadatas"])
+        ids, metas = [], []
+        for chunk_id, meta in zip(existing["ids"], existing["metadatas"], strict=True):
+            if "niveau" not in (meta or {}):
+                ids.append(chunk_id)
+                metas.append({**(meta or {}), "niveau": DEFAULT_LEVEL})
+        if ids:
+            self._collection.update(ids=ids, metadatas=metas)
 
     def count(self) -> int:
         return self._collection.count()
@@ -108,6 +133,8 @@ class FormationStore:
     def replace_media(self, media: MediaInfo, chunks: list[Chunk], vectors: list[list[float]]) -> int:
         """Remove the media's old chunks, then store the new ones. Returns the count."""
 
+        if media.niveau not in (1, 2, 3):
+            raise ValueError("niveau : 1, 2 ou 3")
         if len(chunks) != len(vectors):
             raise ValueError("one vector per chunk is required")
         self._collection.delete(where={"media_id": media.media_id})
@@ -130,23 +157,32 @@ class FormationStore:
                     "index": chunk.index,
                     # Chroma metadata cannot hold None: 0 means "no page".
                     "page": chunk.page or 0,
+                    "niveau": media.niveau,
                 }
                 for chunk in chunks
             ],
         )
         return len(chunks)
 
-    def search(self, vector: list[float], top_k: int) -> list[Hit]:
-        """Nearest chunks first. Distance is cosine: lower means closer."""
+    def search(self, vector: list[float], top_k: int, *, max_level: int | None = None) -> list[Hit]:
+        """Nearest chunks first. Distance is cosine: lower means closer.
+
+        `max_level` (O15): only chunks at or below this level, filtered by
+        Chroma inside the query itself, so a higher chunk never leaves the
+        base. None: every level (administrator, hal-chercher).
+        """
 
         total = self.count()
         if total == 0:
             return []
-        result = self._collection.query(
-            query_embeddings=[vector],
-            n_results=min(top_k, total),
-            include=["documents", "metadatas", "distances"],
-        )
+        query: dict[str, Any] = {
+            "query_embeddings": [vector],
+            "n_results": min(top_k, total),
+            "include": ["documents", "metadatas", "distances"],
+        }
+        if max_level is not None:
+            query["where"] = {"niveau": {"$lte": int(max_level)}}
+        result = self._collection.query(**query)
         hits: list[Hit] = []
         for chunk_id, text, meta, distance in zip(
             result["ids"][0],
@@ -169,6 +205,7 @@ class FormationStore:
                     date=str(meta["date"]) or None,
                     media_type=str(meta.get("media_type", "video")),
                     page=int(meta.get("page") or 0) or None,
+                    niveau=int(meta.get("niveau", DEFAULT_LEVEL)),
                 )
             )
         return hits
