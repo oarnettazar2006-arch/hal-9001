@@ -61,19 +61,19 @@ const GRAVITES: {
 
 type Photo = { url: string; fichier: File };
 
-/** Un échange du fil : les mots de l'agent, puis la fiche enregistrée. */
-type Echange = {
+/** Une note du jour : sa fiche enregistrée, et sa photo s'il y en a une. */
+type Note = {
   cle: string;
-  texte: string;
   photo: string | null;
   fiche: Fiche;
 };
 
-/** L'échange en cours : la note part, puis la fiche proposée attend la validation. */
+/** La note en cours : elle part, puis la fiche proposée attend la validation. */
 type EnCours =
-  | { etape: "envoi"; texte: string | null; duree: number; photo: Photo | null }
+  | { etape: "envoi"; photo: Photo | null }
   | {
       etape: "brouillon";
+      /** Les mots de l'agent : jamais affichés, rendus à la barre s'il annule. */
       texte: string;
       photo: Photo | null;
       fiche: FicheBrouillon;
@@ -100,8 +100,8 @@ function deuxChiffres(n: number) {
 }
 
 /**
- * Journal en conversation : l'agent parle, écrit ou photographie ;
- * la note devient une fiche de données, à valider dans le fil.
+ * Journal : l'agent parle, écrit ou photographie. Ses mots ne s'affichent pas :
+ * la page montre la fiche qui en sort, et le plan des voies réagit.
  */
 export function JournalFil({
   auteur,
@@ -116,13 +116,12 @@ export function JournalFil({
   secteurParDefaut: string;
   notesInitiales: Fiche[];
 }) {
-  // Le fil se lit comme une conversation : la note la plus récente en bas.
-  const [notes, setNotes] = useState<Echange[]>(() =>
+  // La fiche la plus récente est en bas, près de la barre de saisie.
+  const [notes, setNotes] = useState<Note[]>(() =>
     [...notesInitiales]
       .sort((a, b) => new Date(a.heure).getTime() - new Date(b.heure).getTime())
       .map((fiche, i) => ({
         cle: `debut-${i}`,
-        texte: fiche.transcription || fiche.description,
         photo: fiche.photo_url ?? null,
         fiche,
       })),
@@ -174,7 +173,7 @@ export function JournalFil({
     if (saisieVisible && champ.current) ajusterHauteur(champ.current);
   }, [saisieVisible]);
 
-  // Le fil suit la dernière ligne, comme une conversation.
+  // La page suit la dernière fiche.
   useEffect(() => {
     const doux =
       !premierRendu.current &&
@@ -207,7 +206,7 @@ export function JournalFil({
     setBrouillon("");
     setPhoto(null);
     setErreur(null);
-    setEnCours({ etape: "envoi", texte, duree: 0, photo: jointe });
+    setEnCours({ etape: "envoi", photo: jointe });
     try {
       recevoir(
         await transcribeText({ texte, auteur }, jointe?.fichier),
@@ -226,12 +225,12 @@ export function JournalFil({
     }
   }
 
-  async function envoyerAudio(audio: Blob, duree: number) {
+  async function envoyerAudio(audio: Blob) {
     const jointe = photo;
     setEcoute(false);
     setPhoto(null);
     setErreur(null);
-    setEnCours({ etape: "envoi", texte: null, duree, photo: jointe });
+    setEnCours({ etape: "envoi", photo: jointe });
     try {
       recevoir(
         await transcribeAudio(audio, auteur, "note.webm", jointe?.fichier),
@@ -251,7 +250,7 @@ export function JournalFil({
 
   async function valider() {
     if (enCours?.etape !== "brouillon") return;
-    const { fiche, texte, photo: jointe } = enCours;
+    const { fiche, photo: jointe } = enCours;
     if (!fiche.gravite) {
       setErreur("Choisissez la gravité.");
       return;
@@ -269,7 +268,6 @@ export function JournalFil({
         ...n,
         {
           cle,
-          texte,
           // La photo déjà à l'écran reste affichée ; sinon, celle gardée par le serveur.
           photo: jointe?.url ?? enregistree.photo_url ?? null,
           fiche: enregistree,
@@ -359,7 +357,7 @@ export function JournalFil({
 
       <ol
         aria-label="Notes du jour"
-        className="flex flex-1 flex-col justify-end gap-7 pt-6"
+        className="flex flex-1 flex-col justify-end gap-3 pt-6"
       >
         {notes.length === 0 && !enCours && (
           <li className="flex flex-col gap-1">
@@ -375,10 +373,10 @@ export function JournalFil({
           </li>
         )}
         {notes.map((e) => (
-          <li key={e.cle} className="flex flex-col gap-2.5">
-            <Bulle texte={e.texte} photo={e.photo} />
+          <li key={e.cle}>
             <CarteFiche
               fiche={e.fiche}
+              photo={e.photo}
               nouvelle={e.cle === nouvelle}
               choisie={e.cle === choisie}
               onChoisir={() => setChoix(e.cle)}
@@ -386,17 +384,13 @@ export function JournalFil({
           </li>
         ))}
         {enCours && (
-          <li className="flex flex-col gap-2.5 animate-in fade-in slide-in-from-bottom-2 duration-250 ease-hal">
-            <Bulle
-              texte={enCours.texte}
-              duree={enCours.etape === "envoi" ? enCours.duree : 0}
-              photo={enCours.photo?.url ?? null}
-            />
+          <li className="animate-in fade-in slide-in-from-bottom-2 duration-250 ease-hal">
             {enCours.etape === "envoi" ? (
-              <MiseEnFiche />
+              <MiseEnFiche photo={enCours.photo?.url ?? null} />
             ) : (
               <FicheProposee
                 fiche={enCours.fiche}
+                photo={enCours.photo?.url ?? null}
                 luSurPhoto={enCours.luSurPhoto}
                 textePhoto={enCours.textePhoto}
                 erreur={erreur}
@@ -581,42 +575,17 @@ function Barres({
   );
 }
 
-/** Les mots de l'agent, à droite. Une note vocale s'affiche avec sa durée, le temps de l'écrire. */
-function Bulle({
-  texte,
-  duree = 0,
-  photo,
-}: {
-  texte: string | null;
-  duree?: number;
-  photo: string | null;
-}) {
+/** La photo jointe à la note, en vignette dans sa fiche. */
+function Vignette({ photo }: { photo: string }) {
   return (
-    <div className="flex flex-col items-end gap-1.5 pl-12">
-      {photo && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={photo}
-          alt="Photo jointe à la note"
-          // Photo absente du serveur (mode rejoué) : la note reste lisible sans elle.
-          onError={(e) => e.currentTarget.remove()}
-          className="max-h-52 max-w-full rounded-lg object-cover ring-1 ring-border"
-        />
-      )}
-      {texte === null ? (
-        <p className="flex items-center gap-2 rounded-lg rounded-br-sm bg-muted px-3.5 py-2.5">
-          <AudioLines className="size-5" strokeWidth={2} aria-hidden />
-          Note vocale
-          <span className="font-mono text-sm text-muted-foreground tabular-nums">
-            0:{deuxChiffres(duree)}
-          </span>
-        </p>
-      ) : (
-        <p className="rounded-lg rounded-br-sm bg-muted px-3.5 py-2.5 text-pretty">
-          {texte}
-        </p>
-      )}
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo}
+      alt="Photo jointe à la note"
+      // Photo absente du serveur (mode rejoué) : la fiche reste lisible sans elle.
+      onError={(e) => e.currentTarget.remove()}
+      className="size-16 shrink-0 rounded-md object-cover ring-1 ring-border"
+    />
   );
 }
 
@@ -633,11 +602,13 @@ function Donnee({ libelle, valeur }: { libelle: string; valeur: string }) {
 /** La fiche enregistrée : gravité, titre, description, puis la ligne de données. */
 function CarteFiche({
   fiche,
+  photo,
   nouvelle,
   choisie,
   onChoisir,
 }: {
   fiche: Fiche;
+  photo: string | null;
   nouvelle: boolean;
   choisie: boolean;
   onChoisir: () => void;
@@ -683,19 +654,22 @@ function CarteFiche({
           </span>
         )}
       </div>
-      <div className="flex flex-col gap-0.5 px-3.5 pb-3.5">
-        <h2 className="font-semibold">
-          {/* Toute la carte montre la note sur le plan des voies. */}
-          <button
-            type="button"
-            aria-pressed={choisie}
-            onClick={onChoisir}
-            className="text-left outline-none after:absolute after:inset-0 after:content-['']"
-          >
-            {fiche.materiel} · {fiche.organe}
-          </button>
-        </h2>
-        <p className="text-pretty text-on-surface/75">{fiche.description}</p>
+      <div className="flex items-start gap-3 px-3.5 pb-3.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="font-semibold">
+            {/* Toute la carte montre la note sur le plan des voies. */}
+            <button
+              type="button"
+              aria-pressed={choisie}
+              onClick={onChoisir}
+              className="text-left outline-none after:absolute after:inset-0 after:content-['']"
+            >
+              {fiche.materiel} · {fiche.organe}
+            </button>
+          </h2>
+          <p className="text-pretty text-on-surface/75">{fiche.description}</p>
+        </div>
+        {photo && <Vignette photo={photo} />}
       </div>
       <dl className="grid grid-cols-3 divide-x divide-border border-t">
         <Donnee
@@ -710,7 +684,7 @@ function CarteFiche({
 }
 
 /** La note part : la fiche se prépare, à la forme de la carte qui arrive. */
-function MiseEnFiche() {
+function MiseEnFiche({ photo }: { photo: string | null }) {
   return (
     <div
       role="status"
@@ -720,10 +694,13 @@ function MiseEnFiche() {
         <Barres niveau={3} className="barres-attente" />
         Mise en fiche
       </p>
-      <div className="flex flex-col gap-2.5 px-3.5 pb-4" aria-hidden>
-        <span className="h-4 w-2/5 animate-pulse rounded-sm bg-muted" />
-        <span className="h-4 w-4/5 animate-pulse rounded-sm bg-muted" />
-        <span className="h-4 w-3/5 animate-pulse rounded-sm bg-muted" />
+      <div className="flex items-start gap-3 px-3.5 pb-4">
+        <div className="flex flex-1 flex-col gap-2.5" aria-hidden>
+          <span className="h-4 w-2/5 animate-pulse rounded-sm bg-muted" />
+          <span className="h-4 w-4/5 animate-pulse rounded-sm bg-muted" />
+          <span className="h-4 w-3/5 animate-pulse rounded-sm bg-muted" />
+        </div>
+        {photo && <Vignette photo={photo} />}
       </div>
     </div>
   );
@@ -742,6 +719,7 @@ const CHAMPS: {
 /** La fiche proposée : l'agent relit, corrige sur place, choisit la gravité, valide. */
 function FicheProposee({
   fiche,
+  photo,
   luSurPhoto,
   textePhoto,
   erreur,
@@ -751,6 +729,7 @@ function FicheProposee({
   onAnnuler,
 }: {
   fiche: FicheBrouillon;
+  photo: string | null;
   luSurPhoto: ChampLuSurPhoto[];
   textePhoto: string;
   erreur: string | null;
@@ -831,6 +810,12 @@ function FicheProposee({
             )}
           </div>
         ))}
+        {photo && (
+          <div className="grid grid-cols-[84px_1fr] items-center gap-3 border-b px-3.5 py-2.5">
+            <p className="text-sm text-muted-foreground">Photo</p>
+            <Vignette photo={photo} />
+          </div>
+        )}
         {textePhoto && (
           <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 border-b px-3.5 py-2.5">
             <p className="text-sm text-muted-foreground">Sur la photo</p>
@@ -919,7 +904,7 @@ function Ecoute({
   onAnnuler,
   onMicroBloque,
 }: {
-  onAudio: (audio: Blob, duree: number) => void;
+  onAudio: (audio: Blob) => void;
   onAnnuler: () => void;
   onMicroBloque: () => void;
 }) {
@@ -940,19 +925,12 @@ function Ecoute({
         flux = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!actif) return flux.getTracks().forEach((p) => p.stop());
         const r = new MediaRecorder(flux);
-        const debut = performance.now();
         r.ondataavailable = (e) =>
           e.data.size > 0 && morceaux.current.push(e.data);
         r.onstop = () => {
           flux?.getTracks().forEach((p) => p.stop());
           if (!annule.current)
-            onAudio(
-              new Blob(morceaux.current, { type: r.mimeType }),
-              Math.min(
-                DUREE_MAX,
-                Math.round((performance.now() - debut) / 1000),
-              ),
-            );
+            onAudio(new Blob(morceaux.current, { type: r.mimeType }));
         };
         r.start();
         enregistreur.current = r;
