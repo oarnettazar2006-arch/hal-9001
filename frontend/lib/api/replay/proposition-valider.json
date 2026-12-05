@@ -14,9 +14,9 @@
       "secteur": "gare-de-lyon-suisse",
       "organe": "Porte",
       "titre": "Retour terrain · Porte",
-      "texte": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau (Marc, le 05/12 à 15h24).",
+      "texte": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu (Marc, le 05/12 à 15h54).",
       "nombre": 3,
-      "creee_le": "2026-12-05T15:21:00+01:00",
+      "creee_le": "2026-12-05T16:42:09+01:00",
       "fiches": [
         {
           "materiel": "Rame 63B",
@@ -26,11 +26,15 @@
           "secteur": "gare-de-lyon-suisse",
           "gravite": "haute",
           "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
-          "statut": "ouvert",
+          "statut": "resolu",
           "auteur": "Léna",
           "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça.",
           "id": "sig_ca80d05b1110",
-          "resolution": null,
+          "resolution": {
+            "par": "Marc",
+            "le": "2026-12-05T15:54:00+01:00",
+            "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
+          },
           "photo_url": null
         },
         {
@@ -56,28 +60,24 @@
           "secteur": "gare-de-lyon-suisse",
           "gravite": "haute",
           "description": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
-          "statut": "resolu",
+          "statut": "ouvert",
           "auteur": "Inès",
           "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
           "id": "sig_5b6f78a576f7",
-          "resolution": {
-            "par": "Marc",
-            "le": "2026-12-05T15:24:00+01:00",
-            "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau."
-          },
+          "resolution": null,
           "photo_url": null
         }
       ],
       "decision": {
         "par": "Nadia",
-        "le": "2026-12-05T15:24:00+01:00"
+        "le": "2026-12-05T16:43:00+01:00"
       },
       "source": {
         "type": "document",
         "id": "ret_6aa6a21362d1",
         "titre": "Retour terrain · Porte",
         "auteur": "Retour terrain",
-        "date": "2026-12-05T15:24:00+01:00",
+        "date": "2026-12-05T16:43:00+01:00",
         "minute": null,
         "page": null,
         "url": null

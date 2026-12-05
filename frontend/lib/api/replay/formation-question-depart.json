@@ -1,0 +1,37 @@
+{
+  "nom": "formation-question-depart",
+  "methode": "POST",
+  "chemin": "/formation/question",
+  "requete": {},
+  "envoye": {
+    "question": "Comment débloquer une porte qui ne se verrouille plus ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "On appuie trois secondes sur le bouton de réarmement depuis le pupitre du conducteur pour tenter de débloquer la porte [1]. On vérifie ensuite que le voyant vert s’allume pour confirmer que le verrouillage a fonctionné [1]. Si la porte ne se verrouille toujours pas après cette opération, on la condamne et on signale immédiatement le problème à l’équipe suivante [2].",
+    "sources": [
+      {
+        "type": "video",
+        "id": "vid_michel_portes",
+        "titre": "Michel · portes",
+        "auteur": "Michel",
+        "date": null,
+        "minute": "00:10",
+        "page": null,
+        "url": "/media/michel-portes.mp4#t=10"
+      },
+      {
+        "type": "video",
+        "id": "vid_michel_portes",
+        "titre": "Michel · portes",
+        "auteur": "Michel",
+        "date": null,
+        "minute": "00:36",
+        "page": null,
+        "url": "/media/michel-portes.mp4#t=36"
+      }
+    ],
+    "sait": true
+  },
+  "note": "O16 : la même question avant la validation de la fiche « Retour terrain » (rien à citer de Nadia). Rendu tant que le cookie de démo n'a pas l'étape boucle."
+}

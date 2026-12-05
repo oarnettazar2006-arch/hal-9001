@@ -276,11 +276,33 @@ export type Reponse = {
 
 // ---- Demo state (O12, replay mode) ----
 
-/** lena: Léna's card validated. resolu: Marc's repair validated or a card resolved. */
-export type EtapeDemo = "lena" | "resolu";
+/**
+ * lena: Léna's card validated. resolu: Marc's repair validated or a card resolved.
+ * boucle (O16): the loop's "Retour terrain" card validated.
+ */
+export type EtapeDemo = "lena" | "resolu" | "boucle";
 
-/** GET /api/demo and POST /api/demo/reset. */
-export type DemoStateResponse = { etapes: EtapeDemo[] };
+/** O16: a demo scene, opened by its link (cookies set, then redirect). */
+export type SceneDemo = {
+  nom: "depart" | "apres-lena" | "apres-marc" | "boucle" | "referent" | "stagiaire";
+  titre: string;
+  etapes: EtapeDemo[];
+  /** Demo account signed in by the scene, null: signed out. */
+  compte: string | null;
+  /** Page opened when the link has no ?vers=. */
+  page: string;
+  /** /api/demo/scene/<nom>, add ?vers=/<page> to open another page. */
+  lien: string;
+};
+
+/** GET /api/demo and POST /api/demo/reset. O16 fields: only in GET /api/demo. */
+export type DemoStateResponse = {
+  etapes: EtapeDemo[];
+  compte?: string | null;
+  scene?: SceneDemo["nom"] | null;
+  scenes_actives?: boolean;
+  scenes?: SceneDemo[];
+};
 
 // ---- Sign-in and access levels (O15) ----
 
