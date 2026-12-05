@@ -10,6 +10,7 @@ Ne crée aucun fichier personnel ici (About.md, journal, mémoire). Ta mémoire 
 | Fichier | Contenu | Quand le lire |
 |---|---|---|
 | `HACKATHON.md` | Sujet, grille du jury, horaires, durée du passage | Avant toute décision produit |
+| [Briefing officiel](docs/hackathon/BRIEFING_OFFICIEL.md) | Slides, règles de pitch, dépôt et préparation HAL 9001 | Avant toute préparation du pitch ou du jury |
 | `PROJET.md` | Idée, utilisateur, promesse, parcours, partie « Décisions » | Avant toute tâche |
 | `PLAN.md` | Jalons et tâches, une partie par personne | Au début et à la fin de chaque tâche |
 | Tableau (issue épinglée, n° en partie 11) | En haut, fixe : liens et jalons. Commentaires : annonces, prompts de zone, blocages | Au début de chaque tâche ; ensuite, le hook « nouveautés » donne les nouveaux messages |
