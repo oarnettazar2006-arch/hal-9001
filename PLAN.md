@@ -51,10 +51,51 @@ Bloquée par : version battle · Infos manquantes : -
 
 ## Oscar · serveur et dépôt
 
+Méthode : une feature à la fois, livrée de bout en bout (serveur Python, route `/api`, tests, explication écrite pour Oscar). La suivante démarre après l'explication.
+Serveur Python local dans `backend/` (FastAPI, faster-whisper, Ollama avec `ministral-3:14b` et `bge-m3`, ChromaDB). Le moteur de recherche citée est réécrit ici à partir du prototype d'Oscar de septembre 2026 (lu, pas copié ; déclaré au jury).
+Ministral tourne peu : tests sur modèle simulé, brief et pont sans modèle de langue.
+
+### O00 · Plan d'Oscar et contrat d'API v1.1 · fini
+Bloquée par : - · Infos manquantes : -
+- [x] Tâches O01 à O06 écrites ici
+- [x] `docs/API.md` v1.1 : adresse du serveur Python, route `POST /api/brief/question`, dossier des vidéos
+
 ### O01 · Client de l'API et interrupteur des fausses données · à faire
-Bloquée par : docs/API.md v1 · Infos manquantes : -
-- [ ] Une fonction par route
-- [ ] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données
+Bloquée par : docs/API.md v1.1 · Infos manquantes : -
+- [ ] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/`
+- [ ] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/`
+- [ ] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL`
+
+### O02 · Feature Formation, avec le socle du serveur · à faire
+Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00)
+- [ ] Socle `backend/` : uv, Python 3.12, FastAPI, route de santé, réglages, tests
+- [ ] Ingestion : vidéo, audio, transcription datée, morceaux, vecteurs `bge-m3`, ChromaDB
+- [ ] `POST /formation/question` : réponse citée avec la minute, ou « Je ne sais pas. »
+- [ ] Explication écrite pour Oscar
+
+### O03 · Feature Signaler · à faire
+Bloquée par : O02 · Infos manquantes : -
+- [ ] `POST /signalements/transcrire` : note vocale ou texte, transcription, fiche proposée
+- [ ] `POST /signalements` : fiche validée, enregistrée (SQLite) et mise en vecteurs
+- [ ] Explication écrite pour Oscar
+
+### O04 · Feature Brief et pont · à faire
+Bloquée par : O02, O03 · Infos manquantes : -
+- [ ] `GET /brief` : problèmes du secteur triés par gravité, chacun avec sa source
+- [ ] Pont vers la vidéo de Michel au-dessus d'un seuil de similarité, sinon `null`
+- [ ] `POST /brief/question` : question libre sur la journée, réponse citée
+- [ ] Explication écrite pour Oscar
+
+### O05 · Ajouts · à faire
+Bloquée par : O04 · Infos manquantes : -
+- [ ] `PATCH /signalements/<id>` : statut résolu
+- [ ] Boucle : 3 signalements identiques donnent une fiche proposée au référent
+- [ ] Glossaire métier pour la transcription et le modèle
+
+### O06 · Enregistreur de démo et mise en ligne · à faire
+Bloquée par : O04 · Infos manquantes : URL Vercel
+- [ ] Script qui joue le scénario de `docs/DEMO.md` et sauvegarde les vraies réponses pour Vercel
+- [ ] Mise en ligne dim. 08h00 (version battle)
 
 ## Giovanni · projet, jury, pitch
 
