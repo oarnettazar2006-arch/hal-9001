@@ -6,6 +6,15 @@ export const metadata: Metadata = { title: "Relève · Écho" };
 
 // Démo : le secteur de Quentin. Les routes /api lisent le serveur d'Oscar,
 // ou frontend/lib/mocks/ si NEXT_PUBLIC_USE_MOCKS=1.
-export default function PageDirect() {
-  return <Releve secteur="gare-de-lyon-suisse" />;
+// `?vue=semaine` ouvre la vue Semaine (lien direct pour la scène des métriques).
+export default async function PageDirect({
+  searchParams,
+}: PageProps<"/direct">) {
+  const { vue } = await searchParams;
+  return (
+    <Releve
+      secteur="gare-de-lyon-suisse"
+      vue={vue === "semaine" ? "semaine" : "service"}
+    />
+  );
 }

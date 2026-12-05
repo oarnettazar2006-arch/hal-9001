@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Clock, X } from "lucide-react";
+import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,9 @@ import {
   type MonService,
 } from "@/lib/service/mon-service";
 
-/** « 19h00 » à partir de « 19:00 ». */
+/** « 19h00 » à partir de « 19:00 », « 7h00 » à partir de « 07:00 » : un seul format d'heure. */
 function heure(h: string) {
-  return h.replace(":", "h");
+  return h.replace(/^0(\d)/, "$1").replace(":", "h");
 }
 
 /** Bouton « Mon service » : il montre le créneau en cours et ouvre son réglage. */
@@ -29,12 +29,10 @@ export function BoutonMonService() {
         onClick={() => setOuvert(true)}
         aria-haspopup="dialog"
         aria-label={`Mon service, de ${heure(service.arrivee)} à ${heure(service.depart)}. Modifier`}
-        className="h-11 gap-2 px-3.5"
+        className="h-11 px-4 text-[15px]"
       >
-        <Clock aria-hidden />
-        <span className="font-mono text-sm">
-          {heure(service.arrivee)} à {heure(service.depart)}
-        </span>
+        {/* L'heure d'arrivée est déjà dans la phrase du brief : le bouton ne la répète pas. */}
+        Mon service
       </Button>
       {ouvert && (
         <FeuilleService service={service} onFermer={() => setOuvert(false)} />

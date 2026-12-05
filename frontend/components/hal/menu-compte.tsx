@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ChevronRight, LogOut, PanelRight, X } from "lucide-react";
+import { LogOut, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,21 +39,18 @@ const COMPTES_DEMO: {
 export function MenuCompte({ qui, ou }: { qui: string; ou: string }) {
   const [ouvert, setOuvert] = useState(false);
 
+  // Le texte lui-même ouvre le compte : pas d'icône de plus dans l'en-tête (V2-4).
   return (
     <>
-      <p className="ml-auto text-right text-[13px] leading-[1.35] text-muted-foreground">
-        <strong className="block font-semibold text-ink">{qui}</strong>
-        {ou}
-      </p>
       <button
         type="button"
         onClick={() => setOuvert(true)}
         aria-haspopup="dialog"
-        aria-label="Ouvrir les paramètres"
-        title="Paramètres"
-        className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink transition-colors duration-150 ease-hal hover:bg-sunk"
+        aria-label={`${qui}, ${ou}. Ouvrir le compte`}
+        className="-mr-2 ml-auto min-h-11 min-w-0 rounded-md px-2 py-1 text-right text-[13px] leading-[1.35] text-muted-foreground transition-colors duration-150 ease-hal hover:bg-sunk"
       >
-        <PanelRight className="size-5" aria-hidden />
+        <strong className="block font-semibold text-ink">{qui}</strong>
+        {ou}
       </button>
       {ouvert && <Tiroir onFermer={() => setOuvert(false)} />}
     </>
@@ -177,20 +173,6 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
             </Button>
           )}
         </section>
-
-        <Link
-          href="/tendances"
-          onClick={() => fenetre.current?.close()}
-          className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-line-strong px-3.5 py-2.5 transition-colors duration-150 ease-hal hover:bg-sunk"
-        >
-          <span>
-            <span className="block font-semibold">Bilan de la semaine</span>
-            <span className="text-[13px] text-muted-foreground">
-              Ce qui revient sur ton secteur
-            </span>
-          </span>
-          <ChevronRight className="size-4 shrink-0" aria-hidden />
-        </Link>
 
         {COMPTES_DEMO.some((c) => liens[c.scene]) && (
           <section aria-labelledby="titre-demo">

@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link2 } from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import Link from "next/link";
+import { Link2, TriangleAlert, Volume2 } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
-import { useContexte } from "@/components/hal/coque";
+import { useContexte, useSourceDefaut } from "@/components/hal/coque";
 import {
   CarteEcho,
   Compteur,
@@ -18,11 +25,11 @@ import {
   titreFiche,
 } from "@/components/hal/fil";
 import { BoutonMonService } from "@/components/hal/mon-service";
+import { Semaine } from "@/components/hal/semaine";
 import {
   BoutonSource,
   ListeSources,
   TexteCite,
-  VIDEOS_VISIBLES,
 } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,12 +51,15 @@ import {
   filtrerBrief,
   useMonService,
 } from "@/lib/service/mon-service";
+import { cn } from "@/lib/utils";
 
 // Démo : Quentin prend son service à 19h00, secteur Gare de Lyon.
 // Le créneau (Mon service) fixe la période : depuis la fin du service précédent
 // jusqu'au départ.
 const QUI = "Quentin";
 const EXEMPLE = "Qu'est-ce qui s'est passé aujourd'hui sur les portes ?";
+
+type Vue = "service" | "semaine";
 
 type Etat =
   | { etat: "chargement" }
@@ -65,10 +75,11 @@ type Tour = {
 };
 
 /**
- * Relève : le brief de la prise de service. Ce qui reste à surveiller, ce qui est réglé,
- * et le pont vers la procédure de l'expert. Une question sur la journée reçoit une réponse citée.
+ * Relève : le brief de la prise de service. Vue Service : ce qui reste à surveiller,
+ * ce qui est réglé, et le pont vers la procédure de l'expert. Vue Semaine : ce qui revient.
+ * Une question sur la journée reçoit une réponse citée.
  */
-export function Releve({ secteur }: { secteur: string }) {
+export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const service = useMonService();
   const plage = useMemo(() => creneau(service), [service]);
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
@@ -78,7 +89,7 @@ export function Releve({ secteur }: { secteur: string }) {
   const compteur = useRef(0);
 
   const nomSecteur = etat.etat === "pret" ? etat.nomSecteur : "";
-  useContexte(QUI, "Prise de service");
+  useContexte(`${QUI}, technicien`, "Prise de service");
 
   useEffect(() => {
     let actif = true;
@@ -97,7 +108,7 @@ export function Releve({ secteur }: { secteur: string }) {
       })
       .catch((e: unknown) => {
         if (!actif) return;
-        // En direct, le brief demande un compte (docs/API.md).
+        // En direct, le brief demande un compte (docs/API.md, PR #42).
         const connexion =
           e instanceof ApiError && e.code === "CONNEXION_REQUISE";
         setEtat({ etat: connexion ? "connexion" : "erreur" });
@@ -115,6 +126,10 @@ export function Releve({ secteur }: { secteur: string }) {
     return parSource;
   }, [brief]);
   const ficheDe = (id: string) => fiches.get(id);
+
+  // Sur ordinateur, la colonne montre d'emblée la vidéo de l'expert reliée au brief.
+  const premierPont = brief?.problemes.find((p) => p.pont)?.pont ?? null;
+  useSourceDefaut(premierPont ? { source: premierPont.source } : null);
 
   const occupe = tours.some((t) => t.etat === "envoi");
 
@@ -155,20 +170,44 @@ export function Releve({ secteur }: { secteur: string }) {
     <div className="flex flex-col gap-5">
       <header>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-[15px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Brief de {QUI}, prise de service à {heureCourte(plage.debut)}
           </p>
           <div className="flex items-center gap-2">
+            {brief && <BoutonEcouter brief={brief} />}
             <BoutonMonService />
           </div>
         </div>
-        <h1 className="mt-2 text-[28px] leading-[1.15] font-bold tracking-[-0.01em] text-balance">
+        <h1 className="mt-1 mb-0.5 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
           {nomSecteur.replace(" · ", ", ") || "Relève"}
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Tout depuis {heureCourte(plage.finPrecedent)}, le{" "}
           {jourCourt(plage.finPrecedent)}
         </p>
+        <nav aria-label="Vue de la relève" className="mt-4 flex gap-2">
+          {(
+            [
+              ["service", "Service", "/direct"],
+              ["semaine", "Semaine", "/direct?vue=semaine"],
+            ] as const
+          ).map(([cle, libelle, href]) => (
+            <Link
+              key={cle}
+              href={href}
+              scroll={false}
+              aria-current={vue === cle ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-medium transition-colors duration-150 ease-hal",
+                vue === cle
+                  ? "border-ink bg-ink text-surface"
+                  : "border-line bg-surface hover:bg-sunk",
+              )}
+            >
+              {libelle}
+            </Link>
+          ))}
+        </nav>
       </header>
 
       {etat.etat === "chargement" && (
@@ -206,15 +245,34 @@ export function Releve({ secteur }: { secteur: string }) {
         </CarteEcho>
       )}
 
-      {brief && (
+      {brief && vue === "semaine" && (
+        <Semaine secteur={secteur} problemes={brief.problemes} />
+      )}
+
+      {brief && vue === "service" && (
         <>
+          {brief.metriques && (
+            <div className="rounded-lg border border-line bg-surface p-3.5">
+              <p className="text-pretty">{brief.metriques.texte}</p>
+              {brief.metriques.alerte && (
+                <p className="mt-2.5 flex gap-2 rounded-[10px] bg-haute-bg px-3 py-2.5 font-semibold text-pretty text-haute-text">
+                  <TriangleAlert
+                    className="mt-0.5 size-5 shrink-0 text-haute"
+                    aria-hidden
+                  />
+                  {brief.metriques.alerte}
+                </p>
+              )}
+            </div>
+          )}
+
           {rien ? (
             <div className="rounded-lg bg-sunk p-4">
               <p className="font-semibold">
                 Rien de signalé depuis ta dernière prise de service.
               </p>
               <Note className="mt-1">
-                Change la période avec le bouton de ton service, en haut.
+                Change la période avec « Mon service », en haut.
               </Note>
             </div>
           ) : (
@@ -222,7 +280,7 @@ export function Releve({ secteur }: { secteur: string }) {
               <section aria-labelledby="titre-surveiller">
                 <h2
                   id="titre-surveiller"
-                  className="mb-3 flex items-center gap-2 text-xl font-bold"
+                  className="mb-2.5 flex items-center gap-2 text-xl font-bold"
                 >
                   À surveiller
                   <Compteur>{brief.problemes.length}</Compteur>
@@ -241,7 +299,7 @@ export function Releve({ secteur }: { secteur: string }) {
               <section aria-labelledby="titre-regle">
                 <h2
                   id="titre-regle"
-                  className="mb-3 flex items-center gap-2 text-xl font-bold text-balance"
+                  className="mb-2.5 flex items-center gap-2 text-xl font-bold text-balance"
                 >
                   Réglé depuis ta dernière prise de service
                   <Compteur>{brief.resolus.length}</Compteur>
@@ -255,7 +313,7 @@ export function Releve({ secteur }: { secteur: string }) {
                 ) : (
                   <Note>
                     Rien de réglé pour l&apos;instant. Une réparation dictée
-                    dans Rapport clôt la fiche du problème.
+                    dans Informer clôt la fiche du problème.
                   </Note>
                 )}
               </section>
@@ -287,7 +345,7 @@ export function Releve({ secteur }: { secteur: string }) {
             </Fil>
           )}
 
-          <div>
+          <div className="flex flex-wrap gap-2">
             <Puce question disabled={occupe} onClick={() => poser(EXEMPLE)}>
               {EXEMPLE}
             </Puce>
@@ -307,7 +365,67 @@ export function Releve({ secteur }: { secteur: string }) {
   );
 }
 
-/** En direct, le brief se lit avec un compte : identifiant et mot de passe. */
+/** La présence de la synthèse vocale ne change pas pendant la visite. */
+const rienAEcouter = () => () => {};
+
+/** Le brief lu à voix haute par le navigateur : chiffres, problèmes, ponts, réglés. */
+function BoutonEcouter({ brief }: { brief: BriefResponse }) {
+  const [parle, setParle] = useState(false);
+  const possible = useSyncExternalStore(
+    rienAEcouter,
+    () => "speechSynthesis" in window,
+    () => false,
+  );
+
+  // En quittant la Relève, la lecture s'arrête.
+  useEffect(
+    () => () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    },
+    [],
+  );
+
+  if (!possible) return null;
+
+  function lire() {
+    const voix = window.speechSynthesis;
+    if (parle) {
+      voix.cancel();
+      setParle(false);
+      return;
+    }
+    const parties = [
+      brief.metriques?.texte ?? "",
+      brief.metriques?.alerte ?? "",
+      ...brief.problemes.map(
+        (p) =>
+          `${titreFiche(p.fiche.materiel, p.fiche.organe)}. ${p.fiche.description} ${p.pont?.texte ?? ""}`,
+      ),
+      ...brief.resolus.map((r) => r.texte),
+    ];
+    voix.cancel();
+    const u = new SpeechSynthesisUtterance(parties.join(" "));
+    u.lang = "fr-FR";
+    u.onend = () => setParle(false);
+    u.onerror = () => setParle(false);
+    voix.speak(u);
+    setParle(true);
+  }
+
+  return (
+    <Button
+      variant="outline"
+      onClick={lire}
+      aria-pressed={parle}
+      className="h-11 px-3.5 text-[15px]"
+    >
+      <Volume2 aria-hidden />
+      {parle ? "Arrêter" : "Écouter"}
+    </Button>
+  );
+}
+
+/** En direct, le brief se lit avec un compte : identifiant et mot de passe (PR #42). */
 function Connexion({ onConnecte }: { onConnecte: () => void }) {
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -387,21 +505,22 @@ function EnTeteCarte({
   return (
     <header className="flex items-center justify-between gap-3">
       {children}
-      <span className="font-mono text-sm text-muted-foreground tabular-nums">
+      <span className="font-mono text-[15px] tabular-nums">
         {heureCourte(heure)}
       </span>
     </header>
   );
 }
 
+/** Carte d'un problème (V2-4 : .e-prob) : gravité et heure, titre, lieu, description, pont, source. */
 function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
   const { fiche, source, pont } = probleme;
   return (
-    <article className="rounded-lg border border-line bg-surface p-4">
+    <article className="min-w-0 rounded-lg border border-line bg-surface p-4 [overflow-wrap:anywhere]">
       <EnTeteCarte heure={fiche.heure}>
         <PastilleGravite gravite={fiche.gravite} />
       </EnTeteCarte>
-      <h3 className="mt-2 text-[19px] leading-tight font-bold">
+      <h3 className="mt-2 mb-0.5 text-[19px] leading-tight font-bold">
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && <span className="sr-only">, </span>}
         {fiche.lieu && (
@@ -410,36 +529,39 @@ function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
           </span>
         )}
       </h3>
-      <p className="mt-1.5 text-pretty">{fiche.description}</p>
-      {pont && VIDEOS_VISIBLES && (
-        <div className="mt-3 border-l-2 border-teal-line pl-3">
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
+      <p className="text-pretty">{fiche.description}</p>
+      {pont && (
+        <div className="mt-3 rounded-md bg-teal-bg px-3.5 py-3">
+          <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
             <Link2 className="size-4" aria-hidden />
             Pont vers la procédure
           </p>
-          <p className="mt-1 mb-2.5 text-pretty">{pont.texte}</p>
-          <BoutonSource source={pont.source} />
+          <p className="mb-2.5 text-pretty text-(--teal-ink)">{pont.texte}</p>
+          <div className="max-w-[320px]">
+            <BoutonSource source={pont.source} />
+          </div>
         </div>
       )}
-      <footer className="mt-3 max-w-[320px]">
+      <footer className="mt-2.5 max-w-[320px]">
         <BoutonSource source={source} fiche={fiche} />
       </footer>
     </article>
   );
 }
 
+/** Carte d'un problème réglé : en creux, avec qui l'a réglé et comment. */
 function CarteReglee({ resolu }: { resolu: BriefResolu }) {
   const { fiche, source, texte } = resolu;
   return (
-    <article className="rounded-lg bg-sunk p-4">
+    <article className="min-w-0 rounded-lg border border-line bg-sunk p-4 [overflow-wrap:anywhere]">
       <EnTeteCarte heure={fiche.resolution?.le ?? fiche.heure}>
         <PastilleGravite gravite="regle" surFondCreux />
       </EnTeteCarte>
-      <h3 className="mt-2 text-[19px] leading-tight font-bold">
+      <h3 className="mt-2 mb-0.5 text-[19px] leading-tight font-bold">
         {titreFiche(fiche.materiel, fiche.organe)}
       </h3>
-      <p className="mt-1.5 text-pretty">{texte}</p>
-      <footer className="mt-3 max-w-[320px]">
+      <p className="text-pretty text-muted-foreground">{texte}</p>
+      <footer className="mt-2.5 max-w-[320px]">
         <BoutonSource source={source} fiche={fiche} />
       </footer>
     </article>
@@ -482,7 +604,7 @@ function TourReleve({
         <CarteEcho>
           {reponse.sait ? (
             <>
-              <p className="text-pretty">
+              <p className="max-w-[62ch] text-[17px] text-pretty">
                 <TexteCite
                   texte={reponse.reponse}
                   sources={reponse.sources}
@@ -493,12 +615,11 @@ function TourReleve({
             </>
           ) : (
             <>
-              <p className="text-[26px] leading-tight font-bold">
+              <p className="text-[26px] leading-tight font-bold tracking-[-0.01em]">
                 Je ne sais pas.
               </p>
-              <Note className="mt-1.5">
-                Aucune fiche du secteur ne répond à cette question. Écho ne
-                devine pas.
+              <Note className="mt-2">
+                Aucune fiche du secteur ne parle de ça : Écho ne répond pas.
               </Note>
             </>
           )}

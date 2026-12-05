@@ -131,7 +131,7 @@ function Barre({
           }}
         />
       ) : (
-        <div className="flex h-14 items-center gap-1.5 rounded-full bg-white/55 pr-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
+        <div className="flex h-14 items-center gap-1.5 rounded-full bg-(--glass-bar) pr-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
           <label htmlFor={id} className="sr-only">
             {libelle}
           </label>
@@ -350,7 +350,7 @@ function Ecoute({
   }, []);
 
   return (
-    <div className="flex h-[72px] items-center gap-1.5 rounded-full bg-white/55 px-1.5">
+    <div className="flex h-[72px] items-center gap-1.5 rounded-full bg-(--glass-bar) px-1.5">
       <button
         ref={annuler}
         type="button"

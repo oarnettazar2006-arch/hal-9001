@@ -50,15 +50,23 @@ export function Fil({
 export function MessageAgent({
   children,
   voix,
+  etiquette,
   photo,
 }: {
   children?: React.ReactNode;
   /** Note vocale : qui parle, et combien de temps. */
   voix?: { qui: string; ms: number };
+  /** Petite ligne au-dessus du texte, par exemple « Note de démo de Léna ». */
+  etiquette?: string;
   photo?: string | null;
 }) {
   return (
     <div className="entree max-w-[88%] self-end [overflow-wrap:anywhere] rounded-[18px_18px_6px_18px] bg-ink px-3.5 py-3 text-surface">
+      {etiquette && (
+        <p className="mb-1 text-[13px] font-semibold text-surface/80">
+          {etiquette}
+        </p>
+      )}
       {voix && (
         <p className="mb-1 flex items-center gap-2 text-[13px] text-surface/80">
           <Mic className="size-4 shrink-0" aria-hidden />
@@ -90,7 +98,8 @@ export function CarteEcho({
   return (
     <div
       className={cn(
-        "entree rounded-lg border border-line bg-surface p-4",
+        // Un mot très long passe à la ligne au lieu de sortir de la carte.
+        "entree min-w-0 rounded-lg border border-line bg-surface p-4 [overflow-wrap:anywhere]",
         className,
       )}
     >
@@ -211,7 +220,7 @@ export function Champs({
       {lignes.map(([libelle, valeur]) => (
         <div key={libelle} className="min-w-0">
           <dt className="text-[13px] text-muted-foreground">{libelle}</dt>
-          <dd className="font-medium break-words">{valeur}</dd>
+          <dd className="font-medium [overflow-wrap:anywhere]">{valeur}</dd>
         </div>
       ))}
     </dl>
@@ -236,7 +245,8 @@ export function Puce({
       type="button"
       aria-pressed={active}
       className={cn(
-        "min-h-11 border border-line-strong bg-surface px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal hover:bg-sunk disabled:opacity-50",
+        // Recette de .chip (V2-4) : pilule claire, bordure fine ; choisie, elle passe à l'encre.
+        "min-h-11 border border-line bg-surface px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal hover:bg-sunk disabled:opacity-50",
         question ? "rounded-lg py-2.5 text-left leading-[1.3]" : "rounded-full",
         active && "border-ink bg-ink text-surface hover:bg-ink-soft",
         className,

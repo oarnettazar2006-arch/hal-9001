@@ -9,11 +9,12 @@ import { MotEcho, Symbole } from "@/components/hal/logo";
 import { MenuCompte } from "@/components/hal/menu-compte";
 import { cn } from "@/lib/utils";
 
-// Les adresses gardent les noms d'origine : les liens de démo ne changent pas.
+// Noms et ordre de la vitrine V2-4. Les adresses gardent les noms d'origine :
+// les liens de scène des battles ne changent pas.
 const ONGLETS = [
-  { href: "/journal", libelle: "Rapport" },
+  { href: "/journal", libelle: "Informer" },
+  { href: "/formation", libelle: "Formation" },
   { href: "/direct", libelle: "Relève" },
-  { href: "/formation", libelle: "Questions" },
 ] as const;
 
 const SECTEUR = "Gare de Lyon, trains vers la Suisse";
@@ -21,12 +22,11 @@ const SECTEUR = "Gare de Lyon, trains vers la Suisse";
 // Avant que l'écran ne donne son contexte : celui de la démo.
 const CONTEXTES: Record<string, Contexte> = {
   "/journal": { qui: "Léna", ou: SECTEUR },
-  "/formation": { qui: "Lecteur", ou: SECTEUR },
+  "/formation": { qui: "Sans compte", ou: "Niveau 1" },
   "/direct": { qui: "Quentin, technicien", ou: SECTEUR },
-  "/tendances": { qui: "Bilan de la semaine", ou: SECTEUR },
 };
 
-/** En-tête : le logo à gauche, qui tient l'écran et où à droite. */
+/** En-tête : le logo à gauche ; qui tient l'écran et où, à droite (un appui ouvre le compte). */
 export function EnTete() {
   const chemin = usePathname();
   const { contexte } = useCoque();
@@ -50,7 +50,8 @@ export function EnTete() {
 
 /**
  * Le dock : le seul verre de l'app. Il porte les trois onglets et la barre de chat
- * de l'écran courant. Pendant la dictée, les onglets se replient et la barre grandit.
+ * de l'écran courant. Le contenu défile dessous : on le voit flou à travers.
+ * Pendant la dictée, les onglets se replient et la barre grandit.
  */
 export function Dock() {
   const chemin = usePathname();
@@ -94,7 +95,7 @@ export function Dock() {
             {/* Pastille de l'onglet actif : elle glisse d'un onglet à l'autre. */}
             <span
               aria-hidden
-              className="pointer-events-none absolute top-0 left-0 h-11 w-[calc((100%-8px)/3)] rounded-full bg-ink transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
+              className="pointer-events-none absolute top-0 left-0 h-12 w-[calc((100%-8px)/3)] rounded-full bg-ink transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
               style={{
                 transform: `translateX(calc(${Math.max(indexActif, 0)} * (100% + 4px)))`,
                 opacity: indexActif < 0 ? 0 : 1,
@@ -108,7 +109,7 @@ export function Dock() {
                     href={href}
                     aria-current={actif ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-11 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal",
+                      "relative flex min-h-12 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal",
                       actif
                         ? "text-surface"
                         : "text-muted-foreground hover:bg-ink/6 hover:text-ink",

@@ -19,18 +19,36 @@ function detail(s: Source) {
   return s.page ? `Document, page ${s.page}` : "Document";
 }
 
-const ICONES = { video: Play, signalement: MapPin, document: FileText };
+/** « 00:10 » en secondes. */
+function secondes(minute: string | null) {
+  const [m, s] = (minute ?? "00:00").split(":").map(Number);
+  return (m || 0) * 60 + (s || 0);
+}
+
+/** « 0:48 » à partir de secondes. */
+function duree(s: number) {
+  const n = Math.round(s);
+  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+}
 
 /**
- * Décision de Josué (05.12, 20h24) : aucune vidéo à l'écran.
- * Passer à true pour les remettre : boutons, citations et lecteur reviennent.
+ * Vignette d'une vidéo : un cadre neutre et un bouton de lecture.
+ * Jamais une image tirée de la vidéo : le visage de l'expert ne s'affiche pas en vignette.
  */
-export const VIDEOS_VISIBLES = false;
-
-/** Une source que l'écran ne montre pas. */
-export function cachee(s: Source) {
-  return s.type === "video" && !VIDEOS_VISIBLES;
+function Vignette() {
+  return (
+    <span
+      aria-hidden
+      className="row-span-2 grid h-[62px] w-11 place-items-center rounded-[7px] bg-(--cadre)"
+    >
+      <span className="grid size-4 place-items-center rounded-full bg-ink text-surface">
+        <Play className="ml-px size-2 fill-current" strokeWidth={0} />
+      </span>
+    </span>
+  );
 }
+
+const ICONES = { signalement: MapPin, document: FileText };
 
 /**
  * Une source, en bouton : un appui l'ouvre dans la colonne (ordinateur) ou la fenêtre (téléphone).
@@ -43,30 +61,35 @@ export function BoutonSource({
   className,
 }: SourceOuverte & { className?: string }) {
   const { ouvrirSource } = useCoque();
-  const Icone = ICONES[source.type] ?? FileText;
   const expert = source.type === "video";
+  const Icone =
+    source.type === "video"
+      ? null
+      : source.type === "signalement"
+        ? ICONES.signalement
+        : ICONES.document;
 
-  if (cachee(source)) return null;
   return (
     <button
       type="button"
       onClick={() => ouvrirSource({ source, fiche, texte })}
       className={cn(
-        "grid min-h-12 w-full grid-cols-[auto_1fr] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition-colors duration-150 ease-hal hover:bg-sunk",
-        expert ? "border-teal-line text-teal-text" : "border-line-strong",
+        "grid min-h-12 w-full grid-cols-[auto_1fr] grid-rows-[auto_auto] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition-colors duration-150 ease-hal hover:bg-sunk",
+        expert ? "border-(--teal-edge) text-teal-text" : "border-line",
         className,
       )}
     >
-      <Icone
-        className={cn("row-span-2 size-5", expert && "fill-current")}
-        aria-hidden
-      />
-      <span className="min-w-0 text-[15px] font-semibold break-words">
+      {Icone ? (
+        <Icone className="row-span-2 size-5" aria-hidden />
+      ) : (
+        <Vignette />
+      )}
+      <span className="min-w-0 self-end text-[15px] font-semibold [overflow-wrap:anywhere]">
         {source.titre}
       </span>
       <span
         className={cn(
-          "text-[13px] tabular-nums",
+          "self-start font-mono text-xs",
           expert ? "text-teal-text" : "text-muted-foreground",
         )}
       >
@@ -77,7 +100,8 @@ export function BoutonSource({
 }
 
 /**
- * Texte d'une réponse : « [1] » devient une pastille qui ouvre la source citée.
+ * Texte d'une réponse : « [1] » devient un numéro qui ouvre la source citée.
+ * Le numéro reste collé à la ponctuation qui le suit (« porte 1. »).
  */
 export function TexteCite({
   texte,
@@ -89,26 +113,29 @@ export function TexteCite({
   ficheDe?: (id: string) => Fiche | undefined;
 }) {
   const { ouvrirSource } = useCoque();
-  const morceaux = texte.split(/\s*(\[\d+\])/g);
+  const morceaux = texte.split(/(\[\d+\][.,;:!?»)]*)/g);
   return (
     <>
       {morceaux.map((m, i) => {
-        const n = /^\[(\d+)\]$/.exec(m)?.[1];
-        const source = n ? sources[Number(n) - 1] : undefined;
-        if (!n) return <span key={i}>{m}</span>;
-        if (!source || cachee(source)) return null;
+        const cite = /^\[(\d+)\](.*)$/.exec(m);
+        if (!cite) return <span key={i}>{m}</span>;
+        const [, n, suite] = cite;
+        const source = sources[Number(n) - 1];
+        if (!source) return <span key={i}>{suite}</span>;
         return (
-          <button
-            key={i}
-            type="button"
-            aria-label={`Source ${n} : ${source.titre}`}
-            onClick={() =>
-              ouvrirSource({ source, fiche: ficheDe?.(source.id) })
-            }
-            className="relative mx-2 inline-grid h-7 min-w-7 place-items-center rounded-sm bg-teal-bg px-1.5 align-[1px] font-mono text-[13px] leading-none text-teal-text transition-colors duration-150 ease-hal before:absolute before:-inset-2 before:content-[''] hover:bg-teal hover:text-surface"
-          >
-            {n}
-          </button>
+          <span key={i} className="whitespace-nowrap">
+            <button
+              type="button"
+              aria-label={`Source ${n} : ${source.titre}`}
+              onClick={() =>
+                ouvrirSource({ source, fiche: ficheDe?.(source.id) })
+              }
+              className="relative mx-0.5 inline-grid h-6 min-w-6 place-items-center rounded-[7px] bg-teal-bg px-1.5 align-[2px] font-mono text-[13px] leading-none text-teal-text transition-colors duration-150 ease-hal before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] hover:bg-teal hover:text-surface"
+            >
+              {n}
+            </button>
+            {suite}
+          </span>
         );
       })}
     </>
@@ -125,7 +152,6 @@ export function ListeSources({
 }) {
   const vues = new Set<string>();
   const uniques = sources.filter((s) => {
-    if (cachee(s)) return false;
     const cle = `${s.id}-${s.minute ?? ""}-${s.page ?? ""}`;
     if (vues.has(cle)) return false;
     vues.add(cle);
@@ -146,48 +172,121 @@ export function ListeSources({
   );
 }
 
-function ContenuSource({ source, fiche, texte }: SourceOuverte) {
-  const [erreur, setErreur] = useState(false);
+/** Durée d'une vidéo, lue dans ses métadonnées seules : aucune image n'est chargée. */
+function useDuree(url: string | null) {
+  const [total, setTotal] = useState<number | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.muted = true;
+    v.onloadedmetadata = () =>
+      Number.isFinite(v.duration) && setTotal(v.duration);
+    v.src = url.split("#")[0];
+    return () => {
+      v.onloadedmetadata = null;
+      v.removeAttribute("src");
+      v.load();
+    };
+  }, [url]);
+  return total;
+}
 
-  if (source.type === "video") {
+/**
+ * La vidéo de l'expert : un cadre neutre et un bouton de lecture.
+ * Un appui lance la vraie vidéo, son coupé, à la minute citée.
+ */
+function Video({ source }: { source: Source }) {
+  const [lancee, setLancee] = useState(false);
+  const [erreur, setErreur] = useState(false);
+  const debut = secondes(source.minute);
+  const total = useDuree(source.url);
+  const part = total ? Math.min(100, Math.round((debut / total) * 100)) : null;
+  const cadre =
+    "mx-auto block aspect-[300/530] max-h-[52dvh] w-full max-w-[236px] rounded-md";
+
+  if (erreur || !source.url)
     return (
-      <>
-        {erreur || !source.url ? (
-          <p className="rounded-md bg-haute-bg p-3.5 font-medium text-haute-text">
-            La vidéo ne se charge pas. La procédure écrite reste dans la
-            réponse.
-          </p>
-        ) : (
-          <video
-            src={source.url}
-            controls
-            autoPlay
-            muted
-            playsInline
-            onError={() => setErreur(true)}
-            className="mx-auto block max-h-[52dvh] w-full rounded-md bg-sunk"
-          />
-        )}
-        <p className="mt-2.5 flex items-baseline justify-between gap-3">
-          <strong className="font-semibold">{source.titre}</strong>
-          <span className="shrink-0 text-teal-text">
-            Ouverte à{" "}
-            <span className="font-mono">{source.minute ?? "00:00"}</span>
-          </span>
-        </p>
-        <Note className="mt-2">
-          Vidéo de {source.auteur}, lancée à la minute citée. Le son est coupé
-          au départ.
-        </Note>
-      </>
+      <p className="rounded-md bg-haute-bg p-3.5 font-medium text-haute-text">
+        La vidéo ne se charge pas. La procédure écrite reste dans la réponse.
+      </p>
     );
-  }
+
+  return (
+    <figure>
+      {lancee ? (
+        <video
+          src={source.url}
+          controls
+          autoPlay
+          muted
+          playsInline
+          onLoadedMetadata={(e) => {
+            if (e.currentTarget.currentTime < debut - 0.5)
+              e.currentTarget.currentTime = debut;
+          }}
+          onError={() => setErreur(true)}
+          className={cn(cadre, "bg-ink object-cover")}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setLancee(true)}
+          aria-label={`Lire la vidéo ${source.titre} à ${source.minute ?? "00:00"}`}
+          className={cn(
+            cadre,
+            "group grid place-items-center bg-(--cadre) transition-colors duration-150 ease-hal hover:bg-line",
+          )}
+        >
+          <span className="grid size-[54px] place-items-center rounded-full bg-ink text-surface transition-transform duration-150 ease-hal group-active:scale-[0.94]">
+            <Play className="ml-1 size-6 fill-current" strokeWidth={0} />
+          </span>
+        </button>
+      )}
+      <figcaption className="mt-2.5 flex items-baseline justify-between gap-3">
+        <strong className="font-semibold">{source.titre}</strong>
+        <span className="shrink-0 text-teal-text">
+          Ouverte à{" "}
+          <span className="font-mono">{source.minute ?? "00:00"}</span>
+        </span>
+      </figcaption>
+      {part !== null && total !== null && (
+        <>
+          <div
+            role="img"
+            aria-label={`Position ${source.minute ?? "00:00"} sur ${duree(total)}`}
+            className="relative mt-2 h-1.5 rounded-full bg-line"
+          >
+            <span
+              className="absolute inset-y-0 left-0 rounded-full bg-teal"
+              style={{ width: `${part}%` }}
+            />
+            <span
+              className="absolute top-1/2 -mt-2 -ml-2 size-4 rounded-full border-[3px] border-teal bg-surface"
+              style={{ left: `${part}%` }}
+            />
+          </div>
+          <p className="mt-1 flex justify-between font-mono text-xs text-muted-foreground">
+            <span>{source.minute ?? "00:00"}</span>
+            <span>{duree(total)}</span>
+          </p>
+        </>
+      )}
+      <Note className="mt-2">
+        Vidéo de {source.auteur}. La lecture part de la minute citée, son coupé.
+      </Note>
+    </figure>
+  );
+}
+
+function ContenuSource({ source, fiche, texte }: SourceOuverte) {
+  if (source.type === "video") return <Video source={source} />;
 
   if (source.type === "signalement") {
     return (
       <>
         {fiche?.transcription && (
-          <blockquote className="mb-3 text-pretty">
+          <blockquote className="mb-3 text-[17px] text-pretty">
             « {fiche.transcription} »
           </blockquote>
         )}
@@ -199,7 +298,12 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
             <Champs
               lignes={[
                 ["Lieu", fiche.lieu || "Non précisé"],
-                ["Heure", heureCourte(fiche.heure)],
+                [
+                  "Heure",
+                  <span key="h" className="font-mono">
+                    {heureCourte(fiche.heure)}
+                  </span>,
+                ],
                 [
                   "Gravité",
                   fiche.gravite
@@ -215,15 +319,16 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
           <div className="rounded-md bg-sunk p-3.5">
             <p className="font-semibold">{source.titre}</p>
             {source.date && (
-              <p className="font-mono text-sm text-muted-foreground">
-                {jourCourt(source.date)} à {heureCourte(source.date)}
+              <p className="text-sm text-muted-foreground">
+                Le {jourCourt(source.date)} à{" "}
+                <span className="font-mono">{heureCourte(source.date)}</span>
               </p>
             )}
           </div>
         )}
         <Note className="mt-3">
-          Note de {source.auteur}, transcrite en local puis validée par son
-          auteur.
+          Note de {source.auteur}, transcrite sur notre machine puis validée par
+          son auteur.
         </Note>
       </>
     );
@@ -252,7 +357,7 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
           href={source.url}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface transition-colors duration-150 ease-hal hover:bg-ink-soft"
+          className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface transition-colors duration-150 ease-hal hover:bg-ink-soft"
         >
           <ExternalLink className="size-5" aria-hidden />
           {source.page
@@ -288,17 +393,20 @@ function useEcranLarge() {
   );
 }
 
+function cleDe(s: SourceOuverte | null) {
+  return s ? `${s.source.id}-${s.source.minute ?? ""}-${s.source.url ?? ""}` : "";
+}
+
 /**
- * La source ouverte. Sur ordinateur : une colonne à droite, à côté de la réponse.
- * Sur téléphone : une fenêtre par-dessus l'écran.
+ * La source ouverte. Sur ordinateur : une colonne à droite, à côté de la réponse ;
+ * sans choix, elle montre la vidéo de l'expert citée par l'écran.
+ * Sur téléphone : une fenêtre par-dessus l'écran, seulement sur demande.
  */
 export function PanneauSource() {
-  const { ouverte, fermerSource } = useCoque();
+  const { ouverte, fermerSource, sourceDefaut } = useCoque();
   const large = useEcranLarge();
   const fenetre = useRef<HTMLDialogElement>(null);
-  const cle = ouverte
-    ? `${ouverte.source.id}-${ouverte.source.minute ?? ""}-${ouverte.source.url ?? ""}`
-    : "";
+  const montree = ouverte ?? sourceDefaut;
 
   useEffect(() => {
     const d = fenetre.current;
@@ -314,22 +422,24 @@ export function PanneauSource() {
         className="sticky top-5 hidden rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
       >
         <p className="text-[13px] text-muted-foreground">Source ouverte</p>
-        {ouverte ? (
+        {montree ? (
           <>
             <div className="mt-0.5 mb-3 flex items-start justify-between gap-2">
               <h2 className="text-xl leading-tight font-bold">
-                {ouverte.source.titre}
+                {montree.source.titre}
               </h2>
-              <button
-                type="button"
-                aria-label="Fermer la source"
-                onClick={fermerSource}
-                className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-hal hover:bg-sunk hover:text-ink"
-              >
-                <X className="size-5" aria-hidden />
-              </button>
+              {ouverte && (
+                <button
+                  type="button"
+                  aria-label="Fermer la source"
+                  onClick={fermerSource}
+                  className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-hal hover:bg-sunk hover:text-ink"
+                >
+                  <X className="size-5" aria-hidden />
+                </button>
+              )}
             </div>
-            {large && <ContenuSource key={cle} {...ouverte} />}
+            {large && <ContenuSource key={cleDe(montree)} {...montree} />}
           </>
         ) : (
           <>
@@ -358,7 +468,7 @@ export function PanneauSource() {
             <div className="flex items-center gap-2 border-b border-line py-1.5 pr-1.5 pl-4">
               <h2
                 id="titre-source-ouverte"
-                className="min-w-0 flex-1 text-xl leading-tight font-bold"
+                className="min-w-0 flex-1 text-[17px] leading-tight font-bold"
               >
                 {ouverte.source.titre}
               </h2>
@@ -372,7 +482,7 @@ export function PanneauSource() {
               </button>
             </div>
             <div className="p-4">
-              <ContenuSource key={cle} {...ouverte} />
+              <ContenuSource key={cleDe(ouverte)} {...ouverte} />
             </div>
           </>
         )}

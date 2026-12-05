@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 
 import { CarteEcho, EnAttente, Note, jourCourt } from "@/components/hal/fil";
-import { BoutonSource, cachee } from "@/components/hal/source";
+import { BoutonSource } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import {
   getMetrics,
   type BriefProbleme,
   type MetriqueCompte,
   type MetriquesResponse,
+  type QuestionsMetriques,
 } from "@/lib/api";
 import { heureCourte } from "@/lib/hal/types";
 
@@ -125,7 +126,7 @@ export function Semaine({
             <p className="mt-1.5 text-sm text-muted-foreground">
               Dernier signalement : {quand(revient.dernier, m.jusqua)}.
             </p>
-            {pont && !cachee(pont.source) && (
+            {pont && (
               <div className="mt-3 max-w-[360px]">
                 <BoutonSource source={pont.source} />
               </div>
@@ -161,6 +162,10 @@ export function Semaine({
         )}
       </section>
 
+      {m.questions && m.questions.total > 0 && (
+        <Questions questions={m.questions} />
+      )}
+
       <div className="flex flex-col gap-1">
         {m.resolution_moyenne.minutes !== null && (
           <p>Réglé en {m.resolution_moyenne.texte} en moyenne.</p>
@@ -169,13 +174,73 @@ export function Semaine({
           <Note>Première semaine de données : pas de comparaison.</Note>
         )}
         <Note>
-          Calculé sans IA sur les fiches du secteur, le {jourCourt(m.jusqua)} à{" "}
-          {heureCourte(m.jusqua)}.
+          Comptes exacts sur les fiches du secteur, sans modèle de langue, le{" "}
+          {jourCourt(m.jusqua)} à {heureCourte(m.jusqua)}.
           {m.simulees > 0 &&
             ` ${m.simulees} fiches d'historique sont simulées.`}
         </Note>
       </div>
     </div>
+  );
+}
+
+/**
+ * Questions posées à Écho (O23). Le titre porte les questions restées sans réponse :
+ * chacune est un savoir à enregistrer avec l'expert. Comptes exacts, thème trouvé sans IA.
+ */
+function Questions({ questions: q }: { questions: QuestionsMetriques }) {
+  const toutes = q.simulees >= q.total;
+  return (
+    <section
+      aria-labelledby="titre-questions"
+      className="rounded-lg border border-line bg-surface p-4"
+    >
+      <h2
+        id="titre-questions"
+        className="text-xl leading-tight font-bold text-balance"
+      >
+        {q.sans_reponse === 0
+          ? "Toutes les questions ont trouvé une réponse"
+          : `${q.sans_reponse} ${q.sans_reponse > 1 ? "questions" : "question"} sans réponse`}
+      </h2>
+      <p className="mt-1 text-pretty text-muted-foreground">
+        Sur {q.total} questions posées à Écho.{" "}
+        {q.sans_reponse > 0 &&
+          "Une question sans réponse, c'est un savoir à enregistrer avec Michel."}
+      </p>
+      <ul className="mt-3.5 flex flex-col gap-3">
+        {q.par_theme.map((t) => (
+          <li key={t.cle} className="min-w-0 [overflow-wrap:anywhere]">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="font-semibold">{t.libelle}</span>
+              <span className="text-sm text-muted-foreground">
+                {t.nombre} {t.nombre > 1 ? "posées" : "posée"}
+                {t.sans_reponse > 0 && (
+                  <>
+                    ,{" "}
+                    <span className="font-semibold text-ink">
+                      {t.sans_reponse} sans réponse
+                    </span>
+                  </>
+                )}
+              </span>
+            </p>
+            {t.sans_reponse > 0 && t.exemple && (
+              <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
+                « {t.exemple} »
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+      {q.simulees > 0 && (
+        <Note className="mt-3.5">
+          {toutes
+            ? "Données simulées : ces questions sont inventées pour la démo."
+            : `Données simulées : ${q.simulees} de ces questions sont inventées pour la démo.`}
+        </Note>
+      )}
+    </section>
   );
 }
 

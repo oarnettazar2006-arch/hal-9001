@@ -34,10 +34,27 @@ import {
   type Secteur,
   type TranscrireResponse,
 } from "@/lib/api";
+import { NOTES_DEMO, type NoteDemo } from "@/lib/hal/notes-demo";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
 
 const PHOTO_MAX = 10 * 1024 * 1024;
+
+// Plafonds du serveur (O24, docs/API.md v1.18) : son message dit quoi faire, on l'affiche tel quel.
+const CODES_PLAFOND = [
+  "NOTE_TROP_LONGUE",
+  "PHOTO_TROP_GRANDE",
+  "REQUETE_TROP_LOURDE",
+] as const;
+
+/** Le message du serveur pour une note ou une photo au-dessus des plafonds, sinon null. */
+function messagePlafond(e: unknown) {
+  return e instanceof ApiError &&
+    (CODES_PLAFOND as readonly string[]).includes(e.code) &&
+    e.message
+    ? e.message
+    : null;
+}
 
 const GRAVITES: { valeur: Gravite; mot: string }[] = [
   { valeur: "basse", mot: "Basse" },
@@ -56,6 +73,8 @@ type Tour = {
   /** Durée de la note vocale, sinon null. */
   voix: number | null;
   photo: Photo | null;
+  /** Note de démo rejouée par un bouton, sans micro. */
+  demo: boolean;
   etape: "envoi" | "cloture" | "brouillon" | "validee" | "close";
   fiche: FicheBrouillon | null;
   /** Champs lus sur la photo seule : l'agent les confirme. */
@@ -154,21 +173,31 @@ export function JournalFil({
     });
   }
 
-  async function envoyer(ecrit: string | null, audio?: Blob, ms?: number) {
-    const jointe = photo;
+  async function envoyer(
+    ecrit: string | null,
+    audio?: Blob,
+    ms?: number,
+    demo?: NoteDemo,
+  ) {
+    const jointe = demo ? null : photo;
+    // Une note de démo parle au nom de sa personne : en mode rejoué, ce prénom choisit l'enregistrement.
+    const qui = demo?.auteur ?? auteur;
     compteur.current += 1;
     const cle = `note-${compteur.current}`;
-    setSaisie("");
-    setPhoto(null);
+    if (!demo) {
+      setSaisie("");
+      setPhoto(null);
+    }
     setErreur(null);
     setTours((ts) => [
       ...ts,
       {
         cle,
-        auteur,
+        auteur: qui,
         texte: ecrit,
         voix: audio ? (ms ?? 0) : null,
         photo: jointe,
+        demo: !!demo,
         etape: "envoi",
         fiche: null,
         luSurPhoto: [],
@@ -185,20 +214,28 @@ export function JournalFil({
     ]);
     try {
       const reponse = audio
-        ? await transcribeAudio(audio, auteur, "note.webm", jointe?.fichier)
-        : await transcribeText({ texte: ecrit ?? "", auteur }, jointe?.fichier);
+        ? await transcribeAudio(audio, qui, "note.webm", jointe?.fichier)
+        : await transcribeText(
+            { texte: ecrit ?? "", auteur: qui },
+            jointe?.fichier,
+          );
       recevoir(cle, reponse, ecrit);
     } catch (e) {
       // Rien n'est perdu : le texte et la photo reviennent dans la barre.
       setTours((ts) => ts.filter((t) => t.cle !== cle));
-      if (ecrit) setSaisie(ecrit);
-      setPhoto(jointe);
+      if (!demo) {
+        if (ecrit) setSaisie(ecrit);
+        setPhoto(jointe);
+      }
       setErreur(
-        photoRefusee(e)
-          ? PHOTO_REFUSEE
-          : audio
-            ? "Le son n'est pas clair. Réessaie, ou écris ta note."
-            : "Connexion perdue. Ta note est gardée ici. Réessaie.",
+        messagePlafond(e) ??
+          (photoRefusee(e)
+            ? PHOTO_REFUSEE
+            : audio
+              ? "Le son n'est pas clair. Réessaie, ou écris ta note."
+              : demo
+                ? "La note de démo n'est pas partie. Vérifie la connexion, puis réessaie."
+                : "Connexion perdue. Ta note est gardée ici. Réessaie."),
       );
     }
   }
@@ -222,7 +259,9 @@ export function JournalFil({
     } catch (e) {
       modifier(t.cle, {
         enCours: false,
-        erreur: photoRefusee(e)
+        erreur: messagePlafond(e)
+          ? messagePlafond(e)
+          : photoRefusee(e)
           ? PHOTO_REFUSEE
           : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
             ? `${e.message} Touche « Corriger » pour compléter la fiche.`
@@ -262,21 +301,42 @@ export function JournalFil({
     });
   }
 
+  // La démo se joue dans l'ordre : Léna signale à 9h04, Marc répare à 14h10.
+  const lenaValidee = tours.some(
+    (t) => t.demo && t.auteur === "Léna" && t.etape === "validee",
+  );
+  const marcEnvoye = tours.some((t) => t.demo && t.auteur === "Marc");
+
   return (
     <div className="flex flex-col">
-      <h1 className="mb-1 text-[28px] leading-[1.15] font-bold tracking-[-0.01em]">
-        Rapport à l&apos;équipe
+      <h1 className="mb-1 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em]">
+        Informer l&apos;équipe
       </h1>
       <p className="mb-4 text-pretty text-muted-foreground">
         Dicte vingt secondes. Écho propose une fiche, tu la valides.
       </p>
 
-      {tours.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-4 text-pretty text-muted-foreground">
-          Aucune note pour l&apos;instant. Appuie sur le micro, écris, ou joins
-          une photo du matériel.
+      <div
+        role="group"
+        aria-labelledby="titre-notes-demo"
+        className="mb-4 flex flex-wrap gap-2"
+      >
+        <p
+          id="titre-notes-demo"
+          className="w-full text-[13px] font-semibold text-muted-foreground"
+        >
+          Notes de démo, sans micro
         </p>
-      )}
+        {NOTES_DEMO.map((n) => (
+          <Puce
+            key={n.cle}
+            disabled={envoiEnCours}
+            onClick={() => envoyer(n.texte, undefined, undefined, n)}
+          >
+            {n.libelle}
+          </Puce>
+        ))}
+      </div>
 
       <Fil
         nombre={tours.length + tours.filter((t) => t.etape !== "envoi").length}
@@ -285,6 +345,7 @@ export function JournalFil({
           <MessageAgent
             key={`${t.cle}-note`}
             voix={t.voix === null ? undefined : { qui: t.auteur, ms: t.voix }}
+            etiquette={t.demo ? `Note de démo de ${t.auteur}` : undefined}
             photo={t.photo?.url}
           >
             {t.texte}
@@ -320,6 +381,12 @@ export function JournalFil({
             </CarteEcho>
           ),
         ])}
+        {lenaValidee && !marcEnvoye && (
+          <p key="suite-demo" className="entree px-1 text-sm text-pretty text-muted-foreground">
+            Suite de la démo : à 14h10, Marc dicte sa réparation. Touche « Marc,
+            14h10 ».
+          </p>
+        )}
       </Fil>
 
       <BarreDock
@@ -528,8 +595,8 @@ function FicheDuTour({
 
         {t.sansIA && t.etape === "brouillon" && (
           <p className="mt-3 rounded-md bg-sunk px-3 py-2.5 text-pretty">
-            L&apos;IA n&apos;a pas répondu. Remplis la fiche à la main avec «
-            Corriger », puis valide.
+            Le modèle local n&apos;a pas répondu. Remplis la fiche à la main
+            avec « Corriger », puis valide.
           </p>
         )}
 

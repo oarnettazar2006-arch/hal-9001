@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Repeat } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
-import { useContexte } from "@/components/hal/coque";
+import { useContexte, useSourceDefaut } from "@/components/hal/coque";
 import {
   CarteEcho,
   Compteur,
@@ -19,6 +19,7 @@ import { ListeSources, TexteCite } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
+  getDemoState,
   getProposals,
   getSession,
   validateProposal,
@@ -33,6 +34,13 @@ import {
   type ReponseFormation,
 } from "@/lib/formation/demander";
 import { heureCourte } from "@/lib/hal/types";
+import { cn } from "@/lib/utils";
+
+/** Lecteurs de la démo : chaque bouton ouvre la scène de son compte (mode rejoué, docs/API.md O16). */
+const LECTEURS = [
+  { scene: "stagiaire", role: "stagiaire", libelle: "Camille, stagiaire", niveau: 1 },
+  { scene: "referent", role: "referent", libelle: "Nadia, référente", niveau: 3 },
+] as const;
 
 // Données simulées : les questions du fichier de démo. Sinon : celles que le serveur connaît.
 const QUESTIONS =
@@ -75,6 +83,7 @@ export function Formation() {
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
   const [session, setSession] = useState<SessionResponse | null>(null);
+  const [scenes, setScenes] = useState<Partial<Record<string, string>>>({});
   const compteur = useRef(0);
 
   const nom = session?.utilisateur?.nom ?? "Sans compte";
@@ -87,10 +96,27 @@ export function Formation() {
       (s) => actif && setSession(s),
       () => undefined,
     );
+    // En mode rejoué, chaque lecteur de démo s'ouvre par le lien de sa scène.
+    getDemoState().then(
+      (d) =>
+        actif &&
+        d.scenes_actives &&
+        setScenes(
+          Object.fromEntries((d.scenes ?? []).map((s) => [s.nom, s.lien])),
+        ),
+      () => undefined,
+    );
     return () => {
       actif = false;
     };
   }, []);
+
+  // Sur ordinateur, la colonne montre la vidéo citée par la dernière réponse.
+  const derniereVideo = [...tours]
+    .reverse()
+    .flatMap((t) => t.reponse?.sources ?? [])
+    .find((s) => s.type === "video");
+  useSourceDefaut(derniereVideo ? { source: derniereVideo } : null);
 
   const occupe = tours.some((t) => t.etat === "envoi");
 
@@ -130,56 +156,21 @@ export function Formation() {
     chercher(tour);
   }
 
+  const lecteurs = LECTEURS.filter((l) => scenes[l.scene]);
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <header>
-        <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.01em] text-balance">
+        <h1 className="mb-1 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
           La mémoire des anciens
         </h1>
-        <p className="mt-1.5 max-w-[68ch] text-pretty text-muted-foreground">
-          Chaque réponse cite sa source. Sans source fiable, Écho dit « Je ne
-          sais pas. ».
+        <p className="max-w-[68ch] text-pretty text-muted-foreground">
+          Chaque réponse cite sa source, la vidéo à la minute près. Sans source
+          fiable, Écho dit « Je ne sais pas. ».
         </p>
       </header>
 
-      <section aria-labelledby="titre-frequentes">
-        <h2
-          id="titre-frequentes"
-          className="mb-2 text-[13px] text-muted-foreground"
-        >
-          Questions fréquentes
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {QUESTIONS.map((q) => (
-            <Puce key={q} question disabled={occupe} onClick={() => poser(q)}>
-              {q}
-            </Puce>
-          ))}
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="titre-niveau"
-        className="rounded-lg border border-line bg-surface p-4"
-      >
-        <h2 id="titre-niveau" className="text-[13px] text-muted-foreground">
-          Niveau du lecteur
-        </h2>
-        <p className="mt-0.5 font-semibold">
-          {session?.utilisateur?.nom ?? "Sans compte"}
-          <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
-            N{niveau}
-          </span>
-        </p>
-        <Note className="mt-1">
-          Une source au-dessus de ton niveau n&apos;est jamais citée. Change de
-          compte dans les paramètres, en haut à droite.
-        </Note>
-      </section>
-
-      <Boucle />
-
-      {/* Le fil s'écrit sous les questions fréquentes : elles restent en haut, comme les premiers messages. */}
+      {/* Ordre de V2-4 : le fil d'abord, puis le lecteur et les questions d'exemple. */}
       {tours.length > 0 && (
         <Fil
           nombre={tours.length + tours.filter((t) => t.etat !== "envoi").length}
@@ -197,6 +188,63 @@ export function Formation() {
           ))}
         </Fil>
       )}
+
+      <section
+        aria-labelledby="titre-niveau"
+        className="mt-1 rounded-lg border border-line bg-surface p-4"
+      >
+        <h2 id="titre-niveau" className="mb-1 text-lg font-bold">
+          Niveau du lecteur
+        </h2>
+        <p className="mb-2.5 text-[15px] text-pretty text-muted-foreground">
+          Tu lis au niveau <span className="font-mono">{niveau}</span>
+          {session?.utilisateur ? `, ${session.utilisateur.nom}` : ", sans compte"}
+          . Une source au-dessus de ce niveau n&apos;est jamais lue.
+          {lecteurs.length === 0 && " Change de compte en haut à droite."}
+        </p>
+        {lecteurs.length > 0 && (
+          <ul
+            aria-label="Lecteurs de la démo"
+            className="mb-4 flex flex-wrap gap-2"
+          >
+            {lecteurs.map((l) => {
+              const actif = session?.utilisateur?.role === l.role;
+              return (
+                <li key={l.scene}>
+                  <a
+                    href={`${scenes[l.scene]}?vers=${encodeURIComponent("/formation")}`}
+                    aria-current={actif || undefined}
+                    className={cn(
+                      "inline-flex min-h-11 items-center rounded-full border px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal",
+                      actif
+                        ? "border-ink bg-ink text-surface"
+                        : "border-line bg-surface hover:bg-sunk",
+                    )}
+                  >
+                    {l.libelle}
+                    <span className="ml-1.5 font-mono text-xs opacity-80">
+                      N{l.niveau}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div
+          role="group"
+          aria-label="Questions d'exemple"
+          className="flex flex-wrap gap-2"
+        >
+          {QUESTIONS.map((q) => (
+            <Puce key={q} question disabled={occupe} onClick={() => poser(q)}>
+              {q}
+            </Puce>
+          ))}
+        </div>
+      </section>
+
+      <Boucle />
 
       <BarreDock
         libelle="Ta question"
@@ -253,7 +301,7 @@ function TourFormation({
 
       {tour.etat === "reponse" && reponse && (
         <CarteEcho>
-          <p className="mb-1.5 text-[13px] text-muted-foreground">
+          <p className="mb-2 font-mono text-xs text-muted-foreground">
             {tour.lecteur}
           </p>
           {precision ? (
@@ -384,7 +432,7 @@ function Boucle() {
       {validee ? (
         <Fait>
           Validée par {validee.par} à {heureCourte(validee.le)}. Elle est
-          maintenant citée dans Questions.
+          maintenant citée dans Formation.
         </Fait>
       ) : (
         <>

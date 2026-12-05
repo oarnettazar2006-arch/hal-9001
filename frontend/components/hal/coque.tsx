@@ -35,6 +35,12 @@ type Coque = {
   ouverte: SourceOuverte | null;
   ouvrirSource: (s: SourceOuverte) => void;
   fermerSource: () => void;
+  /**
+   * Source montrée dans la colonne (ordinateur) tant qu'aucune n'est ouverte :
+   * la vidéo de l'expert citée par l'écran. Elle n'ouvre jamais de fenêtre sur téléphone.
+   */
+  sourceDefaut: SourceOuverte | null;
+  setSourceDefaut: (s: SourceOuverte | null) => void;
 };
 
 const CoqueContext = createContext<Coque | null>(null);
@@ -46,6 +52,9 @@ export function CoqueProvider({ children }: { children: React.ReactNode }) {
   const [ecoute, setEcoute] = useState(false);
   const [contexte, setContexte] = useState<Contexte | null>(null);
   const [ouverte, setOuverte] = useState<SourceOuverte | null>(null);
+  const [sourceDefaut, setSourceDefaut] = useState<SourceOuverte | null>(
+    null,
+  );
   const fermerSource = useCallback(() => setOuverte(null), []);
 
   const valeur = useMemo(
@@ -59,8 +68,10 @@ export function CoqueProvider({ children }: { children: React.ReactNode }) {
       ouverte,
       ouvrirSource: setOuverte,
       fermerSource,
+      sourceDefaut,
+      setSourceDefaut,
     }),
-    [emplacementBarre, ecoute, contexte, ouverte, fermerSource],
+    [emplacementBarre, ecoute, contexte, ouverte, fermerSource, sourceDefaut],
   );
 
   return (
@@ -72,6 +83,18 @@ export function useCoque() {
   const coque = useContext(CoqueContext);
   if (!coque) throw new Error("useCoque : hors de la coque de l'app.");
   return coque;
+}
+
+/** L'écran propose la source à montrer dans la colonne. En quittant l'écran, elle s'efface. */
+export function useSourceDefaut(s: SourceOuverte | null) {
+  const { setSourceDefaut } = useCoque();
+  const cle = s ? `${s.source.id}-${s.source.minute ?? ""}` : "";
+  useEffect(() => {
+    setSourceDefaut(s);
+    return () => setSourceDefaut(null);
+    // La clé suffit : un nouvel objet pour la même source ne change rien.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cle, setSourceDefaut]);
 }
 
 /** L'écran dit qui parle et où ; l'en-tête l'affiche. En quittant l'écran, il s'efface. */
