@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### R01 · Pré-audit qualité Regis · en cours
+Bloquée par : O29 (PR #52) · Infos manquantes : -
+Atelier « Vibe code, ship clean » (Diag n'Grow, 05.12 17h00). Outils déterministes en local ; rien envoyé à Regis ; gitleaks en `--network none`. Aucun crédit.
+- [x] Pré-audit sur `37244f6` : npm audit, pip-audit, osv-scanner, gitleaks (historique et arbre), jscpd, ruff, radon, Bandit, ESLint, knip, vulture
+- [x] pytest 8.4.2 → 9.2.0 (PYSEC-2026-1845, groupe dev seulement), PR à part (version majeure) ; 422 tests verts
+- [ ] Constantes de test signalées par gitleaks, CI qui lance tous les tests du relais, dette évidente, mises à jour de correctif
+- [ ] Faux positifs et options chiffrées pour Oscar ; mode d'emploi `.vca-tmp/explications/R01.md`
+
 ### O29 · Troisième audit de sécurité avec CybeDefend · fini
 Bloquée par : O17, PR #42, O23 à O28 · Infos manquantes : -
 Demande d'Oscar à 23h25, pour le bonus Ship Clean. Rien envoyé à CybeDefend (aucun compte, aucun `--upload`, `--network none`). Aucune bibliothèque, aucun crédit.
