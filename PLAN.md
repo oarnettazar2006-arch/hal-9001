@@ -106,6 +106,13 @@ Bloquée par : J09 · Infos manquantes : -
 - [x] Vue « Semaine » dans la Relève (sélecteur Service / Semaine), branchée sur `/api/metriques` ; pas de 4e onglet
 - [ ] Relue par l'agent vérificateur à 1280 et 375 px, puis fusion sur le oui de Josué
 
+### J18 · DESIGN.md conforme au mail d'Oscar de 20h14 · fini
+Bloquée par : - · Infos manquantes : -
+- [x] `DESIGN.md` repris par Josué (Tableau, 06.12 00h30)
+- [x] Vue Semaine : dernier signalement, délai moyen, « Première semaine de données », note de calcul en pied
+- [x] Sarcelle : pont, vidéo, citation, attente, clôture, boucle, rien d'autre
+- [x] Comparaison complète avec V2-4 et le site : titres, tailles (rien sous 13 px), dock, barre, colonne de sources, bandeau, en-tête, pastilles, fiche, ton, textes de chantier interdits
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
