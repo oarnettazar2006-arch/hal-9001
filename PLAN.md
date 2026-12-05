@@ -66,11 +66,12 @@ Bloquée par : - · Infos manquantes : -
 - [x] Tâches O01 à O06 écrites ici
 - [x] `docs/API.md` v1.1 : adresse du serveur Python, route `POST /api/brief/question`, dossier des vidéos
 
-### O01 · Client de l'API et interrupteur des fausses données · à faire
+### O01 · Client de l'API et interrupteur des fausses données · fini
 Bloquée par : docs/API.md v1.1 · Infos manquantes : -
-- [ ] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/`
-- [ ] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/`
-- [ ] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL`
+- [x] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/` (import `@/lib/api`)
+- [x] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/` (noms dans `docs/API.md` v1.5 ; absente : 503 `MOCK_ABSENT`)
+- [x] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL` (éteint : 503 `BACKEND_INDISPONIBLE`)
+- [x] Preuve de bout en bout par `curl` (note vocale, fiche, résolution, brief) et explication `.vca-tmp/explications/O01.md`
 
 ### O02 · Feature Formation, avec le socle du serveur · fini
 Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00) : les ingérer, puis vérifier le seuil avec `hal-chercher`
