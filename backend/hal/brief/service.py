@@ -22,6 +22,7 @@ from hal.brief.models import BriefResponse, Pont, Probleme, Resolu
 from hal.errors import AiUnavailableError, ApiError
 from hal.formation.answer import Citable, FormationService, cite
 from hal.formation.store import Hit
+from hal.metriques.service import MetricsService
 from hal.models import UNKNOWN_ANSWER, Answer, Source
 from hal.signaler.models import Fiche
 from hal.signaler.reference import glossary_block
@@ -203,6 +204,7 @@ class BriefService:
         bridge_max_distance: float,
         top_k: int,
         terrain_max_distance: float,
+        metrics: MetricsService,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self._repository = repository
@@ -216,6 +218,7 @@ class BriefService:
         self._bridge_max_distance = bridge_max_distance
         self._top_k = top_k
         self._terrain_max_distance = terrain_max_distance
+        self._metrics = metrics
         self._clock = clock or (lambda: datetime.now(UTC))
 
     # Time ------------------------------------------------------------------
@@ -320,7 +323,14 @@ class BriefService:
         resolved.sort(key=lambda f: self._local(f.resolution.le).timestamp() if f.resolution else 0, reverse=True)
         resolus = [self._resolved_item(fiche, now) for fiche in resolved]
 
-        return BriefResponse(secteur=sector_id, depuis=start.isoformat(), problemes=problemes, resolus=resolus)
+        return BriefResponse(
+            secteur=sector_id,
+            depuis=start.isoformat(),
+            problemes=problemes,
+            resolus=resolus,
+            # SQL counts over the last 7 days, whatever `depuis` (O14).
+            metriques=self._metrics.brief_line(sector_id),
+        )
 
     def _resolved_item(self, fiche: Fiche, now: datetime) -> Resolu:
         reported = self._local(fiche.heure)

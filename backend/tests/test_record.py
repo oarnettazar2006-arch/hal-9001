@@ -294,7 +294,7 @@ def test_only_replays_one_step_and_keeps_the_rest_of_the_recording(client, tmp_p
     assert new_index["enregistre_le"] == "2026-12-05T15:00:00+01:00"
 
 
-def test_only_refuses_a_step_missing_from_the_index(client, tmp_path):
+def test_only_adds_a_new_step_to_the_index(client, tmp_path):
     from hal.record import update_recording
 
     steps = load_scenario(scenario(tmp_path, STEPS[:1]))
@@ -304,8 +304,10 @@ def test_only_refuses_a_step_missing_from_the_index(client, tmp_path):
         update_recording(output, recorded, now="2026-12-05T15:30:00+01:00")
     output.mkdir()
     (output / "index.json").write_text(json.dumps({"entrees": []}), encoding="utf-8")
-    with pytest.raises(ScenarioError, match="absent de l'index"):
-        update_recording(output, recorded, now="2026-12-05T15:30:00+01:00")
+    # A step added to the scenario after the full recording (O14: metrics) joins the index.
+    update_recording(output, recorded, now="2026-12-05T15:30:00+01:00")
+    index = json.loads((output / "index.json").read_text(encoding="utf-8"))
+    assert [entry["nom"] for entry in index["entrees"]] == [steps[0].nom]
 
 
 def test_only_with_an_unknown_step_writes_nothing(tmp_path, capsys):

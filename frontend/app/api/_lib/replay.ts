@@ -157,6 +157,12 @@ async function requestAuthor(request: ReplayRequest): Promise<unknown> {
 }
 
 const REPLAY_DIR = path.join(process.cwd(), "lib", "api", "replay");
+// Recording given once the demo state has "resolu" (files not in index.json).
+const AFTER_REPAIR: Record<string, string> = {
+  "brief-gare": "brief-gare-apres",
+  "metriques-gare": "metriques-gare-apres",
+};
+
 // Generated ids in a path: sig_3f9a1c2b7d4e, prop_375196cd3d1c (same rule as backend/hal/record.py).
 const ID_SEGMENT = /^(sig|prop)_[A-Za-z0-9]+$/;
 
@@ -314,8 +320,9 @@ export async function replayResponse(request: ReplayRequest): Promise<Response> 
     nom = path.basename(entry.fichier, ".json");
   }
 
-  // 3. After the repair, the station brief shows Léna in "resolus".
-  if (nom === "brief-gare" && steps.has("resolu")) nom = "brief-gare-apres";
+  // 3. After the repair, the station brief shows Léna in "resolus",
+  //    and the station metrics count her report as resolved (O14).
+  if (steps.has("resolu")) nom = AFTER_REPAIR[nom] ?? nom;
 
   // basename: never read outside the replay folder.
   const file = `${path.basename(nom)}.json`;

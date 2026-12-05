@@ -49,6 +49,7 @@ export const MOCK_FILES = {
   propositions: "formation-propositions.json",
   propositionValider: "formation-proposition-valider.json",
   propositionRejeter: "formation-proposition-rejeter.json",
+  metriques: "metriques.json",
 } as const;
 
 export type MockName = keyof typeof MOCK_FILES;

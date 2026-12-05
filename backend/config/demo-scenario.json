@@ -128,6 +128,18 @@
       "route": "/brief?secteur=siege-informatique&depuis={today}T06:00:00%2B01:00"
     },
     {
+      "nom": "metriques-gare",
+      "methode": "GET",
+      "route": "/metriques?secteur=gare-de-lyon-suisse",
+      "repli": true,
+      "note": "O14 : métriques des 7 derniers jours, avant la réparation (Léna ouverte). Historique simulé : hal-historique."
+    },
+    {
+      "nom": "metriques-siege",
+      "methode": "GET",
+      "route": "/metriques?secteur=siege-informatique"
+    },
+    {
       "nom": "brief-question",
       "methode": "POST",
       "route": "/brief/question",
@@ -177,6 +189,13 @@
       "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
       "indexer": false,
       "note": "Même brief après la réparation (Léna dans resolus). Pas dans l'index : le mode rejoué le rend après l'étape resolu du cookie de démo (O12)."
+    },
+    {
+      "nom": "metriques-gare-apres",
+      "methode": "GET",
+      "route": "/metriques?secteur=gare-de-lyon-suisse",
+      "indexer": false,
+      "note": "O14 : mêmes métriques après la réparation de Marc (Léna réglée). Pas dans l'index : rendu après l'étape resolu du cookie de démo."
     },
     {
       "nom": "propositions",

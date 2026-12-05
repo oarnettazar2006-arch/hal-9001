@@ -354,8 +354,9 @@ def load_recorded_answers(output: Path) -> dict[str, Any]:
 def update_recording(output: Path, recorded: list[Recorded], *, now: str) -> list[Path]:
     """--only : rewrites the files of the replayed steps and their index entries.
 
-    Every other file and index entry stays as it was. A replayed step must
-    already be in the index if it is indexed (same request, new answer).
+    Every other file and index entry stays as it was. An indexed step keeps
+    its place in the index (same request, new answer); a step new to the
+    scenario is added at the end (O14).
     """
 
     index_path = output / INDEX_FILE
@@ -369,9 +370,11 @@ def update_recording(output: Path, recorded: list[Recorded], *, now: str) -> lis
         if item.step.indexer:
             entry = index_entry(item)
             positions = [i for i, old in enumerate(entries) if old.get("nom") == item.step.nom]
-            if not positions:
-                raise ScenarioError(f"--only : « {item.step.nom} » absent de l'index, refais l'enregistrement complet.")
-            entries[positions[0]] = entry
+            if positions:
+                entries[positions[0]] = entry
+            else:
+                # A step added to the scenario after the full recording (O14).
+                entries.append(entry)
         written.extend(write_records(output, [item]))
     index["entrees"] = entries
     index["reenregistre_le"] = now
