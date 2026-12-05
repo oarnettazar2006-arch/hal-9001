@@ -32,7 +32,7 @@ Si un membre ne livre plus, qui reprend sa zone (décidé au lancement) : zone d
 
 ## Josué · interface et design
 
-### J01 · Page de référence /design · à faire
+### J01 · Page de référence /design · fini
 Bloquée par : DESIGN.md validé · Infos manquantes : -
 - [ ] Couleurs, polices, espacements de DESIGN.md
 - [ ] Composants shadcn de base
