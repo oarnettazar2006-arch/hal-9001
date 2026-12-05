@@ -34,9 +34,9 @@ Si un membre ne livre plus, qui reprend sa zone (décidé au lancement) : zone d
 
 Ordre et heure cible : J03 et J02 en parallèle (12h30), J01 (13h15), J04 (14h00), J05 et J06 (15h30), J07 et J08 (17h30), parcours de bout en bout à 18h00. J09 et J10 seulement après 18h00, si le parcours marche. Les valeurs visuelles (couleurs, polices, gravité) vivent dans `DESIGN.md`, jamais ici.
 
-### J03 · Direction de design et DESIGN.md · à faire
-Bloquée par : - · Infos manquantes : direction choisie par Josué parmi les maquettes
-- [ ] Direction choisie (premium, sobre, aucun « look IA »)
+### J03 · Direction de design et DESIGN.md · en cours (PR 6)
+Bloquée par : - · Infos manquantes : -
+- [x] Direction choisie : « nuit et champagne » (premium, sobre, aucun « look IA »)
 - [ ] `DESIGN.md` rempli depuis le modèle (fiche vca 03-design), validé par Josué
 - [ ] Couleurs des 3 gravités (haute, moyenne, basse) et du statut
 
