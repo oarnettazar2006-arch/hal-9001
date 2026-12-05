@@ -1,6 +1,7 @@
 # Fausses données · format de `docs/API.md` v1.4
 
 Données simulées, écrites par Josué. Elles servent de secours quand le serveur d'Oscar ne répond pas (`NEXT_PUBLIC_USE_MOCKS=1`).
+Les routes `/api` lisent les fichiers nommés dans `frontend/app/api/_lib/relay.ts` (`MOCK_FILES`). Les autres fichiers sont des variantes pour les écrans et les tests.
 La phrase de Michel à 12:34 et la vidéo `/media/michel-portes.mp4` sont provisoires : à remplacer par les vraies réponses du serveur.
 
 | Fichier                            | Route                               | Cas                                                                                                                                                                                    |
@@ -9,7 +10,7 @@ La phrase de Michel à 12:34 et la vidéo `/media/michel-portes.mp4` sont provis
 | `signalements-transcrire.json`     | `POST /api/signalements/transcrire` | Note de Léna, 9h04, rame 63B, porte : fiche proposée                                                                                                                                   |
 | `signalements.json`                | `POST /api/signalements`            | Fiche de Léna validée telle quelle                                                                                                                                                     |
 | `signalements-corrige.json`        | `POST /api/signalements`            | Fiche corrigée par Léna (gravité et description changées)                                                                                                                              |
-| `signalements-resoudre.json`       | `PATCH /api/signalements/<id>`      | Fiche de Léna résolue par Quentin                                                                                                                                                      |
+| `signalement-patch.json`           | `PATCH /api/signalements/<id>`      | Fiche de Léna résolue par Quentin                                                                                                                                                      |
 | `brief.json`                       | `GET /api/brief`                    | Brief de Quentin, 19h00 : 3 problèmes, 1 grave, pont vers Michel à 12:34 ; un incident avec `pont: null` ; un texte à échapper (« Porte &lt;B&gt; &amp; quai 2 ») ; un problème résolu |
 | `brief-vide.json`                  | `GET /api/brief`                    | Rien de signalé depuis le dernier service                                                                                                                                              |
 | `brief-question.json`              | `POST /api/brief/question`          | Question sur la 63B, réponse citée                                                                                                                                                     |
