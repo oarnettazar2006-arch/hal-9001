@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O20 · Répétition générale et tunnel en battle 1 · fini
+Bloquée par : O26, PR #42 · Infos manquantes : choix d'Oscar entre les options du verdict (Tableau)
+Build de production (`next start`), profils de navigateur neufs (Playwright). Aucun crédit, aucun déploiement. Tunnel ngrok ouvert de 21h58 à 22h10.
+- [x] Direct local (backend, Ollama) : parcours de la battle 1, 11 étapes sur 11, 53 s ; Ministral 17 s (Léna), 11 s (Marc), 18 s (Formation)
+- [x] Rejoué : 4 tours de liens de scène, 10 sur 10 à 1280 et 390 px ; battle 1, 11 sur 11, 3,5 s ; aucun 5xx ; lien `/tendances` remplacé par `/direct?vue=semaine`
+- [x] `auto` par le tunnel : connecté, 11 sur 11, 50,6 s ; serveur arrêté en plein parcours, 6 étapes rejouées ; sans connexion, 401 `CONNEXION_REQUISE` et 7 liens de scène sur 10 bloqués
+- [x] Verdict « tunnel en battle 1 : non en l'état », options chiffrées dans le Tableau ; `docs/API.md` v1.20 (mise en ligne après la PR #42) ; explication `.vca-tmp/explications/O20.md` (worktree O20), captures `.vca-tmp/captures-o20/`
+
 ### O26 · Front d'Écho fidèle à la vitrine V2-4 · fini
 Bloquée par : J17 (PR #43), O25 · Infos manquantes : -
 Zone front reprise par Oscar à 21h05 (Tableau). Part de la tête de la PR #43 de Josué, qu'elle remplace. Aucune bibliothèque, 0 appel Ministral, aucun crédit.
