@@ -12,25 +12,25 @@ export const metadata: Metadata = { title: "Référence de design · HAL 9001" }
 const COULEURS = [
   {
     nom: "primary",
-    valeur: "#E9C9A1",
+    valeur: "#E8D9B8",
     role: "Action principale, focus",
     classe: "bg-primary",
   },
   {
     nom: "primary-hover",
-    valeur: "#F2DCC0",
+    valeur: "#F3EAD3",
     role: "Survol et appui",
     classe: "bg-primary-hover",
   },
   {
     nom: "surface",
-    valeur: "#1B2A4E",
+    valeur: "#16202B",
     role: "Fond de page",
     classe: "bg-surface ring-1 ring-inset ring-outline",
   },
   {
     nom: "surface-raised",
-    valeur: "#24365F",
+    valeur: "#1F2B39",
     role: "Cartes et champs",
     classe: "bg-surface-raised ring-1 ring-inset ring-outline",
   },
@@ -96,7 +96,7 @@ export default function PageDesign() {
             Référence de design
           </h1>
           <p className="text-muted-foreground">
-            Nuit et champagne. Source : DESIGN.md. Thème unique, sombre.
+            Pétrole et crème. Source : DESIGN.md. Thème unique, sombre.
           </p>
         </header>
 

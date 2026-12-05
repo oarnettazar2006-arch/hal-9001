@@ -1,13 +1,13 @@
 ---
 version: alpha
 name: HAL 9001
-description: "Nuit et champagne : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
+description: "Pétrole et crème : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
 colors:
-  primary: "#E9C9A1"
-  primary-hover: "#F2DCC0"
-  on-primary: "#1B2A4E"
-  surface: "#1B2A4E"
-  surface-raised: "#24365F"
+  primary: "#E8D9B8"
+  primary-hover: "#F3EAD3"
+  on-primary: "#16202B"
+  surface: "#16202B"
+  surface-raised: "#1F2B39"
   on-surface: "#F3F1EC"
   muted: "#AEB6C8"
   outline: "#7586AA"
@@ -86,7 +86,7 @@ components:
 ---
 
 ## Overview
-Direction « Nuit et champagne » : calme, sûr, humain. Produit proche : l'app Dictaphone d'Apple. Densité aérée.
+Direction « Pétrole et crème » : calme, sûr, humain. Produit proche : l'app Dictaphone d'Apple. Densité aérée.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
 Mobile d'abord : l'agent signale debout, d'une main, sans aucune compétence technique. Une action par écran, un gros bouton.
 Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
@@ -98,17 +98,18 @@ Onglet actif en `on-surface` sur fond `surface-raised`, les autres en `muted`. C
 Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
 
 ## Colors
-Thème unique sombre : bleu nuit en fond, texte crème, champagne pour l'action.
-Sens : le bleu nuit dit confiance et sécurité ; le champagne dit chaleur humaine, le savoir qui passe d'une personne à l'autre.
-- `primary` (#E9C9A1) : action principale (Signaler, Valider), liens, anneau de focus. Contraste 9:1 sur le fond.
-- `primary-hover` (#F2DCC0) : survol et appui, un ton plus clair.
-- `on-primary` (#1B2A4E) : texte bleu nuit sur le champagne, 9:1.
-- `surface` (#1B2A4E) : fond de page. `surface-raised` (#24365F) : cartes et champs, posés sur le fond.
-- `on-surface` (#F3F1EC) : texte crème, jamais blanc pur. 12,5:1.
-- `muted` (#AEB6C8) : texte secondaire, heures, sources. 6,9:1.
-- `outline` (#7586AA) : bordures de champs et séparateurs. 3,9:1.
+Thème unique sombre : bleu pétrole en fond, texte crème, crème dorée pour l'action.
+Sens : le pétrole dit confiance et sécurité ; la crème dorée dit chaleur humaine, le savoir qui passe d'une personne à l'autre.
+Choix de Bonvin le 05.12.2026 (fond E, bouton 4), comparés dans l'artefact du Journal.
+- `primary` (#E8D9B8) : action principale (Signaler, Valider), liens, anneau de focus. Contraste 11,8:1 sur le fond.
+- `primary-hover` (#F3EAD3) : survol et appui, un ton plus clair.
+- `on-primary` (#16202B) : texte pétrole sur la crème dorée, 11,8:1.
+- `surface` (#16202B) : fond de page. `surface-raised` (#1F2B39) : cartes et champs, posés sur le fond.
+- `on-surface` (#F3F1EC) : texte crème, jamais blanc pur. 14,6:1.
+- `muted` (#AEB6C8) : texte secondaire, heures, sources. 8,1:1 (7,1:1 sur une carte).
+- `outline` (#7586AA) : bordures de champs et séparateurs. 4,5:1.
 - Gravité dans le brief : `danger` = grave, `warning` = à surveiller, `muted` = info. `success` = résolu.
-- Le champagne est proche du texte crème : le bouton principal se distingue par sa surface pleine et sa taille, jamais par la seule couleur. Pas de texte courant en champagne.
+- La crème dorée est proche du texte crème : le bouton principal se distingue par sa surface pleine et sa taille, jamais par la seule couleur. Pas de texte courant en crème dorée.
 - `warning` et `primary` sont deux tons chauds : une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), en badge, jamais en bouton plein.
 
 ## Typography
@@ -121,7 +122,7 @@ Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Bouton « Signaler » : grand rond champagne de 120 px, centré, micro et libellé dessous (geste du Dictaphone).
+- Bouton « Signaler » : grand rond crème dorée de 120 px, centré, micro et libellé dessous (geste du Dictaphone).
 - Alignement à gauche. Testé à 375 px et à 1280 px.
 
 ## Elevation & Depth
@@ -168,7 +169,7 @@ Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en
 - Faire : une source visible sur chaque ligne générée.
 - Ne pas faire : petites capitales au-dessus des titres, cartes toutes identiques, dégradés décoratifs.
 - Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur.
-- Ne pas faire : texte gris ou de couleur sur le champagne ; sur lui, bleu nuit seulement.
+- Ne pas faire : texte gris ou de couleur sur la crème dorée ; sur elle, pétrole seulement.
 - Ne pas faire : étincelles, halos violets, bulles de chat façon assistant. Aucun « look IA ».
 - Ne pas faire : logo, nom ou couleurs d'une vraie entreprise.
 - Ne pas faire : texte de moins de 16 px dans les champs.
