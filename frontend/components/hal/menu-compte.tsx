@@ -134,7 +134,7 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
       }}
       className="tiroir m-0 ml-auto h-dvh max-h-dvh w-[min(92vw,380px)] max-w-none border-l border-line bg-surface p-0 text-ink"
     >
-      <div className="flex h-full flex-col gap-6 overflow-y-auto p-5">
+      <div className="flex h-full flex-col gap-6 overflow-y-auto p-5 *:shrink-0">
         <div className="flex items-start justify-between gap-4">
           <h2 id="titre-compte" className="text-xl leading-tight font-bold">
             Paramètres
@@ -181,12 +181,12 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
         <Link
           href="/tendances"
           onClick={() => fenetre.current?.close()}
-          className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-line-strong px-3.5 transition-colors duration-150 ease-hal hover:bg-sunk"
+          className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-line-strong px-3.5 py-2.5 transition-colors duration-150 ease-hal hover:bg-sunk"
         >
           <span>
             <span className="block font-semibold">Bilan de la semaine</span>
             <span className="text-[13px] text-muted-foreground">
-              Ce qui revient sur ton secteur, organe par organe
+              Ce qui revient sur ton secteur
             </span>
           </span>
           <ChevronRight className="size-4 shrink-0" aria-hidden />
@@ -208,7 +208,7 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
                       href={`${lien}?vers=${encodeURIComponent(ici)}`}
                       aria-current={actif || undefined}
                       className={cn(
-                        "flex min-h-12 items-center justify-between gap-3 rounded-md border border-line-strong px-3.5 transition-colors duration-150 ease-hal hover:bg-sunk",
+                        "flex min-h-12 items-center justify-between gap-3 rounded-md border border-line-strong px-3.5 py-2.5 transition-colors duration-150 ease-hal hover:bg-sunk",
                         actif && "border-ink",
                       )}
                     >
