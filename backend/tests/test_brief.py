@@ -9,7 +9,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from fakes import FakeChat
+from fakes import FakeChat, answer_only
 
 from hal.config import Settings
 from hal.brief.service import _blocks, _sentences
@@ -94,6 +94,8 @@ def test_report_of_the_sector_after_handover_is_kept_with_its_source(client):
         "minute": None,
         "page": None,
         "url": None,
+        # O25: the report's own words.
+        "extrait": "La porte de l'UM ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
     }
     assert result["resolus"] == []
 
@@ -416,7 +418,7 @@ def test_question_reads_only_its_sector(client, chat):
 
     response = client.post("/brief/question", json={"secteur": SUISSE, "question": "La porte se verrouille-t-elle ?"})
 
-    assert response.json() == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert answer_only(response.json()) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
     assert chat.calls == []
 
 
@@ -427,7 +429,7 @@ def test_question_without_reliable_source_does_not_call_ministral(client, ingest
         "/brief/question", json={"secteur": SUISSE, "question": "Quel est le menu de la cantine ce soir ?"}
     )
 
-    assert response.json() == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert answer_only(response.json()) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
     assert chat.calls == []
 
 

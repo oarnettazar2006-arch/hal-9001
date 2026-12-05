@@ -24,7 +24,7 @@ from hal.errors import AiUnavailableError, ApiError
 from hal.formation.answer import Citable, FormationService, cite
 from hal.formation.store import Hit
 from hal.metriques.service import MetricsService
-from hal.models import UNKNOWN_ANSWER, Answer, Source
+from hal.models import UNKNOWN_ANSWER, Answer, Source, make_excerpt
 from hal.signaler.models import Fiche
 from hal.signaler.reference import glossary_block
 from hal.signaler.service import _fold
@@ -189,7 +189,8 @@ class ReportExcerpt:
     fiche: Fiche
     moment: datetime  # report time, Europe/Paris
 
-    def to_source(self) -> Source:
+    def to_source(self, hint: str = "") -> Source:
+        # O25: the excerpt of a report is its description, as validated by the agent.
         return Source(
             type="signalement",
             id=self.fiche.id,
@@ -199,6 +200,7 @@ class ReportExcerpt:
             minute=None,
             page=None,
             url=None,
+            extrait=make_excerpt(self.fiche.description, hint=hint),
         )
 
 
@@ -301,7 +303,10 @@ class BriefService:
             experts = [hit for hit in hits if not hit.is_field_feedback]
             if any(hit.distance <= self._bridge_max_distance for hit in experts):
                 best, procedure = self._procedure(experts, fiche.description)
-                source = best.to_source()
+                # O25: the excerpt starts at the expert's sentence, in the transcript
+                # glued back together (a sentence may run over two chunks).
+                passage = next((block.text for block in _blocks(experts) if procedure in block.text), best.text)
+                source = best.to_source().model_copy(update={"extrait": make_excerpt(passage, start_at=procedure)})
                 return Pont(texte=f"Procédure habituelle : {_clause(procedure)} ({_where(best, source)}). {reported}", source=source)
         except AiUnavailableError as exc:
             log.warning("Embeddings unavailable, bridge skipped for %s: %s", fiche.id, exc)
@@ -318,7 +323,7 @@ class BriefService:
         for card in cards:
             solution = _field_solution(card.text)
             if card.distance <= self._bridge_max_distance and solution:
-                source = card.to_source()
+                source = card.to_source().model_copy(update={"extrait": make_excerpt(card.text, start_at=solution)})
                 return Pont(texte=f"Retour terrain validé : {_clause(solution)} ({_where(card, source)}). {reported}", source=source)
         return None
 

@@ -34,6 +34,8 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (O15) | `login(identifiant, motDePasse)`, `logout()`, `getSession()` | aucun : les comptes de démo sont vérifiés dans Next.js, comme en `replay` | 200 |
 | `GET /api/metriques` | `getMetrics({ secteur, depuis, jusqua })` | `metriques.json` | 200 |
 | `GET /api/fil` (O10) | `getFeed({ depuis, limite })` | `fil.json` | 200 |
+| `POST /api/formation/demandes` (O25) | `requestRecording({ theme })` | `formation-demande.json` | 201 |
+| `GET /api/formation/demandes` (O25) | `getRecordingRequests()` | `formation-demandes.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 - En fausses données, les réponses de Formation et du brief ne suivent pas le niveau connecté : seuls `live`, `replay` et `auto` l'appliquent.
 
@@ -71,6 +73,7 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
   - `GET /api/brief` du secteur gare rend `brief-gare` (Léna dans `problemes`) sans l'étape `resolu`, et `brief-gare-apres` (Léna dans `resolus`) avec. `x-echo-rejoue` dit lequel. Même règle pour `GET /api/metriques` du secteur gare : `metriques-gare`, puis `metriques-gare-apres` (O14).
   - Sans cookie : l'état de départ. Deux visiteurs ne se voient pas.
   - Le cookie part avec chaque requête `fetch('/api/...')` du même site : rien à faire côté front.
+- **Demandes d'enregistrement** (O25) : `hal-record` garde une vraie réponse de `POST /formation/demandes` par thème (`demande-pantographe`, `-porte`, `-climatisation`, `-frein`, `-autre`). Le cookie `hal_demandes` (HttpOnly, 24 h, aucune donnée personnelle) garde les thèmes demandés par ce visiteur. `POST` rend la réponse du thème : 201 la première fois, 200 ensuite ; un thème jamais enregistré rend 400 `THEME_INCONNU`. `GET` rend `{ "demandes": [...] }` construit depuis ce cookie, la plus récente d'abord (vide au départ). La remise à zéro et chaque scène effacent `hal_demandes`.
 - **Remise à zéro** (O12) : `POST /api/demo/reset` efface le cookie et rend `{ "etapes": [] }`. Fonction `resetDemo()`. Un bouton « Rejouer la démo » l'appelle, puis recharge le brief.
 - **État** (O12) : `GET /api/demo` rend `{ "etapes": ["lena", "resolu"] }`, lu dans le cookie. Fonction `getDemoState()`. Ces deux routes ne touchent jamais le serveur Python, dans aucun mode.
 - En `auto`, une réponse rejouée suit les mêmes règles (auteur, cookie). Une réponse `live` ignore le cookie.
@@ -215,8 +218,11 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 ## Types communs
 
 ```json
-// Source : d'où vient une information
-{ "type": "signalement | video | document", "id": "sig_001", "titre": "Léna, 9h04", "auteur": "Léna", "date": "2026-12-05T09:04:00+01:00", "minute": "12:34", "page": null, "url": "/media/michel-portes.mp4#t=754" }
+// Source : d'où vient une information. `extrait` (O25) : les mots exacts du passage cité
+{ "type": "signalement | video | document", "id": "sig_001", "titre": "Léna, 9h04", "auteur": "Léna", "date": "2026-12-05T09:04:00+01:00", "minute": "12:34", "page": null, "url": "/media/michel-portes.mp4#t=754", "extrait": "..." }
+
+// Source d'une vidéo, exemple réel (formation-question-depart, enregistré le 05.12 à 20h56)
+{ "type": "video", "id": "vid_michel_portes", "titre": "Michel · portes", "auteur": "Michel", "date": null, "minute": "00:10", "page": null, "url": "/media/michel-portes.mp4#t=10", "extrait": "Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume." }
 
 // Source d'un document (interview écrite en PDF) : pas de minute, une page
 { "type": "document", "id": "doc_michel_interview", "titre": "Michel · interview écrite", "auteur": "Michel", "date": null, "minute": null, "page": 2, "url": "/media/michel-interview.pdf#page=2" }
@@ -228,9 +234,24 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 { "par": "Quentin", "le": "2026-12-05T19:20:00+01:00", "note": "Capteur de fin de course remplacé." }
 ```
 
+- `extrait` (O25, facultatif) : le texte exact du passage cité, 280 caractères au plus, pour que le jury vérifie la citation sans ouvrir la vidéo. Vidéo ou audio : la transcription de Whisper à cette minute (le morceau cité, fautes comprises). Document : le texte de la page du PDF (le morceau cité). Signalement : sa `description`. Fiche « Retour terrain » : son texte. Seuls les espaces sont réduits ; `…` marque une coupe, au début ou à la fin. Texte trop long : la fenêtre de phrases qui partage le plus de mots avec la réponse qui le cite (sans modèle). Pont du brief : l'extrait commence à la phrase de l'expert citée. Absent ou `null` dans les réponses enregistrées avant O25 : le front le traite comme facultatif.
 - `resolution.le` est l'heure du serveur au moment du `PATCH` (Europe/Paris), jamais une heure envoyée par le front.
 - Une source de type `signalement` a `minute`, `page` et `url` à `null` ; `titre` vaut « auteur, heure » (« Léna, 9h04 »).
 - `photo_url` (O11) : `"/api/signalements/<id>/photo"` si une photo a été jointe à la validation, sinon `null`. Le serveur le remplit ; une valeur envoyée par le front est ignorée. La fiche du brief (`problemes[].fiche`, `resolus[].fiche`) et celles des propositions le portent aussi.
+
+### Calcul (O25)
+Champ `calcul` des réponses de `POST /api/formation/question`, `POST /api/brief/question` et `POST /api/signalements/transcrire`. Il dit où la réponse a été calculée. Exemple réel (`formation-question-inconnue`, enregistré le 05.12 à 20h56) :
+
+```json
+{ "reponse": "Je ne sais pas.", "sources": [], "sait": false,
+  "calcul": { "local": true, "ia_externe": false, "modeles": ["bge-m3"], "duree_ms": 55, "mesure": "2026-12-05T20:56:32+01:00" } }
+```
+
+- `local` vaut toujours `true` et `ia_externe` toujours `false` : le serveur Python n'appelle aucune IA en ligne. Phrase juste pour le jury : « aucune IA externe ». Ne jamais écrire « rien ne sort du site » : en mode direct, la requête passe par Vercel et le tunnel ngrok.
+- `modeles` : seulement les modèles locaux **vraiment appelés** pour cette réponse, dans l'ordre du premier appel. Chaque adaptateur (Ollama, faster-whisper) note son modèle quand il répond ; un appel en échec (Ollama éteint) n'est pas noté. Noms : `bge-m3` (vecteurs), `ministral-3:14b` (réponse, fiche), `whisper-small` (note vocale). « Je ne sais pas. » sans appel à Ministral : `["bge-m3"]`. Note écrite : `["ministral-3:14b"]`. Note vocale : `["whisper-small", "ministral-3:14b"]`, plus `bge-m3` pour une réparation (clôture proposée).
+- `duree_ms` : mesuré sur le serveur Python, de la requête lue (note vocale reçue) à la réponse prête. Le trajet réseau n'y est pas.
+- `mesure` : l'heure du serveur à la fin du calcul (ISO 8601, Europe/Paris).
+- Mode rejoué : le `calcul` de l'enregistrement, avec son heure réelle. Absent dans les réponses enregistrées avant O25 et dans les fausses données : le front le traite comme facultatif.
 
 ## Routes
 
@@ -239,7 +260,8 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
   - note vocale : `multipart/form-data`, champ `audio` (fichier) et champ `auteur`. Fournir un fichier autonome lisible par FFmpeg, par exemple WebM/Opus (micro du navigateur), Ogg, WAV, M4A ou MP3. La conversion lit uniquement le fichier transmis. La limite par défaut est de 25 Mio.
   - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`, ou `multipart/form-data` avec les champs `texte` et `auteur` (forme obligatoire avec une photo).
   - photo (O11, facultative, multipart seulement) : champ `photo`, avec la note vocale ou écrite. JPEG, PNG ou HEIC (iPhone, converti en JPEG sur le Mac par `sips`). Le type est lu dans le contenu, pas dans le nom. 10 Mo au plus.
-- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null, "lu_sur_photo": [], "texte_photo": "" }`
+- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null, "lu_sur_photo": [], "texte_photo": "", "calcul": <Calcul> }`
+  - `calcul` (O25) : voir « Calcul ». Exemple réel, note vocale de Léna : `{ "local": true, "ia_externe": false, "modeles": ["whisper-small", "ministral-3:14b"], "duree_ms": 35705, "mesure": "2026-12-05T20:54:36+01:00" }`. Avec `assistee: false` (Ollama éteint), Ministral n'est pas listé.
   - Chaque nouveau brouillon direct porte un UUID v4 dans `fiche.operation_id`. Conserver cette valeur pendant la correction de la fiche et ses tentatives d’envoi. Les anciens enregistrements de démo peuvent omettre ce champ.
 - Photo (O11) :
   - Ministral lit la photo dans le **même appel** que la fiche. Il lit le matériel seulement (numéro de rame, plaque, panneau, organe visible). Il ne décrit jamais une personne. Consigne à l'écran : « Photographiez le matériel, pas les personnes. »
@@ -316,6 +338,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 - `problemes` : les fiches **ouvertes** du secteur dont l'heure est après `depuis`. Tri : gravité (haute, moyenne, basse), puis la plus récente d'abord. Chacune a sa `source` (qui, quand).
 - `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. L'expert passe d'abord. Sans passage d'expert assez proche, le pont peut citer une fiche « Retour terrain » validée (O05), par ses solutions : « Retour terrain validé : <solutions> (fiche Retour terrain · Porte · Rame 63B). Mais à … », `pont.source.auteur` vaut « Retour terrain » et `url` vaut `null`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
 - Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
+- `pont.source.extrait` (O25) : la transcription de l'expert à partir de la phrase citée, 280 caractères au plus. Exemple réel (`brief-gare`, Inès) : pont « Procédure habituelle : premier cas le plus fréquent, la porte ne se verrouille plus (vidéo de Michel, 00:10). … », extrait « …Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume. Si le voyant vert ne s'allume… ». Fiche « Retour terrain » : l'extrait commence à ses solutions. `problemes[].source` et `resolus[].source` portent la description de la fiche.
 - `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
 - Listes vides : le front affiche « Rien de signalé ».
 - `metriques` (O14) : la ligne des 7 derniers jours, prête à afficher, sans modèle de langue. `{ "texte": "Cette semaine sur ton secteur : 8 portes, 3 freins, 2 chauffages, 10 autres.", "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.", "detail": <Metriques> }`. `texte` nomme les 3 organes les plus signalés. `alerte` : le problème le plus répété (même organe, même lieu, 3 fois au moins), sinon `null`. `detail` : la réponse de `GET /api/metriques` sans dates (7 derniers jours, quel que soit `depuis`). Sans signalement : « Cette semaine sur ton secteur : aucun signalement. ». Les réponses rejouées enregistrées avant O14 n'ont pas ce champ : le front le traite comme facultatif.
@@ -379,7 +402,7 @@ Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`,
 
 ### `POST /api/brief/question`
 - Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
-- Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
+- Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true, "calcul": <Calcul> }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false, "calcul": { ..., "modeles": ["bge-m3"] } }`. Voir « Calcul » (O25).
 - Règles : la réponse s'appuie seulement sur les signalements du secteur (ouverts ou résolus, toutes dates : la question peut porter sur l'historique) et sur la base Formation ; chaque phrase cite sa source, `[1]` = `sources[0]`. Un signalement résolu est dit réglé, avec qui et quand. Sans source au-dessus du seuil : « Je ne sais pas. », sans appeler le modèle. `depuis` est accepté mais ne filtre pas.
 - Erreurs : `QUESTION_VIDE`, `SECTEUR_INCONNU`, `MODELE_INDISPONIBLE` (503, Ministral éteint)
 - Statut : réel en local (O04)
@@ -391,7 +414,7 @@ Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`,
 
 ### `POST /api/formation/question`
 - Entrée : `{ "question": "Comment débloquer une porte qui ne se verrouille plus ?" }`
-- Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
+- Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true, "calcul": <Calcul> }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false, "calcul": { ..., "modeles": ["bge-m3"] } }`. Voir « Calcul » (O25). Chaque source porte son `extrait`.
 - Erreurs : `QUESTION_VIDE`
 - Sources : vidéos et audios des experts (`type: "video"`, `minute`, `url` en `#t=<secondes>`) et interviews écrites (`type: "document"`). Une même réponse peut citer les deux.
 - Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
@@ -399,6 +422,26 @@ Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`,
 - Fiche « Retour terrain » validée (O05) : `type: "document"`, `auteur: "Retour terrain"`, `titre` comme « Retour terrain · Porte · Rame 63B », `page` et `url` à `null` (pas de fichier : son texte est dans `GET /api/formation/propositions`).
 - Niveau (O15) : seuls les extraits au niveau connecté ou en dessous sont cherchés. Un extrait plus haut ne donne ni phrase, ni source : la réponse peut devenir « Je ne sais pas. ». Une source de niveau 2 ou 3 n'a pas de fichier public (`url: null`).
 - Statut : réel en local (O02 vidéos, O08 documents, O05 fiches validées, O15 niveaux)
+
+### Demandes d'enregistrement (O25)
+Écho sait ce qui lui manque et le demande. Les métriques comptent les questions restées sans réponse par thème (`metriques.questions.par_theme`, O23 : « pantographe, 3 questions, 3 sans réponse »). Un clic transforme un thème en demande « à enregistrer » avec l'expert. Une demande par thème, gardée dans la même base SQLite (table `demandes_enregistrement`). Aucun modèle de langue. En direct, compte de l'équipe exigé, comme les métriques : sans session, 401 `CONNEXION_REQUISE`.
+
+```json
+// Demande, exemple réel (demande-pantographe, enregistré le 05.12 à 20h53 sur la base de démo)
+{ "id": "dem_e8fde691e985", "theme": "pantographe", "libelle": "Pantographe", "exemple": "Qui sait réparer un pantographe sur la voie 7 ?", "statut": "a_enregistrer", "creee": "2026-12-05T20:53:00+01:00" }
+```
+
+#### `POST /api/formation/demandes`
+- Entrée : `{ "theme": "pantographe" }`, une clé de `metriques.questions.par_theme[].cle`. Casse, accents et pluriel ne comptent pas (« Pantographes » donne `pantographe`).
+- Sortie (201) : la Demande créée. `exemple` : la dernière question du thème restée sans réponse, sinon la dernière question du thème. `libelle` : comme dans les métriques. `creee` : heure du serveur, Europe/Paris.
+- Même thème déjà demandé : 200 avec la demande existante, inchangée.
+- Erreurs : `THEME_INCONNU` (400, aucune question de ce thème dans le journal), `CHAMP_MANQUANT` (400, `theme` absent ou vide), `CONNEXION_REQUISE` (401, en direct sans session)
+- Mode rejoué : voir « Modes du relais » (cookie `hal_demandes`).
+- Statut : réel en local (O25)
+
+#### `GET /api/formation/demandes`
+- Sortie (200) : `{ "demandes": [<Demande>] }`, la plus récente d'abord. Liste vide : `{ "demandes": [] }`.
+- Statut : réel en local (O25)
 
 ### Boucle du terrain vers la Formation (O05)
 Un problème signalé 3 fois devient une fiche de formation proposée au référent. Conditions : 3 fiches distinctes, même secteur, même organe, descriptions proches (collection « terrain », distance 0,40 au plus de la nouvelle fiche). Ouvertes ou résolues, toutes comptent. Le test se fait à chaque `POST /api/signalements`, sans modèle de langue. Une 4e fiche proche rejoint la proposition en attente. Une fiche appartient à une seule proposition ; celles d'une proposition validée ou rejetée ne comptent plus.
@@ -463,3 +506,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.16 · sam. 17h30 · Oscar (O10) : partie « Mode direct » (commande `backend/bin/mode-direct.sh`, tunnel ngrok à domaine fixe, remise à zéro `hal-demo-reset`) ; clé partagée `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, erreur `RELAIS_REFUSE` 401, `/health` réduit sans clé) ; bascule `auto` sur erreur ngrok, clé refusée ou page HTML ; route `GET /api/fil` (fonction `getFeed`, type `FilResponse`, étape rejouée `fil`) ; variables de la finale dans « Mise en ligne ». Pas de changement de format des routes existantes
 - v1.17 · sam. 20h30 · Oscar (O23) : champ facultatif `questions` de `GET /api/metriques` (types `QuestionsMetriques`, `ThemeQuestions`) : questions posées, `sans_reponse`, `simulees`, 5 thèmes trouvés sans IA. Questions simulées dans `hal-historique`. `metriques-gare` et `metriques-gare-apres` réenregistrées ; fausse donnée `frontend/lib/mocks/metriques.json` créée. Pas d'autre changement de format
 - v1.18 · sam. 21h00 · Oscar (O24) : erreurs `NOTE_TROP_LONGUE` (400, note vocale de plus de 120 s, `HAL_AUDIO_NOTE_MAX_SECONDS`) et `PHOTO_TROP_GRANDE` (400, photo de plus de 50 millions de pixels, `HAL_PHOTO_MAX_PIXELS`) sur `POST /api/signalements/transcrire`, et `PHOTO_TROP_GRANDE` sur `POST /api/signalements`. Pas de changement de format
+- v1.19 · sam. 21h30 · Oscar (O25) : champ `calcul` (`local`, `ia_externe`, `modeles` vraiment appelés, `duree_ms`, `mesure`) de `POST /api/formation/question`, `POST /api/brief/question` et `POST /api/signalements/transcrire` (type `Calcul`) ; champ facultatif `extrait` de chaque Source, pont du brief compris (280 caractères au plus, mots exacts) ; routes `POST` et `GET /api/formation/demandes` (fonctions `requestRecording`, `getRecordingRequests` ; types `DemandeEnregistrement`, `DemandesResponse` ; erreur `THEME_INCONNU`) ; mode rejoué des demandes par le cookie `hal_demandes` ; fausses données `formation-demande.json` et `formation-demandes.json`. Ajouts seulement : aucun champ existant ne change

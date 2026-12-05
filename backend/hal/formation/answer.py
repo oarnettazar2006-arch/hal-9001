@@ -16,7 +16,7 @@ from hal.signaler.reference import glossary_block
 class Citable(Protocol):
     """Anything an answer can cite: a video or document chunk, a field report (brief)."""
 
-    def to_source(self) -> Source: ...
+    def to_source(self, hint: str = "") -> Source: ...
 
 SYSTEM_PROMPT = f"""Tu es HAL, l'assistant de formation d'une équipe de maintenance ferroviaire.
 Un agent de terrain te pose une question. Tu réponds avec les EXTRAITS fournis : vidéos et interviews écrites d'experts, et fiches « Retour terrain » validées par le référent formation.
@@ -102,14 +102,26 @@ def cite(answer: str, hits: Sequence[Citable]) -> Answer:
     if not order:
         return Answer.unknown()
 
-    # Two excerpts that open the same place (same PDF page) share one source.
+    # O25: each source shows the passage it cites. For a long chunk, the
+    # sentences of the answer that cite it pick the window (words in common).
+    sentences = _SENTENCE_END.split(text)
+
+    def hint(number: int) -> str:
+        marker = f"[{number}]"
+        return _CITATION.sub(" ", " ".join(sentence for sentence in sentences if marker in sentence))
+
+    # Two excerpts that open the same place (same PDF page) share one source,
+    # with the excerpt of the first one cited.
     sources: list[Source] = []
+    places: list[Source] = []
     renumber: dict[int, int] = {}
     for old in order:
-        source = hits[old - 1].to_source()
-        if source not in sources:
+        source = hits[old - 1].to_source(hint(old))
+        place = source.place()
+        if place not in places:
+            places.append(place)
             sources.append(source)
-        renumber[old] = sources.index(source) + 1
+        renumber[old] = places.index(place) + 1
 
     def rewrite(match: re.Match[str]) -> str:
         number = int(match.group(1))

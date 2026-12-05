@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from hal.auth.accounts import Account, max_level
+from hal.calcul import measure
 from hal.auth.terrain import field_account, referent_account
 from hal.errors import ApiError
+from hal.formation.demandes import Demande, DemandeIn, DemandesResponse, RecordingRequests
 from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
 from hal.metriques.questions import keep_question
 from hal.models import Answer
@@ -25,16 +27,44 @@ async def ask(body: QuestionIn, request: Request) -> Answer:
     question = (body.question or "").strip()
     if not question:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
-    service = request.app.state.services.formation
+    services = request.app.state.services
+    service = services.formation
     # Embeddings and the model are blocking calls: keep the event loop free.
     # O15: only the chunks at or below the reader's level (session cookie).
     level = max_level(request)
-    answer = await run_in_threadpool(lambda: service.answer(question, max_level=level))
+    # O25: the models really called and the server time, given with the answer.
+    with measure(services.settings.timezone) as meter:
+        answer = await run_in_threadpool(lambda: service.answer(question, max_level=level))
+    answer = answer.model_copy(update={"calcul": meter.result()})
     # O23: counted in GET /metriques (text, theme, level, sait; no account id).
     await run_in_threadpool(
         keep_question, request.app.state.services.metrics, question, "/formation/question", None, level, answer.sait
     )
     return answer
+
+
+# Recording requests (O25): a theme left without answers, to record with the expert.
+
+
+def _requests(request: Request) -> RecordingRequests:
+    return request.app.state.services.demandes
+
+
+@router.get("/demandes", response_model=DemandesResponse, dependencies=[Depends(field_account)])
+async def recording_requests(request: Request) -> DemandesResponse:
+    """Every theme asked for, the latest first."""
+
+    items = await run_in_threadpool(_requests(request).list)
+    return DemandesResponse(demandes=items)
+
+
+@router.post("/demandes", response_model=Demande, dependencies=[Depends(field_account)])
+async def request_recording(body: DemandeIn, request: Request, response: Response) -> Demande:
+    """201 with the new request; 200 with the existing one when the theme was already asked for."""
+
+    item, created = await run_in_threadpool(_requests(request).create, body.theme)
+    response.status_code = 201 if created else 200
+    return item
 
 
 # The loop (O05): proposals made from field reports, for the training referent.

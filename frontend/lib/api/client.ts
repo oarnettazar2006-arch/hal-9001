@@ -8,6 +8,9 @@ import type {
   BriefQuestionRequest,
   BriefResponse,
   ConnexionRequest,
+  DemandeEnregistrement,
+  DemandeEnregistrementRequest,
+  DemandesResponse,
   DemoStateResponse,
   FicheBase,
   FilParams,
@@ -208,6 +211,20 @@ export function askBrief(payload: BriefQuestionRequest): Promise<Reponse> {
 /** POST /api/formation/question: cited answer from the experts' videos and interviews. */
 export function askFormation(payload: FormationQuestionRequest): Promise<Reponse> {
   return postJson<Reponse>("/formation/question", payload);
+}
+
+/**
+ * POST /api/formation/demandes (O25): ask the expert to record a theme left without answers.
+ * `theme`: a key of `metriques.questions.par_theme`. 201 when created, 200 with the existing
+ * request when the theme was already asked for. Error: THEME_INCONNU (400).
+ */
+export function requestRecording({ theme }: DemandeEnregistrementRequest): Promise<DemandeEnregistrement> {
+  return postJson<DemandeEnregistrement>("/formation/demandes", { theme });
+}
+
+/** GET /api/formation/demandes (O25): the recording requests, latest first. */
+export function getRecordingRequests(): Promise<DemandesResponse> {
+  return request<DemandesResponse>("/formation/demandes");
 }
 
 /**

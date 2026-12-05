@@ -14,4 +14,4 @@ def test_media_url_points_to_the_second():
 
 
 def test_unknown_answer_matches_the_contract():
-    assert Answer.unknown().model_dump() == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert Answer.unknown().model_dump(exclude={"calcul"}) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}

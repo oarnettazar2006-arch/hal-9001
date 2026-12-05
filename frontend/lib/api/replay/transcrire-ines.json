@@ -20,13 +20,24 @@
       "description": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
       "statut": "ouvert",
       "auteur": "Inès",
-      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie, 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie, 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+      "operation_id": "5ae5fa78-6940-4577-a6cd-bd0ad49f9a95"
     },
     "assistee": true,
     "nature": "probleme",
     "cloture_possible": null,
     "lu_sur_photo": [],
-    "texte_photo": ""
+    "texte_photo": "",
+    "calcul": {
+      "local": true,
+      "ia_externe": false,
+      "modeles": [
+        "whisper-small",
+        "ministral-3:14b"
+      ],
+      "duree_ms": 11404,
+      "mesure": "2026-12-05T20:55:00+01:00"
+    }
   },
   "note": "11h30 : la note d'Inès (voix de synthèse ElevenLabs, Corinne)."
 }

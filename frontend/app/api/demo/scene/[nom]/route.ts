@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { demandesCookieHeader } from "../../../_lib/demandes";
 import { demoCookieHeader } from "../../../_lib/replay";
 import { findScene, safeTarget, scenesEnabled, SCENES } from "../../../_lib/scenes";
 import { requestIsHttps, sessionCookieFor } from "../../../_lib/session";
@@ -38,6 +39,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ nom:
     "x-demo-scene": scene.nom,
   });
   headers.append("set-cookie", demoCookieHeader(new Set(scene.etapes)));
+  // O25: a scene starts with no recording request asked by this visitor.
+  headers.append("set-cookie", demandesCookieHeader([]));
   headers.append("set-cookie", await sessionCookieFor(scene.compte, requestIsHttps(request)));
   return new Response(null, { status: 303, headers });
 }

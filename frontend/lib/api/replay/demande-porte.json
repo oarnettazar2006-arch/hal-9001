@@ -1,0 +1,19 @@
+{
+  "nom": "demande-porte",
+  "methode": "POST",
+  "chemin": "/formation/demandes",
+  "requete": {},
+  "envoye": {
+    "theme": "porte"
+  },
+  "statut": 201,
+  "reponse": {
+    "id": "dem_6d74e5db0949",
+    "theme": "porte",
+    "libelle": "Porte",
+    "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?",
+    "statut": "a_enregistrer",
+    "creee": "2026-12-05T20:53:00+01:00"
+  },
+  "note": "O25 : demande d'enregistrement du thème porte, pour le mode rejoué."
+}

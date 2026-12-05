@@ -17,6 +17,7 @@ from fakes import (
 )
 from fastapi.testclient import TestClient
 
+from hal.calcul import MeteredChat, MeteredEmbedder, MeteredTranscriber, whisper_name
 from hal.config import Settings
 from hal.formation.answer import FormationService
 from hal.formation.ingest import ingest_media
@@ -109,10 +110,11 @@ def signaler(
     terrain: TerrainIndex,
 ) -> SignalerService:
     # The real configuration files: the tests check what the demo ships.
+    # O25: metered like in production (hal.main.build_services); the fakes keep their call lists.
     return SignalerService(
-        chat=chat,
-        transcriber=transcriber,
-        embedder=embedder,
+        chat=MeteredChat(chat, settings.chat_model),
+        transcriber=MeteredTranscriber(transcriber, whisper_name(settings.whisper_notes_model)),
+        embedder=MeteredEmbedder(embedder, settings.embed_model),
         repository=repository,
         index=terrain,
         sectors=load_sectors(settings.sectors_path),
@@ -140,6 +142,9 @@ def services(
     repository: ReportRepository,
     terrain: TerrainIndex,
 ) -> Services:
+    # O25: metered like in production; `embedder` and `chat` fixtures keep their call lists.
+    embedder = MeteredEmbedder(embedder, settings.embed_model)
+    chat = MeteredChat(chat, settings.chat_model)
     formation = FormationService(
         store=store,
         embedder=embedder,

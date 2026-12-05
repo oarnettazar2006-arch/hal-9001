@@ -1,3 +1,4 @@
+from fakes import answer_only
 from hal.errors import AiUnavailableError
 from hal.formation.answer import cite
 from hal.formation.store import Hit
@@ -24,6 +25,9 @@ def test_answer_cites_the_video_at_the_right_minute(client, ingested, chat):
             "minute": "00:40",
             "page": None,
             "url": "/media/michel-portes.mp4#t=40",
+            # O25: the transcript of the cited chunk, word for word.
+            "extrait": "Pour les freins, on contrôle la pression du circuit de freinage avant chaque départ. "
+            "Une pression trop basse sur le freinage interdit le départ du train.",
         }
     ]
     assert len(chat.calls) == 1
@@ -36,7 +40,7 @@ def test_no_reliable_source_says_i_do_not_know_without_the_model(client, ingeste
     response = client.post(URL, json={"question": "Quelle est la recette de la tarte aux pommes ?"})
 
     assert response.status_code == 200
-    assert response.json() == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert answer_only(response.json()) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
     assert chat.calls == []
 
 
@@ -52,7 +56,7 @@ def test_model_that_does_not_know_gives_the_contract_answer(client, ingested, ch
 
     body = client.post(URL, json={"question": "Comment réarmer une porte qui ne se verrouille plus ?"}).json()
 
-    assert body == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert answer_only(body) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
 
 
 def test_answer_without_citation_is_refused(client, ingested, chat):

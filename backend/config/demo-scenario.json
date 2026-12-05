@@ -1,13 +1,19 @@
 {
   "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (9 en tout). Notes de Léna et d'Inès (O13) : voix de synthèse ElevenLabs (Aurélie pour Léna, Corinne pour Inès), à annoncer au jury ; détails dans .vca-tmp/media-demo/voix-synthese.md. Les autres notes sont les vraies notes de Giovanni (partie 2) ; la voix de Sami est dans le fichier nommé lena-porte-63b.m4a (noms inversés à l'enregistrement). Mode rejoué (O12) : transcrire et signalements rendent le fichier de la personne nommée dans auteur (transcrire-<prénom>, transcrire-reparation pour Marc ; inconnu : Léna), même sans index ; brief-gare-apres est rendu quand le cookie de démo dit que la fiche de Léna est résolue. Garder ces noms d'étape. Connexion (O15) : « compte » fait jouer l'étape connecté avec ce compte de démo (mots de passe hors Git, option --mots-de-passe) ; l'index garde son niveau, et le mode rejoué rend la réponse du niveau connecté.",
   "etapes": [
-    { "nom": "secteurs", "methode": "GET", "route": "/secteurs" },
+    {
+      "nom": "secteurs",
+      "methode": "GET",
+      "route": "/secteurs"
+    },
     {
       "nom": "transcrire-lena",
       "methode": "POST",
       "route": "/signalements/transcrire",
       "audio": "lena-porte-63b-synth.m4a",
-      "champs": { "auteur": "Léna" },
+      "champs": {
+        "auteur": "Léna"
+      },
       "repli": true,
       "ministral": true,
       "note": "9h04 : Léna dicte sa note (voix de synthèse ElevenLabs, Aurélie). Rendue en mode rejoué pour auteur Léna ou inconnu."
@@ -33,7 +39,9 @@
       "methode": "POST",
       "route": "/signalements/transcrire",
       "audio": "lena-porte-63b.m4a",
-      "champs": { "auteur": "Sami" },
+      "champs": {
+        "auteur": "Sami"
+      },
       "indexer": false,
       "ministral": true,
       "note": "10h15 : la note de Sami (vraie note ; fichier nommé lena-porte-63b.m4a, noms inversés)."
@@ -58,7 +66,9 @@
       "methode": "POST",
       "route": "/signalements/transcrire",
       "audio": "ines-porte-63b-synth.m4a",
-      "champs": { "auteur": "Inès" },
+      "champs": {
+        "auteur": "Inès"
+      },
       "indexer": false,
       "ministral": true,
       "note": "11h30 : la note d'Inès (voix de synthèse ElevenLabs, Corinne)."
@@ -84,7 +94,9 @@
       "methode": "POST",
       "route": "/signalements/transcrire",
       "audio": "lena-porte-63b-gare.m4a",
-      "champs": { "auteur": "Léna" },
+      "champs": {
+        "auteur": "Léna"
+      },
       "indexer": false,
       "ministral": true,
       "note": "Scénario « difficile tenu » : la même note de Léna, dictée dans le bruit d'une gare (hall, annonce, train qui passe ; mixage dans voix-synthese.md). Transcrite seulement, jamais validée. Pas dans l'index : enregistrée à part, comme preuve."
@@ -94,7 +106,9 @@
       "methode": "POST",
       "route": "/signalements/transcrire",
       "audio": "leo-badges.m4a",
-      "champs": { "auteur": "Léo" },
+      "champs": {
+        "auteur": "Léo"
+      },
       "indexer": false,
       "ministral": true,
       "note": "8h40 : la note de Léo, aux bureaux (vraie note)."
@@ -167,7 +181,9 @@
       "methode": "POST",
       "route": "/signalements/transcrire",
       "audio": "reparation-porte-63b.m4a",
-      "champs": { "auteur": "Marc" },
+      "champs": {
+        "auteur": "Marc"
+      },
       "indexer": false,
       "ministral": true,
       "note": "14h10 : Marc dicte sa réparation (vraie note). cloture_possible propose de clore la fiche de Léna."
@@ -208,7 +224,9 @@
       "nom": "formation-question-depart",
       "methode": "POST",
       "route": "/formation/question",
-      "corps": { "question": "Comment débloquer une porte qui ne se verrouille plus ?" },
+      "corps": {
+        "question": "Comment débloquer une porte qui ne se verrouille plus ?"
+      },
       "indexer": false,
       "ministral": true,
       "note": "O16 : la même question avant la validation de la fiche « Retour terrain » (rien à citer de Nadia). Rendu tant que le cookie de démo n'a pas l'étape boucle."
@@ -223,27 +241,35 @@
       "nom": "proposition-valider",
       "methode": "POST",
       "route": "/formation/propositions/{propositions.propositions.0.id}/valider",
-      "corps": { "par": "Nadia" }
+      "corps": {
+        "par": "Nadia"
+      }
     },
     {
       "nom": "formation-question",
       "methode": "POST",
       "route": "/formation/question",
-      "corps": { "question": "Comment débloquer une porte qui ne se verrouille plus ?" },
+      "corps": {
+        "question": "Comment débloquer une porte qui ne se verrouille plus ?"
+      },
       "ministral": true
     },
     {
       "nom": "formation-question-clim",
       "methode": "POST",
       "route": "/formation/question",
-      "corps": { "question": "Que faire quand la climatisation d'une voiture ne refroidit plus ?" },
+      "corps": {
+        "question": "Que faire quand la climatisation d'une voiture ne refroidit plus ?"
+      },
       "ministral": true
     },
     {
       "nom": "formation-question-inconnue",
       "methode": "POST",
       "route": "/formation/question",
-      "corps": { "question": "Comment remplacer un pantographe ?" },
+      "corps": {
+        "question": "Comment remplacer un pantographe ?"
+      },
       "repli": true,
       "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral. Rendue aussi pour toute question inconnue."
     },
@@ -251,7 +277,9 @@
       "nom": "formation-question-cyber-stagiaire",
       "methode": "POST",
       "route": "/formation/question",
-      "corps": { "question": "Que faire si un courriel me demande mon mot de passe ?" },
+      "corps": {
+        "question": "Que faire si un courriel me demande mon mot de passe ?"
+      },
       "compte": "stagiaire",
       "note": "O15 : la stagiaire (niveau 1) pose la question cybersécurité. Le document « Formation cybersécurité interne » (simulé) est au niveau 3 : « Je ne sais pas. », sans Ministral. Rendue en mode rejoué à un lecteur de niveau 1 ou 2, ou sans connexion."
     },
@@ -259,7 +287,9 @@
       "nom": "formation-question-cyber-referent",
       "methode": "POST",
       "route": "/formation/question",
-      "corps": { "question": "Que faire si un courriel me demande mon mot de passe ?" },
+      "corps": {
+        "question": "Que faire si un courriel me demande mon mot de passe ?"
+      },
       "compte": "referent",
       "ministral": true,
       "note": "O15 : la même question par la référente (niveau 3) : réponse citée du document simulé de niveau 3. Rendue en mode rejoué à un lecteur de niveau 3 ou à l'admin."
@@ -291,6 +321,51 @@
       "route": "/fil",
       "repli": true,
       "note": "O10 : fil en direct du grand écran, les dernières fiches tous secteurs, la plus récente d'abord. Rendu en mode rejoué pour tout GET /api/fil."
+    },
+    {
+      "nom": "demande-pantographe",
+      "methode": "POST",
+      "route": "/formation/demandes",
+      "corps": {
+        "theme": "pantographe"
+      },
+      "note": "O25 : Écho demande à Michel d'enregistrer le pantographe (3 questions sans réponse dans metriques-gare). Rendu en mode rejoué ; le cookie hal_demandes garde les thèmes demandés par le visiteur."
+    },
+    {
+      "nom": "demande-porte",
+      "methode": "POST",
+      "route": "/formation/demandes",
+      "corps": {
+        "theme": "porte"
+      },
+      "note": "O25 : demande d'enregistrement du thème porte, pour le mode rejoué."
+    },
+    {
+      "nom": "demande-climatisation",
+      "methode": "POST",
+      "route": "/formation/demandes",
+      "corps": {
+        "theme": "climatisation"
+      },
+      "note": "O25 : demande d'enregistrement du thème climatisation, pour le mode rejoué."
+    },
+    {
+      "nom": "demande-frein",
+      "methode": "POST",
+      "route": "/formation/demandes",
+      "corps": {
+        "theme": "frein"
+      },
+      "note": "O25 : demande d'enregistrement du thème frein, pour le mode rejoué."
+    },
+    {
+      "nom": "demande-autre",
+      "methode": "POST",
+      "route": "/formation/demandes",
+      "corps": {
+        "theme": "autre"
+      },
+      "note": "O25 : demande d'enregistrement du thème autre, pour le mode rejoué."
     }
   ]
 }

@@ -20,11 +20,13 @@ from hal.auth.terrain import field_account
 from hal.brief.router import router as brief_router
 from hal.audio import extract_audio
 from hal.brief.service import BriefService
+from hal.calcul import MeteredChat, MeteredEmbedder, MeteredTranscriber, whisper_name
 from hal.config import Settings, get_settings
 from hal.errors import install_error_handlers
 from hal.fil import FeedService
 from hal.fil import router as fil_router
 from hal.formation.answer import FormationService
+from hal.formation.demandes import RecordingRequests
 from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
@@ -56,6 +58,8 @@ class Services:
     metrics: MetricsService
     # Sign-in and access levels (O15). None: built from the settings at startup.
     auth: AuthService | None = None
+    # Recording requests (O25). None: built on the settings' SQLite at startup.
+    demandes: RecordingRequests | None = None
 
 
 def make_metrics(
@@ -155,13 +159,14 @@ def build_services(settings: Settings) -> Services:
     # One ChromaDB client, two separate collections: « formation » and « terrain ».
     chroma = open_client(settings.chroma_dir)
     store = FormationStore(chroma)
-    embedder = OllamaEmbedder(
+    # O25: each adapter records its model in the request's `calcul` when it answers.
+    embedder = MeteredEmbedder(OllamaEmbedder(
         url=settings.ollama_url,
         model=settings.embed_model,
         keep_alive=settings.embed_keep_alive,
         timeout=settings.ollama_timeout_seconds,
-    )
-    chat = OllamaChat(
+    ), settings.embed_model)
+    chat = MeteredChat(OllamaChat(
         url=settings.ollama_url,
         model=settings.chat_model,
         temperature=settings.chat_temperature,
@@ -170,7 +175,7 @@ def build_services(settings: Settings) -> Services:
         image_context_tokens=settings.chat_image_context_tokens,
         keep_alive=settings.chat_keep_alive,
         timeout=settings.ollama_timeout_seconds,
-    )
+    ), settings.chat_model)
     glossary = load_glossary(settings.glossary_path)
     formation = FormationService(
         store=store,
@@ -187,12 +192,12 @@ def build_services(settings: Settings) -> Services:
     index = TerrainIndex(chroma)
     sectors = load_sectors(settings.sectors_path)
     # Whisper loads on the first voice note, or at startup with HAL_WHISPER_PRELOAD=1 (O10).
-    transcriber = WhisperTranscriber(
+    transcriber = MeteredTranscriber(WhisperTranscriber(
         model_name=settings.whisper_notes_model,
         device=settings.whisper_device,
         compute_type=settings.whisper_compute_type,
         language=settings.whisper_language,
-    )
+    ), whisper_name(settings.whisper_notes_model))
     if settings.whisper_preload:
         transcriber.preload()
     signaler = SignalerService(
@@ -241,6 +246,8 @@ def create_app(services: Services | None = None) -> FastAPI:
         current = services or build_services(get_settings())
         if current.auth is None:
             current.auth = build_auth(current.settings)
+        if current.demandes is None:
+            current.demandes = RecordingRequests(current.settings.sqlite_path, timezone=current.settings.timezone)
         app.state.services = current
         settings = current.settings
         app.state.feed = FeedService(

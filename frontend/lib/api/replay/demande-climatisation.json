@@ -1,0 +1,19 @@
+{
+  "nom": "demande-climatisation",
+  "methode": "POST",
+  "chemin": "/formation/demandes",
+  "requete": {},
+  "envoye": {
+    "theme": "climatisation"
+  },
+  "statut": 201,
+  "reponse": {
+    "id": "dem_fb1ff5b24dec",
+    "theme": "climatisation",
+    "libelle": "Climatisation",
+    "exemple": "Comment relancer le disjoncteur du groupe de clim ?",
+    "statut": "a_enregistrer",
+    "creee": "2026-12-05T20:53:00+01:00"
+  },
+  "note": "O25 : demande d'enregistrement du thème climatisation, pour le mode rejoué."
+}
