@@ -112,7 +112,7 @@ Mobile d'abord : l'agent parle debout, d'une main. L'app tutoie l'agent.
 Nom à l'écran : Écho. Logo : trois ronds qui s'effacent, puis le mot « écho » vectorisé, en encre.
 
 ## Structure de l'app
-Onglets du dock, noms choisis par Bonvin le 05.12.2026 à 19h58 : Rapport (`/journal`, le signalement), Relève (`/direct`), Questions (`/formation`). Un quatrième, Analyse, arrive par une autre tâche. Les adresses ne changent pas : les liens de scènes restent valides. `/tendances` renvoie à la Relève, qui porte les chiffres de la semaine.
+Onglets du dock, noms choisis par Bonvin le 05.12.2026 à 19h58 : Rapport (`/journal`, le signalement), Relève (`/direct`), Questions (`/formation`). Pas de quatrième onglet : l'analyse est la vue « Semaine » de la Relève (sélecteur Service / Semaine, décision du 05.12.2026 à 20h15). Elle montre un titre qui conclut, une barre par organe (ouverts en rouge, réglés en gris) et aucun chiffre deux fois. Les adresses ne changent pas : les liens de scènes restent valides. `/tendances` renvoie à la Relève, qui porte les chiffres de la semaine.
 Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
 En-tête : le logo à gauche ; qui tient l'écran et où, à droite.
 Bandeau « Données simulées » : pleine largeur, collé en haut de l'écran pendant le défilement, jamais masqué.

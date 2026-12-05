@@ -103,6 +103,7 @@ Bloquée par : J09 · Infos manquantes : -
 - [x] Jetons clairs, Instrument Sans et Fragment Mono, logo Écho, bandeau, en-tête, dock en verre (onglets et barre de chat)
 - [x] Rapport, Relève et Questions (noms choisis par Josué, 19h58) en fil, branchés sur l'API ; sources en colonne (1100 px et plus) ou en fenêtre
 - [x] `/tendances` renvoie à la Relève ; `DESIGN.md` réécrit ; tutoiement partout
+- [x] Vue « Semaine » dans la Relève (sélecteur Service / Semaine), branchée sur `/api/metriques` ; pas de 4e onglet
 - [ ] Relue par l'agent vérificateur à 1280 et 375 px, puis fusion sur le oui de Josué
 
 ### X02 · Déclarer le sujet à l'organisation · fini

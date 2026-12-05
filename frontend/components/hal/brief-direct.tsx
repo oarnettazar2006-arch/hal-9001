@@ -18,6 +18,7 @@ import {
   titreFiche,
 } from "@/components/hal/fil";
 import { BoutonMonService } from "@/components/hal/mon-service";
+import { Semaine } from "@/components/hal/semaine";
 import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,6 +87,7 @@ export function Releve({ secteur }: { secteur: string }) {
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
   const [lecture, setLecture] = useState(false);
+  const [vue, setVue] = useState<"service" | "semaine">("service");
   const compteur = useRef(0);
 
   const nomSecteur = etat.etat === "pret" ? etat.nomSecteur : "";
@@ -248,6 +250,34 @@ export function Releve({ secteur }: { secteur: string }) {
       )}
 
       {brief && (
+        <div
+          role="group"
+          aria-label="Période affichée"
+          className="flex self-start rounded-full bg-sunk p-1"
+        >
+          {(["service", "semaine"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={vue === v}
+              onClick={() => setVue(v)}
+              className={`h-11 rounded-full px-5 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                vue === v
+                  ? "bg-surface text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {v === "service" ? "Service" : "Semaine"}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {brief && vue === "semaine" && (
+        <Semaine secteur={secteur} problemes={brief.problemes} />
+      )}
+
+      {brief && vue === "service" && (
         <>
           {brief.metriques && (
             <div className="rounded-lg border border-line bg-surface p-4">
@@ -317,7 +347,11 @@ export function Releve({ secteur }: { secteur: string }) {
               </section>
             </>
           )}
+        </>
+      )}
 
+      {brief && (
+        <>
           {tours.length > 0 && (
             <Fil
               nombre={
