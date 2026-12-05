@@ -1,0 +1,19 @@
+{
+  "nom": "demande-pantographe",
+  "methode": "POST",
+  "chemin": "/formation/demandes",
+  "requete": {},
+  "envoye": {
+    "theme": "pantographe"
+  },
+  "statut": 201,
+  "reponse": {
+    "id": "dem_e8fde691e985",
+    "theme": "pantographe",
+    "libelle": "Pantographe",
+    "exemple": "Qui sait réparer un pantographe sur la voie 7 ?",
+    "statut": "a_enregistrer",
+    "creee": "2026-12-05T20:53:00+01:00"
+  },
+  "note": "O25 : Écho demande à Michel d'enregistrer le pantographe (3 questions sans réponse dans metriques-gare). Rendu en mode rejoué ; le cookie hal_demandes garde les thèmes demandés par le visiteur."
+}

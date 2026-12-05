@@ -178,6 +178,7 @@ def test_validated_proposal_enters_formation_and_is_cited(client, chat, store):
         "minute": None,
         "page": None,
         "url": None,
+        "extrait": corrected,  # O25: the card's text as validated
     }
     assert store.count() >= 1
 

@@ -15,7 +15,7 @@ import chromadb
 from chromadb.config import Settings as ChromaSettings
 
 from hal.formation.chunking import Chunk
-from hal.models import Source, document_url, format_minute, media_url
+from hal.models import Source, document_url, format_minute, make_excerpt, media_url
 
 COLLECTION = "formation"
 # Chunks stored before O15 have no level: they are read as level 1.
@@ -64,7 +64,10 @@ class Hit:
     def is_field_feedback(self) -> bool:
         return self.media_id.startswith(FIELD_FEEDBACK_PREFIX)
 
-    def to_source(self) -> Source:
+    def to_source(self, hint: str = "") -> Source:
+        """The citation of this chunk. `hint` (the answer's words) picks the excerpt of a long chunk (O25)."""
+
+        extrait = make_excerpt(self.text, hint=hint)
         if self.is_document:
             # A document has no minute; a PDF opens at the cited page.
             return Source(
@@ -77,6 +80,7 @@ class Hit:
                 page=self.page,
                 # A field feedback card has no file: its text is in GET /formation/propositions.
                 url=document_url(self.file_name, self.page) if self.file_name else None,
+                extrait=extrait,
             )
         # Audio and video are both timed media: the contract calls them "video".
         return Source(
@@ -88,6 +92,7 @@ class Hit:
             minute=format_minute(self.start),
             page=None,
             url=media_url(self.file_name, self.start),
+            extrait=extrait,
         )
 
 

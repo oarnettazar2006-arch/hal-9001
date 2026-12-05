@@ -60,6 +60,8 @@ export const MOCK_FILES = {
   propositionValider: "formation-proposition-valider.json",
   propositionRejeter: "formation-proposition-rejeter.json",
   metriques: "metriques.json",
+  demande: "formation-demande.json",
+  demandes: "formation-demandes.json",
   fil: "fil.json",
 } as const;
 

@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import UUID4, BaseModel, ConfigDict, field_validator
 
+from hal.calcul import Calcul
+
 Gravite = Literal["haute", "moyenne", "basse", ""]
 Statut = Literal["ouvert", "resolu"]
 Nature = Literal["probleme", "reparation"]
@@ -147,6 +149,8 @@ class DraftResponse(BaseModel):
     lu_sur_photo: list[PhotoField] = []
     # O11. Inscriptions read on the photo, "" without photo or without text.
     texte_photo: str = ""
+    # O25. Local models really called (Whisper, Ministral, bge-m3) and server time.
+    calcul: Calcul | None = None
 
 
 class FicheResponse(BaseModel):

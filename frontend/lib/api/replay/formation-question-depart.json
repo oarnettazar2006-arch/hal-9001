@@ -8,7 +8,7 @@
   },
   "statut": 200,
   "reponse": {
-    "reponse": "On appuie trois secondes sur le bouton de réarmement depuis le pupitre du conducteur pour tenter de débloquer la porte [1]. On vérifie ensuite que le voyant vert s’allume pour confirmer que le verrouillage a fonctionné [1]. Si la porte ne se verrouille toujours pas après cette opération, on la condamne et on signale immédiatement le problème à l’équipe suivante [2].",
+    "reponse": "Quand une porte ne se verrouille plus, on appuie trois secondes sur le bouton de réarmement depuis le pupitre du conducteur [1]. On vérifie ensuite que le voyant vert s’allume pour confirmer le réarmement [1]. Si le problème persiste, on condamne la porte et on signale immédiatement l’incident à l’équipe suivante [2].",
     "sources": [
       {
         "type": "video",
@@ -18,7 +18,8 @@
         "date": null,
         "minute": "00:10",
         "page": null,
-        "url": "/media/michel-portes.mp4#t=10"
+        "url": "/media/michel-portes.mp4#t=10",
+        "extrait": "Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume."
       },
       {
         "type": "video",
@@ -28,10 +29,21 @@
         "date": null,
         "minute": "00:36",
         "page": null,
-        "url": "/media/michel-portes.mp4#t=36"
+        "url": "/media/michel-portes.mp4#t=36",
+        "extrait": "En hiver, ce capteur peut aussi givrer. On le sache avant de réarmer, sinon on perd du temps. Et si la porte ne se verrouille toujours pas, on ne prend aucun risque. On condamne la porte, on pose l'étiquette et on le signale tout de suite pour l'équipe suivante."
       }
     ],
-    "sait": true
+    "sait": true,
+    "calcul": {
+      "local": true,
+      "ia_externe": false,
+      "modeles": [
+        "bge-m3",
+        "ministral-3:14b"
+      ],
+      "duree_ms": 16395,
+      "mesure": "2026-12-05T20:56:22+01:00"
+    }
   },
   "note": "O16 : la même question avant la validation de la fiche « Retour terrain » (rien à citer de Nadia). Rendu tant que le cookie de démo n'a pas l'étape boucle."
 }

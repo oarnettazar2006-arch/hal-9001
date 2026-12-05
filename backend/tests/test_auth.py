@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 import pytest
+from fakes import answer_only
 
 from hal.auth.accounts import Account, AuthService, load_accounts
 from hal.auth.passwords import hash_password, verify_password
@@ -202,7 +203,7 @@ def test_forged_cookie_is_refused(client, cyber, chat):
         assert 'hal_session=""' in me.headers["set-cookie"] and "Max-Age=0" in me.headers["set-cookie"]
         # Every other route treats it as no session: level 1, no level 3 excerpt.
         client.cookies.set(COOKIE_NAME, token)
-        assert ask(client) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+        assert answer_only(ask(client)) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
     assert chat.calls == []
 
 
@@ -240,7 +241,7 @@ def test_trainee_gets_i_do_not_know_and_the_referent_a_cited_answer(client, cybe
     login(client, "referent")
     referent = ask(client)
 
-    assert trainee == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
+    assert answer_only(trainee) == {"reponse": "Je ne sais pas.", "sources": [], "sait": False}
     assert calls_after_trainee == 0  # nothing reliable at level 1: the model is not even called
     assert referent["sait"] is True
     assert referent["reponse"] == "On transfère le courriel à la cellule sécurité avant de le supprimer [1]."

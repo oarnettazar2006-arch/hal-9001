@@ -36,7 +36,8 @@
           "date": "2026-12-05T11:30:00+01:00",
           "minute": null,
           "page": null,
-          "url": null
+          "url": null,
+          "extrait": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas."
         },
         "pont": {
           "texte": "Procédure habituelle : premier cas le plus fréquent, la porte ne se verrouille plus (vidéo de Michel, 00:10). Mais à 11h30, Inès a signalé que la porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
@@ -48,7 +49,8 @@
             "date": null,
             "minute": "00:10",
             "page": null,
-            "url": "/media/michel-portes.mp4#t=10"
+            "url": "/media/michel-portes.mp4#t=10",
+            "extrait": "Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume. Si le voyant vert ne s'allume…"
           }
         }
       },
@@ -76,7 +78,8 @@
           "date": "2026-12-05T10:15:00+01:00",
           "minute": null,
           "page": null,
-          "url": null
+          "url": null,
+          "extrait": "La porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre."
         },
         "pont": {
           "texte": "Procédure habituelle : quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur (vidéo de Michel, 00:10). Mais à 10h15, Sami a signalé que la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre.",
@@ -88,7 +91,8 @@
             "date": null,
             "minute": "00:10",
             "page": null,
-            "url": "/media/michel-portes.mp4#t=10"
+            "url": "/media/michel-portes.mp4#t=10",
+            "extrait": "…Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume."
           }
         }
       }
@@ -122,7 +126,8 @@
           "date": "2026-12-05T09:04:00+01:00",
           "minute": null,
           "page": null,
-          "url": null
+          "url": null,
+          "extrait": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre."
         },
         "texte": "Réglé à 15h54 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu. Signalé à 9h04 par Léna."
       }
@@ -132,8 +137,8 @@
       "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.",
       "detail": {
         "secteur": "gare-de-lyon-suisse",
-        "depuis": "2026-11-28T16:44:00+01:00",
-        "jusqua": "2026-12-05T16:44:00+01:00",
+        "depuis": "2026-11-28T20:59:00+01:00",
+        "jusqua": "2026-12-05T20:59:00+01:00",
         "fuseau": "Europe/Paris",
         "total": 23,
         "ouverts": 5,
@@ -370,8 +375,8 @@
           }
         ],
         "precedente": {
-          "depuis": "2026-11-21T16:44:00+01:00",
-          "jusqua": "2026-11-28T16:44:00+01:00",
+          "depuis": "2026-11-21T20:59:00+01:00",
+          "jusqua": "2026-11-28T20:59:00+01:00",
           "total": 0,
           "ouverts": 0,
           "regles": 0,
@@ -380,6 +385,48 @@
             "minutes": null,
             "texte": "aucun problème réglé"
           }
+        },
+        "questions": {
+          "total": 21,
+          "sans_reponse": 7,
+          "simulees": 15,
+          "par_theme": [
+            {
+              "cle": "porte",
+              "libelle": "Porte",
+              "nombre": 9,
+              "sans_reponse": 1,
+              "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?"
+            },
+            {
+              "cle": "pantographe",
+              "libelle": "Pantographe",
+              "nombre": 4,
+              "sans_reponse": 4,
+              "exemple": "Comment remplacer un pantographe ?"
+            },
+            {
+              "cle": "climatisation",
+              "libelle": "Climatisation",
+              "nombre": 4,
+              "sans_reponse": 0,
+              "exemple": "Que faire quand la climatisation d'une voiture ne refroidit plus ?"
+            },
+            {
+              "cle": "autre",
+              "libelle": "Autre",
+              "nombre": 2,
+              "sans_reponse": 2,
+              "exemple": "Quel temps fera-t-il demain à Genève ?"
+            },
+            {
+              "cle": "frein",
+              "libelle": "Frein",
+              "nombre": 2,
+              "sans_reponse": 0,
+              "exemple": "Le frein de parking de la 62B est réparé ?"
+            }
+          ]
         }
       }
     }

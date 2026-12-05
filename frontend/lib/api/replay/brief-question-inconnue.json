@@ -12,7 +12,17 @@
   "reponse": {
     "reponse": "Je ne sais pas.",
     "sources": [],
-    "sait": false
+    "sait": false,
+    "calcul": {
+      "local": true,
+      "ia_externe": false,
+      "modeles": [
+        "bge-m3",
+        "ministral-3:14b"
+      ],
+      "duree_ms": 2897,
+      "mesure": "2026-12-05T20:55:50+01:00"
+    }
   },
   "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral."
 }

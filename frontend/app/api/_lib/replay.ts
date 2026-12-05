@@ -14,6 +14,7 @@
 // Never a 5xx: nothing recorded for the route gives 404 REJOUE_ABSENT.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { demandesReplay } from "./demandes";
 import { PUBLIC_LEVEL, readerLevel } from "./session";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -315,6 +316,10 @@ export function pickEntry(entries: IndexEntry[], request: ReplayRequest, level: 
 export async function replayResponse(request: ReplayRequest): Promise<Response> {
   const method = request.method.toUpperCase();
   const route = routePattern(request.backendPath);
+  // O25: recording requests follow the visitor's own cookie (hal_demandes).
+  if (route === "/formation/demandes" && (method === "GET" || method === "POST")) {
+    return demandesReplay(method, request.cookie, request.body);
+  }
   const steps = readDemoSteps(request.cookie);
   const stepsBefore = demoStepList(steps).join(".");
 

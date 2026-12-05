@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O25 · Savoir à enregistrer, calcul local, extrait cité · fini
+Bloquée par : O23 · Infos manquantes : -
+Thème « IA frugale, éthique, souveraine ». 9 appels Ministral (+1 jeté) sur une copie de `demo-data-o14`. Aucune bibliothèque.
+- [x] `calcul` sur Formation, question du brief et `transcrire` : `local`, `ia_externe: false`, modèles vraiment appelés (adaptateurs mesurés), `duree_ms`, `mesure` ; « Je ne sais pas. » sans Ministral : `bge-m3` seul
+- [x] `extrait` de chaque Source (280 caractères, mots exacts, `…` aux coupes), pont du brief compris ; fenêtre choisie sans modèle
+- [x] `POST` et `GET /formation/demandes` (201, 200 si déjà demandé, `THEME_INCONNU`, compte exigé en direct) ; relais, `requestRecording`, `getRecordingRequests`, types, fausses données ; rejoué par cookie `hal_demandes`
+- [x] Réenregistré : demandes (5 thèmes), réponses au même sens ; 8 fichiers gardés anciens (sens, citations ou texte dégradé, ou comptes requis), listés dans la PR ; `docs/API.md` v1.19 ; explication `.vca-tmp/explications/O25.md`
+
 ### O24 · Plafonds des notes vocales et des photos, alertes Bandit · fini
 Bloquée par : O11, O17 · Infos manquantes : -
 D'après le mail de Giovanni de 20h27, pour le bonus Ship Clean. Aucune bibliothèque nouvelle, 0 appel Ministral.
