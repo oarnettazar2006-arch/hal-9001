@@ -34,8 +34,8 @@ Si un membre ne livre plus, qui reprend sa zone (décidé au lancement) : zone d
 
 ### J01 · Page de référence /design · fini
 Bloquée par : DESIGN.md validé · Infos manquantes : -
-- [ ] Couleurs, polices, espacements de DESIGN.md
-- [ ] Composants shadcn de base
+- [x] Couleurs, polices, espacements de DESIGN.md (jetons dans `app/globals.css`)
+- [x] Composants shadcn de base réglés (bouton et champ 48 px, carte), bandeau, badges de gravité, étiquette de source
 
 ### J04 · Coque de l'app à 4 onglets · fini
 Bloquée par : J01 · Infos manquantes : -
