@@ -19,15 +19,18 @@ Grille du règlement (art. 6.2) : 5 critères de même poids, notés de 1 à 5, 
 
 | Critère | Poids | Ce qui le maximise | Propriétaire |
 |---|---|---|---|
-| Idée et pertinence du problème adressé | 5 pts | | |
-| Qualité et fonctionnalité du MVP | 5 pts | | |
-| Qualité de la démonstration | 5 pts | | |
-| Qualité du pitch | 5 pts | | |
-| Design et expérience utilisateur | 5 pts | | |
+| Idée et pertinence du problème adressé | 5 pts | Montrer le pont entre le savoir des experts et les événements du terrain ; appuyer le problème sur des chiffres sourcés | Giovanni |
+| Qualité et fonctionnalité du MVP | 5 pts | Faire fonctionner Signaler, puis Brief avec le pont, de bout en bout avant samedi 18h00 | Oscar |
+| Qualité de la démonstration | 5 pts | Montrer Léna à 9h04, le brief de Quentin à 19h00 et l'accès à la vidéo de Michel au bon moment ; filmer et sous-titrer | Josué |
+| Qualité du pitch | 5 pts | Expliquer le problème et la solution en une minute ; préparer les réponses de `QUESTIONS-JURY.md` | Giovanni |
+| Design et expérience utilisateur | 5 pts | Faciliter l'usage sur téléphone ; suivre la direction bleu nuit et champagne | Josué |
+| BONUS : Ship Clean | Valeur non affichée | Utiliser les outils de sécurité transmis à l'équipe (VibeDefend ou audit CybeDefend selon le choix d'Oscar et Josué), conserver une preuve avant et après correction, examiner les outils partenaires RTK et rencontrer les mentors au checkpoint de 18h00 | Oscar (code), Josué (mentoring) |
 
 Égalité : le critère MVP départage, puis la démo, puis la voix du président du jury (art. 6.2 bis).
 
 Bonus (nouveau, brief) : points bonus pour la qualité du code (« bien vibe coder »), l'usage des outils et ressources fournis, et les sessions de mentoring. Les mentors notent et commentent les équipes ; le jury voit ces notes. Les bonus servent surtout à départager deux équipes proches.
+
+La ligne « BONUS : Ship Clean » figure sur la photo du barème transmise dans le Tableau. Sa valeur et ses conditions précises ne sont pas affichées ; l'audit et les autres actions ci-dessus sont des objectifs d'équipe, pas des points garantis.
 
 ## Format des passages
 - Battles (présélection) : deux équipes du même thème, A contre B, 3 min par équipe. 1re minute : A présente problème et solution, puis B fait de même. Ensuite A fait la suite (démo), puis B. Délibération, un gagnant sur deux. On enchaîne jusqu'à 2 équipes par thème.
@@ -39,7 +42,7 @@ Bonus (nouveau, brief) : points bonus pour la qualité du code (« bien vibe cod
 ## Horaires
 - Ouverture : accueil 09h00, brief et lancement 09h30, samedi 05.12.2026 (art. 4.4).
 - Durée du passage : battle 3 min ; finale 5 min + 5 min de jury (source : brief, réponse aux questions). Même durée pour toutes les équipes, démo comprise (art. 5.2 ter).
-- Heure des battles : inconnue.
+- Battles : dimanche 06.12, de 13h00 à 15h00, d'après le commentaire d'Oscar dans le Tableau (05.12, 10h58).
 - Inscription aux battles : dimanche 06.12, de 10h00 à 12h00, sur la page équipe. Sans inscription : hors tableau.
 - Liens présentation, dépôt et démo sur la plateforme : modifiables jusqu'à dimanche 15h00.
 - Déclaration du sujet, des thématiques et de l'objectif du MVP : avant 12h00 le samedi (fait : thème 4 inscrit à 11h20).
