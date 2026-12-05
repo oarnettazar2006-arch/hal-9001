@@ -330,7 +330,7 @@ export function JournalFil({
       <header className="verre sticky top-0 z-10 -mx-4 -mt-6 flex flex-col gap-2 px-4 pt-4 pb-1 shadow-[inset_0_-1px_0_var(--filet)] md:top-16 md:-mx-8 md:-mt-8 md:flex-row md:items-center md:gap-8 md:px-8 md:py-3">
         <div className="min-w-0 md:flex-1">
           <h1 className="text-2xl leading-[1.2] font-semibold tracking-[-0.04em]">
-            Journal
+            Émettre
           </h1>
           <p className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground md:flex-col md:gap-0">
             <span className="truncate md:max-w-full">

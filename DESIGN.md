@@ -95,7 +95,7 @@ Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
 
 ## Structure de l'app
 Figée par Josué le 05.12.2026 à 12h57 : la structure ne bouge plus, seul le contenu des pages évolue.
-Même interface pour tous les rôles. Quatre onglets fixes en bas de l'écran (en haut sur ordinateur) : Journal, Direct, Formation, Tendances.
+Même interface pour tous les rôles. Quatre onglets fixes en bas de l'écran (en haut sur ordinateur). Leurs noms à l'écran suivent le vocabulaire de l'onde : Émettre (le Journal), Réception (le Direct), Résonance (la Formation), Fréquences (les Tendances). Ce document garde les anciens noms pour désigner les pages.
 Onglet actif en `primary`, les autres en `muted`. Cible de 48 × 48 px. Changement d'onglet par fondu de 150 ms. Sur ordinateur, les onglets restent collés en haut.
 Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
 

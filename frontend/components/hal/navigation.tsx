@@ -6,11 +6,12 @@ import { GraduationCap, NotebookPen, Radio, TrendingUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+// Vocabulaire de l'onde : les adresses gardent les anciens noms.
 const ONGLETS = [
-  { href: "/journal", libelle: "Journal", Icone: NotebookPen },
-  { href: "/direct", libelle: "Direct", Icone: Radio },
-  { href: "/formation", libelle: "Formation", Icone: GraduationCap },
-  { href: "/tendances", libelle: "Tendances", Icone: TrendingUp },
+  { href: "/journal", libelle: "Émettre", Icone: NotebookPen },
+  { href: "/direct", libelle: "Réception", Icone: Radio },
+  { href: "/formation", libelle: "Résonance", Icone: GraduationCap },
+  { href: "/tendances", libelle: "Fréquences", Icone: TrendingUp },
 ] as const;
 
 /** Quatre onglets fixes : en bas sur téléphone, collés en haut sur ordinateur (64 px). */
