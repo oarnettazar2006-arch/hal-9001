@@ -1,5 +1,5 @@
 {
-  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (8 en tout). Vraies notes de Giovanni (partie 2) : les fichiers lena-porte-63b.m4a et sami-porte-71a.m4a sont inversés à l'enregistrement (la voix de Léna est dans sami-porte-71a.m4a) ; chaque étape pointe vers le fichier qui contient la bonne voix. Le mode rejoué rend toujours la note de Léna pour une note audio : les autres notes sont écrites dans leur fichier, sans index.",
+  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (8 en tout). Vraies notes de Giovanni (partie 2) : les fichiers lena-porte-63b.m4a et sami-porte-71a.m4a sont inversés à l'enregistrement (la voix de Léna est dans sami-porte-71a.m4a) ; chaque étape pointe vers le fichier qui contient la bonne voix. Mode rejoué (O12) : transcrire et signalements rendent le fichier de la personne nommée dans auteur (transcrire-<prénom>, transcrire-reparation pour Marc ; inconnu : Léna), même sans index ; brief-gare-apres est rendu quand le cookie de démo dit que la fiche de Léna est résolue. Garder ces noms d'étape.",
   "etapes": [
     { "nom": "secteurs", "methode": "GET", "route": "/secteurs" },
     {
@@ -10,7 +10,7 @@
       "champs": { "auteur": "Léna" },
       "repli": true,
       "ministral": true,
-      "note": "9h04 : Léna dicte sa note (vraie note ; fichier nommé sami-porte-71a.m4a, noms inversés). Toute note audio envoyée en mode rejoué rend celle-ci."
+      "note": "9h04 : Léna dicte sa note (vraie note ; fichier nommé sami-porte-71a.m4a, noms inversés). Rendue en mode rejoué pour auteur Léna ou inconnu."
     },
     {
       "nom": "signalement-lena",
@@ -166,7 +166,7 @@
       "methode": "GET",
       "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
       "indexer": false,
-      "note": "Même brief après la réparation (Léna dans resolus). Fichier seulement : le mode rejoué garde le brief de 19h00."
+      "note": "Même brief après la réparation (Léna dans resolus). Pas dans l'index : le mode rejoué le rend après l'étape resolu du cookie de démo (O12)."
     },
     {
       "nom": "propositions",

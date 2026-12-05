@@ -170,6 +170,8 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
     contentType: request.headers.get("content-type"),
     // Read once: auto mode may need it twice (backend, then replay).
     body: hasBody ? await request.arrayBuffer() : undefined,
+    // Replay only: the demo state of this visitor (never sent to the backend).
+    cookie: request.headers.get("cookie"),
   };
 
   if (mode === "replay") return replayResponse(outgoing);

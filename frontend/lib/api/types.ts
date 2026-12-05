@@ -196,6 +196,14 @@ export type Reponse = {
   sait: boolean;
 };
 
+// ---- Demo state (O12, replay mode) ----
+
+/** lena: Léna's card validated. resolu: Marc's repair validated or a card resolved. */
+export type EtapeDemo = "lena" | "resolu";
+
+/** GET /api/demo and POST /api/demo/reset. */
+export type DemoStateResponse = { etapes: EtapeDemo[] };
+
 // ---- Errors ----
 
 export type ApiErrorCode =
