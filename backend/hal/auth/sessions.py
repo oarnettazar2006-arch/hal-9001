@@ -45,7 +45,7 @@ class SessionCodec:
         return _encode(hmac.new(self._secret, payload.encode(), hashlib.sha256).digest())
 
     def create(self, identifiant: str) -> str:
-        claims = {"u": identifiant, "exp": int(self._clock()) + self.ttl_seconds}
+        claims = {"u": identifiant, "exp": int(self._clock()) + self.ttl_seconds, "aud": "live"}
         payload = _encode(json.dumps(claims, separators=(",", ":")).encode())
         return f"{payload}.{self._sign(payload)}"
 
@@ -66,6 +66,6 @@ class SessionCodec:
             expires = int(claims["exp"])
         except (ValueError, KeyError, TypeError):
             return None
-        if not isinstance(identifiant, str) or self._clock() >= expires:
+        if claims.get("aud") != "live" or not isinstance(identifiant, str) or self._clock() >= expires:
             return None
         return identifiant

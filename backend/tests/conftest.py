@@ -182,5 +182,5 @@ def services(
 
 @pytest.fixture
 def client(services: Services):
-    with TestClient(create_app(services)) as test_client:
+    with TestClient(create_app(services), client=("127.0.0.1", 50000)) as test_client:
         yield test_client

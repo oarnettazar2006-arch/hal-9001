@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BriefDirect } from "@/components/hal/brief-direct";
 import { BoutonMonService } from "@/components/hal/mon-service";
 import { Button } from "@/components/ui/button";
-import { getBrief, getSectors, type BriefResponse } from "@/lib/api";
+import { Input } from "@/components/ui/input";
+import { ApiError, getBrief, getSectors, login, type BriefResponse } from "@/lib/api";
 import {
   creneau,
   filtrerBrief,
@@ -20,6 +21,7 @@ const SECTEUR = "gare-de-lyon-suisse";
 
 type Etat =
   | { etat: "chargement" }
+  | { etat: "connexion" }
   | { etat: "erreur" }
   | { etat: "pret"; brief: BriefResponse; nomSecteur: string };
 
@@ -45,7 +47,9 @@ export default function PageDirect() {
           nomSecteur,
         });
       })
-      .catch(() => actif && setEtat({ etat: "erreur" }));
+      .catch((error: unknown) => {
+        if (actif) setEtat({ etat: error instanceof ApiError && error.code === "CONNEXION_REQUISE" ? "connexion" : "erreur" });
+      });
     return () => {
       actif = false;
     };
@@ -72,6 +76,10 @@ export default function PageDirect() {
         ))}
       </div>
     );
+  }
+
+  if (etat.etat === "connexion") {
+    return <ConnexionBrief onLogin={() => { setEtat({ etat: "chargement" }); setEssai((n) => n + 1); }} />;
   }
 
   if (etat.etat === "erreur") {
@@ -101,5 +109,32 @@ export default function PageDirect() {
       finPrecedent={plage.finPrecedent}
       actionService={<BoutonMonService />}
     />
+  );
+}
+
+function ConnexionBrief({ onLogin }: { onLogin: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <form className="flex max-w-sm flex-col gap-4" onSubmit={async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      setBusy(true);
+      setError("");
+      try {
+        await login(String(data.get("identifiant")), String(data.get("mot_de_passe")));
+        onLogin();
+      } catch (cause) {
+        setError(cause instanceof ApiError ? cause.message : "La connexion a échoué.");
+      } finally {
+        setBusy(false);
+      }
+    }}>
+      <h1 className="text-xl font-semibold">Connectez-vous pour lire votre brief</h1>
+      <label>Identifiant<Input name="identifiant" autoComplete="username" required /></label>
+      <label>Mot de passe<Input name="mot_de_passe" type="password" autoComplete="current-password" required /></label>
+      {error && <p role="alert" className="text-danger">{error}</p>}
+      <Button type="submit" disabled={busy}>Se connecter</Button>
+    </form>
   );
 }

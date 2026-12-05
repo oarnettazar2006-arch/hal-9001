@@ -6,7 +6,7 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 ## Prérequis
 
 - `uv` et Python 3.12 (`uv python install 3.12`).
-- `ffmpeg` (`brew install ffmpeg`).
+- FFmpeg 6.0 ou ultérieur (`brew install ffmpeg`). La conversion lit un seul fichier audio ou vidéo autonome.
 - Ollama lancé, avec `ollama pull bge-m3` et `ollama pull ministral-3:14b`.
 
 ## Commandes (depuis la racine du dépôt)
