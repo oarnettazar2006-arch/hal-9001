@@ -55,6 +55,12 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 - [x] États : chargement, erreur avec « Réessayer », pont absent (carte seule), brief vide, problèmes réglés
 - [x] Branché sur `getBrief` et `getSectors` (`@/lib/api`) ; fausses données par `NEXT_PUBLIC_USE_MOCKS=1`
 
+### J06 · Journal : le fil du poste et la dictée · fini
+Bloquée par : J04, J05 · Infos manquantes : route qui liste les notes du jour (les notes de ce matin sont simulées)
+- [x] Modèle 2 « Fil d'abord », choisi par Josué : notes du jour en cartes, micro flottant
+- [x] Dictée en feuille du bas : micro jusqu'à 20 s (`transcribeAudio`), « Écrire plutôt » (`transcribeText`), micro bloqué : saisie écrite
+- [x] Fiche proposée : transcription mot à mot, champs à compléter, gravité à choisir, « Corriger », « Valider » (`createReport`), « Noté »
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)

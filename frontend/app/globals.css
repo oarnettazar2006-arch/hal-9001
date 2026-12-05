@@ -50,6 +50,16 @@
 
   /* Mouvement */
   --ease-hal: cubic-bezier(0.2, 0, 0, 1);
+  /* Dictée : le bouton micro respire (échelle 1 à 1,04) */
+  --animate-respire: respire 1.6s cubic-bezier(0.2, 0, 0, 1) infinite alternate;
+  @keyframes respire {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.04);
+    }
+  }
 }
 
 :root {
