@@ -1,0 +1,34 @@
+{
+  "nom": "signalement-sami",
+  "methode": "POST",
+  "chemin": "/signalements",
+  "requete": {},
+  "envoye": {
+    "materiel": "Rame 71A",
+    "organe": "Porte",
+    "heure": "2026-12-05T10:15:00+01:00",
+    "lieu": "Gare de Lyon, voie 9",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "haute",
+    "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+    "auteur": "Sami",
+    "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre."
+  },
+  "statut": 201,
+  "reponse": {
+    "fiche": {
+      "materiel": "Rame 71A",
+      "organe": "Porte",
+      "heure": "2026-12-05T10:15:00+01:00",
+      "lieu": "Gare de Lyon, voie 9",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "haute",
+      "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+      "statut": "ouvert",
+      "auteur": "Sami",
+      "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+      "id": "sig_a2cf5c304958",
+      "resolution": null
+    }
+  }
+}

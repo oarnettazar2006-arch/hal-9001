@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "enregistre_le": "2026-12-05T14:23:14+01:00",
+  "backend": "http://127.0.0.1:8010",
+  "scenario": "demo-scenario.json",
+  "entrees": [
+    {
+      "nom": "secteurs",
+      "methode": "GET",
+      "chemin": "/secteurs",
+      "route": "/secteurs",
+      "requete": {},
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "secteurs.json",
+      "statut": 200
+    },
+    {
+      "nom": "transcrire-lena",
+      "methode": "POST",
+      "chemin": "/signalements/transcrire",
+      "route": "/signalements/transcrire",
+      "requete": {},
+      "corps": null,
+      "champs": {
+        "auteur": "léna"
+      },
+      "audio": true,
+      "repli": true,
+      "fichier": "transcrire-lena.json",
+      "statut": 200
+    },
+    {
+      "nom": "signalement-lena",
+      "methode": "POST",
+      "chemin": "/signalements",
+      "route": "/signalements",
+      "requete": {},
+      "corps": {
+        "materiel": "rame 63b",
+        "organe": "porte",
+        "heure": "2026-12-05t09:04:00+01:00",
+        "lieu": "gare de lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "la porte côté homme ne se verrouille pas. le réarmement effectué depuis le pupitre n'a pas résolu le problème",
+        "statut": "ouvert",
+        "auteur": "léna",
+        "transcription": "une autre vocale simulée pour tester au 0-3. léna est une personne fictive. il est 9h04, je suis gare de lyon, voie 11, sur la rame 63b, en train pour la suisse. la porte de l'homme ne se verrouille plus. j'ai fait le réarmement depuis le pupitre, ça ne suffit pas"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "signalement-lena.json",
+      "statut": 201
+    },
+    {
+      "nom": "signalement-sami",
+      "methode": "POST",
+      "chemin": "/signalements",
+      "route": "/signalements",
+      "requete": {},
+      "corps": {
+        "materiel": "rame 71a",
+        "organe": "porte",
+        "heure": "2026-12-05t10:15:00+01:00",
+        "lieu": "gare de lyon, voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre",
+        "auteur": "sami",
+        "transcription": "ici sami, il est 10h15, gare de lyon, voie 9, rame 71a pour la suisse. une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "signalement-sami.json",
+      "statut": 201
+    },
+    {
+      "nom": "signalement-ines",
+      "methode": "POST",
+      "chemin": "/signalements",
+      "route": "/signalements",
+      "requete": {},
+      "corps": {
+        "materiel": "rame 63b",
+        "organe": "porte",
+        "heure": "2026-12-05t11:30:00+01:00",
+        "lieu": "gare de lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "la porte de la deuxième voiture refuse encore de se verrouiller. le réarmement ne marche pas",
+        "auteur": "inès",
+        "transcription": "ici inès, il est 11h30, gare de lyon, voie 11. sur la rame 63b, la porte de la deuxième voiture refuse encore de se verrouiller. le réarmement ne marche pas"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "signalement-ines.json",
+      "statut": 201
+    },
+    {
+      "nom": "signalement-leo",
+      "methode": "POST",
+      "chemin": "/signalements",
+      "route": "/signalements",
+      "requete": {},
+      "corps": {
+        "materiel": "imprimante des badges",
+        "organe": "imprimante",
+        "heure": "2026-12-05t08:40:00+01:00",
+        "lieu": "siège, deuxième étage",
+        "secteur": "siege-informatique",
+        "gravite": "moyenne",
+        "description": "l'imprimante des badges du deuxième étage n'imprime plus. les nouveaux arrivants n'ont pas leur badge pour entrer",
+        "auteur": "léo",
+        "transcription": "ici léo, au siège, il est 8h40. l'imprimante des badges du deuxième étage n'imprime plus. les nouveaux arrivants n'ont pas leur badge pour entrer"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "signalement-leo.json",
+      "statut": 201
+    },
+    {
+      "nom": "brief-gare",
+      "methode": "GET",
+      "chemin": "/brief",
+      "route": "/brief",
+      "requete": {
+        "secteur": "gare-de-lyon-suisse",
+        "depuis": "2026-12-05t06:00:00+01:00"
+      },
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": true,
+      "fichier": "brief-gare.json",
+      "statut": 200
+    },
+    {
+      "nom": "brief-siege",
+      "methode": "GET",
+      "chemin": "/brief",
+      "route": "/brief",
+      "requete": {
+        "secteur": "siege-informatique",
+        "depuis": "2026-12-05t06:00:00+01:00"
+      },
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "brief-siege.json",
+      "statut": 200
+    },
+    {
+      "nom": "brief-question",
+      "methode": "POST",
+      "chemin": "/brief/question",
+      "route": "/brief/question",
+      "requete": {},
+      "corps": {
+        "secteur": "gare-de-lyon-suisse",
+        "depuis": "2026-12-05t06:00:00+01:00",
+        "question": "qu'est-ce qui s'est passé aujourd'hui sur les portes"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "brief-question.json",
+      "statut": 200
+    },
+    {
+      "nom": "brief-question-inconnue",
+      "methode": "POST",
+      "chemin": "/brief/question",
+      "route": "/brief/question",
+      "requete": {},
+      "corps": {
+        "secteur": "gare-de-lyon-suisse",
+        "depuis": "2026-12-05t06:00:00+01:00",
+        "question": "quel temps fera-t-il demain à genève"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": true,
+      "fichier": "brief-question-inconnue.json",
+      "statut": 200
+    },
+    {
+      "nom": "transcrire-reparation",
+      "methode": "POST",
+      "chemin": "/signalements/transcrire",
+      "route": "/signalements/transcrire",
+      "requete": {},
+      "corps": {
+        "texte": "ici marc, il est 14h10, gare de lyon, voie 11. sur la rame 63b, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. elle se verrouille de nouveau. c'est réparé",
+        "auteur": "marc"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "transcrire-reparation.json",
+      "statut": 200
+    },
+    {
+      "nom": "signalement-resolu",
+      "methode": "PATCH",
+      "chemin": "/signalements/sig_3a447e8aaf0b",
+      "route": "/signalements/[id]",
+      "requete": {},
+      "corps": {
+        "statut": "resolu",
+        "par": "marc",
+        "note": "nettoyage du capteur de fin de course de la porte de la deuxième voiture. problème résolu, porte se verrouille à nouveau"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "signalement-resolu.json",
+      "statut": 200
+    },
+    {
+      "nom": "propositions",
+      "methode": "GET",
+      "chemin": "/formation/propositions",
+      "route": "/formation/propositions",
+      "requete": {
+        "statut": "proposee"
+      },
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "propositions.json",
+      "statut": 200
+    },
+    {
+      "nom": "proposition-valider",
+      "methode": "POST",
+      "chemin": "/formation/propositions/prop_60deaee54d60/valider",
+      "route": "/formation/propositions/[id]/valider",
+      "requete": {},
+      "corps": {
+        "par": "nadia"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "proposition-valider.json",
+      "statut": 200
+    },
+    {
+      "nom": "formation-question",
+      "methode": "POST",
+      "chemin": "/formation/question",
+      "route": "/formation/question",
+      "requete": {},
+      "corps": {
+        "question": "comment débloquer une porte qui ne se verrouille plus"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "formation-question.json",
+      "statut": 200
+    },
+    {
+      "nom": "formation-question-clim",
+      "methode": "POST",
+      "chemin": "/formation/question",
+      "route": "/formation/question",
+      "requete": {},
+      "corps": {
+        "question": "que faire quand la climatisation d'une voiture ne refroidit plus"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "formation-question-clim.json",
+      "statut": 200
+    },
+    {
+      "nom": "formation-question-inconnue",
+      "methode": "POST",
+      "chemin": "/formation/question",
+      "route": "/formation/question",
+      "requete": {},
+      "corps": {
+        "question": "comment remplacer un pantographe"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": true,
+      "fichier": "formation-question-inconnue.json",
+      "statut": 200
+    },
+    {
+      "nom": "propositions-toutes",
+      "methode": "GET",
+      "chemin": "/formation/propositions",
+      "route": "/formation/propositions",
+      "requete": {},
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": true,
+      "fichier": "propositions-toutes.json",
+      "statut": 200
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "nom": "formation-question-inconnue",
+  "methode": "POST",
+  "chemin": "/formation/question",
+  "requete": {},
+  "envoye": {
+    "question": "Comment remplacer un pantographe ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "Je ne sais pas.",
+    "sources": [],
+    "sait": false
+  },
+  "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral. Rendue aussi pour toute question inconnue."
+}

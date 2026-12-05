@@ -1,0 +1,18 @@
+{
+  "nom": "brief-question-inconnue",
+  "methode": "POST",
+  "chemin": "/brief/question",
+  "requete": {},
+  "envoye": {
+    "secteur": "gare-de-lyon-suisse",
+    "depuis": "2026-12-05T06:00:00+01:00",
+    "question": "Quel temps fera-t-il demain à Genève ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "Je ne sais pas.",
+    "sources": [],
+    "sait": false
+  },
+  "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral."
+}

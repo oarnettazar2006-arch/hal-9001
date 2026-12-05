@@ -1,0 +1,32 @@
+{
+  "nom": "signalement-resolu",
+  "methode": "PATCH",
+  "chemin": "/signalements/sig_3a447e8aaf0b",
+  "requete": {},
+  "envoye": {
+    "statut": "resolu",
+    "par": "Marc",
+    "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau."
+  },
+  "statut": 200,
+  "reponse": {
+    "fiche": {
+      "materiel": "Rame 63B",
+      "organe": "Porte",
+      "heure": "2026-12-05T09:04:00+01:00",
+      "lieu": "gare de Lyon, voie 11",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "moyenne",
+      "description": "La porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+      "statut": "resolu",
+      "auteur": "Léna",
+      "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas.",
+      "id": "sig_3a447e8aaf0b",
+      "resolution": {
+        "par": "Marc",
+        "le": "2026-12-05T14:24:00+01:00",
+        "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau."
+      }
+    }
+  }
+}

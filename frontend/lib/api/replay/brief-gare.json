@@ -1,0 +1,136 @@
+{
+  "nom": "brief-gare",
+  "methode": "GET",
+  "chemin": "/brief",
+  "requete": {
+    "secteur": "gare-de-lyon-suisse",
+    "depuis": "2026-12-05T06:00:00+01:00"
+  },
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "secteur": "gare-de-lyon-suisse",
+    "depuis": "2026-12-05T06:00:00+01:00",
+    "problemes": [
+      {
+        "fiche": {
+          "materiel": "Rame 63B",
+          "organe": "Porte",
+          "heure": "2026-12-05T11:30:00+01:00",
+          "lieu": "Gare de Lyon, voie 11",
+          "secteur": "gare-de-lyon-suisse",
+          "gravite": "haute",
+          "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+          "statut": "ouvert",
+          "auteur": "Inès",
+          "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+          "id": "sig_3a0b643e515e",
+          "resolution": null
+        },
+        "source": {
+          "type": "signalement",
+          "id": "sig_3a0b643e515e",
+          "titre": "Inès, 11h30",
+          "auteur": "Inès",
+          "date": "2026-12-05T11:30:00+01:00",
+          "minute": null,
+          "page": null,
+          "url": null
+        },
+        "pont": {
+          "texte": "Procédure habituelle : question : que faire si le voyant vert ne s'allume pas après le réarmement ? (interview de Michel, page 2). Mais à 11h30, Inès a signalé que la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+          "source": {
+            "type": "document",
+            "id": "doc_michel_interview",
+            "titre": "Michel · interview écrite (simulée)",
+            "auteur": "Michel",
+            "date": null,
+            "minute": null,
+            "page": 2,
+            "url": "/media/michel-interview.pdf#page=2"
+          }
+        }
+      },
+      {
+        "fiche": {
+          "materiel": "Rame 71A",
+          "organe": "Porte",
+          "heure": "2026-12-05T10:15:00+01:00",
+          "lieu": "Gare de Lyon, voie 9",
+          "secteur": "gare-de-lyon-suisse",
+          "gravite": "haute",
+          "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+          "statut": "ouvert",
+          "auteur": "Sami",
+          "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+          "id": "sig_a2cf5c304958",
+          "resolution": null
+        },
+        "source": {
+          "type": "signalement",
+          "id": "sig_a2cf5c304958",
+          "titre": "Sami, 10h15",
+          "auteur": "Sami",
+          "date": "2026-12-05T10:15:00+01:00",
+          "minute": null,
+          "page": null,
+          "url": null
+        },
+        "pont": {
+          "texte": "Procédure habituelle : question : et si la porte reste en défaut après cette refermeture ? (interview de Michel, page 1). Mais à 10h15, Sami a signalé que une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+          "source": {
+            "type": "document",
+            "id": "doc_michel_interview",
+            "titre": "Michel · interview écrite (simulée)",
+            "auteur": "Michel",
+            "date": null,
+            "minute": null,
+            "page": 1,
+            "url": "/media/michel-interview.pdf#page=1"
+          }
+        }
+      },
+      {
+        "fiche": {
+          "materiel": "Rame 63B",
+          "organe": "Porte",
+          "heure": "2026-12-05T09:04:00+01:00",
+          "lieu": "gare de Lyon, voie 11",
+          "secteur": "gare-de-lyon-suisse",
+          "gravite": "moyenne",
+          "description": "La porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+          "statut": "ouvert",
+          "auteur": "Léna",
+          "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas.",
+          "id": "sig_3a447e8aaf0b",
+          "resolution": null
+        },
+        "source": {
+          "type": "signalement",
+          "id": "sig_3a447e8aaf0b",
+          "titre": "Léna, 9h04",
+          "auteur": "Léna",
+          "date": "2026-12-05T09:04:00+01:00",
+          "minute": null,
+          "page": null,
+          "url": null
+        },
+        "pont": {
+          "texte": "Procédure habituelle : ensuite je maintiens le bouton de réarmement cinq secondes sur le pupitre, jusqu'au voyant vert fixe (interview de Michel, page 2). Mais à 9h04, Léna a signalé que la porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+          "source": {
+            "type": "document",
+            "id": "doc_michel_interview",
+            "titre": "Michel · interview écrite (simulée)",
+            "auteur": "Michel",
+            "date": null,
+            "minute": null,
+            "page": 2,
+            "url": "/media/michel-interview.pdf#page=2"
+          }
+        }
+      }
+    ],
+    "resolus": []
+  },
+  "note": "19h00 : le brief de Quentin, le problème de Léna en tête, avec le pont vers Michel."
+}

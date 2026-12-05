@@ -1,0 +1,15 @@
+{
+  "nom": "formation-question-clim",
+  "methode": "POST",
+  "chemin": "/formation/question",
+  "requete": {},
+  "envoye": {
+    "question": "Que faire quand la climatisation d'une voiture ne refroidit plus ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "Je ne sais pas.",
+    "sources": [],
+    "sait": false
+  }
+}
