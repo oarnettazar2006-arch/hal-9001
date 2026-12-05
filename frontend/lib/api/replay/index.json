@@ -227,7 +227,8 @@
       "audio": false,
       "repli": false,
       "fichier": "propositions.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "proposition-valider",
@@ -242,7 +243,8 @@
       "audio": false,
       "repli": false,
       "fichier": "proposition-valider.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "formation-question",
@@ -257,7 +259,8 @@
       "audio": false,
       "repli": false,
       "fichier": "formation-question.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "formation-question-clim",
@@ -300,7 +303,8 @@
       "audio": false,
       "repli": true,
       "fichier": "propositions-toutes.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "formation-question-cyber-stagiaire",
@@ -367,19 +371,24 @@
       "niveau": 1
     }
   ],
-  "reenregistre_le": "2026-12-05T15:54:03+01:00",
+  "reenregistre_le": "2026-12-05T16:43:57+01:00",
   "reenregistre": [
     "brief-gare",
     "brief-gare-apres",
+    "brief-gare-boucle",
     "brief-question",
     "brief-siege",
+    "formation-question",
     "formation-question-cyber-referent",
     "formation-question-cyber-stagiaire",
+    "formation-question-depart",
     "metriques-gare",
     "metriques-gare-apres",
     "metriques-siege",
     "proposition-valider",
     "propositions",
+    "propositions-boucle",
+    "propositions-depart",
     "propositions-toutes",
     "signalement-ines",
     "signalement-lena",

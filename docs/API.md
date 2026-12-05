@@ -76,6 +76,45 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 - Sur Vercel, `frontend/next.config.ts` inclut `frontend/lib/api/replay/*.json` au déploiement.
 - **Niveau connecté** (O15) : chaque entrée de `index.json` porte le `niveau` du compte qui l'a enregistrée (1 sans compte ; étape du scénario avec `"compte"`). Une réponse n'est rendue qu'à un lecteur de ce niveau ou plus, et, à requête égale, celle du plus haut niveau permis gagne. Exemple : « Que faire si un courriel me demande mon mot de passe ? » rend `formation-question-cyber-stagiaire` (« Je ne sais pas. ») sans connexion, à la stagiaire et au technicien, et `formation-question-cyber-referent` (réponse citée) à la référente et à l'admin.
 
+## Scènes de démo (O16)
+Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. Un lien met le visiteur directement dans un état de la démo. Aucun écran ne change.
+
+`GET /api/demo/scene/<nom>?vers=/<page>` pose le cookie de démo `hal_demo` (O12) et la session `hal_session` (O15), puis redirige (303) vers la page demandée. Sans `vers` : la page de la scène. Rien ne change côté serveur : chaque visiteur garde son état dans ses cookies.
+
+| `nom` | `hal_demo` | Session | Page par défaut | Ce que rendent les routes |
+|---|---|---|---|---|
+| `depart` | vide | aucune | `/direct` | Brief : Inès, Léna, Sami dans `problemes` ; 6 ouverts. Proposition « Retour terrain · Porte » en attente, « Solutions notées : aucune pour l'instant ». Porte en Formation : Michel seul |
+| `apres-lena` | `lena` | aucune | `/direct` | Comme `depart` (la fiche de Léna est déjà dans le brief) |
+| `apres-marc` | `lena.resolu` | aucune | `/direct` | Brief : Léna dans `resolus` ; 5 ouverts. Proposition avec la solution de Marc. Porte : Michel seul |
+| `boucle` | `lena.resolu.boucle` | aucune | `/formation` | Aucune proposition en attente. Porte : Michel et « Retour terrain · Porte » cités |
+| `stagiaire` | `lena.resolu.boucle` | `stagiaire` (niveau 1) | `/formation` | Question cybersécurité : « Je ne sais pas. » |
+| `referent` | `lena.resolu.boucle` | `referent` (niveau 3) | `/formation` | Question cybersécurité : réponse citée (document simulé de niveau 3) |
+
+- Étape `boucle` (nouvelle) : posée aussi par `POST /api/formation/propositions/<id>/valider`.
+- Réponse rejouée selon l'état (`x-echo-rejoue` dit laquelle) :
+
+  | Route | sans `resolu` | `resolu` | `boucle` |
+  |---|---|---|---|
+  | `GET /api/brief` (gare) | `brief-gare` | `brief-gare-apres` | `brief-gare-boucle` |
+  | `GET /api/metriques` (gare) | `metriques-gare` | `metriques-gare-apres` | `metriques-gare-apres` |
+  | `GET /api/formation/propositions?statut=proposee` | `propositions-depart` | `propositions` | `propositions-boucle` (liste vide) |
+  | `GET /api/formation/propositions` | `propositions-depart` | `propositions` | `propositions-toutes` (validée) |
+  | `POST /api/formation/question` (porte) | `formation-question-depart` | `formation-question-depart` | `formation-question` |
+
+- `vers` : une page de ce site seulement (commence par `/`). Une adresse complète ou `//hôte` renvoie à la page de la scène.
+- La redirection est relative : le navigateur reste sur l'hôte demandé (localhost, 127.0.0.1, Vercel), et les cookies suivent.
+- Nom inconnu : 404 `SCENE_INCONNUE` avec la liste. `ECHO_MODE=live`, ou `HAL_DEMO_SCENES=0` : 404 `SCENES_INDISPONIBLES`.
+- `GET /api/demo` rend aussi la scène courante et la liste :
+
+```json
+{ "etapes": ["lena", "resolu", "boucle"], "compte": "referent", "scene": "referent", "scenes_actives": true,
+  "scenes": [{ "nom": "depart", "titre": "Départ : rien fait", "etapes": [], "compte": null, "page": "/direct", "lien": "/api/demo/scene/depart" }] }
+```
+
+- `scene` vaut `null` quand les cookies ne correspondent à aucune scène (état atteint à la main).
+- Sécurité : la scène connecte un compte de démo sans mot de passe. Elle sert la battle en `replay`. En `auto` avec le serveur Python lancé et le même `HAL_SESSION_SECRET`, ce cookie vaut aussi côté Python : coupe les scènes (`HAL_DEMO_SCENES=0`) dès qu'un vrai document de niveau 2 ou 3 entre dans la base.
+- Type `SceneDemo` et champs ajoutés à `DemoStateResponse` dans `@/lib/api`. Les liens s'ouvrent dans le navigateur : pas de fonction client.
+
 ## Connexion et niveaux d'accès (O15)
 Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
 
@@ -329,3 +368,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.11 · sam. 16h00 · Oscar (O13) : `cloture_possible` propose la plus ancienne fiche ouverte du même problème (même matériel, même organe, sous le seuil). Réponses rejouées de Léna et d'Inès refaites avec leurs voix de synthèse. Pas de changement de format
 - v1.12 · sam. 16h45 · Oscar (O15) : connexion et niveaux d'accès. Routes `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (fonctions `login`, `logout`, `getSession` ; types `SessionResponse`, `Utilisateur`, `ConnexionRequest`, `Niveau`, `Role`) ; cookie `hal_session` ; erreurs `IDENTIFIANTS_INVALIDES` et `SESSION_INVALIDE`. Formation, pont du brief et question du brief filtrés par niveau. Mode rejoué : réponse enregistrée selon le niveau connecté. Pas de changement de format des routes existantes
 - v1.13 · sam. 16h00 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
+- v1.14 · sam. 17h · Oscar (O16) : partie « Scènes de démo ». Route `GET /api/demo/scene/<nom>?vers=` (6 scènes) ; étape `boucle` du cookie de démo ; `GET /api/demo` rend `compte`, `scene`, `scenes_actives`, `scenes` ; type `SceneDemo` ; réponses rejouées selon l'état (`propositions-depart`, `formation-question-depart`, `propositions-boucle`, `brief-gare-boucle`) ; variable `HAL_DEMO_SCENES`. Pas de changement de format des routes existantes

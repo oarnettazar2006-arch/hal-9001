@@ -198,6 +198,22 @@
       "note": "O14 : mêmes métriques après la réparation de Marc (Léna réglée). Pas dans l'index : rendu après l'étape resolu du cookie de démo."
     },
     {
+      "nom": "propositions-depart",
+      "methode": "GET",
+      "route": "/formation/propositions?statut=proposee",
+      "indexer": false,
+      "note": "O16 : la proposition de la boucle au départ, avant la réparation de Marc (pas encore de « Solutions notées »). Rendu tant que le cookie de démo n'a pas l'étape resolu. À enregistrer à part (--only), sur une base où Léna est encore ouverte : un enregistrement complet passe après la réparation."
+    },
+    {
+      "nom": "formation-question-depart",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": { "question": "Comment débloquer une porte qui ne se verrouille plus ?" },
+      "indexer": false,
+      "ministral": true,
+      "note": "O16 : la même question avant la validation de la fiche « Retour terrain » (rien à citer de Nadia). Rendu tant que le cookie de démo n'a pas l'étape boucle."
+    },
+    {
       "nom": "propositions",
       "methode": "GET",
       "route": "/formation/propositions?statut=proposee",
@@ -254,6 +270,20 @@
       "route": "/formation/propositions",
       "repli": true,
       "note": "Toutes les propositions, après validation."
+    },
+    {
+      "nom": "propositions-boucle",
+      "methode": "GET",
+      "route": "/formation/propositions?statut=proposee",
+      "indexer": false,
+      "note": "O16 : propositions en attente après la validation de Nadia (aucune). Rendu à l'étape boucle du cookie de démo."
+    },
+    {
+      "nom": "brief-gare-boucle",
+      "methode": "GET",
+      "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
+      "indexer": false,
+      "note": "O16 : le brief après la réparation de Marc et la validation de la fiche « Retour terrain ». Rendu à l'étape boucle du cookie de démo."
     }
   ]
 }
