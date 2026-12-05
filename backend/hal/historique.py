@@ -102,11 +102,87 @@ def load_history(path: Path, today: date, timezone: str) -> list[Entry]:
     return entries
 
 
-def fill(client: Any, services: Any, entries: list[Entry], log=print) -> list[str]:
-    """POST /signalements for each card, then the past resolutions. Returns the ids."""
+@dataclass(frozen=True)
+class QuestionEntry:
+    texte: str
+    route: str  # « /formation/question » or « /brief/question »
+    secteur: str | None
+    sait: bool
+    heure: datetime
 
-    if services.metrics.simulated_count() > 0:
+
+QUESTION_ROUTES = {"formation": "/formation/question", "brief": "/brief/question"}
+# Simulated readers are trainees: level 1, the public level.
+SIMULATED_LEVEL = 1
+
+
+def load_questions(path: Path, today: date, timezone: str) -> list[QuestionEntry]:
+    """The simulated questions of the file (O23), dated from `today`. None: an empty list."""
+
+    zone = ZoneInfo(timezone)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HistoryError(f"Historique illisible : {path} ({exc})") from exc
+    items = raw.get("questions", []) if isinstance(raw, dict) else []
+    if not isinstance(items, list):
+        raise HistoryError("« questions » doit être une liste.")
+    limit = datetime.combine(today, DAY_START, tzinfo=zone)
+    entries = []
+    for position, item in enumerate(items, start=1):
+        where = f"Question {position}"
+        heure = _moment(today, item.get("jour"), item.get("heure"), zone, where)
+        if heure >= limit:
+            raise HistoryError(f"{where} : tout doit se passer avant {DAY_START:%Hh%M} aujourd'hui.")
+        route = QUESTION_ROUTES.get(str(item.get("route", "")))
+        texte = str(item.get("question", "")).strip()
+        if route is None or not texte or not isinstance(item.get("sait"), bool):
+            raise HistoryError(f"{where} : « route » (formation ou brief), « question » et « sait » (vrai ou faux).")
+        secteur = item.get("secteur") or None
+        if (route == QUESTION_ROUTES["brief"]) != (secteur is not None):
+            raise HistoryError(f"{where} : une question du brief a un secteur, une question de Formation n'en a pas.")
+        entries.append(QuestionEntry(texte=texte, route=route, secteur=secteur, sait=item["sait"], heure=heure))
+    return entries
+
+
+def fill_questions(services: Any, questions: list[QuestionEntry], log=print) -> int:
+    """Store the simulated questions, marked simulated (O23). Returns how many."""
+
+    log_store = services.metrics.questions
+    for position, entry in enumerate(questions, start=1):
+        theme = log_store.record(
+            texte=entry.texte,
+            heure_utc=entry.heure.astimezone(UTC).isoformat(),
+            route=entry.route,
+            secteur=entry.secteur,
+            niveau=SIMULATED_LEVEL,
+            sait=entry.sait,
+            simulee=True,
+        )
+        answer = "réponse" if entry.sait else "sans réponse"
+        log(f"Q{position:>2}/{len(questions)} {entry.heure.isoformat()[:16]} {entry.route} · {theme} ({answer})")
+    return len(questions)
+
+
+def fill(
+    client: Any, services: Any, entries: list[Entry], log=print, questions: list[QuestionEntry] | None = None
+) -> list[str]:
+    """POST /signalements for each card, then the past resolutions, then the questions. Returns the ids.
+
+    A base that already has the simulated reports (O14) gets only the
+    questions (O23). A base that has both is refused.
+    """
+
+    questions = questions or []
+    has_reports = services.metrics.simulated_count() > 0
+    log_store = services.metrics.questions
+    has_questions = log_store is None or log_store.simulated() > 0 or not questions
+    if has_reports and has_questions:
         raise HistoryError("Cette base a déjà un historique simulé : rien n'est ajouté.")
+    if has_reports:
+        fill_questions(services, questions, log=log)
+        log("Fiches simulées déjà présentes : seules les questions sont ajoutées.")
+        return []
     repository = services.signaler.repository
     index = services.signaler.index
     ids = []
@@ -125,6 +201,9 @@ def fill(client: Any, services: Any, entries: list[Entry], log=print) -> list[st
         state = f"réglée {entry.resolution.le[:16]}" if entry.resolution else "ouverte"
         card = entry.card
         log(f"{position:>2}/{len(entries)} {report_id} {card['heure'][:16]} {card['organe']} · {card['lieu']} ({state})")
+    # After the reports: their parts are theme words of the questions.
+    if not has_questions:
+        fill_questions(services, questions, log=log)
     return ids
 
 
@@ -146,16 +225,21 @@ def main(argv: list[str] | None = None) -> int:
     today = date.fromisoformat(args.aujourdhui) if args.aujourdhui else datetime.now(zone).date()
     try:
         entries = load_history(args.fichier, today, settings.timezone)
+        questions = load_questions(args.fichier, today, settings.timezone)
     except HistoryError as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
 
-    print(f"Base : {settings.data_dir} · {len(entries)} fiches simulées, avant {DAY_START:%Hh%M} le {today:%d/%m}")
+    print(
+        f"Base : {settings.data_dir} · {len(entries)} fiches et {len(questions)} questions simulées, "
+        f"avant {DAY_START:%Hh%M} le {today:%d/%m}"
+    )
     services = build_services(settings)
-    with TestClient(create_app(services)) as client:
+    # In-process local tool: it calls from the loopback, like hal-record (PR #42: live reports need a session otherwise).
+    with TestClient(create_app(services), client=("127.0.0.1", 50000)) as client:
         proposals_before = len(client.get("/formation/propositions").json()["propositions"])
         try:
-            fill(client, services, entries)
+            fill(client, services, entries, questions=questions)
         except HistoryError as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 1

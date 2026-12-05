@@ -20,3 +20,4 @@ voyant vert
 vantail
 raccord
 essai de frein
+pantographe : appareil sur le toit de la rame qui capte le courant de la caténaire

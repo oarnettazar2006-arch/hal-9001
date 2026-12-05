@@ -26,6 +26,7 @@ from hal.formation.answer import FormationService
 from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
+from hal.metriques.questions import QuestionLog
 from hal.metriques.router import router as metriques_router
 from hal.metriques.service import MetricsService
 from hal.metriques.store import MetricsRepository
@@ -57,7 +58,10 @@ class Services:
 def make_metrics(
     settings: Settings, *, sectors: list[Sector], clock: Callable[[], datetime] | None = None
 ) -> MetricsService:
-    """Metrics read the Signaler's SQLite only (O14): no vector, no language model."""
+    """Metrics read the Signaler's SQLite only (O14): no vector, no language model.
+
+    O23: the asked questions live in the same SQLite (`questions_posees`).
+    """
 
     return MetricsService(
         repository=MetricsRepository(settings.sqlite_path),
@@ -67,6 +71,7 @@ def make_metrics(
         recurring_min=settings.metrics_recurring_min,
         recurring_limit=settings.metrics_recurring_limit,
         clock=clock,
+        questions=QuestionLog(settings.sqlite_path, load_glossary(settings.glossary_path)),
     )
 
 
