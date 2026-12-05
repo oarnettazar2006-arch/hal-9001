@@ -104,6 +104,14 @@ Bloquée par : O04 · Infos manquantes : URL Vercel
 - [ ] Script qui joue le scénario de `docs/DEMO.md` et sauvegarde les vraies réponses pour Vercel
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O07 · Outils partenaires RTK et CybeDefend · en cours
+Bloquée par : Docker Desktop installé par Oscar (scan CybeDefend) · Infos manquantes : -
+Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK ni à CybeDefend.
+- [x] RTK 1.3.0 installé par le script officiel, sans hook ni télémétrie ; mesure sur `pytest` du backend
+- [ ] Scan CybeDefend opengrep 1.0.0 en local (SARIF, sans `--upload`) sur `backend/hal`, `backend/config`, `backend/tests`
+- [ ] Alertes confirmées corrigées avec un test, scan relancé
+- [ ] Explication écrite pour Oscar (`.vca-tmp/explications/O07.md`)
+
 ## Giovanni · projet, jury, pitch
 
 ### X01 · Message et script du pitch · à faire
