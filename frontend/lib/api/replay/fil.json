@@ -1,0 +1,367 @@
+{
+  "nom": "fil",
+  "methode": "GET",
+  "chemin": "/fil",
+  "requete": {},
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "depuis": null,
+    "maintenant": "2026-12-05T17:19:42+01:00",
+    "fiches": [
+      {
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "2026-12-05T11:30:00+01:00",
+        "lieu": "voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
+        "statut": "ouvert",
+        "auteur": "Inès",
+        "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+        "id": "sig_5b6f78a576f7",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 71A",
+        "organe": "Porte",
+        "heure": "2026-12-05T10:15:00+01:00",
+        "lieu": "Gare de Lyon, voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "La porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre.",
+        "statut": "ouvert",
+        "auteur": "Sami",
+        "transcription": "Ici Samy, il est 10h15, gare de Lyon, voie 9, rame 71A. Pour la Suisse, une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+        "id": "sig_7921fcb5cc84",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "2026-12-05T09:04:00+01:00",
+        "lieu": "gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
+        "statut": "ouvert",
+        "auteur": "Léna",
+        "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça.",
+        "id": "sig_ca80d05b1110",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Imprimante des badges",
+        "organe": "Imprimante",
+        "heure": "2026-12-05T08:40:00+01:00",
+        "lieu": "siège-informatique",
+        "secteur": "siege-informatique",
+        "gravite": "moyenne",
+        "description": "L'imprimante des badges du deuxième étage ne fonctionne plus, empêchant l'impression des badges pour les nouveaux arrivants.",
+        "statut": "ouvert",
+        "auteur": "Léo",
+        "transcription": "Ici Léo, au siège, il est 8h40. L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leurs badges pour rentrer.",
+        "id": "sig_48f5a6a40e00",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 59A",
+        "organe": "Porte",
+        "heure": "2026-12-04T21:30:00+01:00",
+        "lieu": "voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Grincement et frottement métallique pendant l'ouverture de l'accès.",
+        "statut": "resolu",
+        "auteur": "Karim",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_61572991f45b",
+        "resolution": {
+          "par": "Marc",
+          "le": "2026-12-04T23:40:00+01:00",
+          "note": "Galet de guidage de la porte graissé."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 64A",
+        "organe": "Éclairage",
+        "heure": "2026-12-04T16:20:00+01:00",
+        "lieu": "voie 7",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "basse",
+        "description": "L'éclairage du vestibule de la voiture 3 grésille.",
+        "statut": "ouvert",
+        "auteur": "Thomas",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_ff51034f7b3c",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 62B",
+        "organe": "Freins",
+        "heure": "2026-12-04T09:45:00+01:00",
+        "lieu": "Gare de Lyon, voie 7",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Le frein de parking de la motrice arrière ne se desserre pas toujours.",
+        "statut": "ouvert",
+        "auteur": "Julie",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_872539132b65",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 58C",
+        "organe": "Chauffage",
+        "heure": "2026-12-03T19:30:00+01:00",
+        "lieu": "voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "basse",
+        "description": "La voiture 6 reste froide, le chauffage tourne au minimum.",
+        "statut": "resolu",
+        "auteur": "Paul",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_f25725fa4943",
+        "resolution": {
+          "par": "Marc",
+          "le": "2026-12-04T08:10:00+01:00",
+          "note": "Sonde de température rebranchée."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Imprimante des badges",
+        "organe": "Imprimante",
+        "heure": "2026-12-03T15:00:00+01:00",
+        "lieu": "Siège, accueil",
+        "secteur": "siege-informatique",
+        "gravite": "moyenne",
+        "description": "L'imprimante des badges sort des cartes blanches.",
+        "statut": "resolu",
+        "auteur": "Nadia",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_f7a6f2072b74",
+        "resolution": {
+          "par": "Léo",
+          "le": "2026-12-03T16:30:00+01:00",
+          "note": "Ruban d'impression changé."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 66B",
+        "organe": "Sonorisation",
+        "heure": "2026-12-03T14:40:00+01:00",
+        "lieu": "Gare de Lyon, voie 13",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "Les annonces à bord sont inaudibles dans la voiture 4, le haut-parleur grésille.",
+        "statut": "ouvert",
+        "auteur": "Karim",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_d5da8b46be39",
+        "resolution": null,
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 59A",
+        "organe": "Pupitre",
+        "heure": "2026-12-03T10:25:00+01:00",
+        "lieu": "voie 7",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "L'écran du pupitre clignote au démarrage de la rame.",
+        "statut": "resolu",
+        "auteur": "Thomas",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_715bf830ed9d",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-03T13:15:00+01:00",
+          "note": "Connecteur de l'écran du pupitre resserré."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 70D",
+        "organe": "Porte",
+        "heure": "2026-12-03T07:05:00+01:00",
+        "lieu": "Gare de Lyon voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Bouton d'ouverture extérieur cassé, son voyant reste éteint : les voyageurs montent par l'accès voisin.",
+        "statut": "resolu",
+        "auteur": "Julie",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_de8a8e5f04c5",
+        "resolution": {
+          "par": "Marc",
+          "le": "2026-12-03T09:20:00+01:00",
+          "note": "Bouton d'ouverture remplacé."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 70D",
+        "organe": "Toilettes",
+        "heure": "2026-12-02T17:40:00+01:00",
+        "lieu": "Gare de Lyon, voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "basse",
+        "description": "Les toilettes de la voiture 2 sont hors service, la porte ne se condamne pas.",
+        "statut": "resolu",
+        "auteur": "Paul",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_476b63d317d6",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-03T08:30:00+01:00",
+          "note": "Verrou de la porte des toilettes changé."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 64A",
+        "organe": "Freins",
+        "heure": "2026-12-02T12:50:00+01:00",
+        "lieu": "voie 5",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Un bruit de frottement sur le bogie arrière de la voiture 3 au freinage.",
+        "statut": "resolu",
+        "auteur": "Karim",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_8a43cac22d49",
+        "resolution": {
+          "par": "Marc",
+          "le": "2026-12-02T18:45:00+01:00",
+          "note": "Semelle de frein usée remplacée."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 66B",
+        "organe": "Porte",
+        "heure": "2026-12-02T07:15:00+01:00",
+        "lieu": "Voie n°11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Vitre d'accès fêlée en étoile côté quai, signalée par un voyageur.",
+        "statut": "resolu",
+        "auteur": "Thomas",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_92e686cf55f3",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-02T08:00:00+01:00",
+          "note": "Vitre de porte changée."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 58C",
+        "organe": "Attelage",
+        "heure": "2026-12-01T15:35:00+01:00",
+        "lieu": "voie 13",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "Le capot de l'attelage avant ne se referme pas complètement.",
+        "statut": "resolu",
+        "auteur": "Julie",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_f6d662411249",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-02T09:10:00+01:00",
+          "note": "Vérin du capot graissé."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 62B",
+        "organe": "Climatisation",
+        "heure": "2026-12-01T10:45:00+01:00",
+        "lieu": "Gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "moyenne",
+        "description": "La voiture 1 ne refroidit plus, le groupe de clim s'arrête seul.",
+        "statut": "resolu",
+        "auteur": "Paul",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_3381216d5fd3",
+        "resolution": {
+          "par": "Marc",
+          "le": "2026-12-01T14:00:00+01:00",
+          "note": "Filtre du groupe de clim nettoyé."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Borne wifi du deuxième étage",
+        "organe": "Wifi",
+        "heure": "2026-12-01T09:30:00+01:00",
+        "lieu": "Siège, deuxième étage",
+        "secteur": "siege-informatique",
+        "gravite": "basse",
+        "description": "Le wifi coupe toutes les dix minutes au deuxième étage.",
+        "statut": "resolu",
+        "auteur": "Nadia",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_10341c5b703f",
+        "resolution": {
+          "par": "Léo",
+          "le": "2026-12-01T11:00:00+01:00",
+          "note": "Borne redémarrée et mise à jour."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 70D",
+        "organe": "Toilettes",
+        "heure": "2026-12-01T08:05:00+01:00",
+        "lieu": "voie 5",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "basse",
+        "description": "La chasse d'eau des toilettes de la voiture 4 ne fonctionne plus.",
+        "statut": "resolu",
+        "auteur": "Thomas",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_6bc01fa01513",
+        "resolution": {
+          "par": "Quentin",
+          "le": "2026-12-01T12:30:00+01:00",
+          "note": "Électrovanne débloquée."
+        },
+        "photo_url": null
+      },
+      {
+        "materiel": "Rame 64A",
+        "organe": "Porte",
+        "heure": "2026-11-30T18:20:00+01:00",
+        "lieu": "gare de Lyon voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Joint de caoutchouc arraché sur toute la hauteur de l'accès, il pend sur le quai.",
+        "statut": "resolu",
+        "auteur": "Karim",
+        "transcription": "Historique simulé (O14) : fiche fictive pour la démo des métriques, aucune note dictée.",
+        "id": "sig_149216b9b0fd",
+        "resolution": {
+          "par": "Marc",
+          "le": "2026-11-30T21:00:00+01:00",
+          "note": "Joint de porte remplacé."
+        },
+        "photo_url": null
+      }
+    ]
+  },
+  "note": "O10 : fil en direct du grand écran, les dernières fiches tous secteurs, la plus récente d'abord. Rendu en mode rejoué pour tout GET /api/fil."
+}

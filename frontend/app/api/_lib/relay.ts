@@ -12,6 +12,11 @@
 // Every answer carries x-echo-mode: live | replay (mock for the fake data).
 // Sign-in (O15): the session cookie hal_session goes to the backend, and its
 // Set-Cookie comes back. The demo cookie hal_demo never leaves Next.js.
+// Direct mode (O10): BACKEND_URL may be an ngrok tunnel to Oscar's Mac. Every
+// call carries the shared key HAL_RELAY_KEY (x-hal-relay-key) and
+// ngrok-skip-browser-warning. In auto mode, a closed tunnel (ngrok error),
+// a refused key (401 with x-hal-relay: refuse), an HTML page or a 5xx all
+// fall back to the replay: the jury never sees an error.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
@@ -53,6 +58,7 @@ export const MOCK_FILES = {
   propositionValider: "formation-proposition-valider.json",
   propositionRejeter: "formation-proposition-rejeter.json",
   metriques: "metriques.json",
+  fil: "fil.json",
 } as const;
 
 export type MockName = keyof typeof MOCK_FILES;
@@ -64,6 +70,25 @@ export function errorResponse(status: number, code: string, message: string): Re
 function backendUrl(): string {
   const raw = process.env.BACKEND_URL?.trim() || DEFAULT_BACKEND_URL;
   return raw.replace(/\/+$/, "");
+}
+
+/** O10: headers of every call to the backend (shared key, no ngrok warning page). */
+function tunnelHeaders(): Headers {
+  const headers = new Headers({ "ngrok-skip-browser-warning": "1" });
+  const key = process.env.HAL_RELAY_KEY?.trim();
+  if (key) headers.set("x-hal-relay-key", key);
+  return headers;
+}
+
+/**
+ * O10: an answer that does not come from a healthy Python server: ngrok error
+ * (tunnel closed, Mac off), key refused, HTML page instead of JSON, or 5xx.
+ */
+function notFromBackend(upstream: Response): boolean {
+  if (upstream.status >= 500) return true;
+  if (upstream.headers.get("ngrok-error-code")) return true;
+  if (upstream.headers.get("x-hal-relay") === "refuse") return true;
+  return (upstream.headers.get("content-type") ?? "").toLowerCase().includes("text/html");
 }
 
 export function mocksEnabled(): boolean {
@@ -104,10 +129,13 @@ async function backendAlive(): Promise<boolean> {
   let ok = false;
   try {
     const response = await fetch(`${backendUrl()}/health`, {
+      headers: tunnelHeaders(),
       cache: "no-store",
       signal: AbortSignal.timeout(AUTO_HEALTH_TIMEOUT_MS),
     });
-    ok = response.ok;
+    // O10: an ngrok error page or a warning page is not the Mac answering.
+    const body: unknown = response.ok && !notFromBackend(response) ? await response.json() : null;
+    ok = typeof body === "object" && body !== null && (body as { statut?: unknown }).statut === "ok";
   } catch {
     ok = false;
   }
@@ -115,10 +143,14 @@ async function backendAlive(): Promise<boolean> {
   return ok;
 }
 
-/** Sends the request to the backend. Throws if it cannot be reached in time. */
-async function forward(request: ReplayRequest, timeoutMs: number): Promise<Response> {
+/**
+ * Sends the request to the backend. Throws if it cannot be reached in time.
+ * `failed` (O10): the answer came from the tunnel or the key check, not from the server's logic.
+ */
+async function forward(request: ReplayRequest, timeoutMs: number): Promise<{ response: Response; failed: boolean }> {
   const target = `${backendUrl()}${request.backendPath}${request.search}`;
-  const headers = new Headers({ accept: "application/json" });
+  const headers = tunnelHeaders();
+  headers.set("accept", "application/json");
   // The multipart boundary lives in this header: forward it unchanged.
   if (request.contentType) headers.set("content-type", request.contentType);
   // O15: the session decides the Formation level. Only this cookie is sent.
@@ -141,10 +173,11 @@ async function forward(request: ReplayRequest, timeoutMs: number): Promise<Respo
   }
   // O15: sign-in and sign-out set or clear hal_session.
   for (const cookie of upstream.headers.getSetCookie()) responseHeaders.append("set-cookie", cookie);
-  return new Response(await upstream.arrayBuffer(), {
+  const response = new Response(await upstream.arrayBuffer(), {
     status: upstream.status,
     headers: responseHeaders,
   });
+  return { response, failed: notFromBackend(upstream) };
 }
 
 type RelayOptions = {
@@ -200,9 +233,13 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
   if (mode === "auto") {
     if (!(await backendAlive())) return offline(outgoing);
     try {
-      const live = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
-      // A backend error (Ollama off, model too slow) must not reach the jury.
-      if (live.status >= 500) return offline(outgoing);
+      const { response: live, failed } = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
+      // A backend error (Ollama off, model too slow), a closed tunnel or a
+      // refused key (O10) must not reach the jury.
+      if (failed) {
+        lastHealth = null;
+        return offline(outgoing);
+      }
       return live;
     } catch {
       lastHealth = null;
@@ -211,7 +248,7 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
   }
 
   try {
-    return await forward(outgoing, BACKEND_TIMEOUT_MS);
+    return (await forward(outgoing, BACKEND_TIMEOUT_MS)).response;
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     const response = errorResponse(

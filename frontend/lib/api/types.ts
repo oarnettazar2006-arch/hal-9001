@@ -258,6 +258,18 @@ export type MetriquesResponse = {
   precedente: MetriquePeriode;
 };
 
+/** GET /api/fil (O10): live feed of the big screen. Poll every 5 s at most. */
+export type FilParams = { depuis?: IsoDateTime; limite?: number };
+
+/** Latest validated reports of every sector, newest first. */
+export type FilResponse = {
+  /** The start asked for (Paris time), or null: the latest ones, whatever their date. */
+  depuis: IsoDateTime | null;
+  /** Server time of the answer. */
+  maintenant: IsoDateTime;
+  fiches: Fiche[];
+};
+
 /** Line of the brief: "Cette semaine sur ton secteur : 7 portes, 2 freins." */
 export type BriefMetriques = {
   texte: string;

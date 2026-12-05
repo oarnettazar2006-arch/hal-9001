@@ -19,6 +19,8 @@ from hal.brief.router import router as brief_router
 from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
 from hal.errors import install_error_handlers
+from hal.fil import FeedService
+from hal.fil import router as fil_router
 from hal.formation.answer import FormationService
 from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
@@ -26,6 +28,7 @@ from hal.formation.store import FormationStore, open_client
 from hal.metriques.router import router as metriques_router
 from hal.metriques.service import MetricsService
 from hal.metriques.store import MetricsRepository
+from hal.relay_guard import has_valid_key, install_relay_guard
 from hal.signaler.reference import Sector, load_glossary, load_sectors
 from hal.signaler.photo import PhotoStore
 from hal.signaler.router import router as signaler_router
@@ -173,15 +176,18 @@ def build_services(settings: Settings) -> Services:
     repository = ReportRepository(settings.sqlite_path)
     index = TerrainIndex(chroma)
     sectors = load_sectors(settings.sectors_path)
+    # Whisper loads on the first voice note, or at startup with HAL_WHISPER_PRELOAD=1 (O10).
+    transcriber = WhisperTranscriber(
+        model_name=settings.whisper_notes_model,
+        device=settings.whisper_device,
+        compute_type=settings.whisper_compute_type,
+        language=settings.whisper_language,
+    )
+    if settings.whisper_preload:
+        transcriber.preload()
     signaler = SignalerService(
         chat=chat,
-        # Whisper loads on the first voice note, not at startup.
-        transcriber=WhisperTranscriber(
-            model_name=settings.whisper_notes_model,
-            device=settings.whisper_device,
-            compute_type=settings.whisper_compute_type,
-            language=settings.whisper_language,
-        ),
+        transcriber=transcriber,
         embedder=embedder,
         repository=repository,
         index=index,
@@ -223,14 +229,26 @@ def create_app(services: Services | None = None) -> FastAPI:
         if current.auth is None:
             current.auth = build_auth(current.settings)
         app.state.services = current
+        settings = current.settings
+        app.state.feed = FeedService(
+            ReportRepository(settings.sqlite_path),
+            timezone=settings.timezone,
+            default_limit=settings.feed_default_limit,
+            max_limit=settings.feed_max_limit,
+        )
         yield
 
     app = FastAPI(title="HAL 9001 · serveur local", version=__version__, lifespan=lifespan)
     install_error_handlers(app)
+    # O10: with HAL_RELAY_KEY set, only the Next.js relay gets an answer.
+    install_relay_guard(app)
 
     @app.get("/health")
     def health(request: Request) -> dict:
         current: Services = request.app.state.services
+        # Open to anyone through the tunnel: without the relay key, say nothing more.
+        if not has_valid_key(request):
+            return {"statut": "ok"}
         return {
             "statut": "ok",
             "version": __version__,
@@ -243,6 +261,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     app.include_router(brief_router)
     app.include_router(metriques_router)
     app.include_router(auth_router)
+    app.include_router(fil_router)
     return app
 
 

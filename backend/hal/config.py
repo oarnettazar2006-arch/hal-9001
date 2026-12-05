@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
     whisper_language: str = "fr"
+    # O10: load the notes model at startup instead of at the first voice note
+    # (backend/bin/mode-direct.sh sets HAL_WHISPER_PRELOAD=1 for the final).
+    whisper_preload: bool = False
 
     # Chunking: a chunk is about 20 seconds of speech, so a citation lands
     # close to the sentence that answers.
@@ -144,6 +147,17 @@ class Settings(BaseSettings):
     # request came over HTTPS (x-forwarded-proto: https, as on Vercel); 1: always;
     # 0: never. On http://localhost the automatic mode leaves it off.
     session_secure_cookie: bool | None = None
+
+    # Shared relay key (O10, direct mode for the final). Set: every request
+    # must carry it in the x-hal-relay-key header, else 401 RELAIS_REFUSE;
+    # GET /health without it only says {"statut": "ok"}. Empty: no check
+    # (local work, tests). The Next.js relay reads the same HAL_RELAY_KEY.
+    relay_key: SecretStr = SecretStr("")
+
+    # Live feed for the big screen (O10): GET /fil returns at most this many
+    # reports, newest first, all sectors.
+    feed_default_limit: int = Field(default=20, gt=0)
+    feed_max_limit: int = Field(default=100, gt=0)
 
     @field_validator("session_secure_cookie", mode="before")
     @classmethod
