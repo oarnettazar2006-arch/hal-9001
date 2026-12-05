@@ -169,7 +169,9 @@ Jamais « IA », « magique », « intelligent » dans l'interface. On montre le
 - Chargement : bouton désactivé avec un indicateur, libellé gardé.
 Tailles : boutons et champs de 48 px de haut ; cible tactile de 48 × 48 px au minimum (gants, quai).
 Un seul bouton principal par écran. Chaque champ a un libellé visible.
-Mention « Données simulées » : petite pastille « Simulé » en haut à droite de chaque écran, texte `muted` 12 px, jamais masquée (choix de Bonvin, 05.12.2026).
+Pastille de mode : en haut à droite de chaque écran, texte `muted` 12 px, jamais masquée (choix de Bonvin, 05.12.2026). Elle dit « Simulé », « Réponses enregistrées » ou « En direct », selon l'en-tête `x-echo-mode` de l'API.
+En mode rejoué, deux appuis sur la pastille relancent la démo (« Rejouer la démo ? »).
+Notes d'exemple du Journal : une ligne « exemples, données simulées » au-dessus d'elles, dans tous les modes.
 Carte de problème (Direct) : gravité (mot + couleur), titre, lieu, puis `source-tag` en bas.
 Bouton principal : pilule blanche pleine, texte noir, 48 px au moins (52 px pour « Valider la fiche »).
 

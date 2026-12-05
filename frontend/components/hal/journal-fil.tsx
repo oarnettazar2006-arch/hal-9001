@@ -14,9 +14,11 @@ import {
 import { PlanVoies, voieDe } from "@/components/hal/plan-voies";
 import { Button } from "@/components/ui/button";
 import {
+  ApiError,
   createReport,
   transcribeAudio,
   transcribeText,
+  type ChampLuSurPhoto,
   type FicheBrouillon,
   type Gravite,
   type TranscrireResponse,
@@ -75,7 +77,18 @@ type EnCours =
       texte: string;
       photo: Photo | null;
       fiche: FicheBrouillon;
+      /** Champs que l'app a lus sur la photo seule : l'agent les confirme. */
+      luSurPhoto: ChampLuSurPhoto[];
+      /** Inscriptions lues sur la photo, par exemple « RAME 63B ». */
+      textePhoto: string;
     };
+
+const PHOTO_REFUSEE =
+  "Photo illisible ou trop lourde (10 Mo au plus). Reprenez-la, ou retirez-la.";
+
+function photoRefusee(e: unknown) {
+  return e instanceof ApiError && e.code === "PHOTO_ILLISIBLE";
+}
 
 /** « sig_7e1b0c5a2f93 » devient « 2F93 » : le numéro court de la fiche. */
 function numero(id: string) {
@@ -110,7 +123,7 @@ export function JournalFil({
       .map((fiche, i) => ({
         cle: `debut-${i}`,
         texte: fiche.transcription || fiche.description,
-        photo: null,
+        photo: fiche.photo_url ?? null,
         fiche,
       })),
   );
@@ -184,6 +197,8 @@ export function JournalFil({
       texte: ecrit ?? r.transcription,
       photo: jointe,
       fiche: { ...r.fiche, secteur: r.fiche.secteur || secteurParDefaut },
+      luSurPhoto: r.lu_sur_photo ?? [],
+      textePhoto: r.texte_photo ?? "",
     });
   }
 
@@ -194,12 +209,20 @@ export function JournalFil({
     setErreur(null);
     setEnCours({ etape: "envoi", texte, duree: 0, photo: jointe });
     try {
-      recevoir(await transcribeText({ texte, auteur }), jointe, texte);
-    } catch {
+      recevoir(
+        await transcribeText({ texte, auteur }, jointe?.fichier),
+        jointe,
+        texte,
+      );
+    } catch (e) {
       setEnCours(null);
       setBrouillon(texte);
       setPhoto(jointe);
-      setErreur("Connexion perdue. Votre note est gardée ici. Réessayez.");
+      setErreur(
+        photoRefusee(e)
+          ? PHOTO_REFUSEE
+          : "Connexion perdue. Votre note est gardée ici. Réessayez.",
+      );
     }
   }
 
@@ -210,11 +233,19 @@ export function JournalFil({
     setErreur(null);
     setEnCours({ etape: "envoi", texte: null, duree, photo: jointe });
     try {
-      recevoir(await transcribeAudio(audio, auteur), jointe, null);
-    } catch {
+      recevoir(
+        await transcribeAudio(audio, auteur, "note.webm", jointe?.fichier),
+        jointe,
+        null,
+      );
+    } catch (e) {
       setEnCours(null);
       setPhoto(jointe);
-      setErreur("Le son n'est pas clair. Réessayez, ou écrivez.");
+      setErreur(
+        photoRefusee(e)
+          ? PHOTO_REFUSEE
+          : "Le son n'est pas clair. Réessayez, ou écrivez.",
+      );
     }
   }
 
@@ -228,24 +259,32 @@ export function JournalFil({
     setErreur(null);
     setEnvoi(true);
     try {
-      const { fiche: enregistree } = await createReport({
-        ...fiche,
-        gravite: fiche.gravite,
-      });
+      const { fiche: enregistree } = await createReport(
+        { ...fiche, gravite: fiche.gravite },
+        jointe?.fichier,
+      );
       compteur.current += 1;
       const cle = `note-${compteur.current}`;
       setNotes((n) => [
         ...n,
-        { cle, texte, photo: jointe?.url ?? null, fiche: enregistree },
+        {
+          cle,
+          texte,
+          // La photo déjà à l'écran reste affichée ; sinon, celle gardée par le serveur.
+          photo: jointe?.url ?? enregistree.photo_url ?? null,
+          fiche: enregistree,
+        },
       ]);
       setNouvelle(cle);
       setChoix(cle);
       setEnCours(null);
     } catch (e) {
       setErreur(
-        e instanceof Error && e.message
-          ? e.message
-          : "L'envoi a échoué. Votre note est gardée. Réessayez.",
+        photoRefusee(e)
+          ? PHOTO_REFUSEE
+          : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
+            ? e.message
+            : "L'envoi a échoué. Votre note est gardée. Réessayez.",
       );
     } finally {
       setEnvoi(false);
@@ -330,6 +369,11 @@ export function JournalFil({
             </p>
           </li>
         )}
+        {notesInitiales.length > 0 && (
+          <li className="text-sm text-muted-foreground">
+            Notes de ce matin : exemples, données simulées.
+          </li>
+        )}
         {notes.map((e) => (
           <li key={e.cle} className="flex flex-col gap-2.5">
             <Bulle texte={e.texte} photo={e.photo} />
@@ -353,6 +397,8 @@ export function JournalFil({
             ) : (
               <FicheProposee
                 fiche={enCours.fiche}
+                luSurPhoto={enCours.luSurPhoto}
+                textePhoto={enCours.textePhoto}
                 erreur={erreur}
                 envoi={envoi}
                 onChange={(fiche) => setEnCours({ ...enCours, fiche })}
@@ -552,6 +598,8 @@ function Bulle({
         <img
           src={photo}
           alt="Photo jointe à la note"
+          // Photo absente du serveur (mode rejoué) : la note reste lisible sans elle.
+          onError={(e) => e.currentTarget.remove()}
           className="max-h-52 max-w-full rounded-lg object-cover ring-1 ring-border"
         />
       )}
@@ -694,6 +742,8 @@ const CHAMPS: {
 /** La fiche proposée : l'agent relit, corrige sur place, choisit la gravité, valide. */
 function FicheProposee({
   fiche,
+  luSurPhoto,
+  textePhoto,
   erreur,
   envoi,
   onChange,
@@ -701,6 +751,8 @@ function FicheProposee({
   onAnnuler,
 }: {
   fiche: FicheBrouillon;
+  luSurPhoto: ChampLuSurPhoto[];
+  textePhoto: string;
   erreur: string | null;
   envoi: boolean;
   onChange: (f: FicheBrouillon) => void;
@@ -762,15 +814,29 @@ function FicheProposee({
             ) : (
               <>
                 <p className="text-sm text-muted-foreground">{libelle}</p>
-                <p className="text-pretty">
-                  {fiche[cle] || (
-                    <span className="text-warning">À compléter</span>
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-pretty">
+                    {fiche[cle] || (
+                      <span className="text-muted-foreground">À compléter</span>
+                    )}
+                  </p>
+                  {(luSurPhoto as string[]).includes(cle) && (
+                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <Camera className="size-3.5 shrink-0" aria-hidden />
+                      Lu sur la photo, à confirmer
+                    </p>
                   )}
-                </p>
+                </div>
               </>
             )}
           </div>
         ))}
+        {textePhoto && (
+          <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 border-b px-3.5 py-2.5">
+            <p className="text-sm text-muted-foreground">Sur la photo</p>
+            <p className="font-mono text-sm">{textePhoto}</p>
+          </div>
+        )}
         <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 px-3.5 py-2.5">
           <p className="text-sm text-muted-foreground">Heure</p>
           <p className="font-mono text-sm tabular-nums">
