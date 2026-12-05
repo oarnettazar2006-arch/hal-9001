@@ -1,0 +1,33 @@
+{
+  "_note": "Comptes fictifs de démo (O15). Mots de passe hachés par scrypt (bibliothèque standard de Python). Les mots de passe en clair ne sont jamais dans Git : Oscar les garde dans .vca-tmp/comptes-demo.json. Nouveau hash : uv run --project backend python -m hal.auth.passwords. Niveau 1 : tout le monde ; 2 : technicien et plus ; 3 : référent et plus ; admin : tous les niveaux.",
+  "comptes": [
+    {
+      "identifiant": "stagiaire",
+      "nom": "Camille (stagiaire)",
+      "role": "stagiaire",
+      "niveau": 1,
+      "hash": "scrypt$16384$8$1$3SAzeTb2IN+Ed37wbMpB+A==$b/AYXHTZXNP4eSO4h6g7xA7wmqjr9RSwhLUzx98dWTw="
+    },
+    {
+      "identifiant": "technicien",
+      "nom": "Quentin (technicien)",
+      "role": "technicien",
+      "niveau": 2,
+      "hash": "scrypt$16384$8$1$5iilwJolkQ1bKbus591BtQ==$fuR47cAdBMbQGMCG/hbgwLPBNyRT88X81FQT0FRZk1U="
+    },
+    {
+      "identifiant": "referent",
+      "nom": "Nadia (référente formation)",
+      "role": "referent",
+      "niveau": 3,
+      "hash": "scrypt$16384$8$1$CsQBK7ARzM4t6moB3p2x4w==$qA0M/TyIWGY/uIMcPflK/SVNPqEdjFTqfT6yXoq2rmg="
+    },
+    {
+      "identifiant": "admin",
+      "nom": "Administration HAL",
+      "role": "admin",
+      "niveau": 3,
+      "hash": "scrypt$16384$8$1$XJED88ICLL+fVp66zEehqw==$gyWKikDshlkgYdyRfpSi/sC1KazqDlamug/pm7/anKI="
+    }
+  ]
+}

@@ -31,8 +31,10 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `GET /api/formation/propositions` | `getProposals(statut?)` | `formation-propositions.json` | 200 |
 | `POST /api/formation/propositions/<id>/valider` | `validateProposal(id, par, texte?)` | `formation-proposition-valider.json` | 200 |
 | `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
+| `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (O15) | `login(identifiant, motDePasse)`, `logout()`, `getSession()` | aucun : les comptes de démo sont vérifiés dans Next.js, comme en `replay` | 200 |
 | `GET /api/metriques` | `getMetrics({ secteur, depuis, jusqua })` | `metriques.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
+- En fausses données, les réponses de Formation et du brief ne suivent pas le niveau connecté : seuls `live`, `replay` et `auto` l'appliquent.
 
 ## Modes du relais (O06)
 Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. Décision d'Oscar à 13h59 : battle en `replay`, finale en `auto`.
@@ -72,6 +74,42 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 - **État** (O12) : `GET /api/demo` rend `{ "etapes": ["lena", "resolu"] }`, lu dans le cookie. Fonction `getDemoState()`. Ces deux routes ne touchent jamais le serveur Python, dans aucun mode.
 - En `auto`, une réponse rejouée suit les mêmes règles (auteur, cookie). Une réponse `live` ignore le cookie.
 - Sur Vercel, `frontend/next.config.ts` inclut `frontend/lib/api/replay/*.json` au déploiement.
+- **Niveau connecté** (O15) : chaque entrée de `index.json` porte le `niveau` du compte qui l'a enregistrée (1 sans compte ; étape du scénario avec `"compte"`). Une réponse n'est rendue qu'à un lecteur de ce niveau ou plus, et, à requête égale, celle du plus haut niveau permis gagne. Exemple : « Que faire si un courriel me demande mon mot de passe ? » rend `formation-question-cyber-stagiaire` (« Je ne sais pas. ») sans connexion, à la stagiaire et au technicien, et `formation-question-cyber-referent` (réponse citée) à la référente et à l'admin.
+
+## Connexion et niveaux d'accès (O15)
+Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
+
+| Compte de démo (fictif) | `role` | `niveau` | Lit |
+|---|---|---|---|
+| `stagiaire` (Camille) | `stagiaire` | 1 | niveau 1 |
+| `technicien` (Quentin) | `technicien` | 2 | niveaux 1 et 2 |
+| `referent` (Nadia) | `referent` | 3 | niveaux 1 à 3 |
+| `admin` | `admin` | 3, `voit_tout: true` | tout |
+
+- Mots de passe : jamais dans le dépôt ni dans le Tableau. Oscar les donne de vive voix. Hashes scrypt dans `backend/config/comptes.json`.
+- Session : cookie `hal_session`, `HttpOnly`, `SameSite=Lax`, `Path=/`, 12 h, signé HMAC-SHA256 (secret `HAL_SESSION_SECRET`, sinon au hasard au démarrage). Le navigateur l'envoie seul avec chaque `fetch('/api/...')` : le front ne le lit jamais.
+- Un cookie falsifié, modifié ou expiré vaut « pas de session » (niveau 1) sur toutes les routes ; `GET /api/auth/moi` le refuse (401) et l'efface.
+- Base de démo : document fictif « Formation cybersécurité interne (simulé) » au niveau 3, sans fichier public (`url: null`). La même question donne « Je ne sais pas. » à la stagiaire et une réponse citée à la référente.
+
+```json
+// Session : réponse des 3 routes. Sans connexion : { "utilisateur": null, "niveau": 1, "voit_tout": false }
+{ "utilisateur": { "identifiant": "referent", "nom": "Nadia (référente formation)", "role": "referent", "niveau": 3, "voit_tout": false }, "niveau": 3, "voit_tout": false }
+```
+
+### `POST /api/auth/connexion`
+- Entrée : `{ "identifiant": "stagiaire", "mot_de_passe": "..." }`. L'identifiant ignore la casse et les espaces.
+- Sortie (200) : la Session, et l'en-tête `set-cookie: hal_session=...`.
+- Erreurs : `CHAMP_MANQUANT` (400, le message nomme `identifiant` ou `mot_de_passe`), `IDENTIFIANTS_INVALIDES` (401, même message pour un compte inconnu et un mauvais mot de passe : « Identifiant ou mot de passe incorrect. »)
+- Statut : réel en local et en `replay` (O15)
+
+### `POST /api/auth/deconnexion`
+- Sortie (200) : `{ "utilisateur": null, "niveau": 1, "voit_tout": false }`, cookie effacé (`Max-Age=0`). Toujours 200, même sans session.
+- Statut : réel en local et en `replay` (O15)
+
+### `GET /api/auth/moi`
+- Sortie (200) : la Session (`utilisateur: null` sans cookie).
+- Erreurs : `SESSION_INVALIDE` (401, cookie falsifié, modifié ou expiré ; le cookie est effacé : montrer l'écran de connexion)
+- Statut : réel en local et en `replay` (O15)
 
 ## Types communs
 
@@ -230,7 +268,8 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 - Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
 - `[n]` dans `reponse` désigne `sources[n-1]`. Deux extraits de la même page d'un document partagent un seul numéro.
 - Fiche « Retour terrain » validée (O05) : `type: "document"`, `auteur: "Retour terrain"`, `titre` comme « Retour terrain · Porte · Rame 63B », `page` et `url` à `null` (pas de fichier : son texte est dans `GET /api/formation/propositions`).
-- Statut : réel en local (O02 vidéos, O08 documents, O05 fiches validées)
+- Niveau (O15) : seuls les extraits au niveau connecté ou en dessous sont cherchés. Un extrait plus haut ne donne ni phrase, ni source : la réponse peut devenir « Je ne sais pas. ». Une source de niveau 2 ou 3 n'a pas de fichier public (`url: null`).
+- Statut : réel en local (O02 vidéos, O08 documents, O05 fiches validées, O15 niveaux)
 
 ### Boucle du terrain vers la Formation (O05)
 Un problème signalé 3 fois devient une fiche de formation proposée au référent. Conditions : 3 fiches distinctes, même secteur, même organe, descriptions proches (collection « terrain », distance 0,40 au plus de la nouvelle fiche). Ouvertes ou résolues, toutes comptent. Le test se fait à chaque `POST /api/signalements`, sans modèle de langue. Une 4e fiche proche rejoint la proposition en attente. Une fiche appartient à une seule proposition ; celles d'une proposition validée ou rejetée ne comptent plus.
@@ -288,4 +327,5 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.9 · sam. 14h45 · Oscar (O11, écrite comme v1.8 puis renumérotée après la fusion de O06) : photo jointe au signalement. Champ `photo` (multipart) de `POST /api/signalements/transcrire`, note écrite possible en multipart (`texte`) ; champs `lu_sur_photo` et `texte_photo` du brouillon ; `POST /api/signalements` en multipart (`fiche` + `photo`) ; champ `photo_url` de la fiche ; route `GET /api/signalements/<id>/photo` ; erreurs `PHOTO_ILLISIBLE` et `PHOTO_ABSENTE`. Fonctions `transcribeText(…, photo?)`, `transcribeAudio(…, photo?)`, `createReport(fiche, photo?)`
 - v1.10 · sam. 15h30 · Oscar (O12) : mode rejoué fidèle au parcours. Choix de la réponse par `auteur` (`transcrire` et `signalements`) ; cookie de démo `hal_demo` (brief avant et après la réparation) ; routes `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()`, type `DemoStateResponse`. Pas de changement de format des routes existantes
 - v1.11 · sam. 16h00 · Oscar (O13) : `cloture_possible` propose la plus ancienne fiche ouverte du même problème (même matériel, même organe, sous le seuil). Réponses rejouées de Léna et d'Inès refaites avec leurs voix de synthèse. Pas de changement de format
-- v1.12 · sam. 17h · Oscar (O14) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
+- v1.12 · sam. 16h45 · Oscar (O15) : connexion et niveaux d'accès. Routes `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (fonctions `login`, `logout`, `getSession` ; types `SessionResponse`, `Utilisateur`, `ConnexionRequest`, `Niveau`, `Role`) ; cookie `hal_session` ; erreurs `IDENTIFIANTS_INVALIDES` et `SESSION_INVALIDE`. Formation, pont du brief et question du brief filtrés par niveau. Mode rejoué : réponse enregistrée selon le niveau connecté. Pas de changement de format des routes existantes
+- v1.13 · sam. 17h15 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`

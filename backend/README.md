@@ -19,6 +19,9 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 | Voir les morceaux proches d'une question et leur distance | `uv run --project backend hal-chercher "Comment réarmer une porte ?"` |
 | Enregistrer la démo pour le mode rejoué (serveur lancé) | `uv run --project backend hal-record --medias <dossier des notes audio>` (scénario : `config/demo-scenario.json`, sortie : `frontend/lib/api/replay/`) |
 | Réenregistrer une seule étape sur la base existante (notes de démo : voix de synthèse pour Léna et Inès, note bruitée `transcrire-lena-gare`, voir `config/demo-scenario.json`) | `uv run --project backend hal-record --only brief-question` (répétable ; les autres fichiers ne bougent pas) |
+| Ajouter un document réservé (niveau 1 par défaut ; 2 technicien et plus ; 3 référent et plus) | `uv run --project backend hal-ingest backend/demo/formation-cybersecurite-interne.md --auteur "Cellule sécurité (simulé)" --titre "Formation cybersécurité interne (simulé)" --niveau 3` |
+| Enregistrer les réponses par niveau (étapes avec `"compte"`, mots de passe hors Git) | `uv run --project backend hal-record --only formation-question-cyber-stagiaire --only formation-question-cyber-referent` (option `--mots-de-passe`, défaut `.vca-tmp/comptes-demo.json`) |
+| Hacher un nouveau mot de passe (saisi sans écho) | `uv run --project backend python -m hal.auth.passwords` |
 | Remplir la base avec un historique fictif d'une semaine (démo des métriques, O14 ; **serveur arrêté**, aucun appel à Ministral, refuse de tourner deux fois) | `uv run --project backend hal-historique` (fiches : `config/historique-simule.json`) |
 | Tests (sans Ollama ni Whisper) | `uv --directory backend run pytest` |
 
@@ -40,6 +43,7 @@ Métriques (O14) : `GET /metriques` lit seulement `signalements`, par des requê
 ## Fichiers de configuration (`backend/config/`, dans Git)
 
 - `secteurs.json` : la liste fictive des secteurs, servie par `GET /secteurs`.
+- `comptes.json` (O15) : les 4 comptes fictifs de démo (stagiaire niveau 1, technicien 2, référent 3, admin qui voit tout), avec le hash scrypt du mot de passe. Les mots de passe en clair ne sont jamais dans Git. Chaque morceau de `formation` porte un `niveau` (1, 2 ou 3) ; la recherche ChromaDB filtre sur ce niveau (`where`). Une base d'avant O15 reçoit `niveau: 1` au démarrage. Session : cookie `hal_session` signé HMAC par `HAL_SESSION_SECRET` (vide : secret au hasard, sessions perdues au redémarrage). Un document de niveau 2 ou 3 n'a pas de fichier public par défaut (`url: null`) : `frontend/public/media/` est lisible par tous.
 - `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper (notes vocales, et vidéos ingérées par `hal-ingest` sans `--glossaire`) et aux prompts de Ministral (Signaler, Formation, question du brief). Seulement des termes au sens certain. À compléter par l'équipe. Redémarre le serveur après un changement.
 
 ## Réglages

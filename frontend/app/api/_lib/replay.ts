@@ -14,6 +14,7 @@
 // Never a 5xx: nothing recorded for the route gives 404 REJOUE_ABSENT.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { PUBLIC_LEVEL, readerLevel } from "./session";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -29,6 +30,8 @@ type IndexEntry = {
   repli: boolean;
   fichier: string;
   statut: number;
+  /** O15: level of the account the answer was recorded with. Absent: 1. */
+  niveau?: number;
 };
 
 type ReplayIndex = { version: number; enregistre_le: string; entrees: IndexEntry[] };
@@ -229,11 +232,18 @@ function fields(query: Record<string, string>, body: Json | null): Record<string
   return merged;
 }
 
-/** Picks the recorded answer for this request, or null if the route was never recorded. */
-export function pickEntry(entries: IndexEntry[], request: ReplayRequest): IndexEntry | null {
+/**
+ * Picks the recorded answer for this request, or null if the route was never recorded.
+ * O15: only answers recorded at or below the reader's level are candidates; among
+ * equal requests, the one of the highest such level wins (référente: the cited
+ * answer; stagiaire: « Je ne sais pas. »).
+ */
+export function pickEntry(entries: IndexEntry[], request: ReplayRequest, level: number = PUBLIC_LEVEL): IndexEntry | null {
   const method = request.method.toUpperCase();
   const route = routePattern(request.backendPath);
-  const candidates = entries.filter((entry) => entry.methode === method && entry.route === route);
+  const candidates = entries
+    .filter((entry) => entry.methode === method && entry.route === route && (entry.niveau ?? PUBLIC_LEVEL) <= level)
+    .sort((a, b) => (b.niveau ?? PUBLIC_LEVEL) - (a.niveau ?? PUBLIC_LEVEL));
   if (candidates.length === 0) return null;
 
   const { audio, body } = parseBody(request);
@@ -309,7 +319,8 @@ export async function replayResponse(request: ReplayRequest): Promise<Response> 
         "Aucune réponse enregistrée : lance l'enregistreur (uv run --project backend hal-record), ou mets ECHO_MODE=live.",
       );
     }
-    const entry = pickEntry(index.entrees, request);
+    // O15: the answer recorded for the reader's level (session cookie), never above it.
+    const entry = pickEntry(index.entrees, request, await readerLevel(request.cookie));
     if (!entry) {
       return replayError(
         404,

@@ -1,5 +1,5 @@
 {
-  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (9 en tout). Notes de Léna et d'Inès (O13) : voix de synthèse ElevenLabs (Aurélie pour Léna, Corinne pour Inès), à annoncer au jury ; détails dans .vca-tmp/media-demo/voix-synthese.md. Les autres notes sont les vraies notes de Giovanni (partie 2) ; la voix de Sami est dans le fichier nommé lena-porte-63b.m4a (noms inversés à l'enregistrement). Mode rejoué (O12) : transcrire et signalements rendent le fichier de la personne nommée dans auteur (transcrire-<prénom>, transcrire-reparation pour Marc ; inconnu : Léna), même sans index ; brief-gare-apres est rendu quand le cookie de démo dit que la fiche de Léna est résolue. Garder ces noms d'étape.",
+  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (9 en tout). Notes de Léna et d'Inès (O13) : voix de synthèse ElevenLabs (Aurélie pour Léna, Corinne pour Inès), à annoncer au jury ; détails dans .vca-tmp/media-demo/voix-synthese.md. Les autres notes sont les vraies notes de Giovanni (partie 2) ; la voix de Sami est dans le fichier nommé lena-porte-63b.m4a (noms inversés à l'enregistrement). Mode rejoué (O12) : transcrire et signalements rendent le fichier de la personne nommée dans auteur (transcrire-<prénom>, transcrire-reparation pour Marc ; inconnu : Léna), même sans index ; brief-gare-apres est rendu quand le cookie de démo dit que la fiche de Léna est résolue. Garder ces noms d'étape. Connexion (O15) : « compte » fait jouer l'étape connecté avec ce compte de démo (mots de passe hors Git, option --mots-de-passe) ; l'index garde son niveau, et le mode rejoué rend la réponse du niveau connecté.",
   "etapes": [
     { "nom": "secteurs", "methode": "GET", "route": "/secteurs" },
     {
@@ -230,6 +230,23 @@
       "corps": { "question": "Comment remplacer un pantographe ?" },
       "repli": true,
       "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral. Rendue aussi pour toute question inconnue."
+    },
+    {
+      "nom": "formation-question-cyber-stagiaire",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": { "question": "Que faire si un courriel me demande mon mot de passe ?" },
+      "compte": "stagiaire",
+      "note": "O15 : la stagiaire (niveau 1) pose la question cybersécurité. Le document « Formation cybersécurité interne » (simulé) est au niveau 3 : « Je ne sais pas. », sans Ministral. Rendue en mode rejoué à un lecteur de niveau 1 ou 2, ou sans connexion."
+    },
+    {
+      "nom": "formation-question-cyber-referent",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": { "question": "Que faire si un courriel me demande mon mot de passe ?" },
+      "compte": "referent",
+      "ministral": true,
+      "note": "O15 : la même question par la référente (niveau 3) : réponse citée du document simulé de niveau 3. Rendue en mode rejoué à un lecteur de niveau 3 ou à l'admin."
     },
     {
       "nom": "propositions-toutes",

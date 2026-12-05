@@ -127,8 +127,8 @@ class StubStore:
     def __init__(self, hits):
         self.hits = hits
 
-    def search(self, vector, top_k):
-        return self.hits[:top_k]
+    def search(self, vector, top_k, *, max_level=None):
+        return [hit for hit in self.hits if max_level is None or hit.niveau <= max_level][:top_k]
 
 
 def service_with(hits, chat):

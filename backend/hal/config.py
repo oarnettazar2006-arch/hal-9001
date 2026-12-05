@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -123,6 +123,17 @@ class Settings(BaseSettings):
     audio_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
     # Photo joined to a report (O11): a phone photo is 2 to 5 MB.
     photo_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+
+    # Sign-in and access levels (O15). Fictional demo accounts with scrypt
+    # hashes; their passwords are never in Git. The session cookie is signed
+    # with HAL_SESSION_SECRET; empty: a random secret at each start (sessions
+    # end with the server). Give the same value to the Next.js relay so the
+    # replay mode reads the same cookies.
+    accounts_path: Path = BACKEND_DIR / "config" / "comptes.json"
+    session_secret: SecretStr = SecretStr("")
+    session_hours: float = Field(default=12, gt=0)
+    # True once served over HTTPS; the demo runs on http://localhost.
+    session_secure_cookie: bool = False
 
     @property
     def chroma_dir(self) -> Path:

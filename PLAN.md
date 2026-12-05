@@ -59,6 +59,45 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 Bloquée par : O09 · Infos manquantes : -
 - [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
 
+### J06 · Journal : noter à la voix ou au texte · à faire
+Bloquée par : J02, J04 · Infos manquantes : -
+- [ ] Gros bouton « Noter », écoute de 20 s, transcription mot à mot, repli au clavier
+- [ ] Fiche proposée, « Valider » ou « Corriger », confirmation « Noté »
+- [ ] Cas de démo : Léna, 9h04, rame 63B, porte
+
+### J08 · Formation : questions et réponses structurées · fini
+Bloquée par : - · Infos manquantes : métier de la démo (questions provisoires) ; champs `etapes`, `precision`, `occasion` du contrat (prompt de zone prêt, pas envoyé)
+- [x] Champ de question, 5 questions fréquentes cliquables (`frontend/lib/mocks/formation-demo.json`, un seul fichier)
+- [x] Réponse structurée : phrase, étapes numérotées, encadré « Source » (senior, date ou occasion, vidéo ou page)
+- [x] Question de précision à options (2 au plus), puis la réponse ; marche aussi avec la réponse actuelle sans étapes
+- [x] États : vide, chargement, erreur avec « Réessayer », champ vide, « Je ne sais pas. » ; vérifiée à 375 et 1280 px
+
+### J09 · Pages impeccables · à faire
+Bloquée par : J05, J06, J08 · Infos manquantes : -
+- [ ] États vide, chargement et erreur sur chaque écran
+- [ ] Textes relus selon la voix de `DESIGN.md`
+- [ ] Vérifiées à 375 et 1280 px, cibles de 48 px, focus visible
+
+### J10 · Transitions et détails · à faire
+Bloquée par : J09 · Infos manquantes : -
+- [ ] Animations de la partie « Motion » de `DESIGN.md`, rien au-delà de 400 ms
+- [ ] Fondu seul si les animations sont réduites
+
+### J11 · Vraies données de démo · à faire
+Bloquée par : J10 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/`
+- [ ] Parcours complet : Léna 9h04, Quentin 19h00, Michel 12:34
+- [ ] Données de test retirées
+
+### J12 · Tests du parcours, puis mise en ligne · à faire
+Bloquée par : J11 · Infos manquantes : -
+- [ ] Parcours joué trois fois de suite sans accroc en local
+- [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
+
+### J13 · Direct : Mon service (créneau de l'agent) · à faire
+Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
+- [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
+- [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
@@ -152,7 +191,17 @@ Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine 
 - [x] Lieu, matériel et organe normalisés sans IA (« Gare de Lyon, voie 11 » donne « voie 11 »)
 - [x] Ligne `metriques` du brief ; relais `/api/metriques`, `getMetrics()`, types ; rejoué `metriques-gare` et `-apres` (cookie)
 - [x] `hal-historique` : 22 fiches simulées par `POST /signalements`, avant 6h ; 5 portes de pannes différentes, au-dessus du seuil de la boucle (bge-m3, 0,418 au plus près) ; `hal-record --only` accepte une étape nouvelle
-- [x] Base de démo refaite (celle d'O13 effacée avec son worktree) ; briefs et métriques réenregistrés ; `docs/API.md` v1.12
+- [x] Base de démo refaite (celle d'O13 effacée avec son worktree) ; briefs et métriques réenregistrés ; `docs/API.md` v1.13
+
+### O15 · Connexion et niveaux d'accès · fini
+Bloquée par : O02, O06, O12 · Infos manquantes : -
+Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.
+- [x] 4 comptes fictifs (stagiaire 1, technicien 2, référent 3, admin) dans `backend/config/comptes.json`, hashes scrypt ; mots de passe hors Git
+- [x] `POST /auth/connexion`, `POST /auth/deconnexion`, `GET /auth/moi` ; cookie `hal_session` signé HMAC, `HttpOnly`, `SameSite=Lax`
+- [x] `niveau` sur chaque morceau Formation (`hal-ingest --niveau`, « Retour terrain » au niveau 1) ; filtre `where` dans ChromaDB pour Formation, pont et question du brief
+- [x] Document simulé « Formation cybersécurité interne » au niveau 3 : « Je ne sais pas. » à la stagiaire, réponse citée à la référente
+- [x] Relais `frontend/app/api/auth/`, `login()`, `logout()`, `getSession()` ; mode rejoué : connexion sans Python, réponse du niveau connecté
+- [x] Tests (stagiaire, admin, mauvais mot de passe, cookie falsifié, déconnexion) ; `docs/API.md` v1.12 ; explication `.vca-tmp/explications/O15.md`
 
 ### O13 · Voix de synthèse et Whisper large-v3 · fini
 Bloquée par : O06, O12 · Infos manquantes : -

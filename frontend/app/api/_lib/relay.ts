@@ -10,10 +10,13 @@
 // - auto: try the backend (short health check); if it does not answer, or
 //   fails, replay. The switch of the final.
 // Every answer carries x-echo-mode: live | replay (mock for the fake data).
+// Sign-in (O15): the session cookie hal_session goes to the backend, and its
+// Set-Cookie comes back. The demo cookie hal_demo never leaves Next.js.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
 import { replayResponse, type ReplayRequest } from "./replay";
+import { sessionCookieForBackend } from "./session";
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
 
@@ -118,6 +121,9 @@ async function forward(request: ReplayRequest, timeoutMs: number): Promise<Respo
   const headers = new Headers({ accept: "application/json" });
   // The multipart boundary lives in this header: forward it unchanged.
   if (request.contentType) headers.set("content-type", request.contentType);
+  // O15: the session decides the Formation level. Only this cookie is sent.
+  const session = sessionCookieForBackend(request.cookie);
+  if (session) headers.set("cookie", session);
 
   const upstream = await fetch(target, {
     method: request.method,
@@ -131,6 +137,8 @@ async function forward(request: ReplayRequest, timeoutMs: number): Promise<Respo
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);
   }
+  // O15: sign-in and sign-out set or clear hal_session.
+  for (const cookie of upstream.headers.getSetCookie()) responseHeaders.append("set-cookie", cookie);
   return new Response(await upstream.arrayBuffer(), {
     status: upstream.status,
     headers: responseHeaders,
@@ -141,9 +149,15 @@ type RelayOptions = {
   /** Backend path, without the /api prefix, e.g. "/formation/question". */
   backendPath: string;
   /** Mock read instead of the backend when NEXT_PUBLIC_USE_MOCKS=1. */
-  mock: MockName;
+  mock?: MockName;
   /** Status of the mock response (201 for a created report). */
   mockStatus?: number;
+  /**
+   * Answer computed in Next.js when the backend is not used (replay mode,
+   * auto without backend, NEXT_PUBLIC_USE_MOCKS=1). Replaces the recording
+   * and the mock. Used by the sign-in routes (O15).
+   */
+  offline?: (request: ReplayRequest) => Promise<Response>;
 };
 
 /**
@@ -157,12 +171,6 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
   await connection();
 
   const mode = echoMode();
-  // The hand-written fake data only apply to the default live mode:
-  // ECHO_MODE=replay or auto wins over NEXT_PUBLIC_USE_MOCKS=1.
-  if (mode === "live" && mocksEnabled()) {
-    return mockResponse(options.mock, options.mockStatus);
-  }
-
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   const outgoing: ReplayRequest = {
     method: request.method,
@@ -171,22 +179,31 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
     contentType: request.headers.get("content-type"),
     // Read once: auto mode may need it twice (backend, then replay).
     body: hasBody ? await request.arrayBuffer() : undefined,
-    // Replay only: the demo state of this visitor (never sent to the backend).
+    // The demo state (replay only) and the session (O15, the only cookie sent to the backend).
     cookie: request.headers.get("cookie"),
   };
+  const offline = options.offline ?? replayResponse;
 
-  if (mode === "replay") return replayResponse(outgoing);
+  // The hand-written fake data only apply to the default live mode:
+  // ECHO_MODE=replay or auto wins over NEXT_PUBLIC_USE_MOCKS=1.
+  if (mode === "live" && mocksEnabled()) {
+    if (options.offline) return options.offline(outgoing);
+    if (options.mock) return mockResponse(options.mock, options.mockStatus);
+    return errorResponse(503, "MOCK_ABSENT", `Pas de fausse donnée pour ${options.backendPath}.`);
+  }
+
+  if (mode === "replay") return offline(outgoing);
 
   if (mode === "auto") {
-    if (!(await backendAlive())) return replayResponse(outgoing);
+    if (!(await backendAlive())) return offline(outgoing);
     try {
       const live = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
       // A backend error (Ollama off, model too slow) must not reach the jury.
-      if (live.status >= 500) return replayResponse(outgoing);
+      if (live.status >= 500) return offline(outgoing);
       return live;
     } catch {
       lastHealth = null;
-      return replayResponse(outgoing);
+      return offline(outgoing);
     }
   }
 

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
+from hal.auth.accounts import max_level
 from hal.errors import ApiError
 from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
 from hal.models import Answer
@@ -24,7 +25,8 @@ async def ask(body: QuestionIn, request: Request) -> Answer:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
     service = request.app.state.services.formation
     # Embeddings and the model are blocking calls: keep the event loop free.
-    return await run_in_threadpool(service.answer, question)
+    # O15: only the chunks at or below the reader's level (session cookie).
+    return await run_in_threadpool(lambda: service.answer(question, max_level=max_level(request)))
 
 
 # The loop (O05): proposals made from field reports, for the training referent.

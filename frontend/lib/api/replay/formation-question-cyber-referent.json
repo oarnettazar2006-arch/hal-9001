@@ -1,0 +1,27 @@
+{
+  "nom": "formation-question-cyber-referent",
+  "methode": "POST",
+  "chemin": "/formation/question",
+  "requete": {},
+  "envoye": {
+    "question": "Que faire si un courriel me demande mon mot de passe ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "Un courriel qui demande un mot de passe est une tentative d'hameçonnage, donc on ne clique sur aucun lien et on n'ouvre aucune pièce jointe [1]. Il faut transférer le courriel à la cellule sécurité avant de le supprimer [1].",
+    "sources": [
+      {
+        "type": "document",
+        "id": "doc_formation_cybersecurite_interne",
+        "titre": "Formation cybersécurité interne (simulé)",
+        "auteur": "Cellule sécurité (simulé)",
+        "date": null,
+        "minute": null,
+        "page": null,
+        "url": null
+      }
+    ],
+    "sait": true
+  },
+  "note": "O15 : la même question par la référente (niveau 3) : réponse citée du document simulé de niveau 3. Rendue en mode rejoué à un lecteur de niveau 3 ou à l'admin."
+}
