@@ -146,13 +146,13 @@ Bloquée par : O06 · Infos manquantes : outil de tunnel à adresse fixe (oui d'
 - [ ] Bascule automatique sur le mode « rejoué » si le Mac ne répond pas
 - [ ] Essai complet samedi soir
 
-### O11 · Photo jointe au signalement · à faire
+### O11 · Photo jointe au signalement · fini
 Bloquée par : O06 · Infos manquantes : photo de démo de la porte de la 63B (Giovanni)
 Décision d'Oscar à 14h08. Ministral (`ministral-3:14b`) lit les images en local : rien ne sort du Mac.
-- [ ] Niveau 1 : photo jointe à la note (multipart), rangée avec la fiche, servie au front, affichée dans la fiche et le brief
-- [ ] Niveau 2 : Ministral lit la photo dans le même appel que la fiche (numéro de rame, organe), avec les mêmes contrôles du serveur
-- [ ] Niveau 3 (si le temps) : une phrase décrivant la photo sert aussi à chercher le pont
-- [ ] Matériel seulement : consigne à l'écran, aucune analyse des personnes ; `docs/API.md` à jour
+- [x] Niveau 1 (côté serveur) : photo jointe à la note (multipart), rangée avec la fiche (`backend/data/photos/`), servie par `GET /api/signalements/<id>/photo`, `photo_url` dans la fiche et le brief. Affichage : bouton photo de Josué
+- [x] Niveau 2 : Ministral lit la photo dans le même appel que la fiche (numéro de rame, organe) ; numéro hors note et hors photo refusé ; `lu_sur_photo` à confirmer ; essai réel « Rame 63B » lu sur une photo simulée
+- [ ] Niveau 3 (si le temps) : une phrase décrivant la photo sert aussi à chercher le pont (pas fait)
+- [x] Matériel seulement : consigne dans le prompt, aucune description des personnes ; `docs/API.md` v1.8. Consigne à l'écran : Josué
 
 ### O08 · Formation : interviews écrites et PDF · fini
 Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à ingérer avec `hal-ingest`)
