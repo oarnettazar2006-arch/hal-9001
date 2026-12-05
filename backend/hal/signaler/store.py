@@ -5,7 +5,8 @@
   the SQL text, so an apostrophe (« porte de l'UM ») or an injection attempt
   is stored as plain data.
 - ChromaDB, collection « terrain »: the description as a bge-m3 vector, for
-  the brief bridge (O04). Separate from « formation » (the experts' videos).
+  the brief (O04). Separate from « formation » (the experts' videos). Its
+  metadata follows the status: a resolved report says so there too.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hal.signaler.models import Fiche
+from hal.signaler.models import Fiche, Resolution
 
 TERRAIN_COLLECTION = "terrain"
 
@@ -36,6 +37,11 @@ _COLUMNS = (
     "cree_le",
 )
 
+# Added by O04. NULL while the report is open. A database created by O03
+# gets them at startup (ALTER TABLE ADD COLUMN), with its rows kept.
+_RESOLUTION_COLUMNS = ("resolu_par", "resolu_le", "resolu_le_utc", "resolution_note")
+_HIDDEN_COLUMNS = {"heure_utc", "cree_le", *_RESOLUTION_COLUMNS}
+
 _CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS signalements (
     id TEXT PRIMARY KEY,
@@ -50,7 +56,11 @@ CREATE TABLE IF NOT EXISTS signalements (
     statut TEXT NOT NULL,
     auteur TEXT NOT NULL,
     transcription TEXT NOT NULL,
-    cree_le TEXT NOT NULL
+    cree_le TEXT NOT NULL,
+    resolu_par TEXT,
+    resolu_le TEXT,
+    resolu_le_utc TEXT,
+    resolution_note TEXT
 )
 """
 _CREATE_INDEX = "CREATE INDEX IF NOT EXISTS signalements_secteur_heure ON signalements (secteur, heure_utc)"
@@ -62,12 +72,33 @@ INSERT INTO signalements (
 """
 _SELECT_ONE = "SELECT * FROM signalements WHERE id = ?"
 _SELECT_SECTOR = "SELECT * FROM signalements WHERE secteur = ? AND heure_utc >= ? ORDER BY heure_utc"
+_SELECT_RESOLVED = (
+    "SELECT * FROM signalements WHERE secteur = ? AND statut = 'resolu' AND resolu_le_utc >= ? ORDER BY resolu_le_utc"
+)
+_UPDATE_STATUS = (
+    "UPDATE signalements SET statut = ?, resolu_par = ?, resolu_le = ?, resolu_le_utc = ?, resolution_note = ? "
+    "WHERE id = ?"
+)
+_TABLE_INFO = "PRAGMA table_info(signalements)"
+# One constant statement per column: no SQL text is ever built by formatting
+# (CybeDefend opengrep rule python-sql-string-format, CWE-89).
+_ADD_COLUMN = {
+    "resolu_par": "ALTER TABLE signalements ADD COLUMN resolu_par TEXT",
+    "resolu_le": "ALTER TABLE signalements ADD COLUMN resolu_le TEXT",
+    "resolu_le_utc": "ALTER TABLE signalements ADD COLUMN resolu_le_utc TEXT",
+    "resolution_note": "ALTER TABLE signalements ADD COLUMN resolution_note TEXT",
+}
 _DELETE_ONE = "DELETE FROM signalements WHERE id = ?"
 _COUNT = "SELECT COUNT(*) FROM signalements"
 
 
 def _to_fiche(row: sqlite3.Row) -> Fiche:
-    return Fiche.model_validate({key: row[key] for key in row.keys() if key not in ("heure_utc", "cree_le")})
+    data: dict[str, Any] = {key: row[key] for key in row.keys() if key not in _HIDDEN_COLUMNS}
+    if row["statut"] == "resolu" and row["resolu_le"]:
+        data["resolution"] = Resolution(
+            par=row["resolu_par"] or "", le=row["resolu_le"], note=row["resolution_note"] or ""
+        )
+    return Fiche.model_validate(data)
 
 
 class ReportRepository:
@@ -78,6 +109,10 @@ class ReportRepository:
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as connection, connection:
             connection.execute(_CREATE_TABLE)
+            present = {row["name"] for row in connection.execute(_TABLE_INFO)}
+            for name in _RESOLUTION_COLUMNS:
+                if name not in present:
+                    connection.execute(_ADD_COLUMN[name])
             connection.execute(_CREATE_INDEX)
 
     def _connect(self) -> sqlite3.Connection:
@@ -86,7 +121,7 @@ class ReportRepository:
         return connection
 
     def insert(self, fiche: Fiche, *, heure_utc: str, created_at: str) -> None:
-        values = {**fiche.model_dump(), "heure_utc": heure_utc, "cree_le": created_at}
+        values = {**fiche.model_dump(exclude={"resolution"}), "heure_utc": heure_utc, "cree_le": created_at}
         with closing(self._connect()) as connection, connection:
             connection.execute(_INSERT, tuple(values[column] for column in _COLUMNS))
 
@@ -96,11 +131,28 @@ class ReportRepository:
         return _to_fiche(row) if row else None
 
     def list_sector(self, sector: str, since_utc: str) -> list[Fiche]:
-        """Reports of a sector from `since_utc` (ISO 8601, UTC), oldest first. For O04."""
+        """Reports of a sector from `since_utc` (ISO 8601, UTC), oldest first."""
 
         with closing(self._connect()) as connection:
             rows = connection.execute(_SELECT_SECTOR, (sector, since_utc)).fetchall()
         return [_to_fiche(row) for row in rows]
+
+    def list_resolved(self, sector: str, since_utc: str) -> list[Fiche]:
+        """Reports of a sector resolved from `since_utc`, whenever they were reported."""
+
+        with closing(self._connect()) as connection:
+            rows = connection.execute(_SELECT_RESOLVED, (sector, since_utc)).fetchall()
+        return [_to_fiche(row) for row in rows]
+
+    def set_status(self, report_id: str, resolution: Resolution | None, *, resolved_utc: str | None = None) -> None:
+        """Mark resolved (who, when, how), or open again with the resolution cleared."""
+
+        if resolution is None:
+            values = ("ouvert", None, None, None, None, report_id)
+        else:
+            values = ("resolu", resolution.par, resolution.le, resolved_utc, resolution.note, report_id)
+        with closing(self._connect()) as connection, connection:
+            connection.execute(_UPDATE_STATUS, values)
 
     def delete(self, report_id: str) -> None:
         with closing(self._connect()) as connection, connection:
@@ -148,13 +200,27 @@ class TerrainIndex:
             ],
         )
 
+    def set_status(self, fiche: Fiche) -> None:
+        """Copy the report's status and resolution into its vector's metadata."""
+
+        metadata = self.get_metadata(fiche.id)
+        if metadata is None:
+            return
+        resolution = fiche.resolution
+        metadata.update(
+            statut=fiche.statut,
+            resolu_par=resolution.par if resolution else "",
+            resolu_le=resolution.le if resolution else "",
+        )
+        self._collection.update(ids=[fiche.id], metadatas=[metadata])
+
     def get_metadata(self, report_id: str) -> dict[str, Any] | None:
         result = self._collection.get(ids=[report_id], include=["metadatas"])
         metadatas = result.get("metadatas") or []
         return dict(metadatas[0]) if metadatas else None
 
     def search(self, vector: list[float], top_k: int, *, sector: str | None = None) -> list[TerrainHit]:
-        """Nearest reports first (cosine distance), optionally in one sector. For O04."""
+        """Nearest reports first (cosine distance), optionally in one sector."""
 
         total = self.count()
         if total == 0:

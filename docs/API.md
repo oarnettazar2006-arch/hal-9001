@@ -9,7 +9,23 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Vidéos et documents de démo : `frontend/public/media/` (servis en `/media/...`, en local comme sur Vercel). Accord de Josué demandé dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
-- Mocks : si `NEXT_PUBLIC_USE_MOCKS=1`, le client lit `frontend/lib/mocks/<route>.json`. Sur Vercel, les mocks sont des résultats réels calculés en local.
+- Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
+- Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Types du contrat dans `frontend/lib/api/types.ts`.
+
+## Fausses données (mocks)
+- Si `NEXT_PUBLIC_USE_MOCKS=1`, chaque route `/api/...` rend le fichier `frontend/lib/mocks/<fichier>` au lieu d'appeler le serveur Python. Le front ne change rien : il appelle les mêmes routes.
+- Un fichier = la réponse réussie de la route, au format exact de ce contrat. Fichier absent : 503 `MOCK_ABSENT`. Le build passe sans ces fichiers.
+- Sur Vercel, les mocks sont des résultats réels calculés en local ; `frontend/next.config.ts` les inclut au déploiement.
+
+| Route | Fonction de `@/lib/api` | Fichier attendu | Statut rendu |
+|---|---|---|---|
+| `GET /api/secteurs` | `getSectors()` | `secteurs.json` | 200 |
+| `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur })`, `transcribeAudio(blob, auteur)` | `signalements-transcrire.json` | 200 |
+| `POST /api/signalements` | `createReport(fiche)` | `signalements.json` | 201 |
+| `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | `signalement-patch.json` | 200 |
+| `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
+| `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
+| `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 
 ## Types communs
@@ -22,8 +38,14 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 { "type": "document", "id": "doc_michel_interview", "titre": "Michel · interview écrite", "auteur": "Michel", "date": null, "minute": null, "page": 2, "url": "/media/michel-interview.pdf#page=2" }
 
 // Fiche de signalement
-{ "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "..." }
+{ "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "...", "resolution": null }
+
+// Résolution : champ `resolution` d'une fiche résolue (null tant qu'elle est ouverte)
+{ "par": "Quentin", "le": "2026-12-05T19:20:00+01:00", "note": "Capteur de fin de course remplacé." }
 ```
+
+- `resolution.le` est l'heure du serveur au moment du `PATCH` (Europe/Paris), jamais une heure envoyée par le front.
+- Une source de type `signalement` a `minute`, `page` et `url` à `null` ; `titre` vaut « auteur, heure » (« Léna, 9h04 »).
 
 ## Routes
 
@@ -43,15 +65,23 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 ### `POST /api/signalements`
 - Entrée : la fiche validée ou corrigée par l'agent (format Fiche, sans `id` ; un `id` envoyé est ignoré). Les valeurs envoyées sont celles enregistrées.
-- Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. `statut` vaut `ouvert` par défaut.
+- Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
 - `heure` : ISO 8601 ; sans fuseau, elle est lue en Europe/Paris.
 - Sortie (201) : `{ "fiche": <Fiche avec id> }`, `id` de la forme `sig_3f9a1c2b7d4e`.
 - Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible ou gravité hors liste), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, l'agent réessaie)
 - Statut : réel en local (O03)
 
+### `PATCH /api/signalements/<id>`
+- Résoudre : `{ "statut": "resolu", "par": "Quentin", "note": "Capteur de fin de course remplacé." }`. Le serveur ajoute l'heure (`resolution.le`).
+- Rouvrir : `{ "statut": "ouvert" }`. `resolution` repasse à `null`.
+- Sortie (200) : `{ "fiche": <Fiche avec id et resolution> }`
+- Règles : `par` (qui) et `note` (comment) sont obligatoires pour résoudre. Résoudre une fiche déjà résolue remplace sa résolution.
+- Erreurs : `SIGNALEMENT_INCONNU` (404), `CHAMP_MANQUANT` (400, le message liste `par` ou `note`), `REQUETE_INVALIDE` (400, statut hors liste)
+- Statut : réel en local (O04)
+
 ### `GET /api/brief?secteur=<id>&depuis=<heure>`
-- Entrée : `secteur` (obligatoire), `depuis` (heure de la dernière prise de service).
-- Sortie, exemple :
+- Entrée : `secteur` (obligatoire), `depuis` (heure de la dernière prise de service, ISO 8601). Sans `depuis` : 12 h avant l'heure du serveur. Sans fuseau : lu en Europe/Paris.
+- Sortie, exemple réel raccourci (« ... »), calculé le 05.12 à 12h51 sur la vidéo de test simulée. La phrase de l'expert reprend la transcription de Whisper telle quelle, fautes comprises (« voyant vers allume ») :
 
 ```json
 {
@@ -59,25 +89,38 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
   "depuis": "2026-12-05T07:00:00+01:00",
   "problemes": [
     {
-      "fiche": { "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "gravite": "haute", "statut": "ouvert", "auteur": "Léna", "heure": "2026-12-05T09:04:00+01:00", "description": "..." },
+      "fiche": { "id": "sig_45394577e534", "materiel": "Rame 63B", "organe": "Porte", "gravite": "haute", "statut": "ouvert", "auteur": "Léna", "heure": "2026-12-05T09:04:00+01:00", "description": "...", "resolution": null, "...": "..." },
+      "source": { "type": "signalement", "id": "sig_45394577e534", "titre": "Léna, 9h04", "auteur": "Léna", "date": "2026-12-05T09:04:00+01:00", "minute": null, "page": null, "url": null },
       "pont": {
-        "texte": "Procédure habituelle : on réarme la porte depuis le pupitre. Mais ce matin à 9h04, Léna a signalé que sur la rame 63B, le réarmement ne suffit pas.",
-        "source": { "type": "video", "id": "vid_michel_portes", "titre": "Michel · portes", "auteur": "Michel", "minute": "12:34", "url": "/media/michel-portes.mp4#t=754" }
+        "texte": "Procédure habituelle : pour tester l'outil, premier sujet, les portes des rames, quand une porte ne se verrouille plus, on commence par réarmer la porte depuis le pupitre du conducteur, on appuie sur le bouton de réarmement pendant trois secondes, puis on vérifie que le voyant vers allume (vidéo de Michel, 00:00). Mais à 9h04, Léna a signalé que la porte de l UM ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+        "source": { "type": "video", "id": "vid_michel_portes", "titre": "Michel · portes (simulé)", "auteur": "Michel", "date": null, "minute": "00:00", "page": null, "url": "/media/michel-portes.mp4#t=0" }
       }
+    }
+  ],
+  "resolus": [
+    {
+      "fiche": { "id": "sig_3c41f20b0373", "organe": "Climatisation", "statut": "resolu", "auteur": "Inès", "heure": "2026-12-05T08:30:00+01:00", "resolution": { "par": "Quentin", "le": "2026-12-05T12:51:00+01:00", "note": "Disjoncteur du groupe de clim relancé, la voiture refroidit." }, "...": "..." },
+      "source": { "type": "signalement", "id": "sig_3c41f20b0373", "titre": "Inès, 8h30", "auteur": "Inès", "date": "2026-12-05T08:30:00+01:00", "minute": null, "page": null, "url": null },
+      "texte": "Réglé à 12h51 par Quentin : disjoncteur du groupe de clim relancé, la voiture refroidit. Signalé à 8h30 par Inès."
     }
   ]
 }
 ```
-- Règles : tri du plus grave au moins grave ; `pont` vaut `null` sous le seuil de similarité ; liste vide : le front affiche « Rien de signalé ».
-- Erreurs : `SECTEUR_INCONNU`
-- Statut : simulé puis réel en local
+- `depuis` (sortie) : la période retenue, toujours remplie, ISO 8601 Europe/Paris.
+- `problemes` : les fiches **ouvertes** du secteur dont l'heure est après `depuis`. Tri : gravité (haute, moyenne, basse), puis la plus récente d'abord. Chacune a sa `source` (qui, quand).
+- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
+- Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
+- `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
+- Listes vides : le front affiche « Rien de signalé ».
+- Erreurs : `SECTEUR_INCONNU` (400, secteur absent ou hors liste), `REQUETE_INVALIDE` (400, `depuis` illisible)
+- Statut : réel en local (O04)
 
 ### `POST /api/brief/question`
 - Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
 - Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
-- Règles : la réponse s'appuie seulement sur les signalements du secteur et sur la base Formation ; chaque affirmation cite sa source.
-- Erreurs : `QUESTION_VIDE`, `SECTEUR_INCONNU`
-- Statut : simulé puis réel en local
+- Règles : la réponse s'appuie seulement sur les signalements du secteur (ouverts ou résolus, toutes dates : la question peut porter sur l'historique) et sur la base Formation ; chaque phrase cite sa source, `[1]` = `sources[0]`. Un signalement résolu est dit réglé, avec qui et quand. Sans source au-dessus du seuil : « Je ne sais pas. », sans appeler le modèle. `depuis` est accepté mais ne filtre pas.
+- Erreurs : `QUESTION_VIDE`, `SECTEUR_INCONNU`, `MODELE_INDISPONIBLE` (503, Ministral éteint)
+- Statut : réel en local (O04)
 
 ### `GET /api/secteurs`
 - Sortie : `{ "secteurs": [{ "id": "gare-de-lyon-suisse", "nom": "Gare de Lyon · trains vers la Suisse" }] }`
@@ -94,7 +137,6 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Statut : réel en local (O02 vidéos, O08 documents)
 
 ### Plus tard (si on a le temps)
-- `PATCH /api/signalements/<id>` : `{ "statut": "resolu" }`.
 - `GET /api/formation/propositions` : fiches proposées au référent (boucle des 3 signalements).
 
 ## Historique
@@ -102,3 +144,5 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - v1.1 · sam. 11h50 · validée par Oscar : adresse du serveur Python (`BACKEND_URL`), route `POST /api/brief/question`, dossier `frontend/public/media/`
 - v1.2 · sam. 12h40 · Oscar (O03) : erreurs communes `MODELE_INDISPONIBLE` (503) et `REQUETE_INVALIDE` (400) ; Signaler réel : formats audio acceptés, champs vides permis dans le brouillon, nouveau champ `assistee`, champs obligatoires et code 201 de `POST /api/signalements`, erreur `SECTEUR_INCONNU` ; `GET /api/secteurs` lu dans `backend/config/secteurs.json`
 - v1.3 · sam. 13h · Oscar (O08) : Source `document` pour les interviews écrites (`.txt`, `.md`, `.pdf`) : `page`, `minute: null`, `url` en `/media/<fichier>#page=<n>` ; vidéos et documents cités dans la même réponse
+- v1.4 · sam. 13h05 · Oscar (O04, écrite comme v1.3 puis renumérotée après la fusion de O08) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté. Le pont peut aussi viser une interview écrite (`source.type: "document"`, « interview de Michel, page 2 »)
+- v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
