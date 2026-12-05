@@ -1,16 +1,16 @@
 {
-  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (8 en tout). Vraies notes de Giovanni (partie 2) : les fichiers lena-porte-63b.m4a et sami-porte-71a.m4a sont inversés à l'enregistrement (la voix de Léna est dans sami-porte-71a.m4a) ; chaque étape pointe vers le fichier qui contient la bonne voix. Mode rejoué (O12) : transcrire et signalements rendent le fichier de la personne nommée dans auteur (transcrire-<prénom>, transcrire-reparation pour Marc ; inconnu : Léna), même sans index ; brief-gare-apres est rendu quand le cookie de démo dit que la fiche de Léna est résolue. Garder ces noms d'étape.",
+  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (9 en tout). Notes de Léna et d'Inès (O13) : voix de synthèse ElevenLabs (Aurélie pour Léna, Corinne pour Inès), à annoncer au jury ; détails dans .vca-tmp/media-demo/voix-synthese.md. Les autres notes sont les vraies notes de Giovanni (partie 2) ; la voix de Sami est dans le fichier nommé lena-porte-63b.m4a (noms inversés à l'enregistrement). Mode rejoué (O12) : transcrire et signalements rendent le fichier de la personne nommée dans auteur (transcrire-<prénom>, transcrire-reparation pour Marc ; inconnu : Léna), même sans index ; brief-gare-apres est rendu quand le cookie de démo dit que la fiche de Léna est résolue. Garder ces noms d'étape.",
   "etapes": [
     { "nom": "secteurs", "methode": "GET", "route": "/secteurs" },
     {
       "nom": "transcrire-lena",
       "methode": "POST",
       "route": "/signalements/transcrire",
-      "audio": "sami-porte-71a.m4a",
+      "audio": "lena-porte-63b-synth.m4a",
       "champs": { "auteur": "Léna" },
       "repli": true,
       "ministral": true,
-      "note": "9h04 : Léna dicte sa note (vraie note ; fichier nommé sami-porte-71a.m4a, noms inversés). Rendue en mode rejoué pour auteur Léna ou inconnu."
+      "note": "9h04 : Léna dicte sa note (voix de synthèse ElevenLabs, Aurélie). Rendue en mode rejoué pour auteur Léna ou inconnu."
     },
     {
       "nom": "signalement-lena",
@@ -57,11 +57,11 @@
       "nom": "transcrire-ines",
       "methode": "POST",
       "route": "/signalements/transcrire",
-      "audio": "ines-porte-63b.m4a",
+      "audio": "ines-porte-63b-synth.m4a",
       "champs": { "auteur": "Inès" },
       "indexer": false,
       "ministral": true,
-      "note": "11h30 : la note d'Inès (vraie note)."
+      "note": "11h30 : la note d'Inès (voix de synthèse ElevenLabs, Corinne)."
     },
     {
       "nom": "signalement-ines",
@@ -78,6 +78,16 @@
         }
       },
       "note": "3e signalement du même problème : la boucle propose une fiche de formation."
+    },
+    {
+      "nom": "transcrire-lena-gare",
+      "methode": "POST",
+      "route": "/signalements/transcrire",
+      "audio": "lena-porte-63b-gare.m4a",
+      "champs": { "auteur": "Léna" },
+      "indexer": false,
+      "ministral": true,
+      "note": "Scénario « difficile tenu » : la même note de Léna, dictée dans le bruit d'une gare (hall, annonce, train qui passe ; mixage dans voix-synthese.md). Transcrite seulement, jamais validée. Pas dans l'index : enregistrée à part, comme preuve."
     },
     {
       "nom": "transcrire-leo",

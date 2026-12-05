@@ -138,7 +138,7 @@ def build_services(settings: Settings) -> Services:
         chat=chat,
         # Whisper loads on the first voice note, not at startup.
         transcriber=WhisperTranscriber(
-            model_name=settings.whisper_model,
+            model_name=settings.whisper_notes_model,
             device=settings.whisper_device,
             compute_type=settings.whisper_compute_type,
             language=settings.whisper_language,

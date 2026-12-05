@@ -4,23 +4,23 @@
   "chemin": "/signalements/transcrire",
   "requete": {},
   "envoye": {
-    "audio": "ines-porte-63b.m4a",
+    "audio": "ines-porte-63b-synth.m4a",
     "auteur": "Inès"
   },
   "statut": 200,
   "reponse": {
-    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie, 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
     "fiche": {
       "materiel": "Rame 63B",
       "organe": "Porte",
       "heure": "2026-12-05T11:30:00+01:00",
       "lieu": "voie 11",
-      "secteur": "gare-de-lyon-suisse",
+      "secteur": "",
       "gravite": "haute",
-      "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
+      "description": "La porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
       "statut": "ouvert",
       "auteur": "Inès",
-      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie, 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
     },
     "assistee": true,
     "nature": "probleme",
@@ -28,5 +28,5 @@
     "lu_sur_photo": [],
     "texte_photo": ""
   },
-  "note": "11h30 : la note d'Inès (vraie note)."
+  "note": "11h30 : la note d'Inès (voix de synthèse ElevenLabs, Corinne)."
 }

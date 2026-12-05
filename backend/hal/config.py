@@ -38,8 +38,15 @@ class Settings(BaseSettings):
     embed_keep_alive: str = "5m"
     ollama_timeout_seconds: float = Field(default=180, gt=0)
 
-    # Transcription (faster-whisper).
-    whisper_model: str = "small"
+    # Transcription (faster-whisper), two models (O13, Oscar's choice at 15h18).
+    # Field notes (POST /signalements/transcrire): small, the agent waits for
+    # it. Measured on the demo Mac, CPU int8: Léna's note in station noise
+    # (19.5 s) in 3.0 s with small, 16-18 s with large-v3 (+10 s to load);
+    # same words on the demo notes.
+    # Ingestion (hal-ingest, videos and audio): large-v3, run once before the
+    # demo. small heard « pépisseur » for « pupitre » in Michel's video.
+    whisper_notes_model: str = "small"
+    whisper_ingest_model: str = "large-v3"
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
     whisper_language: str = "fr"
@@ -94,6 +101,9 @@ class Settings(BaseSettings):
     # without an explicit PATCH. Measured with bge-m3: door repair to door
     # reports 0.28-0.39, to brakes 0.48; brakes repair to brakes 0.34, but to
     # air conditioning 0.37: the nearest report wins, the margin is small.
+    # Since O13, among open reports under the threshold on the same equipment
+    # and part as the nearest one, the earliest is offered (Léna 0.392 before
+    # Inès 0.347 on the synthetic demo notes; Sami, other train, 0.451).
     closure_max_distance: float = Field(default=0.42, gt=0, le=2)
     closure_top_k: int = Field(default=5, gt=0)
 

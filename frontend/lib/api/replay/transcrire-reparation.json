@@ -9,23 +9,23 @@
   },
   "statut": 200,
   "reponse": {
-    "transcription": "Ici Marc. Il est 14h10. Gare de Lyon. Voie 11 sur la rame 63B. J'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
+    "transcription": "Ici Marc, il est 14h10, gare de Lyon, voie 11 sur la rame 63B. Je nettoie le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau, c'est réparé.",
     "fiche": {
       "materiel": "Rame 63B",
-      "organe": "Capteur",
+      "organe": "Porte",
       "heure": "2026-12-05T14:10:00+01:00",
-      "lieu": "Gare de Lyon · voie 11",
+      "lieu": "voie 11",
       "secteur": "gare-de-lyon-suisse",
       "gravite": "",
-      "description": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau.",
+      "description": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu.",
       "statut": "ouvert",
       "auteur": "Marc",
-      "transcription": "Ici Marc. Il est 14h10. Gare de Lyon. Voie 11 sur la rame 63B. J'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé."
+      "transcription": "Ici Marc, il est 14h10, gare de Lyon, voie 11 sur la rame 63B. Je nettoie le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau, c'est réparé."
     },
     "assistee": true,
     "nature": "reparation",
     "cloture_possible": {
-      "id": "sig_10c6bf8762cd",
+      "id": "sig_ca80d05b1110",
       "texte": "Ce message règle-t-il le problème de Léna de 9h04 ?"
     },
     "lu_sur_photo": [],
