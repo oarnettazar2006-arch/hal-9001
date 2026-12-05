@@ -524,7 +524,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Scénario : {args.scenario} ({len(steps)} étapes, {ministral} appels Ministral prévus)")
     print(f"Backend : {backend} · sortie : {args.sortie}")
 
-    with httpx.Client(base_url=backend, timeout=STEP_TIMEOUT_SECONDS) as client:
+    # O10: a server started with HAL_RELAY_KEY answers only with the key.
+    from hal.relay_guard import RELAY_KEY_HEADER
+
+    relay_key = get_settings().relay_key.get_secret_value()
+    headers = {RELAY_KEY_HEADER: relay_key} if relay_key else {}
+    with httpx.Client(base_url=backend, timeout=STEP_TIMEOUT_SECONDS, headers=headers) as client:
         try:
             health = client.get("/health", timeout=5)
             print(f"Santé : {health.status_code} {health.text.strip()[:200]}")

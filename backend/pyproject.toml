@@ -21,6 +21,7 @@ hal-ingest = "hal.formation.ingest:main"
 hal-chercher = "hal.formation.search_cli:main"
 hal-record = "hal.record:main"
 hal-historique = "hal.historique:main"
+hal-demo-reset = "hal.demo_reset:main"
 
 [dependency-groups]
 dev = [

@@ -23,6 +23,8 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 | Enregistrer les réponses par niveau (étapes avec `"compte"`, mots de passe hors Git) | `uv run --project backend hal-record --only formation-question-cyber-stagiaire --only formation-question-cyber-referent` (option `--mots-de-passe`, défaut `.vca-tmp/comptes-demo.json`) |
 | Hacher un nouveau mot de passe (saisi sans écho) | `uv run --project backend python -m hal.auth.passwords` |
 | Remplir la base avec un historique fictif d'une semaine (démo des métriques, O14 ; **serveur arrêté**, aucun appel à Ministral, refuse de tourner deux fois) | `uv run --project backend hal-historique` (fiches : `config/historique-simule.json`) |
+| Mode direct de la finale (O10) : base de démo neuve en scène « depart », serveur avec la clé du relais, Ministral et Whisper chargés, tunnel ngrok, pas de veille ; Ctrl-C arrête tout | `bash backend/bin/mode-direct.sh` (`--sans-tunnel` pour un essai local ; détails : `docs/API.md`, « Mode direct ») |
+| Remettre une **copie** de la base de démo dans la scène « depart » (serveur arrêté, `HAL_DATA_DIR` sur la copie) | `uv run --project backend hal-demo-reset` (`--jour AAAA-MM-JJ`, défaut aujourd'hui) |
 | Tests (sans Ollama ni Whisper) | `uv --directory backend run pytest` |
 
 La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources pointent vers `/media/<fichier>#t=<secondes>`.

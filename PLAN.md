@@ -253,12 +253,13 @@ Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministra
 - [x] `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()` ; `live` et `auto` inchangés
 - [x] Preuve par `curl`, backend arrêté ; `docs/API.md` v1.10 ; explication `.vca-tmp/explications/O12.md`
 
-### O10 · Mode direct pour la finale · à faire
-Bloquée par : O06 · Infos manquantes : outil de tunnel à adresse fixe (oui d'Oscar pour l'installer)
-- [ ] Tunnel à adresse fixe du site Vercel vers le serveur Python du Mac d'Oscar
-- [ ] Clé secrète entre le relais `/api` et le serveur Python ; rien d'autre ne passe
-- [ ] Bascule automatique sur le mode « rejoué » si le Mac ne répond pas
-- [ ] Essai complet samedi soir
+### O10 · Mode direct pour la finale · fini
+Bloquée par : O06 · Infos manquantes : - · Décision d'Oscar (Tableau 7440712663, partie 3) : tunnel et moment du téléphone gardés. ngrok gratuit, aucun crédit.
+- [x] Tunnel ngrok à domaine fixe `emphatic-tank-barman.ngrok-free.dev` vers le port 8000 ; commande unique `backend/bin/mode-direct.sh` (base neuve en scène « depart » par `hal-demo-reset`, Whisper et Ministral chargés, `caffeinate`, Ctrl-C par PID)
+- [x] Clé secrète `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, 401 `RELAIS_REFUSE`, `/health` réduit) ; clé hors Git dans `.vca-tmp/relay-secret`
+- [x] Bascule `auto` sur tunnel coupé, clé refusée, erreur ngrok ou 5xx ; preuve par `curl` depuis le domaine (401, 200, `live`, puis `replay`), 0 génération Ministral
+- [x] Fil en direct `GET /api/fil` (`getFeed`, `FilResponse`, réponse rejouée `fil`) pour le grand écran de Josué ; `docs/API.md` v1.16 ; explication `.vca-tmp/explications/O10.md` (worktree O10)
+- [ ] Essai complet avec le site Vercel, dim. après 08h00 (check-list du jour J dans l'explication)
 
 ### O11 · Photo jointe au signalement · fini
 Bloquée par : O06 · Infos manquantes : photo de démo de la porte de la 63B (Giovanni)

@@ -85,6 +85,11 @@ _SELECT_SECTOR = "SELECT * FROM signalements WHERE secteur = ? AND heure_utc >= 
 _SELECT_RESOLVED = (
     "SELECT * FROM signalements WHERE secteur = ? AND statut = 'resolu' AND resolu_le_utc >= ? ORDER BY resolu_le_utc"
 )
+# Live feed (O10): newest first, all sectors, with or without a start.
+_SELECT_RECENT = "SELECT * FROM signalements ORDER BY heure_utc DESC, cree_le DESC, id LIMIT ?"
+_SELECT_RECENT_SINCE = (
+    "SELECT * FROM signalements WHERE heure_utc >= ? ORDER BY heure_utc DESC, cree_le DESC, id LIMIT ?"
+)
 _UPDATE_STATUS = (
     "UPDATE signalements SET statut = ?, resolu_par = ?, resolu_le = ?, resolu_le_utc = ?, resolution_note = ? "
     "WHERE id = ?"
@@ -179,6 +184,16 @@ class ReportRepository:
 
         with closing(self._connect()) as connection:
             rows = connection.execute(_SELECT_RESOLVED, (sector, since_utc)).fetchall()
+        return [_to_fiche(row) for row in rows]
+
+    def list_recent(self, since_utc: str | None, limit: int) -> list[Fiche]:
+        """The `limit` latest reports of every sector, newest first (O10, live feed)."""
+
+        with closing(self._connect()) as connection:
+            if since_utc is None:
+                rows = connection.execute(_SELECT_RECENT, (limit,)).fetchall()
+            else:
+                rows = connection.execute(_SELECT_RECENT_SINCE, (since_utc, limit)).fetchall()
         return [_to_fiche(row) for row in rows]
 
     def set_status(self, report_id: str, resolution: Resolution | None, *, resolved_utc: str | None = None) -> None:

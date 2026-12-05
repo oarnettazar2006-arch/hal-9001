@@ -9,6 +9,8 @@ import type {
   ConnexionRequest,
   DemoStateResponse,
   FicheBase,
+  FilParams,
+  FilResponse,
   MetriquesParams,
   MetriquesResponse,
   FicheResponse,
@@ -158,6 +160,15 @@ export function getMetrics({ secteur, depuis, jusqua }: MetriquesParams): Promis
   if (depuis) params.set("depuis", depuis);
   if (jusqua) params.set("jusqua", jusqua);
   return request<MetriquesResponse>(`/metriques?${params.toString()}`);
+}
+
+/** GET /api/fil (O10): latest reports of every sector, newest first. Poll every 5 s at most. */
+export function getFeed({ depuis, limite }: FilParams = {}): Promise<FilResponse> {
+  const params = new URLSearchParams();
+  if (depuis) params.set("depuis", depuis);
+  if (limite) params.set("limite", String(limite));
+  const query = params.toString();
+  return request<FilResponse>(query ? `/fil?${query}` : "/fil");
 }
 
 /** POST /api/brief/question: free question on the sector's reports and the Formation base. */

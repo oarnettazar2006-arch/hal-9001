@@ -50,6 +50,11 @@ class WhisperTranscriber:
                 )
             return self._model
 
+    def preload(self) -> None:
+        """Load the model now (O10, direct mode): the jury's first note waits for no load."""
+
+        self._load()
+
     def transcribe(self, audio_path: Path, *, prompt: str | None = None) -> list[Segment]:
         model = self._load()
         segments, _info = model.transcribe(

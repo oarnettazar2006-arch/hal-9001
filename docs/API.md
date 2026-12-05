@@ -9,7 +9,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Vidéos et documents de démo : `frontend/public/media/` (servis en `/media/...`, en local comme sur Vercel). Accord de Josué demandé dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
-- Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
+- Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Erreur du serveur Python lancé avec une clé de relais (O10) : `RELAIS_REFUSE` (401, en-tête `x-hal-relay-key` absent ou faux ; voir « Mode direct »). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
 - En-tête de réponse `x-echo-mode` sur toutes les routes `/api` : `live` (réponse du serveur Python), `replay` (réponse réelle enregistrée d'avance) ou `mock` (fausse donnée écrite à la main). Pour l'indicateur du mode à l'écran. Voir « Modes du relais ».
 - Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Types du contrat dans `frontend/lib/api/types.ts`.
 
@@ -33,6 +33,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
 | `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (O15) | `login(identifiant, motDePasse)`, `logout()`, `getSession()` | aucun : les comptes de démo sont vérifiés dans Next.js, comme en `replay` | 200 |
 | `GET /api/metriques` | `getMetrics({ secteur, depuis, jusqua })` | `metriques.json` | 200 |
+| `GET /api/fil` (O10) | `getFeed({ depuis, limite })` | `fil.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 - En fausses données, les réponses de Formation et du brief ne suivent pas le niveau connecté : seuls `live`, `replay` et `auto` l'appliquent.
 
@@ -43,7 +44,7 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 |---|---|---|
 | vide ou `live` (défaut) | Le serveur Python, tel quel. Avec `NEXT_PUBLIC_USE_MOCKS=1` : les fausses données de `frontend/lib/mocks/` | `live` (ou `mock`) |
 | `replay` | Les vraies réponses enregistrées dans `frontend/lib/api/replay/`, sans serveur Python. `NEXT_PUBLIC_USE_MOCKS` est ignoré | `replay` |
-| `auto` | Le serveur Python s'il répond à `/health` en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay` | `live` ou `replay`, requête par requête |
+| `auto` | Le serveur Python s'il répond à `/health` (`{"statut": "ok"}`) en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay`. Aussi `replay` (O10) : erreur du tunnel (en-tête `ngrok-error-code`, par exemple `ERR_NGROK_3200` tunnel coupé, `ERR_NGROK_8012` Mac sans serveur), clé refusée (401 avec `x-hal-relay: refuse`), page HTML au lieu de JSON | `live` ou `replay`, requête par requête |
 
 - **Enregistrement** : `uv run --project backend hal-record --medias <dossier>` joue `backend/config/demo-scenario.json` (méthode, route, corps ou note audio, nom) sur le serveur Python lancé. Chaque réponse réelle va dans `frontend/lib/api/replay/<nom>.json` (`statut`, `reponse`, et ce qui a été envoyé). `index.json` relie (méthode, chemin, paramètres et corps normalisés) au fichier. Une étape en échec : rien n'est écrit.
 - **Choix de la réponse rejouée**, dans l'ordre :
@@ -160,7 +161,10 @@ Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (
 | `HAL_SESSION_SECURE_COOKIE` | vide (automatique) ou `1` | Vide : `Secure` dès que `x-forwarded-proto` vaut `https`, ce que Vercel envoie. `1` le force, `0` le coupe |
 | `HAL_SESSION_SECRET` | 32 caractères aléatoires, tirés le jour même | Sans lui, chaque fonction Vercel tire son secret : les sessions se perdent |
 | `NEXT_PUBLIC_USE_MOCKS` | vide ou `0` | `replay` passe déjà avant les fausses données |
-| `BACKEND_URL` | seulement en mode direct (`live` ou `auto` vers un serveur Python joignable en HTTPS) | Inutile en `replay` |
+| `BACKEND_URL` | seulement en mode direct : `https://emphatic-tank-barman.ngrok-free.dev` (O10) | Inutile en `replay` |
+| `HAL_RELAY_KEY` | seulement en mode direct : le contenu de `.vca-tmp/relay-secret` du Mac d'Oscar (O10) | Le relais l'envoie en `x-hal-relay-key` ; sans elle, le serveur Python rend 401 et le relais rejoue |
+
+**Finale, mode direct (O10)** : les mêmes variables, sauf `ECHO_MODE=auto`, plus `BACKEND_URL` et `HAL_RELAY_KEY` ci-dessus. Changer une variable sur Vercel demande un redéploiement. Si le Mac ou le tunnel tombe, `auto` rejoue tout seul : le jury ne voit jamais d'erreur. Après la finale : retirer `HAL_RELAY_KEY` et `BACKEND_URL`, repasser en `replay`, effacer `.vca-tmp/relay-secret`.
 
 - Cookie `Secure`, règle commune au relais Next.js et au serveur Python : `1` toujours, `0` jamais, vide selon la requête. Le relais transmet `x-forwarded-proto` au serveur Python. En local en `http://`, rien ne change : la connexion marche.
 - Le secret de session ne va jamais dans le dépôt, le Tableau ou un log. Tire-le avec `openssl rand -hex 16`.
@@ -171,6 +175,33 @@ Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (
 2. Changer `HAL_SESSION_SECRET` : toutes les sessions ouvertes tombent.
 3. Redéployer pour appliquer. Ou mettre le projet Vercel en pause s'il ne sert plus.
 4. Mots de passe de démo : à refaire avant toute nouvelle mise en ligne publique.
+
+## Mode direct (O10)
+Pour la finale : le site Vercel parle au serveur Python du Mac d'Oscar par un tunnel ngrok à adresse fixe, `https://emphatic-tank-barman.ngrok-free.dev` (port 8000). Décision d'Oscar (Tableau, commentaire 7440712663, partie 3) : tunnel et moment du téléphone gardés, la bascule protège le lien.
+
+- **Commande unique**, sur le Mac d'Oscar, depuis la racine du dépôt : `bash backend/bin/mode-direct.sh`. Elle :
+  1. lit la clé du relais dans `.vca-tmp/relay-secret` (tirée par Python `secrets` au premier lancement, droits 600, jamais affichée, jamais dans Git) ;
+  2. copie la base sauvegardée `.vca-tmp/demo-data-o14/` dans `.vca-tmp/mode-direct-data/` (l'original ne bouge jamais) ;
+  3. la remet dans la scène `depart` d'O16 (`hal-demo-reset`) : fiche de Léna rouverte, Sami et Inès ouvertes, proposition `prop_6aa6a21362d1` « Retour terrain · Porte » en attente sans solution ; dates déplacées au jour même, heures gardées ;
+  4. lance le serveur Python avec cette base et la clé, Whisper préchargé (`HAL_WHISPER_PRELOAD=1`), Ministral gardé en mémoire (`HAL_CHAT_KEEP_ALIVE=-1m`, chargé tout de suite, sans génération) ;
+  5. ouvre `ngrok http 8000 --url <domaine>` ; 6. lance `caffeinate` (pas de veille) ; 7. affiche l'état.
+  - Ctrl-C arrête seulement ses processus (par leur PID) et décharge Ministral. Option `--sans-tunnel` pour un essai en local.
+- **Remise à zéro avant la scène** : Ctrl-C, puis relancer la commande. La base repart de la copie sauvegardée. Côté navigateur, ouvrir aussi `/api/demo/scene/depart?vers=/direct` (cookies de démo).
+- **Clé partagée** : serveur Python lancé avec `HAL_RELAY_KEY` ; chaque requête doit porter `x-hal-relay-key`, sinon 401 `RELAIS_REFUSE` avec l'en-tête `x-hal-relay: refuse` (une mauvaise connexion reste un 401 `IDENTIFIANTS_INVALIDES`, sans cet en-tête). Exception : `GET /health` reste ouvert, réduit à `{ "statut": "ok" }` sans la clé. Le relais Next.js envoie la clé et `ngrok-skip-browser-warning` à chaque appel. `hal-record` envoie aussi la clé si `HAL_RELAY_KEY` est posée.
+- **Bascule** (`ECHO_MODE=auto`) : tunnel coupé, Mac éteint, serveur arrêté, clé refusée, 5xx ou page d'erreur ngrok donnent la réponse rejouée (voir « Modes du relais »).
+- **Plan gratuit de ngrok** : un seul agent à la fois, un seul domaine fixe, volume de requêtes et de données limité par mois. Rafraîchir le fil toutes les 5 s au plus. Les vidéos et PDF sont servis par Vercel (`/media/`), jamais par le tunnel.
+
+### `GET /api/fil?depuis=<heure>&limite=<n>` (O10)
+Fil en direct du grand écran : les dernières fiches validées, **tous secteurs, la plus récente d'abord** (tri sur `heure`). Fonction `getFeed({ depuis, limite })`, type `FilResponse`. Interroger toutes les 5 s au plus.
+- `depuis` (optionnel) : fiches dont l'heure est à partir de ce moment (ISO 8601 ; sans fuseau : heure de Paris). Absent : les dernières, quelle que soit leur date.
+- `limite` (optionnel) : 20 par défaut, 100 au plus.
+- Réponse :
+```json
+{ "depuis": null, "maintenant": "2026-12-06T14:02:00+01:00", "fiches": [ /* Fiche, la plus récente d'abord */ ] }
+```
+- Erreur : `REQUETE_INVALIDE` (400, `depuis` illisible ou `limite` sous 1).
+- Mode rejoué : l'étape `fil` (scène `depart` : Inès 11h30, Sami 10h15, Léna 9h04, Léo 8h40, puis l'historique simulé), quels que soient les paramètres.
+- Pour repérer une nouvelle fiche : comparer les `id` à ceux du tour précédent.
 
 ## Types communs
 
@@ -392,3 +423,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.13 · sam. 16h00 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
 - v1.14 · sam. 17h · Oscar (O16) : partie « Scènes de démo ». Route `GET /api/demo/scene/<nom>?vers=` (6 scènes) ; étape `boucle` du cookie de démo ; `GET /api/demo` rend `compte`, `scene`, `scenes_actives`, `scenes` ; type `SceneDemo` ; réponses rejouées selon l'état (`propositions-depart`, `formation-question-depart`, `propositions-boucle`, `brief-gare-boucle`) ; variable `HAL_DEMO_SCENES`. Pas de changement de format des routes existantes
 - v1.15 · sam. 17h30 · Oscar (O19) : partie « Mise en ligne (Vercel) ». Cookie `hal_session` `Secure` en HTTPS (automatique, `HAL_SESSION_SECURE_COOKIE=1` le force, `0` le coupe) ; le relais transmet `x-forwarded-proto` ; mots de passe de démo changés (aléatoires). Pas de changement de format des routes
+- v1.16 · sam. 17h30 · Oscar (O10) : partie « Mode direct » (commande `backend/bin/mode-direct.sh`, tunnel ngrok à domaine fixe, remise à zéro `hal-demo-reset`) ; clé partagée `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, erreur `RELAIS_REFUSE` 401, `/health` réduit sans clé) ; bascule `auto` sur erreur ngrok, clé refusée ou page HTML ; route `GET /api/fil` (fonction `getFeed`, type `FilResponse`, étape rejouée `fil`) ; variables de la finale dans « Mise en ligne ». Pas de changement de format des routes existantes

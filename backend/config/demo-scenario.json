@@ -284,6 +284,13 @@
       "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
       "indexer": false,
       "note": "O16 : le brief après la réparation de Marc et la validation de la fiche « Retour terrain ». Rendu à l'étape boucle du cookie de démo."
+    },
+    {
+      "nom": "fil",
+      "methode": "GET",
+      "route": "/fil",
+      "repli": true,
+      "note": "O10 : fil en direct du grand écran, les dernières fiches tous secteurs, la plus récente d'abord. Rendu en mode rejoué pour tout GET /api/fil."
     }
   ]
 }
