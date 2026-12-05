@@ -145,10 +145,10 @@ Chacun modifie seulement sa zone. Les zones sont fixées à l'avance : les branc
 
 ## 11. Commandes du projet (remplies par vca-lancement)
 
-- Dépôt : `<owner>/<nom>` · en ligne : `<url Vercel, remplie dim. 08h00>`
-- Tableau : issue n° `<n>`
+- Dépôt : `oarnettazar2006-arch/hal-9001` · en ligne : `<url Vercel, remplie dim. 08h00>`
+- Tableau : issue n° `1`
 - Visibilité : public (Oscar n'a ni GitHub Pro ni Vercel Pro : la protection de `main` et CodeRabbit sont gratuits sur un dépôt public)
-- Protection de `main` : `<vérifiée par Oscar le HHhMM : build exigé | non>`
+- Protection de `main` : `vérifiée par Oscar le 05.12.2026 10h26 : build exigé`
 - Installer : `npm --prefix frontend install` (PowerShell : `npm.cmd --prefix frontend install`)
 - Lancer : `npm --prefix frontend run dev` (http://localhost:3000)
 - Vérifier : `node scripts/verifier.mjs` (lint, puis build)
