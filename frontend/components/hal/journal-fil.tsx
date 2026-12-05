@@ -298,7 +298,7 @@ export function JournalFil({
             setBrouillon("");
             envoyerTexte(texteSaisi);
           }}
-          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[664px] flex-col gap-1 rounded-[22px] py-3 pr-2.5 pl-4 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_8px_28px_rgb(0_0_0/0.1)] md:bottom-6"
+          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[664px] flex-col gap-1 rounded-[22px] py-3 pr-2.5 pl-4 shadow-[0_0_0_1px_var(--filet),0_8px_28px_rgb(0_0_0/0.5)] md:bottom-6"
         >
           <label htmlFor="saisie-note" className="sr-only">
             Note écrite
@@ -347,13 +347,13 @@ export function JournalFil({
             type="button"
             aria-label="Fermer"
             onClick={fermer}
-            className="absolute inset-0 bg-black/30 animate-in fade-in duration-250"
+            className="absolute inset-0 bg-black/60 animate-in fade-in duration-250"
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Nouvelle note"
-            className="relative flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-y-auto rounded-t-[22px] bg-surface-raised px-6 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(0_0_0/0.12)] animate-in slide-in-from-bottom duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:mb-8 md:rounded-[22px]"
+            className="relative flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-y-auto rounded-t-[22px] bg-surface-raised px-6 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] shadow-[0_0_0_1px_var(--filet),0_-12px_40px_rgb(0_0_0/0.5)] animate-in slide-in-from-bottom duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:mb-8 md:rounded-[22px]"
           >
             <span
               aria-hidden

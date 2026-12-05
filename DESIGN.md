@@ -1,20 +1,21 @@
 ---
 version: alpha
 name: HAL 9001
-description: "Graphite et bleu iOS : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
+description: "Noir et blanc, couleur réservée à la gravité : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
 colors:
-  primary: "#0A84FF"
-  primary-hover: "#409CFF"
-  on-primary: "#FFFFFF"
-  surface: "#191C22"
-  surface-raised: "#242830"
-  on-surface: "#F3F1EC"
-  muted: "#AEB6C8"
-  outline: "#7586AA"
-  danger: "#FF453A"
-  warning: "#FF9F0A"
-  success: "#30D158"
-  info: "#64D2FF"
+  primary: "#E6E6E6"
+  primary-hover: "#FFFFFF"
+  on-primary: "#08090A"
+  surface: "#08090A"
+  surface-raised: "#111214"
+  on-surface: "#F7F8F8"
+  muted: "#8A8F98"
+  outline: "#4A4C52"
+  filet: "#1F2124"
+  danger: "#F2555A"
+  warning: "#FFB224"
+  success: "#4CC38A"
+  info: "#52A8FF"
 typography:
   heading:
     fontFamily: "Geist"
@@ -87,7 +88,7 @@ components:
 ---
 
 ## Overview
-Direction « Graphite et bleu iOS » : calme, sûr, humain. Produit proche : l'app Dictaphone d'Apple. Densité aérée.
+Direction « Noir et blanc, couleur réservée à la gravité » : calme, sûr, humain. Produits proches : Linear, Geist de Vercel. Densité aérée.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
 Mobile d'abord : l'agent signale debout, d'une main, sans aucune compétence technique. Une action par écran, un gros bouton.
 Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
@@ -99,17 +100,18 @@ Onglet actif en `on-surface` sur fond `surface-raised`, les autres en `muted`. C
 Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
 
 ## Colors
-Thème unique sombre : graphite en fond, texte crème, bleu système d'iOS pour l'action.
-Sens : le graphite reste neutre et calme ; le bleu iOS dit « on peut agir », comme sur l'iPhone de l'agent.
-Choix de Bonvin le 05.12.2026 (fond 3, bouton B « Parler »), comparés dans l'artefact du Journal.
-- `primary` (#0A84FF) : action principale (Parler, Valider), liens, anneau de focus. 4,7:1 sur le fond.
-- `primary-hover` (#409CFF) : survol et appui ; aussi texte des boutons teintés (fond `primary` à 15 %).
-- `on-primary` (#FFFFFF) : texte blanc sur le bleu, 3,6:1. Seulement en 16 px semi-gras ou plus, comme iOS.
-- `surface` (#191C22) : fond de page. `surface-raised` (#242830) : cartes, feuilles et champs.
-- `on-surface` (#F3F1EC) : texte crème, jamais blanc pur. 15,1:1.
-- `muted` (#AEB6C8) : texte secondaire, heures, sources. 8,4:1 (7,3:1 sur une carte).
-- `outline` (#7586AA) : bordures de champs et séparateurs. 4,7:1.
-- Gravité : `danger` = grave (5,0:1), `warning` = à surveiller (8,3:1), `info` = info (9,9:1). `success` = résolu et coche d'enregistrement. Couleurs système d'iOS.
+Thème unique sombre : noir en fond, texte blanc cassé, action en blanc. La couleur sert seulement à la gravité.
+Sens : l'écran reste neutre ; une couleur qui apparaît signale toujours un état du matériel.
+Choix de Bonvin le 05.12.2026 à 15h18 (« thème noir »), références Linear et Geist de Vercel.
+- `primary` (#E6E6E6) : action principale (Parler, Valider), onglet actif, anneau de focus.
+- `primary-hover` (#FFFFFF) : survol et appui ; aussi texte des boutons teintés (fond `primary` à 15 %).
+- `on-primary` (#08090A) : texte noir sur le bouton blanc.
+- `surface` (#08090A) : fond de page. `surface-raised` (#111214) : cartes, feuilles, ligne choisie.
+- `on-surface` (#F7F8F8) : texte principal.
+- `muted` (#8A8F98) : texte secondaire, heures, sources.
+- `filet` (#1F2124) : séparateurs et contours de cartes, 1 px. `outline` (#4A4C52) : bordures de champs.
+- Gravité : `danger` = grave, `warning` = à surveiller, gris `muted` = info. `success` = résolu et coche d'enregistrement. `info` = liens d'information.
+- Plan des voies : une note s'allume sur sa voie dans la couleur de sa gravité ; la note choisie devient une pastille.
 - Une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), jamais par la seule couleur.
 - Barres (onglets, saisie) : matière translucide floutée (`.verre`, `.verre-carte`), pleine si l'appareil demande moins de transparence.
 
@@ -123,13 +125,13 @@ Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Saisie du Journal : barre façon app de chat, en bas au-dessus des onglets. Champ « Noter ce que vous avez vu… » et pilule bleue « Parler » (ondes) ; dès qu'on écrit, elle devient « Envoyer ».
+- Saisie du Journal : barre façon app de chat, en bas au-dessus des onglets. Champ « Noter ce que vous avez vu… » et pilule blanche « Parler » (ondes) ; dès qu'on écrit, elle devient « Envoyer ».
 - Fil du Journal : heure à gauche (Geist Mono), point de couleur de gravité sur un trait fin, puis la note. Une note enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
 - Alignement à gauche. Testé à 375 px et à 1280 px.
 
 ## Elevation & Depth
-La hiérarchie vient des espaces et du bleu plus clair des cartes.
-Cartes : `surface-raised` sur `surface`, sans bordure ni ombre.
+La hiérarchie vient des espaces et des filets de 1 px.
+Cartes : `surface-raised` sur `surface`, contour `filet` de 1 px, sans ombre.
 Une seule ombre, pour ce qui flotte (lecteur vidéo, feuille du bas) : `0 8px 24px rgba(0,0,0,0.35)`.
 
 ## Shapes
@@ -171,7 +173,7 @@ Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en
 - Faire : une source visible sur chaque ligne générée.
 - Ne pas faire : petites capitales au-dessus des titres, cartes toutes identiques, dégradés décoratifs.
 - Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur.
-- Ne pas faire : texte gris ou de couleur sur le bleu ; sur lui, blanc seulement.
+- Ne pas faire : texte gris ou de couleur sur le bouton blanc ; sur lui, noir seulement.
 - Ne pas faire : étincelles, halos violets, bulles de chat façon assistant. Aucun « look IA ».
 - Ne pas faire : logo, nom ou couleurs d'une vraie entreprise.
 - Ne pas faire : texte de moins de 16 px dans les champs.

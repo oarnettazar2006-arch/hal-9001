@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Jetons de DESIGN.md (« Papier et bleu »). Thème unique, clair. */
+/* Jetons de DESIGN.md (« Noir et blanc, couleur réservée à la gravité »). Thème unique, sombre. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -64,19 +64,19 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --surface: #f5f5f7;
-  --surface-raised: #ffffff;
-  --on-surface: #1d1d1f;
-  --primary-hover: #0055ad;
-  --on-primary: #ffffff;
-  --outline: #8e8e93;
-  --filet: #e3e3e8;
-  --danger: #d70015;
-  --warning: #b25000;
-  --success: #1d8a3c;
-  --info: #0071a4;
+  --surface: #08090a;
+  --surface-raised: #111214;
+  --on-surface: #f7f8f8;
+  --primary-hover: #ffffff;
+  --on-primary: #08090a;
+  --outline: #4a4c52;
+  --filet: #1f2124;
+  --danger: #f2555a;
+  --warning: #ffb224;
+  --success: #4cc38a;
+  --info: #52a8ff;
 
   --background: var(--surface);
   --foreground: var(--on-surface);
@@ -84,13 +84,13 @@
   --card-foreground: var(--on-surface);
   --popover: var(--surface-raised);
   --popover-foreground: var(--on-surface);
-  --primary: #0066cc;
+  --primary: #e6e6e6;
   --primary-foreground: var(--on-primary);
-  --secondary: #ebebef;
+  --secondary: #1a1b1e;
   --secondary-foreground: var(--on-surface);
-  --muted: #ebebef;
-  --muted-foreground: #6e6e73;
-  --accent: #ebebef;
+  --muted: #1a1b1e;
+  --muted-foreground: #8a8f98;
+  --accent: #1a1b1e;
   --accent-foreground: var(--on-surface);
   --destructive: var(--danger);
   --border: var(--filet);
@@ -120,11 +120,11 @@
 
 /* Matière translucide des barres (onglets, saisie) */
 .verre {
-  background: rgb(245 245 247 / 0.8);
+  background: rgb(8 9 10 / 0.78);
   backdrop-filter: blur(24px) saturate(180%);
 }
 .verre-carte {
-  background: rgb(255 255 255 / 0.86);
+  background: rgb(17 18 20 / 0.86);
   backdrop-filter: blur(24px) saturate(180%);
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -192,7 +192,7 @@
     background: rgb(48 209 88 / 0);
   }
   20% {
-    background: rgb(29 138 60 / 0.1);
+    background: rgb(76 195 138 / 0.12);
   }
 }
 .vu {
