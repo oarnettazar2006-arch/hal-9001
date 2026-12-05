@@ -63,6 +63,8 @@ type Tour = {
   /** Inscriptions lues sur la photo, par exemple « RAME 63B ». */
   textePhoto: string;
   reparation: boolean;
+  /** L'IA locale n'a pas répondu : la fiche est presque vide, à remplir à la main. */
+  sansIA: boolean;
   /** Fiche ouverte que cette réparation peut clore. */
   cloture: CloturePossible | null;
   /** La fiche close, avec qui l'a réglée et comment. */
@@ -76,6 +78,14 @@ type Tour = {
 
 const PHOTO_REFUSEE =
   "Photo illisible ou trop lourde (10 Mo au plus). Reprends-la, ou retire-la.";
+
+// La réponse du serveur s'est perdue : la fiche est peut-être déjà enregistrée.
+const ENVOI_INCERTAIN =
+  "Pas sûr que la fiche soit partie. Regarde dans Relève avant de renvoyer.";
+
+function incertain(e: unknown) {
+  return e instanceof ApiError && e.code === "ECRITURE_A_VERIFIER";
+}
 
 function photoRefusee(e: unknown) {
   return e instanceof ApiError && e.code === "PHOTO_ILLISIBLE";
@@ -139,6 +149,7 @@ export function JournalFil({
       luSurPhoto: r.lu_sur_photo ?? [],
       textePhoto: r.texte_photo ?? "",
       reparation,
+      sansIA: !r.assistee,
       cloture: r.cloture_possible,
     });
   }
@@ -163,6 +174,7 @@ export function JournalFil({
         luSurPhoto: [],
         textePhoto: "",
         reparation: false,
+        sansIA: false,
         cloture: null,
         reglee: null,
         gardee: false,
@@ -214,7 +226,9 @@ export function JournalFil({
           ? PHOTO_REFUSEE
           : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
             ? `${e.message} Touche « Corriger » pour compléter la fiche.`
-            : "L'envoi a échoué. Ta fiche est gardée. Réessaie.",
+            : incertain(e)
+              ? ENVOI_INCERTAIN
+              : "L'envoi a échoué. Ta fiche est gardée. Réessaie.",
       });
     }
   }
@@ -229,10 +243,12 @@ export function JournalFil({
         t.fiche.description,
       );
       modifier(t.cle, { etape: "close", reglee: fiche, enCours: false });
-    } catch {
+    } catch (e) {
       modifier(t.cle, {
         enCours: false,
-        erreur: "La clôture a échoué. La fiche reste ouverte. Réessaie.",
+        erreur: incertain(e)
+          ? "Pas sûr que la clôture soit partie. Regarde dans Relève avant de réessayer."
+          : "La clôture a échoué. La fiche reste ouverte. Réessaie.",
       });
     }
   }
@@ -509,6 +525,13 @@ function FicheDuTour({
               ))}
             </div>
           )}
+
+        {t.sansIA && t.etape === "brouillon" && (
+          <p className="mt-3 rounded-md bg-sunk px-3 py-2.5 text-pretty">
+            L&apos;IA n&apos;a pas répondu. Remplis la fiche à la main avec «
+            Corriger », puis valide.
+          </p>
+        )}
 
         {t.etape === "brouillon" && (
           <div className="mt-3.5 flex flex-wrap gap-2">
