@@ -193,6 +193,15 @@ Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par t
 - [x] Preuve curl, backend arrêté, `replay` : 6 scènes, 2e visiteur au départ, validation qui pose `boucle`, garde-fous ; `auto` vérifié
 - [x] `docs/API.md` v1.14 ; explication `.vca-tmp/explications/O16.md`
 
+### O17 · Nouvel audit de sécurité · fini
+Bloquée par : O07, O11, O14, O15, O16 · Infos manquantes : -
+Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend ni à RTK. Aucune bibliothèque nouvelle.
+- [x] Scan CybeDefend opengrep 1.0.0 (même script et même image qu'O07, `--network none`) : 0 alerte avant (120a24a), 0 après (cec6a88) ; 43 fichiers Python lus, 63 en forçant les tests
+- [x] Relecture à la main : connexion, photo, métriques, relais, scènes O16 ; 10 constats classés par gravité
+- [x] Corrigé : cookie non ASCII qui donnait 500 ; compte inconnu refusé sans scrypt (énumération par le temps), côté Python et relais rejoué ; 6 tests dans `test_security_o17.py`
+- [x] Signalé, non corrigé (choix d'Oscar) : scène `referent` connectée sans mot de passe, à couper par `HAL_DEMO_SCENES=0` hors battles ; pas de limite d'essais ; `HAL_SESSION_SECURE_COOKIE=1` sur Vercel
+- [x] RTK sur 273 tests : 1 867 → 28 octets (98,50 %) ; explication `.vca-tmp/explications/O17.md`
+
 ### O18 · Marge du pont · fini
 Bloquée par : O04, O13, O14 · Infos manquantes : -
 Signalé par O13 à 15h30 (Léo à 0,471 pour un seuil de 0,47), décision d'Oscar à 16h06. 0 appel Ministral, aucun réenregistrement.
