@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+from hal.metriques.models import BriefMetriques
 from hal.models import Source
 from hal.signaler.models import Fiche
 
@@ -36,6 +37,8 @@ class BriefResponse(BaseModel):
     depuis: str
     problemes: list[Probleme]
     resolus: list[Resolu]
+    # O14: « Cette semaine sur ton secteur : 7 portes, 2 freins. », last 7 days.
+    metriques: BriefMetriques
 
 
 class BriefQuestionIn(BaseModel):

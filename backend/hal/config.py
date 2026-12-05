@@ -107,6 +107,13 @@ class Settings(BaseSettings):
     closure_max_distance: float = Field(default=0.42, gt=0, le=2)
     closure_top_k: int = Field(default=5, gt=0)
 
+    # Metrics (O14): exact SQL counts, no language model. Default period:
+    # the last metrics_default_days days (Paris clock). A part named at least
+    # metrics_recurring_min times at one place is a recurring problem.
+    metrics_default_days: float = Field(default=7, gt=0)
+    metrics_recurring_min: int = Field(default=2, ge=2)
+    metrics_recurring_limit: int = Field(default=5, gt=0)
+
     # Signaler: fictional sectors and the optional business glossary, both
     # read once at startup from backend/config/.
     sectors_path: Path = BACKEND_DIR / "config" / "secteurs.json"

@@ -184,6 +184,15 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O14 · Métriques des signalements · fini
+Bloquée par : O04, O12 · Infos manquantes : -
+Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine »). Choix du Chef : 5 portes voie 11 dans l'historique, + Léna et Inès = 7. 0 appel Ministral.
+- [x] `GET /metriques` : comptes SQL constants par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; 7 jours par défaut, Europe/Paris
+- [x] Lieu, matériel et organe normalisés sans IA (« Gare de Lyon, voie 11 » donne « voie 11 »)
+- [x] Ligne `metriques` du brief ; relais `/api/metriques`, `getMetrics()`, types ; rejoué `metriques-gare` et `-apres` (cookie)
+- [x] `hal-historique` : 22 fiches simulées par `POST /signalements`, avant 6h ; 5 portes de pannes différentes, au-dessus du seuil de la boucle (bge-m3, 0,418 au plus près) ; `hal-record --only` accepte une étape nouvelle
+- [x] Base de démo refaite (celle d'O13 effacée avec son worktree) ; briefs et métriques réenregistrés ; `docs/API.md` v1.13
+
 ### O15 · Connexion et niveaux d'accès · fini
 Bloquée par : O02, O06, O12 · Infos manquantes : -
 Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.

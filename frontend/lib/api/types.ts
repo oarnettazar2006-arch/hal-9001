@@ -186,6 +186,84 @@ export type BriefResponse = {
   depuis: IsoDateTime;
   problemes: BriefProbleme[];
   resolus: BriefResolu[];
+  /** O14: counts of the last 7 days, ready to show. Absent from answers recorded before O14. */
+  metriques?: BriefMetriques;
+};
+
+// ---- Metrics (O14): exact SQL counts, no language model ----
+
+export type MetriquesParams = { secteur: string; depuis?: IsoDateTime; jusqua?: IsoDateTime };
+
+/** Reports of one part, one piece of equipment or one place. */
+export type MetriqueCompte = {
+  /** Counting key: "porte", "rame 63b", "voie 11" ("" when the field was empty). */
+  cle: string;
+  /** As shown: "Porte", "Rame 63B", "voie 11". */
+  libelle: string;
+  /** Reported during the period. */
+  nombre: number;
+  ouverts: number;
+  regles: number;
+  /** Reported during the previous period of the same length. */
+  precedent: number;
+  /** nombre - precedent. */
+  ecart: number;
+};
+
+export type ResolutionMoyenne = {
+  nombre: number;
+  /** null when no report of the period is resolved. */
+  minutes: number | null;
+  /** "5 h 12 min", or "aucun problème réglé". */
+  texte: string;
+};
+
+/** A problem that comes back: the same part at the same place. */
+export type MetriqueRecurrent = {
+  organe: string;
+  lieu: string;
+  nombre: number;
+  ouverts: number;
+  materiels: number;
+  dernier: IsoDateTime;
+  texte: string;
+};
+
+export type MetriquePeriode = {
+  depuis: IsoDateTime;
+  jusqua: IsoDateTime;
+  total: number;
+  ouverts: number;
+  regles: number;
+  resolution_moyenne: ResolutionMoyenne;
+};
+
+export type MetriquesResponse = {
+  secteur: string;
+  depuis: IsoDateTime;
+  jusqua: IsoDateTime;
+  fuseau: string;
+  total: number;
+  ouverts: number;
+  regles: number;
+  /** Simulated history reports among `total` (show "données simulées"). */
+  simulees: number;
+  /** total - precedente.total. */
+  ecart: number;
+  resolution_moyenne: ResolutionMoyenne;
+  par_organe: MetriqueCompte[];
+  par_materiel: MetriqueCompte[];
+  par_lieu: MetriqueCompte[];
+  recurrents: MetriqueRecurrent[];
+  precedente: MetriquePeriode;
+};
+
+/** Line of the brief: "Cette semaine sur ton secteur : 7 portes, 2 freins." */
+export type BriefMetriques = {
+  texte: string;
+  /** "Problème qui revient : porte, voie 11, 7 fois en 7 jours.", or null. */
+  alerte: string | null;
+  detail: MetriquesResponse;
 };
 
 /** Cited answer. `[n]` in `reponse` refers to `sources[n-1]`. */

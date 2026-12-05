@@ -142,7 +142,8 @@
       "audio": false,
       "repli": true,
       "fichier": "brief-gare.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "brief-siege",
@@ -158,7 +159,8 @@
       "audio": false,
       "repli": false,
       "fichier": "brief-siege.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "brief-question",
@@ -209,7 +211,8 @@
       "audio": false,
       "repli": false,
       "fichier": "signalement-resolu.json",
-      "statut": 200
+      "statut": 200,
+      "niveau": 1
     },
     {
       "nom": "propositions",
@@ -330,15 +333,51 @@
       "fichier": "formation-question-cyber-referent.json",
       "statut": 200,
       "niveau": 3
+    },
+    {
+      "nom": "metriques-gare",
+      "methode": "GET",
+      "chemin": "/metriques",
+      "route": "/metriques",
+      "requete": {
+        "secteur": "gare-de-lyon-suisse"
+      },
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": true,
+      "fichier": "metriques-gare.json",
+      "statut": 200,
+      "niveau": 1
+    },
+    {
+      "nom": "metriques-siege",
+      "methode": "GET",
+      "chemin": "/metriques",
+      "route": "/metriques",
+      "requete": {
+        "secteur": "siege-informatique"
+      },
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "metriques-siege.json",
+      "statut": 200,
+      "niveau": 1
     }
   ],
-  "reenregistre_le": "2026-12-05T15:40:52+01:00",
+  "reenregistre_le": "2026-12-05T15:54:03+01:00",
   "reenregistre": [
     "brief-gare",
     "brief-gare-apres",
     "brief-question",
+    "brief-siege",
     "formation-question-cyber-referent",
     "formation-question-cyber-stagiaire",
+    "metriques-gare",
+    "metriques-gare-apres",
+    "metriques-siege",
     "proposition-valider",
     "propositions",
     "propositions-toutes",

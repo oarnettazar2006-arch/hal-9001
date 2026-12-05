@@ -22,6 +22,7 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 | Ajouter un document réservé (niveau 1 par défaut ; 2 technicien et plus ; 3 référent et plus) | `uv run --project backend hal-ingest backend/demo/formation-cybersecurite-interne.md --auteur "Cellule sécurité (simulé)" --titre "Formation cybersécurité interne (simulé)" --niveau 3` |
 | Enregistrer les réponses par niveau (étapes avec `"compte"`, mots de passe hors Git) | `uv run --project backend hal-record --only formation-question-cyber-stagiaire --only formation-question-cyber-referent` (option `--mots-de-passe`, défaut `.vca-tmp/comptes-demo.json`) |
 | Hacher un nouveau mot de passe (saisi sans écho) | `uv run --project backend python -m hal.auth.passwords` |
+| Remplir la base avec un historique fictif d'une semaine (démo des métriques, O14 ; **serveur arrêté**, aucun appel à Ministral, refuse de tourner deux fois) | `uv run --project backend hal-historique` (fiches : `config/historique-simule.json`) |
 | Tests (sans Ollama ni Whisper) | `uv --directory backend run pytest` |
 
 La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources pointent vers `/media/<fichier>#t=<secondes>`.
@@ -36,6 +37,8 @@ La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources p
 - `photos/` (O11) : les photos jointes aux fiches validées, une par fiche (`sig_….jpg` ou `.png`). Le nom du fichier est gardé dans la colonne `photo` de `signalements`. Une photo de brouillon n'y entre jamais.
 
 Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
+
+Métriques (O14) : `GET /metriques` lit seulement `signalements`, par des requêtes SQL constantes (`hal/metriques/store.py`). Trois colonnes de comptage, `organe_cle`, `materiel_cle` et `lieu_cle` (« voie 11 » pour « Gare de Lyon, voie 11 »), sont recalculées au démarrage par des règles fixes (`hal/metriques/keys.py`), sans IA. Une fiche dont la transcription commence par « Historique simulé (O14) » est comptée dans `simulees` ; aucun autre code ne la traite à part.
 
 ## Fichiers de configuration (`backend/config/`, dans Git)
 
@@ -57,6 +60,7 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
 - `HAL_WHISPER_NOTES_MODEL` (small) : Whisper des notes de terrain (`POST /signalements/transcrire`). Mesuré sur le Mac de démo (CPU, int8) : note de Léna dans le bruit d'une gare (19,5 s) en 3,0 s ; avec `large-v3`, 16 à 18 s, plus 10 s au premier chargement. Mêmes mots sur les notes de démo.
 - `HAL_WHISPER_INGEST_MODEL` (large-v3) : Whisper de `hal-ingest` (vidéos et audios des experts), lancé une fois avant la démo. Sur la vraie vidéo de Michel, `small` entend « pépisseur » au lieu de « pupitre » ; `large-v3` transcrit la vidéo des portes en 56 s.
+- `HAL_METRICS_DEFAULT_DAYS` (7), `HAL_METRICS_RECURRING_MIN` (2), `HAL_METRICS_RECURRING_LIMIT` (5) : période par défaut de `GET /metriques` et de la ligne `metriques` du brief ; un problème « revient » à partir de 2 fiches (même organe, même lieu).
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.
 - `HAL_AUDIO_MAX_BYTES` (25 Mo) : taille maximale d'une note vocale.
 - `HAL_PHOTO_MAX_BYTES` (10 Mo) : taille maximale d'une photo (JPEG, PNG ou HEIC converti par `sips`).

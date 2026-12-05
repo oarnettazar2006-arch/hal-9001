@@ -130,6 +130,18 @@ class SignalerService:
         self._extract = extract
         self._clock = clock or (lambda: datetime.now(UTC))
 
+    @property
+    def repository(self) -> ReportRepository:
+        """SQLite of the reports (used by hal-historique, O14)."""
+
+        return self._repository
+
+    @property
+    def index(self) -> TerrainIndex:
+        """Collection « terrain » (used by hal-historique, O14)."""
+
+        return self._index
+
     # Time ------------------------------------------------------------------
 
     def now(self) -> datetime:
