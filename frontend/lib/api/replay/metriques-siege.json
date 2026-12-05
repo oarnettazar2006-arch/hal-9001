@@ -1,0 +1,108 @@
+{
+  "nom": "metriques-siege",
+  "methode": "GET",
+  "chemin": "/metriques",
+  "requete": {
+    "secteur": "siege-informatique"
+  },
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "secteur": "siege-informatique",
+    "depuis": "2026-11-28T15:54:00+01:00",
+    "jusqua": "2026-12-05T15:54:00+01:00",
+    "fuseau": "Europe/Paris",
+    "total": 3,
+    "ouverts": 1,
+    "regles": 2,
+    "simulees": 2,
+    "ecart": 3,
+    "resolution_moyenne": {
+      "nombre": 2,
+      "minutes": 90,
+      "texte": "1 h 30 min"
+    },
+    "par_organe": [
+      {
+        "cle": "imprimante",
+        "libelle": "Imprimante",
+        "nombre": 2,
+        "ouverts": 1,
+        "regles": 1,
+        "precedent": 0,
+        "ecart": 2
+      },
+      {
+        "cle": "wifi",
+        "libelle": "Wifi",
+        "nombre": 1,
+        "ouverts": 0,
+        "regles": 1,
+        "precedent": 0,
+        "ecart": 1
+      }
+    ],
+    "par_materiel": [
+      {
+        "cle": "imprimante des badges",
+        "libelle": "Imprimante des badges",
+        "nombre": 2,
+        "ouverts": 1,
+        "regles": 1,
+        "precedent": 0,
+        "ecart": 2
+      },
+      {
+        "cle": "borne wifi du deuxième étage",
+        "libelle": "Borne wifi du deuxième étage",
+        "nombre": 1,
+        "ouverts": 0,
+        "regles": 1,
+        "precedent": 0,
+        "ecart": 1
+      }
+    ],
+    "par_lieu": [
+      {
+        "cle": "siège, accueil",
+        "libelle": "Siège, accueil",
+        "nombre": 1,
+        "ouverts": 0,
+        "regles": 1,
+        "precedent": 0,
+        "ecart": 1
+      },
+      {
+        "cle": "siège, deuxième étage",
+        "libelle": "Siège, deuxième étage",
+        "nombre": 1,
+        "ouverts": 0,
+        "regles": 1,
+        "precedent": 0,
+        "ecart": 1
+      },
+      {
+        "cle": "siège-informatique",
+        "libelle": "Siège-informatique",
+        "nombre": 1,
+        "ouverts": 1,
+        "regles": 0,
+        "precedent": 0,
+        "ecart": 1
+      }
+    ],
+    "recurrents": [],
+    "precedente": {
+      "depuis": "2026-11-21T15:54:00+01:00",
+      "jusqua": "2026-11-28T15:54:00+01:00",
+      "total": 0,
+      "ouverts": 0,
+      "regles": 0,
+      "resolution_moyenne": {
+        "nombre": 0,
+        "minutes": null,
+        "texte": "aucun problème réglé"
+      }
+    }
+  }
+}

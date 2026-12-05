@@ -109,7 +109,7 @@
           "id": "sig_ca80d05b1110",
           "resolution": {
             "par": "Marc",
-            "le": "2026-12-05T15:27:00+01:00",
+            "le": "2026-12-05T15:54:00+01:00",
             "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
           },
           "photo_url": null
@@ -124,9 +124,265 @@
           "page": null,
           "url": null
         },
-        "texte": "Réglé à 15h27 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu. Signalé à 9h04 par Léna."
+        "texte": "Réglé à 15h54 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu. Signalé à 9h04 par Léna."
       }
-    ]
+    ],
+    "metriques": {
+      "texte": "Cette semaine sur ton secteur : 8 portes, 3 freins, 2 chauffages, 10 autres.",
+      "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.",
+      "detail": {
+        "secteur": "gare-de-lyon-suisse",
+        "depuis": "2026-11-28T15:54:00+01:00",
+        "jusqua": "2026-12-05T15:54:00+01:00",
+        "fuseau": "Europe/Paris",
+        "total": 23,
+        "ouverts": 5,
+        "regles": 18,
+        "simulees": 20,
+        "ecart": 23,
+        "resolution_moyenne": {
+          "nombre": 18,
+          "minutes": 421,
+          "texte": "7 h 01 min"
+        },
+        "par_organe": [
+          {
+            "cle": "porte",
+            "libelle": "Porte",
+            "nombre": 8,
+            "ouverts": 2,
+            "regles": 6,
+            "precedent": 0,
+            "ecart": 8
+          },
+          {
+            "cle": "frein",
+            "libelle": "Frein",
+            "nombre": 3,
+            "ouverts": 1,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 3
+          },
+          {
+            "cle": "chauffage",
+            "libelle": "Chauffage",
+            "nombre": 2,
+            "ouverts": 0,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 2
+          },
+          {
+            "cle": "climatisation",
+            "libelle": "Climatisation",
+            "nombre": 2,
+            "ouverts": 0,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 2
+          },
+          {
+            "cle": "toilette",
+            "libelle": "Toilette",
+            "nombre": 2,
+            "ouverts": 0,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 2
+          },
+          {
+            "cle": "éclairage",
+            "libelle": "Éclairage",
+            "nombre": 2,
+            "ouverts": 1,
+            "regles": 1,
+            "precedent": 0,
+            "ecart": 2
+          },
+          {
+            "cle": "attelage",
+            "libelle": "Attelage",
+            "nombre": 1,
+            "ouverts": 0,
+            "regles": 1,
+            "precedent": 0,
+            "ecart": 1
+          },
+          {
+            "cle": "essuie-glace",
+            "libelle": "Essuie-glace",
+            "nombre": 1,
+            "ouverts": 0,
+            "regles": 1,
+            "precedent": 0,
+            "ecart": 1
+          },
+          {
+            "cle": "pupitre",
+            "libelle": "Pupitre",
+            "nombre": 1,
+            "ouverts": 0,
+            "regles": 1,
+            "precedent": 0,
+            "ecart": 1
+          },
+          {
+            "cle": "sonorisation",
+            "libelle": "Sonorisation",
+            "nombre": 1,
+            "ouverts": 1,
+            "regles": 0,
+            "precedent": 0,
+            "ecart": 1
+          }
+        ],
+        "par_materiel": [
+          {
+            "cle": "rame 64a",
+            "libelle": "Rame 64A",
+            "nombre": 4,
+            "ouverts": 1,
+            "regles": 3,
+            "precedent": 0,
+            "ecart": 4
+          },
+          {
+            "cle": "rame 58c",
+            "libelle": "Rame 58C",
+            "nombre": 3,
+            "ouverts": 0,
+            "regles": 3,
+            "precedent": 0,
+            "ecart": 3
+          },
+          {
+            "cle": "rame 59a",
+            "libelle": "Rame 59A",
+            "nombre": 3,
+            "ouverts": 0,
+            "regles": 3,
+            "precedent": 0,
+            "ecart": 3
+          },
+          {
+            "cle": "rame 62b",
+            "libelle": "Rame 62B",
+            "nombre": 3,
+            "ouverts": 1,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 3
+          },
+          {
+            "cle": "rame 66b",
+            "libelle": "Rame 66B",
+            "nombre": 3,
+            "ouverts": 1,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 3
+          },
+          {
+            "cle": "rame 70d",
+            "libelle": "Rame 70D",
+            "nombre": 3,
+            "ouverts": 0,
+            "regles": 3,
+            "precedent": 0,
+            "ecart": 3
+          },
+          {
+            "cle": "rame 63b",
+            "libelle": "Rame 63B",
+            "nombre": 2,
+            "ouverts": 1,
+            "regles": 1,
+            "precedent": 0,
+            "ecart": 2
+          },
+          {
+            "cle": "rame 71a",
+            "libelle": "Rame 71A",
+            "nombre": 2,
+            "ouverts": 1,
+            "regles": 1,
+            "precedent": 0,
+            "ecart": 2
+          }
+        ],
+        "par_lieu": [
+          {
+            "cle": "voie 11",
+            "libelle": "voie 11",
+            "nombre": 8,
+            "ouverts": 1,
+            "regles": 7,
+            "precedent": 0,
+            "ecart": 8
+          },
+          {
+            "cle": "voie 9",
+            "libelle": "voie 9",
+            "nombre": 5,
+            "ouverts": 1,
+            "regles": 4,
+            "precedent": 0,
+            "ecart": 5
+          },
+          {
+            "cle": "voie 13",
+            "libelle": "voie 13",
+            "nombre": 4,
+            "ouverts": 1,
+            "regles": 3,
+            "precedent": 0,
+            "ecart": 4
+          },
+          {
+            "cle": "voie 7",
+            "libelle": "voie 7",
+            "nombre": 4,
+            "ouverts": 2,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 4
+          },
+          {
+            "cle": "voie 5",
+            "libelle": "voie 5",
+            "nombre": 2,
+            "ouverts": 0,
+            "regles": 2,
+            "precedent": 0,
+            "ecart": 2
+          }
+        ],
+        "recurrents": [
+          {
+            "organe": "Porte",
+            "lieu": "voie 11",
+            "nombre": 7,
+            "ouverts": 1,
+            "materiels": 6,
+            "dernier": "2026-12-05T11:30:00+01:00",
+            "texte": "Porte, voie 11 : 7 signalements, 1 encore ouvert."
+          }
+        ],
+        "precedente": {
+          "depuis": "2026-11-21T15:54:00+01:00",
+          "jusqua": "2026-11-28T15:54:00+01:00",
+          "total": 0,
+          "ouverts": 0,
+          "regles": 0,
+          "resolution_moyenne": {
+            "nombre": 0,
+            "minutes": null,
+            "texte": "aucun problème réglé"
+          }
+        }
+      }
+    }
   },
   "note": "Même brief après la réparation (Léna dans resolus). Pas dans l'index : le mode rejoué le rend après l'étape resolu du cookie de démo (O12)."
 }

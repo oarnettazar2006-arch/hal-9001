@@ -214,24 +214,24 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 - Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
 - `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
 - Listes vides : le front affiche « Rien de signalé ».
-- `metriques` (O14) : la ligne des 7 derniers jours, prête à afficher, sans modèle de langue. `{ "texte": "Cette semaine sur ton secteur : 8 portes, 3 freins, 3 climatisations, 9 autres.", "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.", "detail": <Metriques> }`. `texte` nomme les 3 organes les plus signalés. `alerte` : le problème le plus répété (même organe, même lieu, 3 fois au moins), sinon `null`. `detail` : la réponse de `GET /api/metriques` sans dates (7 derniers jours, quel que soit `depuis`). Sans signalement : « Cette semaine sur ton secteur : aucun signalement. ». Les réponses rejouées enregistrées avant O14 n'ont pas ce champ : le front le traite comme facultatif.
+- `metriques` (O14) : la ligne des 7 derniers jours, prête à afficher, sans modèle de langue. `{ "texte": "Cette semaine sur ton secteur : 8 portes, 3 freins, 2 chauffages, 10 autres.", "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.", "detail": <Metriques> }`. `texte` nomme les 3 organes les plus signalés. `alerte` : le problème le plus répété (même organe, même lieu, 3 fois au moins), sinon `null`. `detail` : la réponse de `GET /api/metriques` sans dates (7 derniers jours, quel que soit `depuis`). Sans signalement : « Cette semaine sur ton secteur : aucun signalement. ». Les réponses rejouées enregistrées avant O14 n'ont pas ce champ : le front le traite comme facultatif.
 - Erreurs : `SECTEUR_INCONNU` (400, secteur absent ou hors liste), `REQUETE_INVALIDE` (400, `depuis` illisible)
 - Statut : réel en local (O04, ligne `metriques` O14)
 
 ### `GET /api/metriques?secteur=<id>&depuis=<heure>&jusqua=<heure>` (O14)
 - Entrée : `secteur` (obligatoire), `depuis` et `jusqua` (facultatifs, ISO 8601 ; sans fuseau : lus en Europe/Paris). Période : `[depuis, jusqua)`, fin exclue. Sans `jusqua` : maintenant. Sans `depuis` : 7 jours avant `jusqua`, comptés sur l'horloge de Paris (même heure, même au changement d'heure).
-- Sortie (200), exemple raccourci :
+- Sortie (200), exemple réel raccourci (`metriques-gare`, enregistré le 05.12 à 15h54 sur la base de démo, historique simulé compris) :
 
 ```json
 {
-  "secteur": "gare-de-lyon-suisse", "depuis": "2026-11-28T17:00:00+01:00", "jusqua": "2026-12-05T17:00:00+01:00", "fuseau": "Europe/Paris",
+  "secteur": "gare-de-lyon-suisse", "depuis": "2026-11-28T15:54:00+01:00", "jusqua": "2026-12-05T15:54:00+01:00", "fuseau": "Europe/Paris",
   "total": 23, "ouverts": 6, "regles": 17, "simulees": 20, "ecart": 23,
-  "resolution_moyenne": { "nombre": 17, "minutes": 312, "texte": "5 h 12 min" },
-  "par_organe": [{ "cle": "porte", "libelle": "Porte", "nombre": 8, "ouverts": 3, "regles": 5, "precedent": 0, "ecart": 8 }],
-  "par_materiel": [{ "cle": "rame 63b", "libelle": "Rame 63B", "nombre": 2, "ouverts": 2, "regles": 0, "precedent": 0, "ecart": 2 }],
-  "par_lieu": [{ "cle": "voie 11", "libelle": "voie 11", "nombre": 8, "ouverts": 2, "regles": 6, "precedent": 0, "ecart": 8 }],
+  "resolution_moyenne": { "nombre": 17, "minutes": 421, "texte": "7 h 01 min" },
+  "par_organe": [{ "cle": "porte", "libelle": "Porte", "nombre": 8, "ouverts": 3, "regles": 5, "precedent": 0, "ecart": 8 }, "..."],
+  "par_materiel": [{ "cle": "rame 64a", "libelle": "Rame 64A", "nombre": 4, "ouverts": 1, "regles": 3, "precedent": 0, "ecart": 4 }, "..."],
+  "par_lieu": [{ "cle": "voie 11", "libelle": "voie 11", "nombre": 8, "ouverts": 2, "regles": 6, "precedent": 0, "ecart": 8 }, "..."],
   "recurrents": [{ "organe": "Porte", "lieu": "voie 11", "nombre": 7, "ouverts": 2, "materiels": 6, "dernier": "2026-12-05T11:30:00+01:00", "texte": "Porte, voie 11 : 7 signalements, 2 encore ouverts." }],
-  "precedente": { "depuis": "2026-11-21T17:00:00+01:00", "jusqua": "2026-11-28T17:00:00+01:00", "total": 0, "ouverts": 0, "regles": 0, "resolution_moyenne": { "nombre": 0, "minutes": null, "texte": "aucun problème réglé" } }
+  "precedente": { "depuis": "2026-11-21T15:54:00+01:00", "jusqua": "2026-11-28T15:54:00+01:00", "total": 0, "ouverts": 0, "regles": 0, "resolution_moyenne": { "nombre": 0, "minutes": null, "texte": "aucun problème réglé" } }
 }
 ```
 - Chaque chiffre vient d'une requête SQL constante et paramétrée sur les fiches (`backend/hal/metriques/store.py`). Aucun modèle de langue, aucun vecteur.
@@ -328,4 +328,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.10 · sam. 15h30 · Oscar (O12) : mode rejoué fidèle au parcours. Choix de la réponse par `auteur` (`transcrire` et `signalements`) ; cookie de démo `hal_demo` (brief avant et après la réparation) ; routes `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()`, type `DemoStateResponse`. Pas de changement de format des routes existantes
 - v1.11 · sam. 16h00 · Oscar (O13) : `cloture_possible` propose la plus ancienne fiche ouverte du même problème (même matériel, même organe, sous le seuil). Réponses rejouées de Léna et d'Inès refaites avec leurs voix de synthèse. Pas de changement de format
 - v1.12 · sam. 16h45 · Oscar (O15) : connexion et niveaux d'accès. Routes `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (fonctions `login`, `logout`, `getSession` ; types `SessionResponse`, `Utilisateur`, `ConnexionRequest`, `Niveau`, `Role`) ; cookie `hal_session` ; erreurs `IDENTIFIANTS_INVALIDES` et `SESSION_INVALIDE`. Formation, pont du brief et question du brief filtrés par niveau. Mode rejoué : réponse enregistrée selon le niveau connecté. Pas de changement de format des routes existantes
-- v1.13 · sam. 17h15 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
+- v1.13 · sam. 16h00 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
