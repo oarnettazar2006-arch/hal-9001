@@ -10,6 +10,7 @@ from hal.auth.accounts import Account, max_level
 from hal.auth.terrain import field_account, referent_account
 from hal.errors import ApiError
 from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
+from hal.metriques.questions import keep_question
 from hal.models import Answer
 
 router = APIRouter(prefix="/formation", tags=["formation"])
@@ -27,7 +28,13 @@ async def ask(body: QuestionIn, request: Request) -> Answer:
     service = request.app.state.services.formation
     # Embeddings and the model are blocking calls: keep the event loop free.
     # O15: only the chunks at or below the reader's level (session cookie).
-    return await run_in_threadpool(lambda: service.answer(question, max_level=max_level(request)))
+    level = max_level(request)
+    answer = await run_in_threadpool(lambda: service.answer(question, max_level=level))
+    # O23: counted in GET /metriques (text, theme, level, sait; no account id).
+    await run_in_threadpool(
+        keep_question, request.app.state.services.metrics, question, "/formation/question", None, level, answer.sait
+    )
+    return answer
 
 
 # The loop (O05): proposals made from field reports, for the training referent.

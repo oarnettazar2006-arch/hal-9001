@@ -352,6 +352,31 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 - Mode rejoué : `metriques-gare` (Léna ouverte), et `metriques-gare-apres` quand le cookie de démo a l'étape `resolu`, comme le brief.
 - Statut : réel en local (O14)
 
+#### Champ `questions` (O23, facultatif)
+Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`, réenregistré le 05.12 à 20h29 sur la base de démo ; toutes simulées) :
+
+```json
+"questions": {
+  "total": 15, "sans_reponse": 7, "simulees": 15,
+  "par_theme": [
+    { "cle": "porte", "libelle": "Porte", "nombre": 6, "sans_reponse": 1, "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?" },
+    { "cle": "pantographe", "libelle": "Pantographe", "nombre": 3, "sans_reponse": 3, "exemple": "Qui sait réparer un pantographe sur la voie 7 ?" },
+    { "cle": "climatisation", "libelle": "Climatisation", "nombre": 3, "sans_reponse": 1, "exemple": "Comment relancer le disjoncteur du groupe de clim ?" },
+    { "cle": "frein", "libelle": "Frein", "nombre": 2, "sans_reponse": 1, "exemple": "Le frein de parking de la 62B est réparé ?" },
+    { "cle": "autre", "libelle": "Autre", "nombre": 1, "sans_reponse": 1, "exemple": "Où trouver le planning des astreintes ?" }
+  ]
+}
+```
+- Source : chaque question de `POST /api/formation/question` et de `POST /api/brief/question` est gardée dans SQLite (table `questions_posees`) : texte, thème, heure, route, secteur (brief seulement), niveau du lecteur, `sait`. Aucun nom, aucun identifiant de compte. Une question refusée (vide, secteur inconnu) ou une erreur du modèle ne compte pas.
+- Périmètre : les questions du brief **de ce secteur**, plus toutes les questions de Formation (sans secteur, elles servent tous les secteurs).
+- Période : celle des fiches. Sans `jusqua`, la minute en cours compte aussi.
+- `sans_reponse` : questions où HAL a répondu « Je ne sais pas. » (`sait: false`). Chacune montre un savoir à enregistrer avec un expert.
+- `par_theme` : 5 au plus, du plus posé au moins posé (à égalité : le plus de `sans_reponse` d'abord). `exemple` : la dernière question du thème restée sans réponse, sinon la dernière question du thème.
+- Thème sans IA (`backend/hal/metriques/questions.py`), mots comparés sans accent, casse ni pluriel, comme `keys.py` : d'abord un organe déjà signalé (« Comment débloquer une porte ? » donne `porte`), puis un terme du glossaire, hors lieux et rame (« pantographe »), sinon `autre`. Un mot de 4 lettres ou plus qui commence un terme long le désigne (« clim » donne `climatisation`).
+- `simulees` : questions de l'historique fictif (`hal-historique`). Plus de 0 : afficher le bandeau « données simulées ».
+- Absent ou `null` : pas de journal des questions (ancienne réponse rejouée, comme `metriques-siege`).
+- Statut : réel en local (O23)
+
 ### `POST /api/brief/question`
 - Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
 - Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
@@ -436,3 +461,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.14 · sam. 17h · Oscar (O16) : partie « Scènes de démo ». Route `GET /api/demo/scene/<nom>?vers=` (6 scènes) ; étape `boucle` du cookie de démo ; `GET /api/demo` rend `compte`, `scene`, `scenes_actives`, `scenes` ; type `SceneDemo` ; réponses rejouées selon l'état (`propositions-depart`, `formation-question-depart`, `propositions-boucle`, `brief-gare-boucle`) ; variable `HAL_DEMO_SCENES`. Pas de changement de format des routes existantes
 - v1.15 · sam. 17h30 · Oscar (O19) : partie « Mise en ligne (Vercel) ». Cookie `hal_session` `Secure` en HTTPS (automatique, `HAL_SESSION_SECURE_COOKIE=1` le force, `0` le coupe) ; le relais transmet `x-forwarded-proto` ; mots de passe de démo changés (aléatoires). Pas de changement de format des routes
 - v1.16 · sam. 17h30 · Oscar (O10) : partie « Mode direct » (commande `backend/bin/mode-direct.sh`, tunnel ngrok à domaine fixe, remise à zéro `hal-demo-reset`) ; clé partagée `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, erreur `RELAIS_REFUSE` 401, `/health` réduit sans clé) ; bascule `auto` sur erreur ngrok, clé refusée ou page HTML ; route `GET /api/fil` (fonction `getFeed`, type `FilResponse`, étape rejouée `fil`) ; variables de la finale dans « Mise en ligne ». Pas de changement de format des routes existantes
+- v1.17 · sam. 20h30 · Oscar (O23) : champ facultatif `questions` de `GET /api/metriques` (types `QuestionsMetriques`, `ThemeQuestions`) : questions posées, `sans_reponse`, `simulees`, 5 thèmes trouvés sans IA. Questions simulées dans `hal-historique`. `metriques-gare` et `metriques-gare-apres` réenregistrées ; fausse donnée `frontend/lib/mocks/metriques.json` créée. Pas d'autre changement de format

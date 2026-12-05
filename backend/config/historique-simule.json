@@ -23,5 +23,24 @@
     {"jour": -1, "heure": "21:30", "secteur": "gare-de-lyon-suisse", "materiel": "Rame 59A", "organe": "Porte", "lieu": "voie 11", "gravite": "haute", "auteur": "Karim", "description": "Grincement et frottement métallique pendant l'ouverture de l'accès.", "resolu": {"jour": -1, "heure": "23:40", "par": "Marc", "note": "Galet de guidage de la porte graissé."}},
     {"jour": -4, "heure": "09:30", "secteur": "siege-informatique", "materiel": "Borne wifi du deuxième étage", "organe": "Wifi", "lieu": "Siège, deuxième étage", "gravite": "basse", "auteur": "Nadia", "description": "Le wifi coupe toutes les dix minutes au deuxième étage.", "resolu": {"jour": -4, "heure": "11:00", "par": "Léo", "note": "Borne redémarrée et mise à jour."}},
     {"jour": -2, "heure": "15:00", "secteur": "siege-informatique", "materiel": "Imprimante des badges", "organe": "Imprimante", "lieu": "Siège, accueil", "gravite": "moyenne", "auteur": "Nadia", "description": "L'imprimante des badges sort des cartes blanches.", "resolu": {"jour": -2, "heure": "16:30", "par": "Léo", "note": "Ruban d'impression changé."}}
+  ],
+  "_note_questions": "Questions fictives posées à HAL pendant la semaine (O23), marquées simulées dans la base (simulee = 1), niveau 1. route formation : POST /formation/question, sans secteur (comptée pour tous les secteurs) ; route brief : POST /brief/question du secteur. sait : false quand HAL a répondu « Je ne sais pas ». Cohérentes avec la démo : portes voie 11 (vidéo de Michel), climatisation, et le pantographe, qu'aucun expert n'a encore expliqué, donc toujours sans réponse.",
+  "questions": [
+    {"jour": -6, "heure": "08:10", "route": "formation", "question": "Comment réarmer une porte bloquée sur la voie 11 ?", "sait": true},
+    {"jour": -6, "heure": "14:40", "route": "formation", "question": "La clim souffle de l'air chaud, que faut-il vérifier ?", "sait": true},
+    {"jour": -5, "heure": "07:00", "route": "formation", "question": "Quelle pression faut-il atteindre à l'essai de frein ?", "sait": true},
+    {"jour": -5, "heure": "07:30", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "La porte de la voie 11 est encore en panne ?", "sait": true},
+    {"jour": -5, "heure": "10:00", "route": "formation", "question": "Comment abaisser le pantographe à la main ?", "sait": false},
+    {"jour": -4, "heure": "06:50", "route": "formation", "question": "Que faire quand le voyant d'une porte reste éteint ?", "sait": true},
+    {"jour": -4, "heure": "11:00", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Le groupe de climatisation de la 62B s'arrête seul, quelqu'un a déjà vu ça ?", "sait": true},
+    {"jour": -4, "heure": "11:15", "route": "formation", "question": "Comment relancer le disjoncteur du groupe de clim ?", "sait": false},
+    {"jour": -3, "heure": "07:20", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Combien de portes en panne sur la voie 11 cette semaine ?", "sait": true},
+    {"jour": -3, "heure": "14:00", "route": "formation", "question": "Pantographe qui ne monte plus : quelle procédure ?", "sait": false},
+    {"jour": -2, "heure": "07:10", "route": "formation", "question": "Comment débloquer une porte qui ne se verrouille plus ?", "sait": true},
+    {"jour": -2, "heure": "15:00", "route": "formation", "question": "Où trouver le planning des astreintes ?", "sait": false},
+    {"jour": -2, "heure": "15:20", "route": "brief", "secteur": "siege-informatique", "question": "L'imprimante des badges est réparée ?", "sait": true},
+    {"jour": -1, "heure": "08:30", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Qui sait réparer un pantographe sur la voie 7 ?", "sait": false},
+    {"jour": -1, "heure": "10:00", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Le frein de parking de la 62B est réparé ?", "sait": false},
+    {"jour": -1, "heure": "22:00", "route": "formation", "question": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?", "sait": false}
   ]
 }

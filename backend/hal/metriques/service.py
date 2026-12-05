@@ -14,7 +14,16 @@ from zoneinfo import ZoneInfo
 
 from hal.errors import ApiError
 from hal.metriques.keys import label, plural
-from hal.metriques.models import BriefMetriques, Compte, MetriquesResponse, Periode, Recurrent, ResolutionMoyenne
+from hal.metriques.models import (
+    BriefMetriques,
+    Compte,
+    MetriquesResponse,
+    Periode,
+    QuestionsMetriques,
+    Recurrent,
+    ResolutionMoyenne,
+)
+from hal.metriques.questions import QuestionLog, summarize
 from hal.metriques.store import Bounds, Grouping, MetricsRepository
 
 NO_PLACE = "lieu non précisé"
@@ -52,8 +61,10 @@ class MetricsService:
         recurring_min: int = 2,
         recurring_limit: int = 5,
         clock: Callable[[], datetime] | None = None,
+        questions: QuestionLog | None = None,
     ) -> None:
         self._repository = repository
+        self.questions = questions
         self._sector_ids = sector_ids
         self._timezone = timezone
         self._zone = ZoneInfo(timezone)
@@ -104,6 +115,17 @@ class MetricsService:
 
         return self._repository.simulated()
 
+    def record_question(
+        self, *, texte: str, route: str, secteur: str | None, niveau: int | None, sait: bool
+    ) -> str | None:
+        """Keep a question asked now (O23). Returns its theme, or None without a log."""
+
+        if self.questions is None:
+            return None
+        return self.questions.record(
+            texte=texte, heure_utc=_utc(self._clock()), route=route, secteur=secteur, niveau=niveau, sait=sait
+        )
+
     # Figures -----------------------------------------------------------------
 
     def _counts(self, bounds: Bounds, by: Grouping) -> list[Compte]:
@@ -148,6 +170,18 @@ class MetricsService:
             )
         return items
 
+    def _questions(
+        self, sector: str, start_utc: datetime, end_utc: datetime, *, until_now: bool
+    ) -> QuestionsMetriques | None:
+        """Questions of [start, end) (O23). Default end (now, cut to the minute): the current minute counts."""
+
+        if self.questions is None:
+            return None
+        if until_now:
+            end_utc += timedelta(minutes=1)
+        rows = self.questions.period(sector, _utc(start_utc), _utc(end_utc))
+        return QuestionsMetriques.model_validate(summarize(rows))
+
     def metrics(self, sector: str | None, depuis: str | None = None, jusqua: str | None = None) -> MetriquesResponse:
         sector_id = self._check_sector(sector)
         start, end = self.period(depuis, jusqua)
@@ -171,6 +205,7 @@ class MetricsService:
             par_materiel=self._counts(bounds, "materiel"),
             par_lieu=self._counts(bounds, "lieu"),
             recurrents=self._recurring(bounds),
+            questions=self._questions(sector_id, start_utc, end_utc, until_now=not (jusqua or "").strip()),
             precedente=Periode(
                 depuis=before_utc.astimezone(self._zone).isoformat(),
                 jusqua=start.isoformat(),

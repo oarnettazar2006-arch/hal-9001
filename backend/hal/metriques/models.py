@@ -46,6 +46,25 @@ class Periode(BaseModel):
     resolution_moyenne: ResolutionMoyenne
 
 
+class ThemeQuestions(BaseModel):
+    """Questions of one theme over the period (O23)."""
+
+    cle: str  # theme key: « porte », « pantographe », « autre »
+    libelle: str  # as shown: « Porte », « Autre »
+    nombre: int  # questions asked
+    sans_reponse: int  # ... answered « Je ne sais pas » (sait = false)
+    exemple: str  # latest question of the theme left without answer, else the latest one
+
+
+class QuestionsMetriques(BaseModel):
+    """Questions asked to HAL over [depuis, jusqua) (O23): the sector's and the Formation ones."""
+
+    total: int
+    sans_reponse: int
+    simulees: int  # simulated history questions (hal-historique) among `total`
+    par_theme: list[ThemeQuestions]  # 5 at most, most asked first
+
+
 class MetriquesResponse(BaseModel):
     secteur: str
     depuis: str
@@ -62,6 +81,7 @@ class MetriquesResponse(BaseModel):
     par_lieu: list[Compte]
     recurrents: list[Recurrent]
     precedente: Periode
+    questions: QuestionsMetriques | None = None  # O23: absent when the question log is off
 
 
 class BriefMetriques(BaseModel):

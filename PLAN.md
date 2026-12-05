@@ -202,6 +202,14 @@ Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend
 - [x] Signalé, non corrigé (choix d'Oscar) : scène `referent` connectée sans mot de passe, à couper par `HAL_DEMO_SCENES=0` hors battles ; pas de limite d'essais ; `HAL_SESSION_SECURE_COOKIE=1` sur Vercel
 - [x] RTK sur 273 tests : 1 867 → 28 octets (98,50 %) ; explication `.vca-tmp/explications/O17.md`
 
+### O23 · Compteur des questions posées · fini
+Bloquée par : O14 · Infos manquantes : -
+Demande de Josué pour la vue « Semaine » de Relève : un vrai compteur à la place du bloc « Questions les plus posées » inventé. 0 appel Ministral.
+- [x] Chaque question de `POST /formation/question` et `POST /brief/question` gardée dans SQLite (`questions_posees`) : texte, thème, heure, route, secteur, niveau, `sait` ; aucun nom ni compte
+- [x] Champ facultatif `questions` de `GET /metriques` : `total`, `sans_reponse`, `simulees`, 5 thèmes ; thème sans IA (organes signalés, puis glossaire, sinon « autre ») ; « pantographe » ajouté au glossaire ; tests `test_questions_o23.py`
+- [x] `hal-historique` : 16 questions simulées (portes voie 11, clim, pantographe sans réponse) ; ajoutées seules sur une base O14 ; réparé depuis la PR #42 (client local)
+- [x] `metriques-gare` et `-apres` réenregistrés sur une copie de `demo-data-o14` ; `docs/API.md` v1.17, types, fausse donnée `metriques.json`
+
 ### O19 · Durcissement avant la mise en ligne · fini
 Bloquée par : O15, O16, O17 · Infos manquantes : -
 Décision d'Oscar à 16h57 sur les constats 3, 5 et 6 d'O17. Aucune bibliothèque nouvelle, 0 appel Ministral.
