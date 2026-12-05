@@ -15,6 +15,7 @@ import {
   type SceneDemo,
   type SessionResponse,
 } from "@/lib/api";
+import { nomAffiche } from "@/lib/hal/demo";
 import { cn } from "@/lib/utils";
 
 /** Comptes de démo ouverts en un appui (scènes de docs/API.md, mode rejoué). */
@@ -53,12 +54,12 @@ export function MenuCompte({ qui, ou }: { qui: string; ou: string }) {
         <strong className="block font-semibold text-ink">{qui}</strong>
         {ou}
       </button>
-      {ouvert && <Tiroir onFermer={() => setOuvert(false)} />}
+      {ouvert && <Tiroir qui={qui} onFermer={() => setOuvert(false)} />}
     </>
   );
 }
 
-function Tiroir({ onFermer }: { onFermer: () => void }) {
+function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
   const fenetre = useRef<HTMLDialogElement>(null);
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [liens, setLiens] = useState<Partial<Record<string, string>>>({});
@@ -146,24 +147,23 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
           </button>
         </div>
 
-        <section
-          aria-label="Compte connecté"
-          className="rounded-lg bg-sunk p-4"
-        >
+        <section aria-label="Qui tient l'écran" className="rounded-lg bg-sunk p-4">
           <p className="text-[13px] font-semibold text-muted-foreground">
-            Compte connecté
+            {utilisateur ? "Compte connecté" : "Qui tient l'écran"}
           </p>
+          {/* Le même nom que l'en-tête (O30) : compte connecté, session de démo, ou personne de la démo. */}
           <p className="mt-0.5 font-semibold">
-            {session
-              ? (utilisateur?.nom ?? (session.demo ? "Démo" : "Sans compte"))
-              : "…"}
-            <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
-              N{session?.niveau ?? 1}
-            </span>
+            {session ? nomAffiche(session, qui) : "…"}
           </p>
-          <p className="mt-1 text-sm text-pretty text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
+            Niveau <span className="font-mono">{session?.niveau ?? 1}</span>.
             Une source au-dessus de ton niveau n&apos;est jamais citée.
           </p>
+          {session && !utilisateur && !session.demo && (
+            <p className="mt-1 text-sm text-pretty text-muted-foreground">
+              Aucun compte connecté : chaque écran garde sa personne de démo.
+            </p>
+          )}
           {session?.demo && (
             <p className="mt-1 text-sm text-pretty text-muted-foreground">
               Tu vois la démo enregistrée : rien n&apos;est écrit sur le

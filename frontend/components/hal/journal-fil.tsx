@@ -37,6 +37,7 @@ import {
   type Secteur,
   type TranscrireResponse,
 } from "@/lib/api";
+import { nomAffiche } from "@/lib/hal/demo";
 import { NOTES_DEMO, type NoteDemo } from "@/lib/hal/notes-demo";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
@@ -129,6 +130,8 @@ export function JournalFil({
 }) {
   // On parle sous son compte : le prénom vient de la session, pas d'un choix à l'écran.
   const [auteur, setAuteur] = useState(auteurParDefaut);
+  // Nom en haut à droite (O30) : le même partout selon le mode ; la note garde son prénom.
+  const [qui, setQui] = useState(auteurParDefaut);
   const [tours, setTours] = useState<Tour[]>([]);
   const [secteurs, setSecteurs] = useState<Secteur[]>([]);
   const [saisie, setSaisie] = useState("");
@@ -138,7 +141,7 @@ export function JournalFil({
 
   const nomSecteur = (id: string) =>
     secteurs.find((s) => s.id === id)?.nom ?? id;
-  useContexte(auteur, nomSecteur(secteurParDefaut).replace(" · ", ", "));
+  useContexte(qui, nomSecteur(secteurParDefaut).replace(" · ", ", "));
 
   useEffect(() => {
     let actif = true;
@@ -148,15 +151,17 @@ export function JournalFil({
     );
     getSession().then(
       (s) => {
+        if (!actif) return;
+        setQui(nomAffiche(s, auteurParDefaut));
         const prenom = s.utilisateur?.nom.trim().split(/\s+/)[0];
-        if (actif && prenom) setAuteur(prenom);
+        if (prenom) setAuteur(prenom);
       },
       () => undefined,
     );
     return () => {
       actif = false;
     };
-  }, []);
+  }, [auteurParDefaut]);
 
   const envoiEnCours = tours.some((t) => t.etape === "envoi");
 

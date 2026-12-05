@@ -19,10 +19,12 @@ import {
   requestRecording,
   type DemandeEnregistrement,
   type BriefProbleme,
+  type Fiche,
   type MetriqueCompte,
   type MetriquesResponse,
   type QuestionsMetriques,
 } from "@/lib/api";
+import { ajusterMetriques } from "@/lib/hal/semaine";
 import { heureCourte } from "@/lib/hal/types";
 
 type Etat =
@@ -50,10 +52,16 @@ function quand(iso: string, fin: string) {
 export function Semaine({
   secteur,
   problemes,
+  reglees = [],
 }: {
   secteur: string;
   /** Problèmes du brief : on y prend le pont vers la procédure de l'expert. */
   problemes: BriefProbleme[];
+  /**
+   * Fiches passées en réglé dans le Service, que les comptes reçus ne voient pas encore
+   * (données simulées seulement : en direct et en rejoué, le serveur recompte).
+   */
+  reglees?: Fiche[];
 }) {
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
@@ -91,7 +99,7 @@ export function Semaine({
       </CarteEcho>
     );
 
-  const { m } = etat;
+  const m = ajusterMetriques(etat.m, reglees);
   const jours = Math.round(
     (Date.parse(m.jusqua) - Date.parse(m.depuis)) / JOUR_MS,
   );

@@ -4,17 +4,18 @@
     "materiel": "Rame 63B",
     "organe": "Porte",
     "heure": "2026-12-05T09:04:00+01:00",
-    "lieu": "Gare de Lyon, voie 11",
+    "lieu": "gare de Lyon, voie 11",
     "secteur": "gare-de-lyon-suisse",
     "gravite": "haute",
-    "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+    "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
     "statut": "resolu",
     "auteur": "Léna",
-    "transcription": "Rame 63B, voie 11, la porte ne se verrouille plus. J'ai réarmé depuis le pupitre, ça ne suffit pas. Il faut quelqu'un ce soir.",
+    "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça.",
     "resolution": {
       "par": "Marc",
       "le": "2026-12-05T14:10:00+01:00",
       "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
-    }
+    },
+    "photo_url": null
   }
 }

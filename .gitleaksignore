@@ -1,0 +1,10 @@
+# gitleaks: known false positives in old commits (R01, option B; added by O30).
+# Readable test values, named "test" in the text itself, read by the tests only.
+# Since R01 (PR #54) these values are drawn at random on each run: 0 finding in the current tree.
+# History is not rewritten (no force push). One fingerprint per line: commit:file:rule:line.
+37244f617bd949ec2f8f04c8592e1fce37ba938b:frontend/app/api/_lib/o29-securite.test.mjs:generic-api-key:14
+4b65f9e140485781bbade5d5e38cc0d4297306a0:frontend/app/api/_lib/o29-securite.test.mjs:generic-api-key:14
+d2ecf5f15d81813ca1af54d6bb144ce7e3592c09:frontend/app/api/_lib/o27-acces-demo.test.mjs:generic-api-key:14
+0a9ef9f73a5a3bfdae02369615fac1333f1890cd:frontend/app/api/_lib/o27-acces-demo.test.mjs:generic-api-key:14
+c2380babd7c9d9c4b87fdcc73d790ff7fe419696:backend/tests/test_mode_direct_o10.py:generic-api-key:21
+47dbf64d79a85042a5505edf24a0e0a2a743e679:backend/tests/test_mode_direct_o10.py:generic-api-key:21

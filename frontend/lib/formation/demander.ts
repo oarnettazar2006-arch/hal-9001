@@ -1,7 +1,9 @@
 // Formation tab: asks a question and returns a structured answer.
 // Live: POST /api/formation/question through @/lib/api.
 // NEXT_PUBLIC_USE_MOCKS=1: the frequent questions are answered from
-// frontend/lib/mocks/formation-demo.json (precision step included).
+// frontend/lib/mocks/formation-demo.json (the replay's answers at the start of
+// the demo); any other question gets "Je ne sais pas." (O30), like the server
+// without a reliable source. The relay's mock would always cite the door procedure.
 //
 // The optional fields below (etapes, precision, occasion) are proposed to
 // Oscar (zone prompt J08). Until they land, every one of them may be absent.
@@ -12,6 +14,7 @@ import {
   type Source,
 } from "@/lib/api";
 import demo from "@/lib/mocks/formation-demo.json";
+import inconnue from "@/lib/mocks/formation-question-inconnue.json";
 
 export type SourceFormation = Source & { occasion?: string | null };
 
@@ -35,7 +38,7 @@ type QuestionDemo = QuestionCourante & {
 
 const QUESTIONS = demo.questions as QuestionDemo[];
 
-/** Most frequent questions for the junior's job (provisional, see the mock file). */
+/** Frequent questions for the junior's job (the same ones as the replay). */
 export const questionsCourantes: QuestionCourante[] = QUESTIONS.map(
   ({ id, libelle }) => ({ id, libelle }),
 );
@@ -69,11 +72,8 @@ export async function demander(
   precisions: Precision[] = [],
 ): Promise<ReponseFormation> {
   if (enMock) {
-    const locale = depuisDemo(question, precisions);
-    if (locale) {
-      await attendre(700);
-      return locale;
-    }
+    await attendre(700);
+    return depuisDemo(question, precisions) ?? (inconnue as ReponseFormation);
   }
   // `precisions` is ignored by the server until the J08 zone prompt lands.
   const corps = (

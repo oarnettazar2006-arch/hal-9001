@@ -37,6 +37,7 @@ import {
   type Precision,
   type ReponseFormation,
 } from "@/lib/formation/demander";
+import { QUI_RELEVE, nomAffiche } from "@/lib/hal/demo";
 import { cn } from "@/lib/utils";
 
 /** Lecteurs de la démo : chaque bouton ouvre la scène de son compte (mode rejoué, docs/API.md O16). */
@@ -92,7 +93,8 @@ export function Formation() {
   const [scenes, setScenes] = useState<Partial<Record<string, string>>>({});
   const compteur = useRef(0);
 
-  const nom = session?.utilisateur?.nom ?? "Sans compte";
+  // Un seul nom selon le mode (O30) : le compte connecté, la session de démo, sinon Quentin.
+  const nom = nomAffiche(session, QUI_RELEVE);
   const niveau = session?.niveau ?? 1;
   useContexte(nom, `Niveau ${niveau}`);
 
@@ -148,14 +150,11 @@ export function Formation() {
       return;
     }
     setErreurBarre(null);
-    const role = session?.utilisateur
-      ? `, ${session.utilisateur.nom}`
-      : ", sans compte";
     const tour: Tour = {
       cle: ++compteur.current,
       question: texte,
       precisions,
-      lecteur: `Réponse au niveau ${niveau}${role}`,
+      lecteur: `Réponse au niveau ${niveau}, ${nom}`,
       etat: "envoi",
     };
     setTours((ts) => [...ts, tour]);
@@ -209,9 +208,8 @@ export function Formation() {
           Niveau du lecteur
         </h2>
         <p className="mb-2.5 text-[15px] text-pretty text-muted-foreground">
-          Tu lis au niveau <span className="font-mono">{niveau}</span>
-          {session?.utilisateur ? `, ${session.utilisateur.nom}` : ", sans compte"}
-          . Une source au-dessus de ce niveau n&apos;est jamais lue.
+          Tu lis au niveau <span className="font-mono">{niveau}</span>, {nom}.
+          Une source au-dessus de ce niveau n&apos;est jamais lue.
           {lecteurs.length === 0 && " Change de compte en haut à droite."}
         </p>
         {lecteurs.length > 0 && (
