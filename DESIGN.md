@@ -112,7 +112,7 @@ Choix de Bonvin le 05.12.2026 à 15h18 (« thème noir »). Valeurs mesurées le
 - `filet` (#23252A) : séparateurs et contours de fiches, 1 px. `outline` (#34343A) : voies du plan, fiche choisie.
 - Gravité : `danger` = grave, `warning` = à surveiller, gris `muted` = info. `success` = résolu et coche d'enregistrement. Rien d'autre n'est en couleur.
 - Gravité en trois barres (une, deux, trois), toujours avec son mot.
-- Plan des voies : une note s'allume sur sa voie dans la couleur de sa gravité ; la note choisie devient une pastille.
+- Fil du Journal : un trait `filet` de 1 px à gauche. Chaque fiche y est accrochée par un point de 11 px dans la couleur de sa gravité ; la fiche en cours a un point blanc.
 - Une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), jamais par la seule couleur.
 - Barres (onglets, saisie) : matière translucide floutée (`.verre`, `.verre-carte`), pleine si l'appareil demande moins de transparence.
 
@@ -126,11 +126,11 @@ Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Journal : une seule page qui réagit. Les mots de l'agent ne s'affichent pas : la page montre les fiches en pleine largeur, et le plan des voies suit. La fiche la plus récente est en bas. Photo jointe : vignette de 64 px dans la fiche.
+- Journal : une seule page qui réagit. Les mots de l'agent ne s'affichent pas. La fiche la plus récente est en haut, sous l'onde, en entier ; les autres tiennent sur une ligne (titre, barres de gravité, heure), un appui les ouvre. Pendant une note, toutes se replient et la fiche proposée prend la place. Photo jointe : vignette de 64 px dans la fiche.
 - Fiche : gravité (barres + mot), titre « matériel · organe », description, puis une bande de trois données (Voie, Heure, Fiche). Une fiche enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
 - Fiche proposée : dans la page, pas dans une feuille. Lignes libellé et valeur, correction sur place, gravité en trois segments, « Valider la fiche ».
 - Saisie du Journal : barre en bas, au-dessus des onglets. Appareil photo, champ « Écrire une note », pilule blanche « Parler » ; dès qu'on écrit, elle devient « Envoyer ». L'écoute se fait dans la barre : niveau du micro, minuteur, « Terminer ».
-- En-tête du Journal : titre, plan des voies. Sur ordinateur, le plan passe à droite du titre.
+- En-tête du Journal : titre, agent et lieu, puis l'onde (96 px de haut, pleine largeur), puis le compte des notes. L'onde est une image fixe (`components/hal/onde.tsx`) en attendant l'onde animée de la session design ; elle passe du gris au blanc pendant l'écoute et la mise en fiche.
 - Alignement à gauche. Testé à 375 px et à 1280 px.
 
 ## Elevation & Depth

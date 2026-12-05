@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   AudioLines,
@@ -11,7 +11,8 @@ import {
   X,
 } from "lucide-react";
 
-import { PlanVoies, voieDe } from "@/components/hal/plan-voies";
+import { Onde } from "@/components/hal/onde";
+import { voieDe } from "@/components/hal/plan-voies";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
@@ -141,12 +142,14 @@ export function JournalFil({
   const champ = useRef<HTMLTextAreaElement>(null);
 
   const graves = notes.filter((n) => n.fiche.gravite === "haute").length;
-  // Sans choix, le plan montre la note grave la plus récente.
-  const choisie =
-    choix ??
-    [...notes].reverse().find((n) => n.fiche.gravite === "haute")?.cle ??
-    null;
-  const gare = lieu.split(",")[0].trim();
+  // La fiche courante s'affiche en entier ; les autres tiennent sur une ligne.
+  // Pendant une note, toutes se replient : la fiche proposée prend la place.
+  const courante = enCours
+    ? null
+    : (choix ?? notes[notes.length - 1]?.cle ?? null);
+  // La plus récente en haut, juste sous l'onde.
+  const ordre = [...notes].reverse();
+  const premierExemple = ordre.findIndex((n) => n.cle.startsWith("debut-"));
   const saisieVisible = enCours === null;
   const texteSaisi = brouillon.trim();
 
@@ -173,17 +176,15 @@ export function JournalFil({
     if (saisieVisible && champ.current) ajusterHauteur(champ.current);
   }, [saisieVisible]);
 
-  // La page suit la dernière fiche.
+  // Une note qui part, une fiche qui arrive : la page remonte sous l'onde.
   useEffect(() => {
-    const doux =
-      !premierRendu.current &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    premierRendu.current = false;
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: doux ? "smooth" : "auto",
-    });
-  }, [notes.length, enCours?.etape, ecoute, photo, hauteurSaisie]);
+    if (premierRendu.current) {
+      premierRendu.current = false;
+      return;
+    }
+    const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: doux ? "smooth" : "auto" });
+  }, [notes.length, enCours?.etape]);
 
   // Une note écrite garde les mots de l'agent ; une note vocale prend sa transcription.
   function recevoir(
@@ -326,89 +327,105 @@ export function JournalFil({
         paddingBottom: saisieVisible ? Math.max(0, hauteurSaisie - 8) : 0,
       }}
     >
-      {/* Téléphone : titre, puis plan. Ordinateur : titre à gauche, plan à droite, sous les onglets. */}
-      <header className="verre sticky top-0 z-10 -mx-4 -mt-6 flex flex-col gap-2 px-4 pt-4 pb-1 shadow-[inset_0_-1px_0_var(--filet)] md:top-16 md:-mx-8 md:-mt-8 md:flex-row md:items-center md:gap-8 md:px-8 md:py-3">
-        <div className="min-w-0 md:flex-1">
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
           <h1 className="text-2xl leading-[1.2] font-semibold tracking-[-0.04em]">
             Émettre
           </h1>
-          <p className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground md:flex-col md:gap-0">
-            <span className="truncate md:max-w-full">
-              {auteur}
-              <span className="hidden md:inline"> · {poste}</span>
-              <span className="md:hidden"> · {lieu}</span>
-            </span>
-            <span className="shrink-0 tabular-nums">
-              <span className="hidden md:inline">{lieu} · </span>
-              {notes.length} {notes.length > 1 ? "notes" : "note"}
-              {graves > 0 && (
-                <span className="text-danger">
-                  {" "}
-                  · {graves} {graves > 1 ? "graves" : "grave"}
-                </span>
-              )}
-            </span>
+          <p className="text-sm text-muted-foreground">
+            {auteur}
+            <span className="hidden md:inline"> · {poste}</span> · {lieu}
           </p>
         </div>
-        <div className="md:w-[320px] md:shrink-0">
-          <PlanVoies gare={gare} notes={notes} choisie={choisie} />
-        </div>
+        <Onde active={ecoute || enCours?.etape === "envoi"} />
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {notes.length} {notes.length > 1 ? "notes" : "note"} aujourd&apos;hui
+          {graves > 0 && (
+            <span className="text-danger">
+              {" "}
+              · {graves} {graves > 1 ? "graves" : "grave"}
+            </span>
+          )}
+        </p>
       </header>
 
-      <ol
-        aria-label="Notes du jour"
-        className="flex flex-1 flex-col justify-end gap-3 pt-6"
-      >
-        {notes.length === 0 && !enCours && (
-          <li className="flex flex-col gap-1">
-            <p className="font-semibold">Aucune note aujourd&apos;hui.</p>
-            <p className="text-pretty text-muted-foreground">
-              Parlez, écrivez ou prenez une photo. La note devient une fiche.
-            </p>
-          </li>
-        )}
-        {notesInitiales.length > 0 && (
-          <li className="text-sm text-muted-foreground">
-            Notes de ce matin : exemples, données simulées.
-          </li>
-        )}
-        {notes.map((e) => (
-          <li key={e.cle}>
-            <CarteFiche
-              fiche={e.fiche}
-              photo={e.photo}
-              nouvelle={e.cle === nouvelle}
-              choisie={e.cle === choisie}
-              onChoisir={() => setChoix(e.cle)}
-            />
-          </li>
-        ))}
-        {enCours && (
-          <li className="animate-in fade-in slide-in-from-bottom-2 duration-250 ease-hal">
-            {enCours.etape === "envoi" ? (
-              <MiseEnFiche photo={enCours.photo?.url ?? null} />
-            ) : (
-              <FicheProposee
-                fiche={enCours.fiche}
-                photo={enCours.photo?.url ?? null}
-                luSurPhoto={enCours.luSurPhoto}
-                textePhoto={enCours.textePhoto}
-                erreur={erreur}
-                envoi={envoi}
-                onChange={(fiche) => setEnCours({ ...enCours, fiche })}
-                onValider={valider}
-                onAnnuler={annuler}
+      {/* Le fil : chaque fiche y est accrochée par un point de sa couleur. */}
+      <div className="relative mt-4 pl-7">
+        <span
+          aria-hidden
+          className="absolute top-0 bottom-6 left-[7px] w-px bg-border"
+        />
+        <ol aria-label="Notes du jour" className="flex flex-col">
+          {notes.length === 0 && !enCours && (
+            <li className="relative flex flex-col gap-1 py-3">
+              <Point couleur="bg-outline" />
+              <p className="font-semibold">Aucune note aujourd&apos;hui.</p>
+              <p className="text-pretty text-muted-foreground">
+                Parlez, écrivez ou prenez une photo. La note devient une fiche.
+              </p>
+            </li>
+          )}
+          {enCours && (
+            <li className="relative pb-6 animate-in fade-in slide-in-from-top-2 duration-250 ease-hal">
+              <Point
+                couleur="bg-on-surface"
+                className={cn(
+                  "top-[15px]",
+                  enCours.etape === "envoi" && "animate-pulse",
+                )}
               />
-            )}
-          </li>
-        )}
-      </ol>
-
-      {erreur && saisieVisible && (
-        <p role="alert" className="pt-4 text-sm text-danger">
-          {erreur}
-        </p>
-      )}
+              {enCours.etape === "envoi" ? (
+                <MiseEnFiche photo={enCours.photo?.url ?? null} />
+              ) : (
+                <FicheProposee
+                  fiche={enCours.fiche}
+                  photo={enCours.photo?.url ?? null}
+                  luSurPhoto={enCours.luSurPhoto}
+                  textePhoto={enCours.textePhoto}
+                  erreur={erreur}
+                  envoi={envoi}
+                  onChange={(fiche) => setEnCours({ ...enCours, fiche })}
+                  onValider={valider}
+                  onAnnuler={annuler}
+                />
+              )}
+            </li>
+          )}
+          {ordre.map((e, i) => (
+            <Fragment key={e.cle}>
+              {i === premierExemple && (
+                <li className="pt-4 pb-1 text-sm text-muted-foreground">
+                  Notes de ce matin : exemples, données simulées.
+                </li>
+              )}
+              {e.cle === courante ? (
+                <li className="relative pb-4 animate-in fade-in duration-250 ease-hal">
+                  <Point
+                    couleur={couleurDe(e.fiche.gravite)}
+                    className="top-[15px]"
+                  />
+                  <CarteFiche
+                    fiche={e.fiche}
+                    photo={e.photo}
+                    nouvelle={e.cle === nouvelle}
+                  />
+                </li>
+              ) : (
+                <li className="relative">
+                  <Point
+                    couleur={couleurDe(e.fiche.gravite)}
+                    className="top-1/2 -translate-y-1/2"
+                  />
+                  <LigneFiche
+                    fiche={e.fiche}
+                    onOuvrir={() => setChoix(e.cle)}
+                  />
+                </li>
+              )}
+            </Fragment>
+          ))}
+        </ol>
+      </div>
       <p role="status" className="sr-only">
         {nouvelle ? "Fiche enregistrée." : ""}
       </p>
@@ -422,6 +439,11 @@ export function JournalFil({
           }}
           className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[664px] rounded-[28px] md:max-w-[616px] p-1.5 ring-1 ring-border transition-shadow duration-150 ease-hal has-[textarea:focus-visible]:ring-muted-foreground md:bottom-6"
         >
+          {erreur && (
+            <p role="alert" className="px-3 pt-2 pb-1 text-sm text-danger">
+              {erreur}
+            </p>
+          )}
           {photo && (
             <div className="flex items-center gap-3 p-1.5 pb-2.5">
               <span className="relative shrink-0">
@@ -599,29 +621,77 @@ function Donnee({ libelle, valeur }: { libelle: string; valeur: string }) {
   );
 }
 
-/** La fiche enregistrée : gravité, titre, description, puis la ligne de données. */
+const POINT: Record<Gravite, string> = {
+  haute: "bg-danger",
+  moyenne: "bg-warning",
+  basse: "bg-muted-foreground",
+};
+
+function couleurDe(g: Gravite) {
+  return POINT[g] ?? POINT.basse;
+}
+
+/** Le point qui accroche une fiche au fil. Le contour noir coupe le fil autour de lui. */
+function Point({
+  couleur,
+  className,
+}: {
+  couleur: string;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "absolute -left-[26px] size-[11px] rounded-full ring-4 ring-background",
+        couleur,
+        className,
+      )}
+    />
+  );
+}
+
+/** Une fiche passée, sur une ligne : titre, gravité en barres, heure. Un appui l'ouvre. */
+function LigneFiche({
+  fiche,
+  onOuvrir,
+}: {
+  fiche: Fiche;
+  onOuvrir: () => void;
+}) {
+  const g = GRAVITES.find((x) => x.valeur === fiche.gravite) ?? GRAVITES[0];
+  return (
+    <button
+      type="button"
+      onClick={onOuvrir}
+      className="-mx-3 flex min-h-12 w-[calc(100%+24px)] items-center gap-3 rounded-md px-3 text-left transition-colors duration-150 ease-hal hover:bg-muted"
+    >
+      <span className="min-w-0 flex-1 truncate">
+        {fiche.materiel} · {fiche.organe}
+      </span>
+      <span className="sr-only">, {g.mot}</span>
+      <Barres niveau={g.barres} className={g.texte} />
+      <span className="w-12 shrink-0 text-right font-mono text-sm text-muted-foreground tabular-nums">
+        {heureCourte(fiche.heure)}
+      </span>
+    </button>
+  );
+}
+
+/** La fiche courante : gravité, titre, description, puis la ligne de données. */
 function CarteFiche({
   fiche,
   photo,
   nouvelle,
-  choisie,
-  onChoisir,
 }: {
   fiche: Fiche;
   photo: string | null;
   nouvelle: boolean;
-  choisie: boolean;
-  onChoisir: () => void;
 }) {
   const g = GRAVITES.find((x) => x.valeur === fiche.gravite) ?? GRAVITES[0];
   const voie = voieDe(fiche.lieu);
   return (
-    <article
-      className={cn(
-        "relative overflow-hidden rounded-md bg-surface-raised ring-1 ring-border transition-shadow duration-150 ease-hal has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-primary",
-        choisie && "ring-outline",
-      )}
-    >
+    <article className="overflow-hidden rounded-md bg-surface-raised ring-1 ring-border">
       <div className="flex h-10 items-center justify-between gap-3 px-3.5">
         <p
           className={cn(
@@ -657,15 +727,7 @@ function CarteFiche({
       <div className="flex items-start gap-3 px-3.5 pb-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="font-semibold">
-            {/* Toute la carte montre la note sur le plan des voies. */}
-            <button
-              type="button"
-              aria-pressed={choisie}
-              onClick={onChoisir}
-              className="text-left outline-none after:absolute after:inset-0 after:content-['']"
-            >
-              {fiche.materiel} · {fiche.organe}
-            </button>
+            {fiche.materiel} · {fiche.organe}
           </h2>
           <p className="text-pretty text-on-surface/75">{fiche.description}</p>
         </div>
