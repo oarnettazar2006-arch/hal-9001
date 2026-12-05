@@ -48,11 +48,12 @@ Bloquée par : docs/API.md v1 · Infos manquantes : -
 - [x] Une fausse donnée par route de `docs/API.md` v1.4, dans `frontend/lib/mocks/` (liste des cas : `README.md` du dossier)
 
 ### J05 · Direct : brief en cartes et pont vers Michel · fini
-Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/` ; client de l'API (O01) pour remplacer les fausses données
+Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/`
 - [x] Heure de prise de service, période, secteur ; résumé « 3 problèmes · 1 grave » ; cartes du plus grave au moins grave, chacune avec sa source
 - [x] Carte ouverte sur place : description, puis la procédure de Michel qui glisse dessous (250 ms), bouton « Ouvrir la vidéo »
 - [x] Lecteur en feuille du bas, démarre à la minute, son coupé ; vidéo absente : message d'erreur
-- [x] États : pont absent (carte seule), brief vide, problèmes réglés
+- [x] États : chargement, erreur avec « Réessayer », pont absent (carte seule), brief vide, problèmes réglés
+- [x] Branché sur `getBrief` et `getSectors` (`@/lib/api`) ; fausses données par `NEXT_PUBLIC_USE_MOCKS=1`
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
