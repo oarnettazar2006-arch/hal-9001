@@ -86,12 +86,15 @@ Bloquée par : O02 · Infos manquantes : -
 - [x] `GET /secteurs` : liste fictive (`backend/config/secteurs.json`) ; glossaire métier optionnel
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O03.md`)
 
-### O04 · Feature Brief et pont · à faire
-Bloquée par : O02, O03 · Infos manquantes : -
-- [ ] `GET /brief` : problèmes du secteur triés par gravité, chacun avec sa source
-- [ ] Pont vers la vidéo de Michel au-dessus d'un seuil de similarité, sinon `null`
-- [ ] `POST /brief/question` : question libre sur la journée, réponse citée
-- [ ] Explication écrite pour Oscar
+### O04 · Brief, pont et statut résolu · fini
+Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revérifier le seuil du pont (`HAL_BRIEF_BRIDGE_MAX_DISTANCE`, 0,47)
+- [x] `GET /brief` : problèmes ouverts du secteur depuis `depuis` (défaut : 12 h avant), triés par gravité puis heure, chacun avec sa source
+- [x] Liste `resolus` : fiches réglées sur la période, avec qui, quand et comment, jamais présentées comme un danger actuel
+- [x] Pont vers la vidéo de l'expert au-dessus d'un seuil de similarité, texte à trous sans modèle de langue, sinon `null`
+- [x] `PATCH /signalements/<id>` : résolu (qui, heure du serveur, comment) ou rouvert ; SQLite et vecteurs « terrain » à jour
+- [x] `POST /brief/question` : question libre, réponse citée (fiches du secteur et Formation), « Je ne sais pas. » sans appeler Ministral
+- [x] Secteur fictif `siege-informatique` ; `docs/API.md` v1.3
+- [x] Tests métier (26 du brief, 84 en tout) ; explication écrite pour Oscar (`.vca-tmp/explications/O04.md`)
 
 ### O05 · Ajouts · à faire
 Bloquée par : O04 · Infos manquantes : -
