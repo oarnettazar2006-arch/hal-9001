@@ -217,10 +217,15 @@ def play(
     medias: Path | None,
     today: str,
     log: Callable[[str], None] = print,
+    results: dict[str, Any] | None = None,
 ) -> list[Recorded]:
-    """Plays the steps in order on an httpx-like client. Stops at the first failure."""
+    """Plays the steps in order on an httpx-like client. Stops at the first failure.
 
-    results: dict[str, Any] = {}
+    `results` : answers already recorded, by step name (for --only, so that a
+    replayed step can still use « {etape.champ} »).
+    """
+
+    results = dict(results or {})
     recorded: list[Recorded] = []
     for position, step in enumerate(steps, start=1):
         target = resolve(step.route, results, today)
@@ -330,9 +335,53 @@ def build_index(recorded: list[Recorded], *, backend: str, scenario: str, now: s
     return index, warnings
 
 
-def write_recording(output: Path, recorded: list[Recorded], index: dict[str, Any]) -> list[Path]:
-    """Writes one file per step and the index. Old step files that are gone are removed."""
+def load_recorded_answers(output: Path) -> dict[str, Any]:
+    """The answers of an existing recording, by step name (for --only)."""
 
+    answers: dict[str, Any] = {}
+    for path in output.glob("*.json"):
+        if path.name == INDEX_FILE:
+            continue
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(record, dict) and "nom" in record and "reponse" in record:
+            answers[str(record["nom"])] = record["reponse"]
+    return answers
+
+
+def update_recording(output: Path, recorded: list[Recorded], *, now: str) -> list[Path]:
+    """--only : rewrites the files of the replayed steps and their index entries.
+
+    Every other file and index entry stays as it was. A replayed step must
+    already be in the index if it is indexed (same request, new answer).
+    """
+
+    index_path = output / INDEX_FILE
+    try:
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ScenarioError(f"--only : enregistrement complet absent ou illisible dans {output} ({exc}).") from exc
+    entries = index.get("entrees", [])
+    written: list[Path] = []
+    for item in recorded:
+        if item.step.indexer:
+            entry = index_entry(item)
+            positions = [i for i, old in enumerate(entries) if old.get("nom") == item.step.nom]
+            if not positions:
+                raise ScenarioError(f"--only : « {item.step.nom} » absent de l'index, refais l'enregistrement complet.")
+            entries[positions[0]] = entry
+        written.extend(write_records(output, [item]))
+    index["entrees"] = entries
+    index["reenregistre_le"] = now
+    index["reenregistre"] = sorted({*index.get("reenregistre", []), *(item.step.nom for item in recorded)})
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    written.append(index_path)
+    return written
+
+
+def write_records(output: Path, recorded: list[Recorded]) -> list[Path]:
     output.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     for item in recorded:
@@ -350,6 +399,13 @@ def write_recording(output: Path, recorded: list[Recorded], index: dict[str, Any
         target = output / f"{item.step.nom}.json"
         target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         written.append(target)
+    return written
+
+
+def write_recording(output: Path, recorded: list[Recorded], index: dict[str, Any]) -> list[Path]:
+    """Writes one file per step and the index. Old step files that are gone are removed."""
+
+    written = write_records(output, recorded)
     index_path = output / INDEX_FILE
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     written.append(index_path)
@@ -373,12 +429,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--medias", type=Path, help="dossier des notes audio citées par le scénario")
     parser.add_argument("--sortie", type=Path, default=DEFAULT_OUTPUT, help="dossier des réponses (défaut : frontend/lib/api/replay)")
     parser.add_argument("--timezone", default="Europe/Paris", help="fuseau de {today}")
+    parser.add_argument(
+        "--only",
+        action="append",
+        metavar="ETAPE",
+        help="rejoue seulement cette étape (répétable) sur la base existante ; les autres fichiers ne bougent pas",
+    )
     args = parser.parse_args(argv)
 
     import httpx
 
     try:
         steps = load_scenario(args.scenario)
+        previous: dict[str, Any] = {}
+        if args.only:
+            unknown = sorted(set(args.only) - {step.nom for step in steps})
+            if unknown:
+                raise ScenarioError(f"--only : étape inconnue : {', '.join(unknown)}.")
+            steps = [step for step in steps if step.nom in set(args.only)]
+            previous = load_recorded_answers(args.sortie)
     except ScenarioError as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
@@ -398,11 +467,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Erreur : le backend ne répond pas sur {backend} ({exc}). Lance-le : uv run --project backend hal-serve", file=sys.stderr)
             return 1
         try:
-            recorded = play(steps, client, medias=args.medias, today=today)
+            recorded = play(steps, client, medias=args.medias, today=today, results=previous)
         except (ScenarioError, StepFailed, httpx.HTTPError) as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             print("Rien n'est écrit : l'enregistrement précédent reste en place.", file=sys.stderr)
             return 1
+
+    if args.only:
+        try:
+            written = update_recording(args.sortie, recorded, now=now.isoformat(timespec="seconds"))
+        except ScenarioError as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 1
+        print(f"{len(written) - 1} réponse(s) réécrite(s) dans {args.sortie}, index mis à jour ; le reste ne bouge pas")
+        for item in recorded:
+            print(f"  {item.status} {item.step.nom}.json")
+        return 0
 
     index, warnings = build_index(recorded, backend=backend, scenario=args.scenario.name, now=now.isoformat(timespec="seconds"))
     for warning in warnings:

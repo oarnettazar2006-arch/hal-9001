@@ -254,3 +254,58 @@ def test_unindexed_steps_are_written_but_not_replayed(client, tmp_path):
     assert warnings == []
     assert [entry["nom"] for entry in index["entrees"]] == ["secteurs"]
     assert (tmp_path / "out" / "secteurs-apres.json").is_file()
+
+
+# --- --only (O06 part 2) -------------------------------------------------------
+
+
+def test_only_replays_one_step_and_keeps_the_rest_of_the_recording(client, tmp_path, medias):
+    from hal.record import load_recorded_answers, update_recording
+
+    steps = load_scenario(scenario(tmp_path, STEPS))
+    recorded = play(steps, client, medias=medias, today=TODAY, log=lambda _: None)
+    index, _ = build_index(recorded, backend="http://test", scenario="scenario.json", now="2026-12-05T15:00:00+01:00")
+    output = tmp_path / "replay"
+    write_recording(output, recorded, index)
+    before = {path.name: path.read_text(encoding="utf-8") for path in output.glob("*.json")}
+
+    # « resolu » needs {signalement-lena.fiche.id}: it comes from the saved answers.
+    previous = load_recorded_answers(output)
+    card_id = previous["signalement-lena"]["fiche"]["id"]
+    only = [step for step in steps if step.nom == "resolu"]
+    again = play(only, client, medias=None, today=TODAY, log=lambda _: None, results=previous)
+    assert again[0].path == f"/signalements/{card_id}"
+    update_recording(output, again, now="2026-12-05T15:30:00+01:00")
+
+    after = {path.name: path.read_text(encoding="utf-8") for path in output.glob("*.json")}
+    assert set(after) == set(before)
+    changed = {name for name in after if after[name] != before[name]}
+    assert changed <= {"resolu.json", "index.json"}
+    new_index = json.loads(after["index.json"])
+    assert [entry["nom"] for entry in new_index["entrees"]] == [entry["nom"] for entry in index["entrees"]]
+    assert new_index["reenregistre"] == ["resolu"]
+    assert new_index["enregistre_le"] == "2026-12-05T15:00:00+01:00"
+
+
+def test_only_refuses_a_step_missing_from_the_index(client, tmp_path):
+    from hal.record import update_recording
+
+    steps = load_scenario(scenario(tmp_path, STEPS[:1]))
+    recorded = play(steps, client, medias=None, today=TODAY, log=lambda _: None)
+    output = tmp_path / "replay"
+    with pytest.raises(ScenarioError, match="enregistrement complet"):
+        update_recording(output, recorded, now="2026-12-05T15:30:00+01:00")
+    output.mkdir()
+    (output / "index.json").write_text(json.dumps({"entrees": []}), encoding="utf-8")
+    with pytest.raises(ScenarioError, match="absent de l'index"):
+        update_recording(output, recorded, now="2026-12-05T15:30:00+01:00")
+
+
+def test_only_with_an_unknown_step_writes_nothing(tmp_path, capsys):
+    from hal.record import main
+
+    code = main(["--scenario", str(scenario(tmp_path, STEPS)), "--only", "nulle-part", "--sortie", str(tmp_path / "out")])
+
+    assert code == 1
+    assert "étape inconnue : nulle-part" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
