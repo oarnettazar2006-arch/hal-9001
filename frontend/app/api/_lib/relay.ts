@@ -26,6 +26,9 @@ export const MOCK_FILES = {
   brief: "brief.json",
   briefQuestion: "brief-question.json",
   formationQuestion: "formation-question.json",
+  propositions: "formation-propositions.json",
+  propositionValider: "formation-proposition-valider.json",
+  propositionRejeter: "formation-proposition-rejeter.json",
 } as const;
 
 export type MockName = keyof typeof MOCK_FILES;

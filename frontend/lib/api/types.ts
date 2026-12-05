@@ -1,4 +1,4 @@
-// TypeScript types of the API contract, docs/API.md v1.4.
+// TypeScript types of the API contract, docs/API.md v1.7.
 // Field names stay in French: they are the JSON keys of the contract.
 
 /** ISO 8601 date with time zone, e.g. "2026-12-05T09:04:00+01:00". */
@@ -18,7 +18,10 @@ export type Source = {
   minute: string | null;
   /** Cited page of a PDF (from 1), null otherwise. */
   page: number | null;
-  /** "/media/<file>#t=<s>" or "/media/<file>#page=<n>", null for a report. */
+  /**
+   * "/media/<file>#t=<s>" or "/media/<file>#page=<n>".
+   * null for a report, and for a validated « Retour terrain » card (no file).
+   */
   url: string | null;
 };
 
@@ -84,6 +87,50 @@ export type BriefQuestionRequest = { secteur: string; depuis?: IsoDateTime; ques
 
 export type FormationQuestionRequest = { question: string };
 
+/** Body of POST /api/formation/propositions/<id>/valider. Without `texte`: the proposed text. */
+export type ValiderPropositionRequest = { par: string; texte?: string };
+
+/** Body of POST /api/formation/propositions/<id>/rejeter. */
+export type RejeterPropositionRequest = { par?: string };
+
+// ---- Voice closing (O05) ----
+
+/** What a dictated note is about. */
+export type Nature = "probleme" | "reparation";
+
+/** Open report a dictated repair may close. Nothing is closed until the front sends the PATCH. */
+export type CloturePossible = {
+  id: string;
+  /** "Ce message règle-t-il le problème de Sami de 10h15 ?" */
+  texte: string;
+};
+
+// ---- Loop from the field to Formation (O05) ----
+
+export type StatutProposition = "proposee" | "validee" | "rejetee";
+
+/** Who validated or rejected a proposal, at what server time. */
+export type Decision = { par: string; le: IsoDateTime };
+
+/** Training card proposed to the referent after 3 close reports. */
+export type Proposition = {
+  id: string;
+  statut: StatutProposition;
+  secteur: string;
+  organe: string;
+  /** "Retour terrain · Porte · Rame 63B" */
+  titre: string;
+  /** Fill-in-the-blanks text, no language model. Frozen once decided. */
+  texte: string;
+  nombre: number;
+  creee_le: IsoDateTime;
+  /** Source reports, oldest first, with their `resolution`. */
+  fiches: Fiche[];
+  decision: Decision | null;
+  /** Formation source once validated (type "document", auteur "Retour terrain", url null). */
+  source: Source | null;
+};
+
 // ---- Responses ----
 
 export type SecteursResponse = { secteurs: Secteur[] };
@@ -93,7 +140,15 @@ export type TranscrireResponse = {
   fiche: FicheBrouillon;
   /** false: the local AI (Ollama) did not answer; most fields are empty. */
   assistee: boolean;
+  /** "" when `assistee` is false. */
+  nature: Nature | "";
+  /** For a repair: the closest open report of the same sector, else null. */
+  cloture_possible: CloturePossible | null;
 };
+
+export type PropositionsResponse = { propositions: Proposition[] };
+
+export type PropositionResponse = { proposition: Proposition };
 
 export type FicheResponse = { fiche: Fiche };
 
@@ -140,6 +195,8 @@ export type ApiErrorCode =
   | "SECTEUR_INCONNU"
   | "SIGNALEMENT_INCONNU"
   | "QUESTION_VIDE"
+  | "PROPOSITION_INCONNUE"
+  | "PROPOSITION_TRAITEE"
   // Added by the Next.js relay (frontend/app/api/):
   | "BACKEND_INDISPONIBLE"
   | "MOCK_ABSENT"

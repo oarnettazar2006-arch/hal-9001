@@ -1,4 +1,4 @@
-// Typed client of the API, one function per route of docs/API.md v1.4.
+// Typed client of the API, one function per route of docs/API.md v1.7.
 // Always calls the Next.js routes under /api/...; they relay to the Python
 // backend, or serve frontend/lib/mocks/ when NEXT_PUBLIC_USE_MOCKS=1.
 import type {
@@ -10,7 +10,12 @@ import type {
   FicheResponse,
   FormationQuestionRequest,
   PatchSignalementRequest,
+  PropositionResponse,
+  PropositionsResponse,
+  RejeterPropositionRequest,
   Reponse,
+  StatutProposition,
+  ValiderPropositionRequest,
   SecteursResponse,
   TranscrireResponse,
   TranscrireTexteRequest,
@@ -118,4 +123,28 @@ export function askBrief(payload: BriefQuestionRequest): Promise<Reponse> {
 /** POST /api/formation/question: cited answer from the experts' videos and interviews. */
 export function askFormation(payload: FormationQuestionRequest): Promise<Reponse> {
   return postJson<Reponse>("/formation/question", payload);
+}
+
+/**
+ * GET /api/formation/propositions?statut=<statut>: training cards proposed by the loop.
+ * Pending ones first, then the most recent. Without `statut`: all of them.
+ */
+export function getProposals(statut?: StatutProposition): Promise<PropositionsResponse> {
+  const query = statut ? `?${new URLSearchParams({ statut }).toString()}` : "";
+  return request<PropositionsResponse>(`/formation/propositions${query}`);
+}
+
+/**
+ * POST /api/formation/propositions/<id>/valider: the card enters Formation and becomes citable.
+ * `texte`: corrected text, optional. Errors: PROPOSITION_INCONNUE (404), PROPOSITION_TRAITEE (409).
+ */
+export function validateProposal(id: string, par: string, texte?: string): Promise<PropositionResponse> {
+  const payload: ValiderPropositionRequest = texte ? { par, texte } : { par };
+  return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/valider`, payload);
+}
+
+/** POST /api/formation/propositions/<id>/rejeter: nothing enters Formation. */
+export function rejectProposal(id: string, par?: string): Promise<PropositionResponse> {
+  const payload: RejeterPropositionRequest = par ? { par } : {};
+  return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/rejeter`, payload);
 }

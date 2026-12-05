@@ -118,7 +118,14 @@ Bloquée par : O04 · Infos manquantes : -
 - [x] Boucle : 3 signalements proches (même secteur, même organe) donnent une fiche proposée au référent ; validée, elle entre dans Formation (« Retour terrain »)
 - [x] Clôture à la voix : une réparation dictée propose « Ce message règle-t-il le problème de … ? » (`cloture_possible`), rien n'est clos sans `PATCH`
 - [x] Glossaire métier pour la transcription et le modèle (Signaler, Formation, question du brief)
-- [ ] Relais Next.js et client typé des routes O05 : refusé à l'agent O05 (hors de sa zone de tâche), à lancer à part
+- [x] Relais Next.js et client typé des routes O05 : fait par O09
+
+### O09 · Relais front des routes O05 et règle de citation · fini
+Bloquée par : O05 · Infos manquantes : -
+- [x] 3 routes `/api/formation/propositions` (liste, `valider`, `rejeter`) sur le modèle de O01, avec leurs fausses données attendues
+- [x] Types et fonctions dans `@/lib/api` : `getProposals`, `validateProposal`, `rejectProposal`, `nature` et `cloture_possible` du brouillon
+- [x] Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. » (prompt et garde, 3 tests)
+- [x] Preuve de bout en bout par Next.js, base à part, 1 appel Ministral ; `docs/API.md` v1.7 ; explication `.vca-tmp/explications/O09.md`
 
 ### O06 · Enregistreur de démo et mise en ligne · à faire
 Bloquée par : O04 · Infos manquantes : URL Vercel
