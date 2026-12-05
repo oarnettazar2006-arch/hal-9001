@@ -141,16 +141,15 @@ def chunk_document(
     def length(units: list[str]) -> int:
         return sum(len(unit) + 1 for unit in units) - 1 if units else 0
 
+    def flush(units: list[str], page_number: int | None) -> None:
+        chunks.append(Chunk(index=len(chunks), text=" ".join(units), start=0.0, end=0.0, page=page_number))
+
     for page in pages:
         units = [piece for paragraph in paragraphs(page.text) for piece in _split_long(paragraph, max_characters)]
         current: list[str] = []
-
-        def flush() -> None:
-            chunks.append(Chunk(index=len(chunks), text=" ".join(current), start=0.0, end=0.0, page=page.number))
-
         for unit in units:
             if current and length([*current, unit]) > max_characters:
-                flush()
+                flush(current, page.number)
                 keep = current[-overlap_units:] if overlap_units else []
                 # The overlap may push a chunk a little past the target, so an
                 # interview question stays with its answer; never much more.
@@ -160,5 +159,5 @@ def chunk_document(
             else:
                 current.append(unit)
         if current:
-            flush()
+            flush(current, page.number)
     return chunks

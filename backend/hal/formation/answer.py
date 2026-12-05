@@ -51,8 +51,8 @@ def keep_cited_sentences(text: str, valid: int) -> str:
     text = _GROUPED_CITATION.sub(lambda m: "".join(f"[{n}]" for n in re.split(r"\s*[,;]\s*", m.group(1))), text)
     text = _CITATION_AFTER_STOP.sub(r"\2\1", text)
     kept = []
-    for sentence in _SENTENCE_END.split(text):
-        sentence = sentence.strip()
+    for piece in _SENTENCE_END.split(text):
+        sentence = piece.strip()
         if not sentence or _UNKNOWN_START.match(sentence):
             continue
         if any(1 <= int(n) <= valid for n in _CITATION.findall(sentence)):
