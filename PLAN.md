@@ -217,6 +217,7 @@ Demande de Josué pour la vue « Semaine » de Relève : un vrai compteur à la 
 - [x] Champ facultatif `questions` de `GET /metriques` : `total`, `sans_reponse`, `simulees`, 5 thèmes ; thème sans IA (organes signalés, puis glossaire, sinon « autre ») ; « pantographe » ajouté au glossaire ; tests `test_questions_o23.py`
 - [x] `hal-historique` : 16 questions simulées (portes voie 11, clim, pantographe sans réponse) ; ajoutées seules sur une base O14 ; réparé depuis la PR #42 (client local)
 - [x] `metriques-gare` et `-apres` réenregistrés sur une copie de `demo-data-o14` ; `docs/API.md` v1.17, types, fausse donnée `metriques.json`
+- [x] Cohérence (oui d'Oscar 20h37) : clim (disjoncteur) et frein de parking 62B passent à `sait=true` ; 5 sans réponse ; rejoués refaits à 20h36
 
 ### O19 · Durcissement avant la mise en ligne · fini
 Bloquée par : O15, O16, O17 · Infos manquantes : -
