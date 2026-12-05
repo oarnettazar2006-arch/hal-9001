@@ -186,6 +186,84 @@ export type BriefResponse = {
   depuis: IsoDateTime;
   problemes: BriefProbleme[];
   resolus: BriefResolu[];
+  /** O14: counts of the last 7 days, ready to show. Absent from answers recorded before O14. */
+  metriques?: BriefMetriques;
+};
+
+// ---- Metrics (O14): exact SQL counts, no language model ----
+
+export type MetriquesParams = { secteur: string; depuis?: IsoDateTime; jusqua?: IsoDateTime };
+
+/** Reports of one part, one piece of equipment or one place. */
+export type MetriqueCompte = {
+  /** Counting key: "porte", "rame 63b", "voie 11" ("" when the field was empty). */
+  cle: string;
+  /** As shown: "Porte", "Rame 63B", "voie 11". */
+  libelle: string;
+  /** Reported during the period. */
+  nombre: number;
+  ouverts: number;
+  regles: number;
+  /** Reported during the previous period of the same length. */
+  precedent: number;
+  /** nombre - precedent. */
+  ecart: number;
+};
+
+export type ResolutionMoyenne = {
+  nombre: number;
+  /** null when no report of the period is resolved. */
+  minutes: number | null;
+  /** "5 h 12 min", or "aucun problème réglé". */
+  texte: string;
+};
+
+/** A problem that comes back: the same part at the same place. */
+export type MetriqueRecurrent = {
+  organe: string;
+  lieu: string;
+  nombre: number;
+  ouverts: number;
+  materiels: number;
+  dernier: IsoDateTime;
+  texte: string;
+};
+
+export type MetriquePeriode = {
+  depuis: IsoDateTime;
+  jusqua: IsoDateTime;
+  total: number;
+  ouverts: number;
+  regles: number;
+  resolution_moyenne: ResolutionMoyenne;
+};
+
+export type MetriquesResponse = {
+  secteur: string;
+  depuis: IsoDateTime;
+  jusqua: IsoDateTime;
+  fuseau: string;
+  total: number;
+  ouverts: number;
+  regles: number;
+  /** Simulated history reports among `total` (show "données simulées"). */
+  simulees: number;
+  /** total - precedente.total. */
+  ecart: number;
+  resolution_moyenne: ResolutionMoyenne;
+  par_organe: MetriqueCompte[];
+  par_materiel: MetriqueCompte[];
+  par_lieu: MetriqueCompte[];
+  recurrents: MetriqueRecurrent[];
+  precedente: MetriquePeriode;
+};
+
+/** Line of the brief: "Cette semaine sur ton secteur : 7 portes, 2 freins." */
+export type BriefMetriques = {
+  texte: string;
+  /** "Problème qui revient : porte, voie 11, 7 fois en 7 jours.", or null. */
+  alerte: string | null;
+  detail: MetriquesResponse;
 };
 
 /** Cited answer. `[n]` in `reponse` refers to `sources[n-1]`. */
@@ -198,11 +276,33 @@ export type Reponse = {
 
 // ---- Demo state (O12, replay mode) ----
 
-/** lena: Léna's card validated. resolu: Marc's repair validated or a card resolved. */
-export type EtapeDemo = "lena" | "resolu";
+/**
+ * lena: Léna's card validated. resolu: Marc's repair validated or a card resolved.
+ * boucle (O16): the loop's "Retour terrain" card validated.
+ */
+export type EtapeDemo = "lena" | "resolu" | "boucle";
 
-/** GET /api/demo and POST /api/demo/reset. */
-export type DemoStateResponse = { etapes: EtapeDemo[] };
+/** O16: a demo scene, opened by its link (cookies set, then redirect). */
+export type SceneDemo = {
+  nom: "depart" | "apres-lena" | "apres-marc" | "boucle" | "referent" | "stagiaire";
+  titre: string;
+  etapes: EtapeDemo[];
+  /** Demo account signed in by the scene, null: signed out. */
+  compte: string | null;
+  /** Page opened when the link has no ?vers=. */
+  page: string;
+  /** /api/demo/scene/<nom>, add ?vers=/<page> to open another page. */
+  lien: string;
+};
+
+/** GET /api/demo and POST /api/demo/reset. O16 fields: only in GET /api/demo. */
+export type DemoStateResponse = {
+  etapes: EtapeDemo[];
+  compte?: string | null;
+  scene?: SceneDemo["nom"] | null;
+  scenes_actives?: boolean;
+  scenes?: SceneDemo[];
+};
 
 // ---- Sign-in and access levels (O15) ----
 

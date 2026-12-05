@@ -47,19 +47,32 @@ def test_o03_database_gets_resolution_columns_and_keeps_rows(tmp_path: Path):
 
     repository = ReportRepository(path)
 
-    # O04 resolution columns, then the O11 photo column.
-    assert _columns(path)[-5:] == ["resolu_par", "resolu_le", "resolu_le_utc", "resolution_note", "photo"]
+    # O04 resolution columns, the O11 photo column, then the O14 counting keys.
+    assert _columns(path)[-8:] == [
+        "resolu_par",
+        "resolu_le",
+        "resolu_le_utc",
+        "resolution_note",
+        "photo",
+        "organe_cle",
+        "materiel_cle",
+        "lieu_cle",
+    ]
     fiche = repository.get("sig_o03")
     assert fiche is not None
     assert fiche.description == "La porte de l'UM ne se verrouille plus."
     assert fiche.photo_url is None
     # Opening it again adds nothing twice.
     ReportRepository(path)
-    assert len(_columns(path)) == 18
+    assert len(_columns(path)) == 21
+    # The old row got its counting keys at startup (O14).
+    with sqlite3.connect(path) as connection:
+        keys = connection.execute("SELECT organe_cle, materiel_cle, lieu_cle FROM signalements").fetchone()
+    assert keys == ("porte", "rame 63b", "voie 11")
 
 
 def test_migration_statements_are_constant():
-    assert set(store._ADD_COLUMN) == {*store._RESOLUTION_COLUMNS, store._PHOTO_COLUMN}
+    assert set(store._ADD_COLUMN) == {*store._RESOLUTION_COLUMNS, store._PHOTO_COLUMN, *store._KEY_COLUMNS}
     for name, statement in store._ADD_COLUMN.items():
         assert statement == f"ALTER TABLE signalements ADD COLUMN {name} TEXT"
         assert "{" not in statement

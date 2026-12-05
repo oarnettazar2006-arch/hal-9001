@@ -9,6 +9,8 @@ import type {
   ConnexionRequest,
   DemoStateResponse,
   FicheBase,
+  MetriquesParams,
+  MetriquesResponse,
   FicheResponse,
   FormationQuestionRequest,
   PatchSignalementRequest,
@@ -145,6 +147,17 @@ export function getBrief({ secteur, depuis }: BriefParams): Promise<BriefRespons
   const params = new URLSearchParams({ secteur });
   if (depuis) params.set("depuis", depuis);
   return request<BriefResponse>(`/brief?${params.toString()}`);
+}
+
+/**
+ * GET /api/metriques?secteur=<id>&depuis=<heure>&jusqua=<heure> (O14): exact counts, no language model.
+ * Without dates: the last 7 days, until now (Europe/Paris).
+ */
+export function getMetrics({ secteur, depuis, jusqua }: MetriquesParams): Promise<MetriquesResponse> {
+  const params = new URLSearchParams({ secteur });
+  if (depuis) params.set("depuis", depuis);
+  if (jusqua) params.set("jusqua", jusqua);
+  return request<MetriquesResponse>(`/metriques?${params.toString()}`);
 }
 
 /** POST /api/brief/question: free question on the sector's reports and the Formation base. */

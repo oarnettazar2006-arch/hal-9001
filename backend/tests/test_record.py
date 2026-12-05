@@ -119,8 +119,12 @@ def test_the_shipped_scenario_follows_the_demo():
     names = [step.nom for step in steps]
 
     assert len(names) == len(set(names))
-    # At most 10 Ministral calls for a full recording (task O06, part 2).
-    assert sum(step.ministral for step in steps) <= 10
+    # At most 10 Ministral calls for a full recording (task O06, part 2), plus
+    # one for the door answer before the loop is validated (O16, demo scenes).
+    assert sum(step.ministral for step in steps) <= 11
+    # O16: the scene recordings are read by name, never matched from the index.
+    scenes = {"propositions-depart", "formation-question-depart", "propositions-boucle", "brief-gare-boucle"}
+    assert all(not step.indexer for step in steps if step.nom in scenes)
     # Voice notes: Léna and Inès are synthetic voices (O13, ElevenLabs), the
     # others are Giovanni's real notes (part 2; Sami's voice is in the file
     # named lena-porte-63b.m4a). Léna's is the fallback of transcrire; the

@@ -32,6 +32,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/formation/propositions/<id>/valider` | `validateProposal(id, par, texte?)` | `formation-proposition-valider.json` | 200 |
 | `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
 | `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (O15) | `login(identifiant, motDePasse)`, `logout()`, `getSession()` | aucun : les comptes de démo sont vérifiés dans Next.js, comme en `replay` | 200 |
+| `GET /api/metriques` | `getMetrics({ secteur, depuis, jusqua })` | `metriques.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 - En fausses données, les réponses de Formation et du brief ne suivent pas le niveau connecté : seuls `live`, `replay` et `auto` l'appliquent.
 
@@ -66,7 +67,7 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 - **Cookie de démo** (O12) : chaque visiteur suit la démo de son côté. Le cookie `hal_demo` (HttpOnly, 24 h, aucune donnée personnelle) retient les étapes faites :
   - `lena` : fiche de Léna validée (`POST /api/signalements`, `auteur` Léna) ;
   - `resolu` : réparation de Marc validée (`POST /api/signalements`, `auteur` Marc) ou fiche passée en résolu (`PATCH /api/signalements/<id>`, `statut` `resolu`). Rouvrir (`statut` `ouvert`) retire l'étape.
-  - `GET /api/brief` du secteur gare rend `brief-gare` (Léna dans `problemes`) sans l'étape `resolu`, et `brief-gare-apres` (Léna dans `resolus`) avec. `x-echo-rejoue` dit lequel.
+  - `GET /api/brief` du secteur gare rend `brief-gare` (Léna dans `problemes`) sans l'étape `resolu`, et `brief-gare-apres` (Léna dans `resolus`) avec. `x-echo-rejoue` dit lequel. Même règle pour `GET /api/metriques` du secteur gare : `metriques-gare`, puis `metriques-gare-apres` (O14).
   - Sans cookie : l'état de départ. Deux visiteurs ne se voient pas.
   - Le cookie part avec chaque requête `fetch('/api/...')` du même site : rien à faire côté front.
 - **Remise à zéro** (O12) : `POST /api/demo/reset` efface le cookie et rend `{ "etapes": [] }`. Fonction `resetDemo()`. Un bouton « Rejouer la démo » l'appelle, puis recharge le brief.
@@ -74,6 +75,45 @@ Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. D�
 - En `auto`, une réponse rejouée suit les mêmes règles (auteur, cookie). Une réponse `live` ignore le cookie.
 - Sur Vercel, `frontend/next.config.ts` inclut `frontend/lib/api/replay/*.json` au déploiement.
 - **Niveau connecté** (O15) : chaque entrée de `index.json` porte le `niveau` du compte qui l'a enregistrée (1 sans compte ; étape du scénario avec `"compte"`). Une réponse n'est rendue qu'à un lecteur de ce niveau ou plus, et, à requête égale, celle du plus haut niveau permis gagne. Exemple : « Que faire si un courriel me demande mon mot de passe ? » rend `formation-question-cyber-stagiaire` (« Je ne sais pas. ») sans connexion, à la stagiaire et au technicien, et `formation-question-cyber-referent` (réponse citée) à la référente et à l'admin.
+
+## Scènes de démo (O16)
+Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. Un lien met le visiteur directement dans un état de la démo. Aucun écran ne change.
+
+`GET /api/demo/scene/<nom>?vers=/<page>` pose le cookie de démo `hal_demo` (O12) et la session `hal_session` (O15), puis redirige (303) vers la page demandée. Sans `vers` : la page de la scène. Rien ne change côté serveur : chaque visiteur garde son état dans ses cookies.
+
+| `nom` | `hal_demo` | Session | Page par défaut | Ce que rendent les routes |
+|---|---|---|---|---|
+| `depart` | vide | aucune | `/direct` | Brief : Inès, Léna, Sami dans `problemes` ; 6 ouverts. Proposition « Retour terrain · Porte » en attente, « Solutions notées : aucune pour l'instant ». Porte en Formation : Michel seul |
+| `apres-lena` | `lena` | aucune | `/direct` | Comme `depart` (la fiche de Léna est déjà dans le brief) |
+| `apres-marc` | `lena.resolu` | aucune | `/direct` | Brief : Léna dans `resolus` ; 5 ouverts. Proposition avec la solution de Marc. Porte : Michel seul |
+| `boucle` | `lena.resolu.boucle` | aucune | `/formation` | Aucune proposition en attente. Porte : Michel et « Retour terrain · Porte » cités |
+| `stagiaire` | `lena.resolu.boucle` | `stagiaire` (niveau 1) | `/formation` | Question cybersécurité : « Je ne sais pas. » |
+| `referent` | `lena.resolu.boucle` | `referent` (niveau 3) | `/formation` | Question cybersécurité : réponse citée (document simulé de niveau 3) |
+
+- Étape `boucle` (nouvelle) : posée aussi par `POST /api/formation/propositions/<id>/valider`.
+- Réponse rejouée selon l'état (`x-echo-rejoue` dit laquelle) :
+
+  | Route | sans `resolu` | `resolu` | `boucle` |
+  |---|---|---|---|
+  | `GET /api/brief` (gare) | `brief-gare` | `brief-gare-apres` | `brief-gare-boucle` |
+  | `GET /api/metriques` (gare) | `metriques-gare` | `metriques-gare-apres` | `metriques-gare-apres` |
+  | `GET /api/formation/propositions?statut=proposee` | `propositions-depart` | `propositions` | `propositions-boucle` (liste vide) |
+  | `GET /api/formation/propositions` | `propositions-depart` | `propositions` | `propositions-toutes` (validée) |
+  | `POST /api/formation/question` (porte) | `formation-question-depart` | `formation-question-depart` | `formation-question` |
+
+- `vers` : une page de ce site seulement (commence par `/`). Une adresse complète ou `//hôte` renvoie à la page de la scène.
+- La redirection est relative : le navigateur reste sur l'hôte demandé (localhost, 127.0.0.1, Vercel), et les cookies suivent.
+- Nom inconnu : 404 `SCENE_INCONNUE` avec la liste. `ECHO_MODE=live`, ou `HAL_DEMO_SCENES=0` : 404 `SCENES_INDISPONIBLES`.
+- `GET /api/demo` rend aussi la scène courante et la liste :
+
+```json
+{ "etapes": ["lena", "resolu", "boucle"], "compte": "referent", "scene": "referent", "scenes_actives": true,
+  "scenes": [{ "nom": "depart", "titre": "Départ : rien fait", "etapes": [], "compte": null, "page": "/direct", "lien": "/api/demo/scene/depart" }] }
+```
+
+- `scene` vaut `null` quand les cookies ne correspondent à aucune scène (état atteint à la main).
+- Sécurité : la scène connecte un compte de démo sans mot de passe. Elle sert la battle en `replay`. En `auto` avec le serveur Python lancé et le même `HAL_SESSION_SECRET`, ce cookie vaut aussi côté Python : coupe les scènes (`HAL_DEMO_SCENES=0`) dès qu'un vrai document de niveau 2 ou 3 entre dans la base.
+- Type `SceneDemo` et champs ajoutés à `DemoStateResponse` dans `@/lib/api`. Les liens s'ouvrent dans le navigateur : pas de fonction client.
 
 ## Connexion et niveaux d'accès (O15)
 Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
@@ -213,8 +253,39 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 - Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
 - `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
 - Listes vides : le front affiche « Rien de signalé ».
+- `metriques` (O14) : la ligne des 7 derniers jours, prête à afficher, sans modèle de langue. `{ "texte": "Cette semaine sur ton secteur : 8 portes, 3 freins, 2 chauffages, 10 autres.", "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.", "detail": <Metriques> }`. `texte` nomme les 3 organes les plus signalés. `alerte` : le problème le plus répété (même organe, même lieu, 3 fois au moins), sinon `null`. `detail` : la réponse de `GET /api/metriques` sans dates (7 derniers jours, quel que soit `depuis`). Sans signalement : « Cette semaine sur ton secteur : aucun signalement. ». Les réponses rejouées enregistrées avant O14 n'ont pas ce champ : le front le traite comme facultatif.
 - Erreurs : `SECTEUR_INCONNU` (400, secteur absent ou hors liste), `REQUETE_INVALIDE` (400, `depuis` illisible)
-- Statut : réel en local (O04)
+- Statut : réel en local (O04, ligne `metriques` O14)
+
+### `GET /api/metriques?secteur=<id>&depuis=<heure>&jusqua=<heure>` (O14)
+- Entrée : `secteur` (obligatoire), `depuis` et `jusqua` (facultatifs, ISO 8601 ; sans fuseau : lus en Europe/Paris). Période : `[depuis, jusqua)`, fin exclue. Sans `jusqua` : maintenant. Sans `depuis` : 7 jours avant `jusqua`, comptés sur l'horloge de Paris (même heure, même au changement d'heure).
+- Sortie (200), exemple réel raccourci (`metriques-gare`, enregistré le 05.12 à 15h54 sur la base de démo, historique simulé compris) :
+
+```json
+{
+  "secteur": "gare-de-lyon-suisse", "depuis": "2026-11-28T15:54:00+01:00", "jusqua": "2026-12-05T15:54:00+01:00", "fuseau": "Europe/Paris",
+  "total": 23, "ouverts": 6, "regles": 17, "simulees": 20, "ecart": 23,
+  "resolution_moyenne": { "nombre": 17, "minutes": 421, "texte": "7 h 01 min" },
+  "par_organe": [{ "cle": "porte", "libelle": "Porte", "nombre": 8, "ouverts": 3, "regles": 5, "precedent": 0, "ecart": 8 }, "..."],
+  "par_materiel": [{ "cle": "rame 64a", "libelle": "Rame 64A", "nombre": 4, "ouverts": 1, "regles": 3, "precedent": 0, "ecart": 4 }, "..."],
+  "par_lieu": [{ "cle": "voie 11", "libelle": "voie 11", "nombre": 8, "ouverts": 2, "regles": 6, "precedent": 0, "ecart": 8 }, "..."],
+  "recurrents": [{ "organe": "Porte", "lieu": "voie 11", "nombre": 7, "ouverts": 2, "materiels": 6, "dernier": "2026-12-05T11:30:00+01:00", "texte": "Porte, voie 11 : 7 signalements, 2 encore ouverts." }],
+  "precedente": { "depuis": "2026-11-21T15:54:00+01:00", "jusqua": "2026-11-28T15:54:00+01:00", "total": 0, "ouverts": 0, "regles": 0, "resolution_moyenne": { "nombre": 0, "minutes": null, "texte": "aucun problème réglé" } }
+}
+```
+- Chaque chiffre vient d'une requête SQL constante et paramétrée sur les fiches (`backend/hal/metriques/store.py`). Aucun modèle de langue, aucun vecteur.
+- Une fiche compte dans la période si son **heure de signalement** y tombe. `ouverts` et `regles` : son statut **maintenant**.
+- `par_organe`, `par_materiel`, `par_lieu` : du plus signalé au moins signalé. `precedent` : même compte sur la période précédente de même durée ; `ecart` = `nombre` - `precedent`. Un organe absent cette semaine mais présent avant reste listé avec `nombre: 0`, pour la comparaison.
+- Normalisation sans IA (`backend/hal/metriques/keys.py`), pour compter juste :
+  - lieu : la voie ou le quai nommé (« Gare de Lyon, voie 11 », « gare de Lyon voie 11 », « Voie n°11 » donnent `voie 11`), sinon le lieu en minuscules ; vide : `libelle` « lieu non précisé » ;
+  - matériel : « Rame 63B », « la 63B », « rame 63 b » donnent `rame 63b` ;
+  - organe : minuscules, singulier (« Portes » donne `porte`).
+- `recurrents` : même organe au même lieu, 2 fois au moins dans la période ; 5 au plus, du plus fréquent au moins fréquent.
+- `resolution_moyenne` : moyenne de (heure de résolution - heure de signalement) des fiches de la période déjà réglées.
+- `simulees` : fiches de l'historique fictif (`hal-historique`, transcription « Historique simulé (O14) … ») comptées dans `total`. Plus de 0 : afficher le bandeau « données simulées ».
+- Erreurs : `SECTEUR_INCONNU` (400, secteur absent ou hors liste), `REQUETE_INVALIDE` (400, date illisible, ou `depuis` après `jusqua`)
+- Mode rejoué : `metriques-gare` (Léna ouverte), et `metriques-gare-apres` quand le cookie de démo a l'étape `resolu`, comme le brief.
+- Statut : réel en local (O14)
 
 ### `POST /api/brief/question`
 - Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
@@ -296,3 +367,5 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.10 · sam. 15h30 · Oscar (O12) : mode rejoué fidèle au parcours. Choix de la réponse par `auteur` (`transcrire` et `signalements`) ; cookie de démo `hal_demo` (brief avant et après la réparation) ; routes `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()`, type `DemoStateResponse`. Pas de changement de format des routes existantes
 - v1.11 · sam. 16h00 · Oscar (O13) : `cloture_possible` propose la plus ancienne fiche ouverte du même problème (même matériel, même organe, sous le seuil). Réponses rejouées de Léna et d'Inès refaites avec leurs voix de synthèse. Pas de changement de format
 - v1.12 · sam. 16h45 · Oscar (O15) : connexion et niveaux d'accès. Routes `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (fonctions `login`, `logout`, `getSession` ; types `SessionResponse`, `Utilisateur`, `ConnexionRequest`, `Niveau`, `Role`) ; cookie `hal_session` ; erreurs `IDENTIFIANTS_INVALIDES` et `SESSION_INVALIDE`. Formation, pont du brief et question du brief filtrés par niveau. Mode rejoué : réponse enregistrée selon le niveau connecté. Pas de changement de format des routes existantes
+- v1.13 · sam. 16h00 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
+- v1.14 · sam. 17h · Oscar (O16) : partie « Scènes de démo ». Route `GET /api/demo/scene/<nom>?vers=` (6 scènes) ; étape `boucle` du cookie de démo ; `GET /api/demo` rend `compte`, `scene`, `scenes_actives`, `scenes` ; type `SceneDemo` ; réponses rejouées selon l'état (`propositions-depart`, `formation-question-depart`, `propositions-boucle`, `brief-gare-boucle`) ; variable `HAL_DEMO_SCENES`. Pas de changement de format des routes existantes

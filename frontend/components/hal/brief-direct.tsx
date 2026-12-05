@@ -23,10 +23,16 @@ export function BriefDirect({
   brief,
   nomSecteur,
   priseDeService,
+  finPrecedent,
+  actionService,
 }: {
   brief: Brief;
   nomSecteur: string;
   priseDeService: string;
+  /** End of the previous shift: start of the handover. */
+  finPrecedent: string;
+  /** "Mon service" button, top right of the header. */
+  actionService?: React.ReactNode;
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [video, setVideo] = useState<Source | null>(null);
@@ -39,12 +45,16 @@ export function BriefDirect({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <p className="font-mono text-[32px] font-semibold leading-tight">
-          {heureCourte(priseDeService)}
-        </p>
+        <div className="flex items-center justify-between gap-4">
+          <p className="font-mono text-[32px] font-semibold leading-tight">
+            {heureCourte(priseDeService)}
+          </p>
+          {actionService}
+        </div>
         <p className="text-muted-foreground">
-          Depuis votre dernier service, hier {heureCourte(brief.depuis)} ·{" "}
-          {nomSecteur}
+          Depuis la fin du service précédent,{" "}
+          {finPrecedent.slice(0, 10) < priseDeService.slice(0, 10) && "hier "}
+          {heureCourte(finPrecedent)} · {nomSecteur}
         </p>
       </header>
 

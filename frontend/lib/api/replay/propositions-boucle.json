@@ -1,0 +1,14 @@
+{
+  "nom": "propositions-boucle",
+  "methode": "GET",
+  "chemin": "/formation/propositions",
+  "requete": {
+    "statut": "proposee"
+  },
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "propositions": []
+  },
+  "note": "O16 : propositions en attente après la validation de Nadia (aucune). Rendu à l'étape boucle du cookie de démo."
+}

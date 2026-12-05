@@ -21,7 +21,7 @@ from hal.config import Settings
 from hal.formation.answer import FormationService
 from hal.formation.ingest import ingest_media
 from hal.formation.store import FormationStore, MediaInfo, open_client
-from hal.main import Services, create_app, make_brief, make_loop
+from hal.main import Services, create_app, make_brief, make_loop, make_metrics
 from hal.signaler.photo import PhotoStore, prepare
 from hal.signaler.reference import load_glossary, load_sectors
 from hal.signaler.service import SignalerService
@@ -147,6 +147,7 @@ def services(
         context_distance=settings.formation_context_distance,
         glossary=load_glossary(settings.glossary_path),
     )
+    metrics = make_metrics(settings, sectors=signaler.sectors, clock=lambda: NOW)
     brief = make_brief(
         settings,
         repository=repository,
@@ -155,6 +156,7 @@ def services(
         embedder=embedder,
         chat=chat,
         sectors=signaler.sectors,
+        metrics=metrics,
         clock=lambda: NOW,
     )
     loop = make_loop(
@@ -174,6 +176,7 @@ def services(
         signaler=signaler,
         brief=brief,
         loop=loop,
+        metrics=metrics,
     )
 
 

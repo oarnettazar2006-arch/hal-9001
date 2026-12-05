@@ -84,6 +84,21 @@ function setCookie(value: string, maxAge: number): string {
   return `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
 }
 
+/**
+ * O16, demo scenes: Set-Cookie that signs this demo account in (a fresh signed
+ * token), or signs the visitor out (null). Unknown account: signed out.
+ */
+export async function sessionCookieFor(identifiant: string | null): Promise<string> {
+  if (!identifiant) return setCookie("", 0);
+  const account = (await readAccounts()).find((item) => item.identifiant === identifiant);
+  return account ? setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS) : setCookie("", 0);
+}
+
+/** O16: the demo account of a valid session cookie, or null. */
+export function sessionIdentifiant(cookieHeader: string | null): string | null {
+  return readToken(cookieValue(cookieHeader, SESSION_COOKIE));
+}
+
 async function readAccounts(): Promise<Account[]> {
   try {
     const raw = JSON.parse(await readFile(ACCOUNTS_FILE, "utf8")) as { comptes?: Account[] };
@@ -179,9 +194,14 @@ export async function localAuth(request: LocalRequest): Promise<Response> {
   const missing = [identifiant ? null : "identifiant", password.trim() ? null : "mot_de_passe"].filter(Boolean);
   if (missing.length > 0) return error(400, "CHAMP_MANQUANT", `Champ à remplir : ${missing.join(", ")}.`);
 
-  const account = (await readAccounts()).find((item) => item.identifiant === identifiant);
-  // Same answer for an unknown account and a wrong password.
-  if (!account || !(await verifyPassword(password, account.hash))) {
+  const accounts = await readAccounts();
+  const account = accounts.find((item) => item.identifiant === identifiant);
+  // Same answer, and the same scrypt work, for an unknown account and a wrong
+  // password (O17): an unknown account is checked against another account's
+  // hash, so the timing does not tell which accounts exist.
+  const checked = account ?? accounts[0];
+  const matches = checked ? await verifyPassword(password, checked.hash) : false;
+  if (!account || !matches) {
     return error(401, "IDENTIFIANTS_INVALIDES", "Identifiant ou mot de passe incorrect.");
   }
   return json(sessionBody(account), 200, setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS));

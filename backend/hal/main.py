@@ -23,6 +23,9 @@ from hal.formation.answer import FormationService
 from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
+from hal.metriques.router import router as metriques_router
+from hal.metriques.service import MetricsService
+from hal.metriques.store import MetricsRepository
 from hal.signaler.reference import Sector, load_glossary, load_sectors
 from hal.signaler.photo import PhotoStore
 from hal.signaler.router import router as signaler_router
@@ -41,8 +44,25 @@ class Services:
     signaler: SignalerService
     brief: BriefService
     loop: LoopService
+    metrics: MetricsService
     # Sign-in and access levels (O15). None: built from the settings at startup.
     auth: AuthService | None = None
+
+
+def make_metrics(
+    settings: Settings, *, sectors: list[Sector], clock: Callable[[], datetime] | None = None
+) -> MetricsService:
+    """Metrics read the Signaler's SQLite only (O14): no vector, no language model."""
+
+    return MetricsService(
+        repository=MetricsRepository(settings.sqlite_path),
+        sector_ids={sector.id for sector in sectors},
+        timezone=settings.timezone,
+        default_days=settings.metrics_default_days,
+        recurring_min=settings.metrics_recurring_min,
+        recurring_limit=settings.metrics_recurring_limit,
+        clock=clock,
+    )
 
 
 def build_auth(settings: Settings) -> AuthService:
@@ -66,6 +86,7 @@ def make_brief(
     embedder: Embedder,
     chat: ChatModel,
     sectors: list[Sector],
+    metrics: MetricsService,
     clock: Callable[[], datetime] | None = None,
 ) -> BriefService:
     """The brief reads the Signaler's SQLite and « terrain », and the Formation base."""
@@ -82,6 +103,7 @@ def make_brief(
         bridge_max_distance=settings.brief_bridge_max_distance,
         top_k=settings.brief_top_k,
         terrain_max_distance=settings.brief_terrain_max_distance,
+        metrics=metrics,
         clock=clock,
     )
 
@@ -170,6 +192,7 @@ def build_services(settings: Settings) -> Services:
         closure_top_k=settings.closure_top_k,
         photos=PhotoStore(settings.photos_dir),
     )
+    metrics = make_metrics(settings, sectors=sectors)
     brief = make_brief(
         settings,
         repository=repository,
@@ -178,6 +201,7 @@ def build_services(settings: Settings) -> Services:
         embedder=embedder,
         chat=chat,
         sectors=sectors,
+        metrics=metrics,
     )
     loop = make_loop(settings, signaler=signaler, repository=repository, index=index, store=store, embedder=embedder)
     return Services(
@@ -188,6 +212,7 @@ def build_services(settings: Settings) -> Services:
         signaler=signaler,
         brief=brief,
         loop=loop,
+        metrics=metrics,
     )
 
 
@@ -216,6 +241,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     app.include_router(formation_router)
     app.include_router(signaler_router)
     app.include_router(brief_router)
+    app.include_router(metriques_router)
     app.include_router(auth_router)
     return app
 

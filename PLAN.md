@@ -93,10 +93,10 @@ Bloquée par : J11 · Infos manquantes : -
 - [ ] Parcours joué trois fois de suite sans accroc en local
 - [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
 
-### J13 · Direct : Mon service (créneau de l'agent) · à faire
-Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
-- [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
-- [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
+### J13 · Direct : Mon service (créneau de l'agent) · fini
+Bloquée par : J05 · Infos manquantes : jour de la finale (`JOUR_DEMO` dans `frontend/lib/service/mon-service.ts`, fixé au 05.12)
+- [x] Bouton « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer », erreur si même heure
+- [x] Brief depuis la fin du service précédent (`depuis` envoyé au serveur), filtré côté front jusqu'au départ ; défaut 19:00 à 07:00, gardé en sessionStorage ; vérifiée à 375 et 1280 px
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
@@ -183,6 +183,41 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [x] Question libre du brief réenregistrée seule (`hal-record --only`, choix C d'Oscar) : elle cite les 3 fiches porte ; 9 appels Ministral sur 10 pour toute la partie 2
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
+
+### O16 · Scènes de démo · fini
+Bloquée par : O12, O14, O15 · Infos manquantes : -
+Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. 2 appels Ministral sur 3 permis. Aucune bibliothèque, aucun écran.
+- [x] `GET /api/demo/scene/<nom>?vers=` : `depart`, `apres-lena`, `apres-marc`, `boucle`, `stagiaire`, `referent` ; cookies `hal_demo` et `hal_session`, puis 303 relative ; `vers` limité au site
+- [x] Étape `boucle` du cookie (aussi posée par la validation) ; `GET /api/demo` rend la scène courante et la liste ; coupure `HAL_DEMO_SCENES=0`
+- [x] Réenregistré sur une copie de `demo-data-o14` (`hal-record --only`) : proposition sans puis avec la solution de Marc, réponse porte sans puis avec « Retour terrain », propositions après validation, brief à l'étape boucle
+- [x] Preuve curl, backend arrêté, `replay` : 6 scènes, 2e visiteur au départ, validation qui pose `boucle`, garde-fous ; `auto` vérifié
+- [x] `docs/API.md` v1.14 ; explication `.vca-tmp/explications/O16.md`
+
+### O17 · Nouvel audit de sécurité · fini
+Bloquée par : O07, O11, O14, O15, O16 · Infos manquantes : -
+Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend ni à RTK. Aucune bibliothèque nouvelle.
+- [x] Scan CybeDefend opengrep 1.0.0 (même script et même image qu'O07, `--network none`) : 0 alerte avant (120a24a), 0 après (cec6a88) ; 43 fichiers Python lus, 63 en forçant les tests
+- [x] Relecture à la main : connexion, photo, métriques, relais, scènes O16 ; 10 constats classés par gravité
+- [x] Corrigé : cookie non ASCII qui donnait 500 ; compte inconnu refusé sans scrypt (énumération par le temps), côté Python et relais rejoué ; 6 tests dans `test_security_o17.py`
+- [x] Signalé, non corrigé (choix d'Oscar) : scène `referent` connectée sans mot de passe, à couper par `HAL_DEMO_SCENES=0` hors battles ; pas de limite d'essais ; `HAL_SESSION_SECURE_COOKIE=1` sur Vercel
+- [x] RTK sur 273 tests : 1 867 → 28 octets (98,50 %) ; explication `.vca-tmp/explications/O17.md`
+
+### O18 · Marge du pont · fini
+Bloquée par : O04, O13, O14 · Infos manquantes : -
+Signalé par O13 à 15h30 (Léo à 0,471 pour un seuil de 0,47), décision d'Oscar à 16h06. 0 appel Ministral, aucun réenregistrement.
+- [x] Distances mesurées sur une copie de `demo-data-o14` : Léna 0,352, Sami 0,313, Inès 0,337 ; Léo 0,519 ; « Slack ne fonctionne pas » 0,581 ; 22 fiches d'historique
+- [x] Cause : Léo à 0,472 de la fiche « Retour terrain · Porte » validée (mots génériques de panne), reproduite sur une seconde copie
+- [x] Règle : une fiche « Retour terrain » sert de pont seulement à un signalement du même organe ; seuil `HAL_BRIEF_BRIDGE_MAX_DISTANCE` 0,47 → 0,42 (marge 0,068 et 0,099 sur la démo)
+- [x] `test_thresholds.py` mis à jour, test de la règle dans `test_loop.py` ; ponts identiques aux enregistrements ; explication `O18.md`
+
+### O14 · Métriques des signalements · fini
+Bloquée par : O04, O12 · Infos manquantes : -
+Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine »). Choix du Chef : 5 portes voie 11 dans l'historique, + Léna et Inès = 7. 0 appel Ministral.
+- [x] `GET /metriques` : comptes SQL constants par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; 7 jours par défaut, Europe/Paris
+- [x] Lieu, matériel et organe normalisés sans IA (« Gare de Lyon, voie 11 » donne « voie 11 »)
+- [x] Ligne `metriques` du brief ; relais `/api/metriques`, `getMetrics()`, types ; rejoué `metriques-gare` et `-apres` (cookie)
+- [x] `hal-historique` : 22 fiches simulées par `POST /signalements`, avant 6h ; 5 portes de pannes différentes, au-dessus du seuil de la boucle (bge-m3, 0,418 au plus près) ; `hal-record --only` accepte une étape nouvelle
+- [x] Base de démo refaite (celle d'O13 effacée avec son worktree) ; briefs et métriques réenregistrés ; `docs/API.md` v1.13
 
 ### O15 · Connexion et niveaux d'accès · fini
 Bloquée par : O02, O06, O12 · Infos manquantes : -
