@@ -26,9 +26,9 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
 | `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
 | `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
-| `GET /api/formation/propositions` | à venir (relais front pas encore écrit) | `formation-propositions.json` | 200 |
-| `POST /api/formation/propositions/<id>/valider` | à venir | `formation-proposition-valider.json` | 200 |
-| `POST /api/formation/propositions/<id>/rejeter` | à venir | `formation-proposition-rejeter.json` | 200 |
+| `GET /api/formation/propositions` | `getProposals(statut?)` | `formation-propositions.json` | 200 |
+| `POST /api/formation/propositions/<id>/valider` | `validateProposal(id, par, texte?)` | `formation-proposition-valider.json` | 200 |
+| `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 
 ## Types communs
@@ -195,3 +195,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.4 · sam. 13h05 · Oscar (O04, écrite comme v1.3 puis renumérotée après la fusion de O08) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté. Le pont peut aussi viser une interview écrite (`source.type: "document"`, « interview de Michel, page 2 »)
 - v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
 - v1.6 · sam. 13h45 · Oscar (O05) : boucle réelle, routes `GET /api/formation/propositions`, `POST …/<id>/valider` et `POST …/<id>/rejeter` sorties de « Plus tard » (type Proposition, erreurs `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE`) ; clôture à la voix : champs `nature` et `cloture_possible` de `POST /api/signalements/transcrire` ; Source « Retour terrain » (`url: null`) citée par Formation et, à défaut d'expert, par le pont. Relais Next.js de ces routes pas encore écrit (tâche à part)
+- v1.7 · sam. 13h45 · Oscar (O09) : relais Next.js et client typé des 3 routes des propositions (`getProposals`, `validateProposal`, `rejectProposal`) ; types `Proposition`, `Decision`, `Nature`, `CloturePossible` et champs `nature`, `cloture_possible` dans `@/lib/api` ; codes `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE` côté client. Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. ». Pas de changement de format

@@ -181,3 +181,35 @@ def test_cite_returns_plain_text():
     answer = cite("On appuie sur le **réarmement** [1].\nPuis on attend [1].", [hit("a", 0)])
 
     assert answer.reponse == "On appuie sur le réarmement [1]. Puis on attend [1]."
+
+
+def test_prompt_forbids_any_sentence_without_citation():
+    from hal.formation.answer import SYSTEM_PROMPT
+
+    assert "N'écris aucune phrase sans citation" in SYSTEM_PROMPT
+    assert "Si tu as cité au moins un extrait, n'ajoute jamais cette phrase." in SYSTEM_PROMPT
+
+
+def test_cited_answer_never_ends_with_i_do_not_know(client, ingested, chat):
+    # First real O05 run: Ministral ended a cited answer with « Je ne sais pas. ».
+    chat.answer = "On contrôle la pression du circuit avant chaque départ [1]. Je ne sais pas."
+
+    response = client.post(URL, json={"question": "Comment contrôler la pression des freins ?"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["sait"] is True
+    assert body["reponse"] == "On contrôle la pression du circuit avant chaque départ [1]."
+    assert len(body["sources"]) == 1
+    system, _ = chat.calls[0]
+    assert "N'écris aucune phrase sans citation" in system
+
+
+def test_cite_drops_an_uncited_i_do_not_know_sentence_but_keeps_the_rest():
+    hits = [hit("a", 0), hit("b", 30)]
+
+    answer = cite("On nettoie le capteur [1]. Je ne sais pas pour la suite. On réarme [2].", hits)
+
+    assert answer.reponse == "On nettoie le capteur [1]. On réarme [2]."
+    # Still unknown when the whole answer is « Je ne sais pas. ».
+    assert cite("Je ne sais pas.", hits).sait is False
