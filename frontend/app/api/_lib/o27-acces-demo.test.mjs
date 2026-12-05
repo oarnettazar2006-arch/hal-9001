@@ -5,13 +5,13 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { createServer } from "node:http";
-import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { registerTsHooks, testSecret } from "./test-hooks.mjs";
 
 // The replay files and accounts are read from frontend/ (process.cwd() in Next.js).
 process.chdir(fileURLToPath(new URL("../../..", import.meta.url)));
-const SECRET = "secret-de-test-o27-relais-32-oct";
+const SECRET = testSecret();
 process.env.HAL_SESSION_SECRET = SECRET;
 delete process.env.HAL_RELAY_KEY;
 delete process.env.NEXT_PUBLIC_USE_MOCKS;
@@ -51,15 +51,7 @@ process.env.BACKEND_URL = `http://127.0.0.1:${backend.address().port}`;
 test.after(() => backend.close());
 
 // --- Route handlers, loaded outside Next.js ----------------------------------------
-const hooks = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "next/server") {
-      return { url: "data:text/javascript,export async function connection() {}", shortCircuit: true };
-    }
-    if (specifier.startsWith(".") && !specifier.endsWith(".ts")) return next(specifier + ".ts", context);
-    return next(specifier, context);
-  },
-});
+const hooks = registerTsHooks();
 const demoRoute = await import("../auth/demo/route.ts");
 const moiRoute = await import("../auth/moi/route.ts");
 const connexionRoute = await import("../auth/connexion/route.ts");

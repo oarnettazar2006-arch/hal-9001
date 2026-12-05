@@ -25,7 +25,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: node --test tests/*.test.mjs
+      # Client tests, then the relay tests next to the route handlers (O27, O29).
+      - run: node --test tests/*.test.mjs app/api/_lib/*.test.mjs
       - run: npm run build
   backend:
     runs-on: ubuntu-latest
@@ -42,5 +43,7 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - run: uv python install 3.12
       - run: uv sync --locked
+      # Default ruff rules (pyflakes, pycodestyle errors), version pinned: same result as the R01 pre-audit.
+      - run: uvx ruff@0.14.6 check .
       # Simulated adapters: no Ollama, no Whisper model in CI.
       - run: uv run pytest

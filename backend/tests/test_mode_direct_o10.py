@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import secrets
 from datetime import UTC, date, datetime
 
 import pytest
@@ -18,7 +19,8 @@ from hal.fil import FeedService
 from hal.relay_guard import RELAY_KEY_HEADER, RELAY_REFUSED_HEADER
 from hal.signaler.models import Fiche, Resolution
 
-KEY = "cle-de-test-o10-0123456789abcdef"
+# Drawn for this test run only (R01): no secret-like literal in the repository.
+KEY = secrets.token_urlsafe(24)
 
 
 def _fiche(report_id: str, heure: str, secteur: str = "gare-de-lyon-suisse", auteur: str = "Léna") -> Fiche:

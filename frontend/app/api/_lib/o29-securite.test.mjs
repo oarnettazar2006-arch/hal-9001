@@ -6,25 +6,17 @@
 // (4) A Formation or brief question is 500 characters at most (QUESTION_TROP_LONGUE):
 //     the client refuses it before any request, in every mode.
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { registerTsHooks, testSecret } from "./test-hooks.mjs";
 
 process.chdir(fileURLToPath(new URL("../../..", import.meta.url)));
-process.env.HAL_SESSION_SECRET = "secret-de-test-o29-relais-32-oct";
+process.env.HAL_SESSION_SECRET = testSecret();
 process.env.ECHO_MODE = "replay";
 delete process.env.HAL_DEMO_SCENES;
 delete process.env.NEXT_PUBLIC_USE_MOCKS;
 
-const hooks = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "next/server") {
-      return { url: "data:text/javascript,export async function connection() {}", shortCircuit: true };
-    }
-    if (specifier.startsWith(".") && !specifier.endsWith(".ts")) return next(specifier + ".ts", context);
-    return next(specifier, context);
-  },
-});
+const hooks = registerTsHooks();
 const sceneRoute = await import("../demo/scene/[nom]/route.ts");
 const demoRoute = await import("../auth/demo/route.ts");
 const client = await import("../../../lib/api/client.ts");
@@ -88,16 +80,22 @@ for (const [why, headers] of [
 const TOO_LONG = "Comment débloquer la porte ? ".repeat(20); // 580 characters
 const MESSAGE = "Question trop longue : 500 caractères au plus. Raccourcis-la.";
 
+// Counts the requests the client sends; each one is answered « Je ne sais pas. ».
+function countFetches(t) {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (...args) => {
+    calls.push(args);
+    return Response.json({ reponse: "Je ne sais pas.", sources: [], sait: false });
+  });
+  return calls;
+}
+
 for (const [name, ask, payload] of [
   ["askFormation", client.askFormation, { question: TOO_LONG }],
   ["askBrief", client.askBrief, { secteur: "gare-de-lyon-suisse", question: TOO_LONG }],
 ]) {
   test(`${name}: a question over 500 characters is refused before any request`, async (t) => {
-    const calls = [];
-    t.mock.method(globalThis, "fetch", async (...args) => {
-      calls.push(args);
-      return Response.json({ reponse: "Je ne sais pas.", sources: [], sait: false });
-    });
+    const calls = countFetches(t);
 
     await assert.rejects(ask(payload), (error) => {
       assert.ok(error instanceof client.ApiError);
@@ -118,11 +116,7 @@ test("questionTropLongue counts characters, not bytes, without the spaces around
 });
 
 test("askFormation: a question of 500 characters is sent", async (t) => {
-  const calls = [];
-  t.mock.method(globalThis, "fetch", async (...args) => {
-    calls.push(args);
-    return Response.json({ reponse: "Je ne sais pas.", sources: [], sait: false });
-  });
+  const calls = countFetches(t);
 
   await client.askFormation({ question: "é".repeat(500) });
 

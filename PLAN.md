@@ -192,13 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
-### R01 · Pré-audit qualité Regis · en cours
+### R01 · Pré-audit qualité Regis · fini
 Bloquée par : O29 (PR #52) · Infos manquantes : -
 Atelier « Vibe code, ship clean » (Diag n'Grow, 05.12 17h00). Outils déterministes en local ; rien envoyé à Regis ; gitleaks en `--network none`. Aucun crédit.
 - [x] Pré-audit sur `37244f6` : npm audit, pip-audit, osv-scanner, gitleaks (historique et arbre), jscpd, ruff, radon, Bandit, ESLint, knip, vulture
-- [x] pytest 8.4.2 → 9.2.0 (PYSEC-2026-1845, groupe dev seulement), PR à part (version majeure) ; 422 tests verts
-- [ ] Constantes de test signalées par gitleaks, CI qui lance tous les tests du relais, dette évidente, mises à jour de correctif
-- [ ] Faux positifs et options chiffrées pour Oscar ; mode d'emploi `.vca-tmp/explications/R01.md`
+- [x] pytest 8.4.2 → 9.2.0 (PYSEC-2026-1845, groupe dev seulement), PR #53 à part (version majeure) ; 422 tests verts
+- [x] Constantes de test tirées au lancement : gitleaks, arbre courant 3 → 0 ; CI : tests du relais (32 tests node) et `ruff check` ; B023 et PLW2901 figés par `test_qualite_r01.py` ; FastAPI 0.165.2 ; 3 clones de test en moins
+- [x] Oui d'Oscar (00h01) : 6 fichiers morts supprimés, 0 référence ; Tailwind 4.3.5 écarté (sélecteurs des écrans réécrits) ; `docs/API.md` v1.22 datée sam. 23h55
+- [x] Faux positifs (chromadb embarqué, gitleaks d'historique, Bandit, B008, SIM118, knip) et options A à H chiffrées ; mode d'emploi `.vca-tmp/explications/R01.md` du worktree R01, script `.vca-tmp/r01/mesurer.sh`
 
 ### O29 · Troisième audit de sécurité avec CybeDefend · fini
 Bloquée par : O17, PR #42, O23 à O28 · Infos manquantes : -
