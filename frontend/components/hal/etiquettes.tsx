@@ -9,6 +9,13 @@ const GRAVITES: Record<Gravite, { mot: string; classe: string }> = {
   resolu: { mot: "Résolu", classe: "text-success ring-success/60" },
 };
 
+/** Gravité de l'API (haute, moyenne, basse) vers le badge. */
+export function graviteDepuisApi(g: string): Gravite {
+  if (g === "haute") return "grave";
+  if (g === "moyenne") return "a_surveiller";
+  return "info";
+}
+
 /** Badge de gravité : toujours le mot et la couleur, jamais la couleur seule. */
 export function BadgeGravite({ gravite }: { gravite: Gravite }) {
   const { mot, classe } = GRAVITES[gravite];
