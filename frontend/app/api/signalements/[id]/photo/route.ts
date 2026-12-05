@@ -1,12 +1,14 @@
 import { connection } from "next/server";
-import { errorResponse, mocksEnabled, relay } from "../../../_lib/relay";
+import { echoMode, errorResponse, mocksEnabled, relay } from "../../../_lib/relay";
 
 // GET /api/signalements/<id>/photo -> backend GET /signalements/<id>/photo (O11)
 // The image bytes and their content-type (image/jpeg or image/png) pass through.
 // This is the path the backend puts in `fiche.photo_url`.
+// Replay mode (O06): no photo is recorded, so the relay answers 404 REJOUE_ABSENT.
 export async function GET(request: Request, ctx: RouteContext<"/api/signalements/[id]/photo">) {
   await connection();
-  if (mocksEnabled()) {
+  // Same rule as the relay: the hand-written fake data only apply to live mode.
+  if (echoMode() === "live" && mocksEnabled()) {
     // No image among the mocks: a mock card points `photo_url` to /media/<file> instead.
     return errorResponse(
       404,

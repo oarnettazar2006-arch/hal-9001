@@ -1,0 +1,35 @@
+{
+  "nom": "signalement-ines",
+  "methode": "POST",
+  "chemin": "/signalements",
+  "requete": {},
+  "envoye": {
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "2026-12-05T11:30:00+01:00",
+    "lieu": "Gare de Lyon, voie 11",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "haute",
+    "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+    "auteur": "Inès",
+    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+  },
+  "statut": 201,
+  "reponse": {
+    "fiche": {
+      "materiel": "Rame 63B",
+      "organe": "Porte",
+      "heure": "2026-12-05T11:30:00+01:00",
+      "lieu": "Gare de Lyon, voie 11",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "haute",
+      "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+      "statut": "ouvert",
+      "auteur": "Inès",
+      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+      "id": "sig_3a0b643e515e",
+      "resolution": null
+    }
+  },
+  "note": "3e signalement du même problème : la boucle propose une fiche de formation."
+}

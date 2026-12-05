@@ -1,4 +1,4 @@
-// TypeScript types of the API contract, docs/API.md v1.8.
+// TypeScript types of the API contract, docs/API.md v1.9.
 // Field names stay in French: they are the JSON keys of the contract.
 
 /** ISO 8601 date with time zone, e.g. "2026-12-05T09:04:00+01:00". */

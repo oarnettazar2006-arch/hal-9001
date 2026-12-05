@@ -1,0 +1,30 @@
+{
+  "nom": "transcrire-reparation",
+  "methode": "POST",
+  "chemin": "/signalements/transcrire",
+  "requete": {},
+  "envoye": {
+    "texte": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
+    "auteur": "Marc"
+  },
+  "statut": 200,
+  "reponse": {
+    "transcription": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
+    "fiche": {
+      "materiel": "Rame 63B",
+      "organe": "Capteur",
+      "heure": "2026-12-05T14:10:00+01:00",
+      "lieu": "voie 11",
+      "secteur": "",
+      "gravite": "",
+      "description": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau.",
+      "statut": "ouvert",
+      "auteur": "Marc",
+      "transcription": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé."
+    },
+    "assistee": true,
+    "nature": "reparation",
+    "cloture_possible": null
+  },
+  "note": "Réparation dictée : cloture_possible propose de clore une fiche porte ouverte."
+}

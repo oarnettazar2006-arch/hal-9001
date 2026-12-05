@@ -1,0 +1,186 @@
+{
+  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (5 en tout).",
+  "etapes": [
+    { "nom": "secteurs", "methode": "GET", "route": "/secteurs" },
+    {
+      "nom": "transcrire-lena",
+      "methode": "POST",
+      "route": "/signalements/transcrire",
+      "audio": "lena-note-simulee.m4a",
+      "champs": { "auteur": "Léna" },
+      "repli": true,
+      "ministral": true,
+      "note": "9h04 : Léna dicte sa note. Toute note audio envoyée en mode rejoué rend celle-ci."
+    },
+    {
+      "nom": "signalement-lena",
+      "methode": "POST",
+      "route": "/signalements",
+      "corps": {
+        "$ref": "transcrire-lena.fiche",
+        "$defaut": {
+          "materiel": "Rame 63B",
+          "organe": "Porte",
+          "lieu": "Gare de Lyon, voie 11",
+          "secteur": "gare-de-lyon-suisse",
+          "gravite": "haute"
+        }
+      },
+      "note": "Léna valide la fiche proposée, telle quelle."
+    },
+    {
+      "nom": "signalement-sami",
+      "methode": "POST",
+      "route": "/signalements",
+      "corps": {
+        "materiel": "Rame 71A",
+        "organe": "Porte",
+        "heure": "{today}T10:15:00+01:00",
+        "lieu": "Gare de Lyon, voie 9",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+        "auteur": "Sami",
+        "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre."
+      }
+    },
+    {
+      "nom": "signalement-ines",
+      "methode": "POST",
+      "route": "/signalements",
+      "corps": {
+        "materiel": "Rame 63B",
+        "organe": "Porte",
+        "heure": "{today}T11:30:00+01:00",
+        "lieu": "Gare de Lyon, voie 11",
+        "secteur": "gare-de-lyon-suisse",
+        "gravite": "haute",
+        "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+        "auteur": "Inès",
+        "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+      },
+      "note": "3e signalement du même problème : la boucle propose une fiche de formation."
+    },
+    {
+      "nom": "signalement-leo",
+      "methode": "POST",
+      "route": "/signalements",
+      "corps": {
+        "materiel": "Imprimante des badges",
+        "organe": "Imprimante",
+        "heure": "{today}T08:40:00+01:00",
+        "lieu": "Siège, deuxième étage",
+        "secteur": "siege-informatique",
+        "gravite": "moyenne",
+        "description": "L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leur badge pour entrer.",
+        "auteur": "Léo",
+        "transcription": "Ici Léo, au siège, il est 8h40. L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leur badge pour entrer."
+      },
+      "note": "Problème de bureau : aucun expert n'en parle, donc pas de pont."
+    },
+    {
+      "nom": "brief-gare",
+      "methode": "GET",
+      "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
+      "repli": true,
+      "note": "19h00 : le brief de Quentin, le problème de Léna en tête, avec le pont vers Michel."
+    },
+    {
+      "nom": "brief-siege",
+      "methode": "GET",
+      "route": "/brief?secteur=siege-informatique&depuis={today}T06:00:00%2B01:00"
+    },
+    {
+      "nom": "brief-question",
+      "methode": "POST",
+      "route": "/brief/question",
+      "corps": {
+        "secteur": "gare-de-lyon-suisse",
+        "depuis": "{today}T06:00:00+01:00",
+        "question": "Qu'est-ce qui s'est passé aujourd'hui sur les portes ?"
+      },
+      "ministral": true
+    },
+    {
+      "nom": "brief-question-inconnue",
+      "methode": "POST",
+      "route": "/brief/question",
+      "corps": {
+        "secteur": "gare-de-lyon-suisse",
+        "depuis": "{today}T06:00:00+01:00",
+        "question": "Quel temps fera-t-il demain à Genève ?"
+      },
+      "repli": true,
+      "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral."
+    },
+    {
+      "nom": "transcrire-reparation",
+      "methode": "POST",
+      "route": "/signalements/transcrire",
+      "corps": {
+        "texte": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
+        "auteur": "Marc"
+      },
+      "ministral": true,
+      "note": "Réparation dictée : cloture_possible propose de clore une fiche porte ouverte."
+    },
+    {
+      "nom": "signalement-resolu",
+      "methode": "PATCH",
+      "route": "/signalements/{signalement-lena.fiche.id}",
+      "corps": {
+        "statut": "resolu",
+        "par": "Marc",
+        "note": "{transcrire-reparation.fiche.description}"
+      }
+    },
+    {
+      "nom": "brief-gare-apres",
+      "methode": "GET",
+      "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
+      "indexer": false,
+      "note": "Même brief après la réparation (Léna dans resolus). Fichier seulement : le mode rejoué garde le brief de 19h00."
+    },
+    {
+      "nom": "propositions",
+      "methode": "GET",
+      "route": "/formation/propositions?statut=proposee",
+      "note": "La fiche de formation proposée par la boucle, avant validation."
+    },
+    {
+      "nom": "proposition-valider",
+      "methode": "POST",
+      "route": "/formation/propositions/{propositions.propositions.0.id}/valider",
+      "corps": { "par": "Nadia" }
+    },
+    {
+      "nom": "formation-question",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": { "question": "Comment débloquer une porte qui ne se verrouille plus ?" },
+      "ministral": true
+    },
+    {
+      "nom": "formation-question-clim",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": { "question": "Que faire quand la climatisation d'une voiture ne refroidit plus ?" },
+      "ministral": true
+    },
+    {
+      "nom": "formation-question-inconnue",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": { "question": "Comment remplacer un pantographe ?" },
+      "repli": true,
+      "note": "Question sans source : « Je ne sais pas. », sans appeler Ministral. Rendue aussi pour toute question inconnue."
+    },
+    {
+      "nom": "propositions-toutes",
+      "methode": "GET",
+      "route": "/formation/propositions",
+      "repli": true,
+      "note": "Toutes les propositions, après validation."
+    }
+  ]
+}

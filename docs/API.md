@@ -10,6 +10,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
 - Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
+- En-tête de réponse `x-echo-mode` sur toutes les routes `/api` : `live` (réponse du serveur Python), `replay` (réponse réelle enregistrée d'avance) ou `mock` (fausse donnée écrite à la main). Pour l'indicateur du mode à l'écran. Voir « Modes du relais ».
 - Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Types du contrat dans `frontend/lib/api/types.ts`.
 
 ## Fausses données (mocks)
@@ -31,6 +32,25 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | `POST /api/formation/propositions/<id>/valider` | `validateProposal(id, par, texte?)` | `formation-proposition-valider.json` | 200 |
 | `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
+
+## Modes du relais (O06)
+Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. Décision d'Oscar à 13h59 : battle en `replay`, finale en `auto`.
+
+| `ECHO_MODE` | Ce que rend `/api` | `x-echo-mode` |
+|---|---|---|
+| vide ou `live` (défaut) | Le serveur Python, tel quel. Avec `NEXT_PUBLIC_USE_MOCKS=1` : les fausses données de `frontend/lib/mocks/` | `live` (ou `mock`) |
+| `replay` | Les vraies réponses enregistrées dans `frontend/lib/api/replay/`, sans serveur Python. `NEXT_PUBLIC_USE_MOCKS` est ignoré | `replay` |
+| `auto` | Le serveur Python s'il répond à `/health` en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay` | `live` ou `replay`, requête par requête |
+
+- **Enregistrement** : `uv run --project backend hal-record --medias <dossier>` joue `backend/config/demo-scenario.json` (méthode, route, corps ou note audio, nom) sur le serveur Python lancé. Chaque réponse réelle va dans `frontend/lib/api/replay/<nom>.json` (`statut`, `reponse`, et ce qui a été envoyé). `index.json` relie (méthode, chemin, paramètres et corps normalisés) au fichier. Une étape en échec : rien n'est écrit.
+- **Choix de la réponse rejouée**, dans l'ordre :
+  1. Une note vocale (multipart) envoyée à `transcrire` rend la note enregistrée du scénario (Léna), quel que soit le fichier.
+  2. Même chemin, mêmes paramètres, même corps, après normalisation : minuscules, espaces réduits, `?`, `!`, `.` finaux ignorés.
+  3. Sinon, l'enregistrement de la même route qui partage le plus de champs (`secteur`, `auteur`...). À égalité, l'étape « repli » : `« Je ne sais pas. »` pour une question inconnue (Formation et brief), le brief de 19h00 pour `GET /api/brief`.
+- Jamais de 5xx en `replay`. Route absente du scénario (par exemple `…/rejeter`) ou rien d'enregistré : 404 `REJOUE_ABSENT`.
+- L'en-tête `x-echo-rejoue: <nom>` dit quelle étape a été rendue (pour déboguer).
+- Rien n'est enregistré côté serveur en `replay` : valider ou résoudre rend la réponse enregistrée, la base ne change pas.
+- Sur Vercel, `frontend/next.config.ts` inclut `frontend/lib/api/replay/*.json` au déploiement.
 
 ## Types communs
 
@@ -91,7 +111,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 ### `GET /api/signalements/<id>/photo`
 - Sortie (200) : l'image, `content-type` `image/jpeg` ou `image/png`. C'est l'adresse de `fiche.photo_url` : à mettre telle quelle dans `<img src>`.
-- Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ; aussi en mode fausses données)
+- Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ; aussi en mode fausses données), `REJOUE_ABSENT` (404, mode `replay` : aucune photo enregistrée)
 - Statut : réel en local (O11)
 
 ### `PATCH /api/signalements/<id>`
@@ -212,4 +232,5 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
 - v1.6 · sam. 13h45 · Oscar (O05) : boucle réelle, routes `GET /api/formation/propositions`, `POST …/<id>/valider` et `POST …/<id>/rejeter` sorties de « Plus tard » (type Proposition, erreurs `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE`) ; clôture à la voix : champs `nature` et `cloture_possible` de `POST /api/signalements/transcrire` ; Source « Retour terrain » (`url: null`) citée par Formation et, à défaut d'expert, par le pont. Relais Next.js de ces routes pas encore écrit (tâche à part)
 - v1.7 · sam. 13h45 · Oscar (O09) : relais Next.js et client typé des 3 routes des propositions (`getProposals`, `validateProposal`, `rejectProposal`) ; types `Proposition`, `Decision`, `Nature`, `CloturePossible` et champs `nature`, `cloture_possible` dans `@/lib/api` ; codes `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE` côté client. Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. ». Pas de changement de format
-- v1.8 · sam. 14h30 · Oscar (O11) : photo jointe au signalement. Champ `photo` (multipart) de `POST /api/signalements/transcrire`, note écrite possible en multipart (`texte`) ; champs `lu_sur_photo` et `texte_photo` du brouillon ; `POST /api/signalements` en multipart (`fiche` + `photo`) ; champ `photo_url` de la fiche ; route `GET /api/signalements/<id>/photo` ; erreurs `PHOTO_ILLISIBLE` et `PHOTO_ABSENTE`. Fonctions `transcribeText(…, photo?)`, `transcribeAudio(…, photo?)`, `createReport(fiche, photo?)`
+- v1.8 · sam. 14h30 · Oscar (O06) : partie « Modes du relais » (`ECHO_MODE` : `live`, `replay`, `auto`) ; en-tête `x-echo-mode` (`live`, `replay`, `mock`) et `x-echo-rejoue` sur toutes les routes ; enregistreur `hal-record` et réponses réelles dans `frontend/lib/api/replay/` ; erreur `REJOUE_ABSENT` (404). Pas de changement de format des routes
+- v1.9 · sam. 14h45 · Oscar (O11, écrite comme v1.8 puis renumérotée après la fusion de O06) : photo jointe au signalement. Champ `photo` (multipart) de `POST /api/signalements/transcrire`, note écrite possible en multipart (`texte`) ; champs `lu_sur_photo` et `texte_photo` du brouillon ; `POST /api/signalements` en multipart (`fiche` + `photo`) ; champ `photo_url` de la fiche ; route `GET /api/signalements/<id>/photo` ; erreurs `PHOTO_ILLISIBLE` et `PHOTO_ABSENTE`. Fonctions `transcribeText(…, photo?)`, `transcribeAudio(…, photo?)`, `createReport(fiche, photo?)`

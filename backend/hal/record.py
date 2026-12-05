@@ -1,0 +1,419 @@
+"""Demo recorder (O06): plays a scenario against a running backend and saves
+the real answers for the « replay » mode of the Next.js relay.
+
+Usage (from the repository root, backend already started):
+
+    uv run --project backend hal-record --medias <folder of the audio notes>
+
+Each step of backend/config/demo-scenario.json becomes
+frontend/lib/api/replay/<nom>.json (status and body of the real answer), and
+frontend/lib/api/replay/index.json maps (method, path, normalized query and
+body) to that file. The relay (frontend/app/api/_lib/relay.ts) reads them when
+ECHO_MODE=replay, or when ECHO_MODE=auto and the backend does not answer.
+
+Nothing is written if a step fails: the previous recording stays intact.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import re
+import sys
+import unicodedata
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qsl, urlsplit
+from zoneinfo import ZoneInfo
+
+from hal.config import BACKEND_DIR
+
+DEFAULT_SCENARIO = BACKEND_DIR / "config" / "demo-scenario.json"
+DEFAULT_OUTPUT = BACKEND_DIR.parent / "frontend" / "lib" / "api" / "replay"
+DEFAULT_BACKEND = "http://127.0.0.1:8000"
+INDEX_FILE = "index.json"
+INDEX_VERSION = 1
+# Whisper + Ministral on a laptop can take a while on the first call.
+STEP_TIMEOUT_SECONDS = 300.0
+
+NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
+# Path segments that are generated ids: sig_3f9a1c2b7d4e, prop_375196cd3d1c.
+ID_SEGMENT = re.compile(r"^(sig|prop)_[A-Za-z0-9]+$")
+METHODS = {"GET", "POST", "PATCH"}
+
+
+class ScenarioError(Exception):
+    """The scenario file is malformed, or a reference cannot be resolved."""
+
+
+# --- Normalization, shared with frontend/app/api/_lib/replay.ts -------------
+
+
+def normalize(value: Any) -> Any:
+    """Makes two requests that mean the same thing compare equal.
+
+    Strings: Unicode NFC, lower case, spaces collapsed, trailing « ?!. » and
+    spaces dropped. Objects and lists are normalized recursively. The relay
+    applies the exact same rules (replay.ts, normalize()).
+    """
+
+    if isinstance(value, str):
+        text = unicodedata.normalize("NFC", value).lower()
+        text = re.sub(r"\s+", " ", text).strip()
+        return text.rstrip(" ?!.")
+    if isinstance(value, dict):
+        return {str(key): normalize(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [normalize(item) for item in value]
+    return value
+
+
+def route_pattern(path: str) -> str:
+    """/signalements/sig_3f9a1c2b7d4e -> /signalements/[id] (same rule in replay.ts)."""
+
+    return "/".join("[id]" if ID_SEGMENT.match(segment) else segment for segment in path.split("/"))
+
+
+# --- Scenario ---------------------------------------------------------------
+
+
+@dataclass
+class Step:
+    nom: str
+    methode: str
+    route: str
+    corps: Any = None
+    audio: str | None = None
+    champs: dict[str, str] = field(default_factory=dict)
+    repli: bool = False
+    indexer: bool = True
+    ministral: bool = False
+    note: str = ""
+
+
+def load_scenario(path: Path) -> list[Step]:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ScenarioError(f"Scénario illisible : {path} ({exc})") from exc
+    steps_raw = raw.get("etapes") if isinstance(raw, dict) else None
+    if not isinstance(steps_raw, list) or not steps_raw:
+        raise ScenarioError("Le scénario doit avoir une liste « etapes » non vide.")
+
+    steps: list[Step] = []
+    seen: set[str] = set()
+    for position, item in enumerate(steps_raw, start=1):
+        if not isinstance(item, dict):
+            raise ScenarioError(f"Étape {position} : un objet est attendu.")
+        nom = item.get("nom", "")
+        if not isinstance(nom, str) or not NAME_PATTERN.match(nom) or nom == "index":
+            raise ScenarioError(f"Étape {position} : « nom » en minuscules, chiffres et tirets (reçu : {nom!r}).")
+        if nom in seen:
+            raise ScenarioError(f"Étape {position} : le nom « {nom} » est déjà pris.")
+        seen.add(nom)
+        methode = str(item.get("methode", "")).upper()
+        if methode not in METHODS:
+            raise ScenarioError(f"Étape « {nom} » : méthode {methode!r} hors liste {sorted(METHODS)}.")
+        route = item.get("route", "")
+        if not isinstance(route, str) or not route.startswith("/"):
+            raise ScenarioError(f"Étape « {nom} » : « route » commence par / (chemin du backend, sans /api).")
+        audio = item.get("audio")
+        if audio is not None and item.get("corps") is not None:
+            raise ScenarioError(f"Étape « {nom} » : « audio » ou « corps », pas les deux.")
+        steps.append(
+            Step(
+                nom=nom,
+                methode=methode,
+                route=route,
+                corps=item.get("corps"),
+                audio=audio,
+                champs={str(k): str(v) for k, v in (item.get("champs") or {}).items()},
+                repli=bool(item.get("repli", False)),
+                indexer=bool(item.get("indexer", True)),
+                ministral=bool(item.get("ministral", False)),
+                note=str(item.get("note", "")),
+            )
+        )
+    return steps
+
+
+def lookup(results: dict[str, Any], reference: str) -> Any:
+    """« transcrire-lena.fiche.id » -> results["transcrire-lena"]["fiche"]["id"]."""
+
+    name, _, rest = reference.partition(".")
+    if name not in results:
+        raise ScenarioError(f"Référence « {reference} » : l'étape « {name} » n'a pas encore tourné.")
+    value: Any = results[name]
+    for part in rest.split(".") if rest else []:
+        if isinstance(value, list) and part.isdigit() and int(part) < len(value):
+            value = value[int(part)]
+        elif isinstance(value, dict) and part in value:
+            value = value[part]
+        else:
+            raise ScenarioError(f"Référence « {reference} » : « {part} » absent de la réponse.")
+    return value
+
+
+def resolve(value: Any, results: dict[str, Any], today: str) -> Any:
+    """Fills the placeholders of a step from the answers already recorded.
+
+    - "{today}" : the local date (Europe/Paris), e.g. 2026-12-05.
+    - "{etape.champ.sous_champ}" in a string : that value of an earlier answer.
+    - {"$ref": "etape.champ", "$defaut": {...}} : the whole value; "$defaut"
+      fills the fields that came back empty (a draft card the agent completes).
+    """
+
+    if isinstance(value, str):
+
+        def replace(match: re.Match[str]) -> str:
+            key = match.group(1)
+            if key == "today":
+                return today
+            found = lookup(results, key)
+            if isinstance(found, (dict, list)):
+                raise ScenarioError(f"« {{{key}}} » vaut un objet : utilise {{\"$ref\": \"{key}\"}}.")
+            return "" if found is None else str(found)
+
+        return PLACEHOLDER.sub(replace, value)
+    if isinstance(value, dict):
+        if "$ref" in value:
+            found = lookup(results, str(value["$ref"]))
+            found = json.loads(json.dumps(found))  # copy
+            defaults = resolve(value.get("$defaut") or {}, results, today)
+            if isinstance(found, dict):
+                for key, default in defaults.items():
+                    if found.get(key) in (None, ""):
+                        found[key] = default
+            return found
+        return {key: resolve(item, results, today) for key, item in value.items()}
+    if isinstance(value, list):
+        return [resolve(item, results, today) for item in value]
+    return value
+
+
+# --- Playing ----------------------------------------------------------------
+
+
+@dataclass
+class Recorded:
+    step: Step
+    path: str
+    query: dict[str, str]
+    sent: Any
+    status: int
+    body: Any
+
+
+
+def play(
+    steps: list[Step],
+    client: Any,
+    *,
+    medias: Path | None,
+    today: str,
+    log: Callable[[str], None] = print,
+) -> list[Recorded]:
+    """Plays the steps in order on an httpx-like client. Stops at the first failure."""
+
+    results: dict[str, Any] = {}
+    recorded: list[Recorded] = []
+    for position, step in enumerate(steps, start=1):
+        target = resolve(step.route, results, today)
+        split = urlsplit(target)
+        path = split.path
+        query = dict(parse_qsl(split.query, keep_blank_values=True))
+        log(f"{position:>2}/{len(steps)} {step.methode} {target}" + (" (Ministral)" if step.ministral else ""))
+
+        if step.audio is not None:
+            if medias is None:
+                raise ScenarioError(f"Étape « {step.nom} » : note audio, ajoute --medias <dossier>.")
+            audio_path = (medias / step.audio).expanduser()
+            if not audio_path.is_file():
+                raise ScenarioError(f"Étape « {step.nom} » : fichier audio absent : {audio_path}")
+            mime = mimetypes.guess_type(audio_path.name)[0] or "application/octet-stream"
+            fields = resolve(step.champs, results, today)
+            with audio_path.open("rb") as handle:
+                response = client.request(
+                    step.methode,
+                    path,
+                    params=query or None,
+                    data=fields,
+                    files={"audio": (audio_path.name, handle, mime)},
+                )
+            sent: Any = {"audio": step.audio, **fields}
+        else:
+            sent = resolve(step.corps, results, today)
+            response = client.request(
+                step.methode,
+                path,
+                params=query or None,
+                json=sent if sent is not None else None,
+            )
+
+        try:
+            body = response.json()
+        except ValueError:
+            body = {"texte": response.text}
+        recorded.append(Recorded(step=step, path=path, query=query, sent=sent, status=response.status_code, body=body))
+        if not 200 <= response.status_code < 300:
+            raise StepFailed(step, response.status_code, body)
+        results[step.nom] = body
+    return recorded
+
+
+class StepFailed(Exception):
+    def __init__(self, step: Step, status: int, body: Any) -> None:
+        super().__init__(f"Étape « {step.nom} » : statut {status} : {json.dumps(body, ensure_ascii=False)[:400]}")
+        self.step = step
+        self.status = status
+        self.body = body
+
+
+# --- Writing ----------------------------------------------------------------
+
+
+def index_entry(item: Recorded) -> dict[str, Any]:
+    step = item.step
+    is_audio = step.audio is not None
+    return {
+        "nom": step.nom,
+        "methode": step.methode,
+        "chemin": item.path,
+        "route": route_pattern(item.path),
+        "requete": normalize(item.query),
+        # A voice note never matches by content: any audio gets the recorded one.
+        "corps": None if is_audio else normalize(item.sent),
+        "champs": normalize({k: v for k, v in item.sent.items() if k != "audio"}) if is_audio else None,
+        "audio": is_audio,
+        "repli": step.repli,
+        "fichier": f"{step.nom}.json",
+        "statut": item.status,
+    }
+
+
+def match_key(entry: dict[str, Any]) -> str:
+    return json.dumps(
+        [entry["methode"], entry["chemin"], entry["requete"], entry["corps"], entry["audio"]],
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+
+
+def build_index(recorded: list[Recorded], *, backend: str, scenario: str, now: str) -> tuple[dict[str, Any], list[str]]:
+    """Index of the indexed steps. Two steps with the same key: the first wins."""
+
+    entries: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    seen: dict[str, str] = {}
+    for item in recorded:
+        if not item.step.indexer:
+            continue
+        entry = index_entry(item)
+        key = match_key(entry)
+        if key in seen:
+            warnings.append(f"« {item.step.nom} » a la même requête que « {seen[key]} » : seule la première est rejouée.")
+            continue
+        seen[key] = item.step.nom
+        entries.append(entry)
+    index = {
+        "version": INDEX_VERSION,
+        "enregistre_le": now,
+        "backend": backend,
+        "scenario": scenario,
+        "entrees": entries,
+    }
+    return index, warnings
+
+
+def write_recording(output: Path, recorded: list[Recorded], index: dict[str, Any]) -> list[Path]:
+    """Writes one file per step and the index. Old step files that are gone are removed."""
+
+    output.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for item in recorded:
+        record = {
+            "nom": item.step.nom,
+            "methode": item.step.methode,
+            "chemin": item.path,
+            "requete": item.query,
+            "envoye": item.sent,
+            "statut": item.status,
+            "reponse": item.body,
+        }
+        if item.step.note:
+            record["note"] = item.step.note
+        target = output / f"{item.step.nom}.json"
+        target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        written.append(target)
+    index_path = output / INDEX_FILE
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    written.append(index_path)
+    keep = {path.name for path in written}
+    for stale in output.glob("*.json"):
+        if stale.name not in keep:
+            stale.unlink()
+    return written
+
+
+# --- Command ----------------------------------------------------------------
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="hal-record",
+        description="Joue le scénario de démo sur le backend lancé et enregistre ses vraies réponses pour le mode rejoué.",
+    )
+    parser.add_argument("--scenario", type=Path, default=DEFAULT_SCENARIO, help="scénario JSON (défaut : backend/config/demo-scenario.json)")
+    parser.add_argument("--backend", default=DEFAULT_BACKEND, help=f"adresse du backend lancé (défaut : {DEFAULT_BACKEND})")
+    parser.add_argument("--medias", type=Path, help="dossier des notes audio citées par le scénario")
+    parser.add_argument("--sortie", type=Path, default=DEFAULT_OUTPUT, help="dossier des réponses (défaut : frontend/lib/api/replay)")
+    parser.add_argument("--timezone", default="Europe/Paris", help="fuseau de {today}")
+    args = parser.parse_args(argv)
+
+    import httpx
+
+    try:
+        steps = load_scenario(args.scenario)
+    except ScenarioError as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    now = datetime.now(ZoneInfo(args.timezone))
+    today = now.date().isoformat()
+    backend = args.backend.rstrip("/")
+    ministral = sum(1 for step in steps if step.ministral)
+    print(f"Scénario : {args.scenario} ({len(steps)} étapes, {ministral} appels Ministral prévus)")
+    print(f"Backend : {backend} · sortie : {args.sortie}")
+
+    with httpx.Client(base_url=backend, timeout=STEP_TIMEOUT_SECONDS) as client:
+        try:
+            health = client.get("/health", timeout=5)
+            print(f"Santé : {health.status_code} {health.text.strip()[:200]}")
+        except httpx.HTTPError as exc:
+            print(f"Erreur : le backend ne répond pas sur {backend} ({exc}). Lance-le : uv run --project backend hal-serve", file=sys.stderr)
+            return 1
+        try:
+            recorded = play(steps, client, medias=args.medias, today=today)
+        except (ScenarioError, StepFailed, httpx.HTTPError) as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            print("Rien n'est écrit : l'enregistrement précédent reste en place.", file=sys.stderr)
+            return 1
+
+    index, warnings = build_index(recorded, backend=backend, scenario=args.scenario.name, now=now.isoformat(timespec="seconds"))
+    for warning in warnings:
+        print(f"Attention : {warning}")
+    written = write_recording(args.sortie, recorded, index)
+    print(f"{len(written) - 1} réponses et l'index écrits dans {args.sortie}")
+    for item in recorded:
+        flags = [flag for flag, on in (("repli", item.step.repli), ("audio", item.step.audio is not None), ("non indexé", not item.step.indexer)) if on]
+        print(f"  {item.status} {item.step.nom}.json" + (f" ({', '.join(flags)})" if flags else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

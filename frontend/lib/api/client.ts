@@ -1,4 +1,4 @@
-// Typed client of the API, one function per route of docs/API.md v1.8.
+// Typed client of the API, one function per route of docs/API.md v1.9.
 // Always calls the Next.js routes under /api/...; they relay to the Python
 // backend, or serve frontend/lib/mocks/ when NEXT_PUBLIC_USE_MOCKS=1.
 import type {

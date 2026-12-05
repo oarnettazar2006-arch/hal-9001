@@ -131,11 +131,16 @@ Bloquée par : O05 · Infos manquantes : -
 - [x] Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. » (prompt et garde, 3 tests)
 - [x] Preuve de bout en bout par Next.js, base à part, 1 appel Ministral ; `docs/API.md` v1.7 ; explication `.vca-tmp/explications/O09.md`
 
-### O06 · Enregistreur de démo et mise en ligne · à faire
+### O06 · Enregistreur de démo et mise en ligne · partie 1 fini, partie 2 à faire
 Bloquée par : O04, fichiers de démo de Giovanni (15h00) · Infos manquantes : URL Vercel
 Format décidé à 13h59 : battle en option B (mode « rejoué »), finale en option C (mode direct, O10). Tableau, commentaire 7438383305.
-- [ ] Script qui joue le scénario de `docs/DEMO.md` sur le vrai backend et sauvegarde les vraies réponses comme fausses données du site (mode « rejoué »)
-- [ ] Seuils du pont, de la boucle et de la clôture revérifiés sur les vrais contenus
+Partie 1 · mécanique du mode « rejoué » · fini
+- [x] `hal-record` joue `backend/config/demo-scenario.json` sur le backend lancé et écrit les vraies réponses dans `frontend/lib/api/replay/` (index et un fichier par étape)
+- [x] Relais à 3 modes (`ECHO_MODE` : `live`, `replay`, `auto`), en-tête `x-echo-mode`, jamais de 5xx en `replay`, fichiers inclus au déploiement Vercel
+- [x] Scénario initial sur les médias de test, base à part, 5 appels Ministral ; preuve par `curl` en `replay` et `auto`, backend arrêté ; `docs/API.md` v1.8 ; explication `.vca-tmp/explications/O06.md`
+Partie 2 · à 15h00, sur les vrais fichiers de Giovanni · à faire
+- [ ] Relancer `hal-record` sur les vrais fichiers (commande dans l'explication O06)
+- [ ] Seuils du pont, de la boucle et de la clôture revérifiés sur les vrais contenus (sur les médias de test : clôture non proposée, question clim sans réponse)
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 

@@ -1,0 +1,243 @@
+"""Demo recorder (O06): scenario, placeholders, real answers written for the replay mode."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from fakes import FakeChat
+
+from hal.record import (
+    DEFAULT_SCENARIO,
+    ScenarioError,
+    StepFailed,
+    build_index,
+    load_scenario,
+    normalize,
+    play,
+    resolve,
+    route_pattern,
+    write_recording,
+)
+
+PROPOSAL = {
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "09:04",
+    "lieu": "",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "",
+    "description": "La porte de l'UM ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+    "nature": "probleme",
+}
+
+TODAY = "2026-12-05"
+
+
+@pytest.fixture
+def chat() -> FakeChat:
+    return FakeChat(answer=json.dumps(PROPOSAL, ensure_ascii=False))
+
+
+def scenario(tmp_path: Path, steps: list[dict]) -> Path:
+    path = tmp_path / "scenario.json"
+    path.write_text(json.dumps({"etapes": steps}, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+STEPS = [
+    {"nom": "secteurs", "methode": "GET", "route": "/secteurs"},
+    {
+        "nom": "transcrire-lena",
+        "methode": "POST",
+        "route": "/signalements/transcrire",
+        "audio": "lena.webm",
+        "champs": {"auteur": "Léna"},
+        "repli": True,
+        "ministral": True,
+    },
+    {
+        "nom": "signalement-lena",
+        "methode": "POST",
+        "route": "/signalements",
+        "corps": {"$ref": "transcrire-lena.fiche", "$defaut": {"gravite": "haute", "lieu": "Gare de Lyon, voie 11"}},
+    },
+    {
+        "nom": "resolu",
+        "methode": "PATCH",
+        "route": "/signalements/{signalement-lena.fiche.id}",
+        "corps": {"statut": "resolu", "par": "Marc", "note": "Capteur nettoyé."},
+    },
+    {
+        "nom": "brief",
+        "methode": "GET",
+        "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
+    },
+    {
+        "nom": "brief-bis",
+        "methode": "GET",
+        "route": "/brief?secteur=gare-de-lyon-suisse&depuis={today}T06:00:00%2B01:00",
+    },
+    {
+        "nom": "inconnue",
+        "methode": "POST",
+        "route": "/formation/question",
+        "corps": {"question": "Comment remplacer un pantographe ?"},
+        "repli": True,
+    },
+]
+
+
+@pytest.fixture
+def medias(tmp_path: Path) -> Path:
+    folder = tmp_path / "medias"
+    folder.mkdir()
+    (folder / "lena.webm").write_bytes(b"\x1aE\xdf\xa3 fake webm")
+    return folder
+
+
+# --- Normalization -----------------------------------------------------------
+
+
+def test_normalize_ignores_case_spaces_and_final_punctuation():
+    assert normalize("  Comment remplacer   un PANTOGRAPHE ? ") == "comment remplacer un pantographe"
+    assert normalize({"Question": "Porte ?", "n": 3, "l": ["A.", None]}) == {"Question": "porte", "n": 3, "l": ["a", None]}
+
+
+def test_route_pattern_hides_generated_ids():
+    assert route_pattern("/signalements/sig_3f9a1c2b7d4e") == "/signalements/[id]"
+    assert route_pattern("/formation/propositions/prop_375196cd3d1c/valider") == "/formation/propositions/[id]/valider"
+    assert route_pattern("/brief/question") == "/brief/question"
+
+
+# --- Scenario ----------------------------------------------------------------
+
+
+def test_the_shipped_scenario_follows_the_demo():
+    steps = load_scenario(DEFAULT_SCENARIO)
+    names = [step.nom for step in steps]
+
+    assert len(names) == len(set(names))
+    # At most 6 Ministral calls for a full recording (task O06).
+    assert sum(step.ministral for step in steps) <= 6
+    # One voice note, the fallback of transcrire.
+    audio = [step for step in steps if step.audio]
+    assert len(audio) == 1 and audio[0].repli
+    # Léna, Sami, Inès (the loop) and Léo are reported.
+    reports = [step.nom for step in steps if step.methode == "POST" and step.route == "/signalements"]
+    assert reports == ["signalement-lena", "signalement-sami", "signalement-ines", "signalement-leo"]
+    # Unknown questions fall back on a recorded « Je ne sais pas. ».
+    fallbacks = {step.route for step in steps if step.repli}
+    assert {"/formation/question", "/brief/question", "/signalements/transcrire"} <= fallbacks
+    pantograph = next(step for step in steps if step.nom == "formation-question-inconnue")
+    assert pantograph.corps == {"question": "Comment remplacer un pantographe ?"}
+    assert not pantograph.ministral
+
+
+@pytest.mark.parametrize(
+    ("steps", "message"),
+    [
+        ([], "etapes"),
+        ([{"nom": "A B", "methode": "GET", "route": "/secteurs"}], "nom"),
+        ([{"nom": "a", "methode": "DELETE", "route": "/secteurs"}], "méthode"),
+        ([{"nom": "a", "methode": "GET", "route": "secteurs"}], "route"),
+        ([{"nom": "a", "methode": "GET", "route": "/x"}, {"nom": "a", "methode": "GET", "route": "/y"}], "déjà pris"),
+        ([{"nom": "a", "methode": "POST", "route": "/x", "audio": "n.m4a", "corps": {}}], "pas les deux"),
+    ],
+)
+def test_malformed_scenarios_are_refused(tmp_path, steps, message):
+    with pytest.raises(ScenarioError, match=message):
+        load_scenario(scenario(tmp_path, steps))
+
+
+def test_placeholders_read_earlier_answers():
+    results = {"lena": {"fiche": {"id": "sig_1", "gravite": "", "lieu": "Voie 11"}}, "liste": {"items": [{"id": "prop_9"}]}}
+
+    assert resolve("/signalements/{lena.fiche.id}", results, TODAY) == "/signalements/sig_1"
+    assert resolve("/p/{liste.items.0.id}/valider", results, TODAY) == "/p/prop_9/valider"
+    assert resolve({"heure": "{today}T10:15:00+01:00"}, results, TODAY) == {"heure": "2026-12-05T10:15:00+01:00"}
+    filled = resolve({"$ref": "lena.fiche", "$defaut": {"gravite": "haute", "lieu": "Autre"}}, results, TODAY)
+    # Only the empty fields take the default; the answer itself is untouched.
+    assert filled == {"id": "sig_1", "gravite": "haute", "lieu": "Voie 11"}
+    assert results["lena"]["fiche"]["gravite"] == ""
+    with pytest.raises(ScenarioError, match="pas encore tourné"):
+        resolve("{inconnue.id}", results, TODAY)
+    with pytest.raises(ScenarioError, match="absent"):
+        resolve("{lena.fiche.nope}", results, TODAY)
+
+
+# --- Playing and writing -------------------------------------------------------
+
+
+def test_recording_writes_each_real_answer_and_the_index(client, tmp_path, medias):
+    recorded = play(load_scenario(scenario(tmp_path, STEPS)), client, medias=medias, today=TODAY, log=lambda _: None)
+
+    by_name = {item.step.nom: item for item in recorded}
+    # The draft's empty fields were filled by $defaut, the rest kept as proposed.
+    saved = by_name["signalement-lena"]
+    assert saved.status == 201
+    assert saved.sent["gravite"] == "haute" and saved.sent["materiel"] == "Rame 63B"
+    card_id = saved.body["fiche"]["id"]
+    assert by_name["resolu"].path == f"/signalements/{card_id}"
+    assert by_name["resolu"].body["fiche"]["statut"] == "resolu"
+    assert by_name["brief"].query == {"secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T06:00:00+01:00"}
+    assert by_name["inconnue"].body["sait"] is False
+
+    index, warnings = build_index(recorded, backend="http://test", scenario="scenario.json", now="2026-12-05T15:00:00+01:00")
+    output = tmp_path / "replay"
+    (output).mkdir()
+    (output / "ancienne-etape.json").write_text("{}", encoding="utf-8")
+    write_recording(output, recorded, index)
+
+    files = sorted(path.name for path in output.glob("*.json"))
+    assert files == sorted([f"{step['nom']}.json" for step in STEPS] + ["index.json"])
+    record = json.loads((output / "signalement-lena.json").read_text(encoding="utf-8"))
+    assert record["statut"] == 201 and record["reponse"]["fiche"]["id"] == card_id
+    assert record["envoye"]["auteur"] == "Léna"
+
+    # Same request twice: only the first is replayed.
+    assert warnings == ["« brief-bis » a la même requête que « brief » : seule la première est rejouée."]
+    entries = {entry["nom"]: entry for entry in json.loads((output / "index.json").read_text(encoding="utf-8"))["entrees"]}
+    assert "brief-bis" not in entries
+    assert entries["transcrire-lena"]["audio"] is True and entries["transcrire-lena"]["corps"] is None
+    assert entries["transcrire-lena"]["champs"] == {"auteur": "léna"}
+    assert entries["resolu"]["route"] == "/signalements/[id]"
+    assert entries["resolu"]["corps"] == {"statut": "resolu", "par": "marc", "note": "capteur nettoyé"}
+    assert entries["inconnue"]["repli"] is True
+    assert entries["inconnue"]["corps"] == {"question": "comment remplacer un pantographe"}
+    assert entries["brief"]["requete"]["depuis"] == "2026-12-05t06:00:00+01:00"
+
+
+def test_a_failed_step_stops_the_recording(client, tmp_path):
+    steps = [
+        {"nom": "secteurs", "methode": "GET", "route": "/secteurs"},
+        {"nom": "brief", "methode": "GET", "route": "/brief?secteur=nulle-part"},
+        {"nom": "jamais", "methode": "GET", "route": "/secteurs"},
+    ]
+    with pytest.raises(StepFailed) as failure:
+        play(load_scenario(scenario(tmp_path, steps)), client, medias=None, today=TODAY, log=lambda _: None)
+
+    assert failure.value.step.nom == "brief"
+    assert failure.value.status == 400
+
+
+def test_an_audio_step_needs_the_media_folder(client, tmp_path):
+    with pytest.raises(ScenarioError, match="--medias"):
+        play(load_scenario(scenario(tmp_path, STEPS[1:2])), client, medias=None, today=TODAY, log=lambda _: None)
+    with pytest.raises(ScenarioError, match="absent"):
+        play(load_scenario(scenario(tmp_path, STEPS[1:2])), client, medias=tmp_path, today=TODAY, log=lambda _: None)
+
+
+def test_unindexed_steps_are_written_but_not_replayed(client, tmp_path):
+    steps = [
+        {"nom": "secteurs", "methode": "GET", "route": "/secteurs"},
+        {"nom": "secteurs-apres", "methode": "GET", "route": "/secteurs", "indexer": False},
+    ]
+    recorded = play(load_scenario(scenario(tmp_path, steps)), client, medias=None, today=TODAY, log=lambda _: None)
+    index, warnings = build_index(recorded, backend="b", scenario="s", now="n")
+    write_recording(tmp_path / "out", recorded, index)
+
+    assert warnings == []
+    assert [entry["nom"] for entry in index["entrees"]] == ["secteurs"]
+    assert (tmp_path / "out" / "secteurs-apres.json").is_file()
