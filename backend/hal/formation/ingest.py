@@ -229,6 +229,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--date", help="date d'enregistrement ou d'écriture ISO 8601, si connue")
     parser.add_argument(
+        "--niveau",
+        type=int,
+        choices=(1, 2, 3),
+        default=1,
+        help="niveau d'accès (O15) : 1 tout le monde (défaut), 2 technicien et plus, 3 référent et plus ; l'admin voit tout",
+    )
+    parser.add_argument(
         "--glossaire",
         help="mots du métier, pour aider la transcription (par défaut : les termes de backend/config/glossaire.txt)",
     )
@@ -242,11 +249,14 @@ def main(argv: list[str] | None = None) -> int:
         args.glossaire = whisper_prompt(load_glossary(settings.glossary_path))
     media = MediaInfo(
         media_id=args.media_id or default_media_id(source),
-        file_name=args.nom_public or source.name,
+        # O15: a document above level 1 gets no public link by default.
+        # frontend/public/media/ is readable by anyone, whatever their level.
+        file_name=args.nom_public or (source.name if args.niveau == 1 or not is_document(source) else ""),
         title=args.titre or source.stem,
         author=args.auteur,
         media_type=source_type(source),
         date=args.date,
+        niveau=args.niveau,
     )
 
     # Imported here so --help stays fast.
@@ -258,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
         keep_alive=settings.embed_keep_alive,
         timeout=settings.ollama_timeout_seconds,
     )
-    print(f"Ingestion de {source.name} -> {media.media_id} ({media.title}, {media.author})")
+    print(f"Ingestion de {source.name} -> {media.media_id} ({media.title}, {media.author}, niveau {media.niveau})")
     print(f"Base : {settings.chroma_dir}")
 
     if media.media_type == "document":
@@ -275,6 +285,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 1
         anchor = "#page=<n>" if source.suffix.lower() == ".pdf" else ""
+        if not media.file_name:
+            print("Pas de lien public : la source s'affiche sans lien (niveau au-dessus de 1).")
+            return 0
         print(f"Lien d'une source : /media/{media.file_name}{anchor} (copie le fichier dans frontend/public/media/)")
         return 0
 

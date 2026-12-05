@@ -18,6 +18,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from hal.ai.base import ChatModel, Embedder
+from hal.auth.accounts import PUBLIC_LEVEL
 from hal.brief.models import BriefResponse, Pont, Probleme, Resolu
 from hal.errors import AiUnavailableError, ApiError
 from hal.formation.answer import Citable, FormationService, cite
@@ -265,7 +266,7 @@ class BriefService:
         scores = [_cosine(vectors[0], vector) for vector in vectors[1:]]
         return candidates[max(range(len(candidates)), key=scores.__getitem__)]
 
-    def bridge(self, fiche: Fiche, now: datetime) -> Pont | None:
+    def bridge(self, fiche: Fiche, now: datetime, max_level: int | None = PUBLIC_LEVEL) -> Pont | None:
         """« Procédure habituelle : … (vidéo de Michel, 12:34). Mais à 9h04, Léna a signalé que … »
 
         The expert comes first: a training card validated from the field
@@ -278,7 +279,9 @@ class BriefService:
 
         reported = f"Mais {when(self._local(fiche.heure), now)}, {fiche.auteur} a signalé que {_clause(fiche.description)}."
         try:
-            hits = self._formation.retrieve(fiche.description, max_distance=self._bridge_max_distance)
+            hits = self._formation.retrieve(
+                fiche.description, max_distance=self._bridge_max_distance, max_level=max_level
+            )
             experts = [hit for hit in hits if not hit.is_field_feedback]
             if any(hit.distance <= self._bridge_max_distance for hit in experts):
                 best, procedure = self._procedure(experts, fiche.description)
@@ -298,7 +301,7 @@ class BriefService:
 
     # GET /brief ------------------------------------------------------------
 
-    def brief(self, sector: str | None, depuis: str | None) -> BriefResponse:
+    def brief(self, sector: str | None, depuis: str | None, max_level: int | None = PUBLIC_LEVEL) -> BriefResponse:
         sector_id = self.check_sector(sector)
         start = self.since(depuis)
         start_utc = start.astimezone(UTC).isoformat()
@@ -311,7 +314,7 @@ class BriefService:
             Probleme(
                 fiche=fiche,
                 source=ReportExcerpt(fiche, self._local(fiche.heure)).to_source(),
-                pont=self.bridge(fiche, now),
+                pont=self.bridge(fiche, now, max_level),
             )
             for fiche in open_reports
         ]
@@ -369,10 +372,10 @@ class BriefService:
         kind = "Fiche validée" if hit.is_field_feedback else "Interview écrite" if hit.is_document else "Vidéo"
         return f"[{number}] {kind} {hit.title} ({_where(hit, source)}) :\n« {hit.text} »"
 
-    def answer(self, sector: str | None, question: str) -> Answer:
+    def answer(self, sector: str | None, question: str, max_level: int | None = PUBLIC_LEVEL) -> Answer:
         sector_id = self.check_sector(sector)
         reports = self._reports_for(question, sector_id)
-        videos = self._formation.retrieve(question)
+        videos = self._formation.retrieve(question, max_level=max_level)
         citables: list[Citable] = [*reports, *videos]
         if not citables:
             # No reliable source: say so without waking the language model.

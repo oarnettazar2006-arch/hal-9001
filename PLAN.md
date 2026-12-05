@@ -145,6 +145,16 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O15 · Connexion et niveaux d'accès · fini
+Bloquée par : O02, O06, O12 · Infos manquantes : -
+Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.
+- [x] 4 comptes fictifs (stagiaire 1, technicien 2, référent 3, admin) dans `backend/config/comptes.json`, hashes scrypt ; mots de passe hors Git
+- [x] `POST /auth/connexion`, `POST /auth/deconnexion`, `GET /auth/moi` ; cookie `hal_session` signé HMAC, `HttpOnly`, `SameSite=Lax`
+- [x] `niveau` sur chaque morceau Formation (`hal-ingest --niveau`, « Retour terrain » au niveau 1) ; filtre `where` dans ChromaDB pour Formation, pont et question du brief
+- [x] Document simulé « Formation cybersécurité interne » au niveau 3 : « Je ne sais pas. » à la stagiaire, réponse citée à la référente
+- [x] Relais `frontend/app/api/auth/`, `login()`, `logout()`, `getSession()` ; mode rejoué : connexion sans Python, réponse du niveau connecté
+- [x] Tests (stagiaire, admin, mauvais mot de passe, cookie falsifié, déconnexion) ; `docs/API.md` v1.12 ; explication `.vca-tmp/explications/O15.md`
+
 ### O13 · Voix de synthèse et Whisper large-v3 · fini
 Bloquée par : O06, O12 · Infos manquantes : -
 Décisions d'Oscar : 15h14 (large-v3), puis 15h18 (deux réglages). Clôture A validée par le Chef. 8 appels Ministral, autorisés.

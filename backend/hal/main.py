@@ -12,6 +12,9 @@ from collections.abc import Callable
 from datetime import datetime
 
 from hal.ai.base import ChatModel, Embedder
+from hal.auth.accounts import AuthService, load_accounts
+from hal.auth.router import router as auth_router
+from hal.auth.sessions import SessionCodec, new_secret
 from hal.brief.router import router as brief_router
 from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
@@ -38,6 +41,20 @@ class Services:
     signaler: SignalerService
     brief: BriefService
     loop: LoopService
+    # Sign-in and access levels (O15). None: built from the settings at startup.
+    auth: AuthService | None = None
+
+
+def build_auth(settings: Settings) -> AuthService:
+    """Demo accounts of config/comptes.json; cookie signed with HAL_SESSION_SECRET or a random secret."""
+
+    raw = settings.session_secret.get_secret_value()
+    secret = raw.encode() if raw else new_secret()
+    return AuthService(
+        load_accounts(settings.accounts_path),
+        SessionCodec(secret, ttl_seconds=int(settings.session_hours * 3600)),
+        secure_cookie=settings.session_secure_cookie,
+    )
 
 
 def make_brief(
@@ -177,7 +194,10 @@ def build_services(settings: Settings) -> Services:
 def create_app(services: Services | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.services = services or build_services(get_settings())
+        current = services or build_services(get_settings())
+        if current.auth is None:
+            current.auth = build_auth(current.settings)
+        app.state.services = current
         yield
 
     app = FastAPI(title="HAL 9001 · serveur local", version=__version__, lifespan=lifespan)
@@ -196,6 +216,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     app.include_router(formation_router)
     app.include_router(signaler_router)
     app.include_router(brief_router)
+    app.include_router(auth_router)
     return app
 
 

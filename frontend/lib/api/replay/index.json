@@ -298,13 +298,47 @@
       "repli": true,
       "fichier": "propositions-toutes.json",
       "statut": 200
+    },
+    {
+      "nom": "formation-question-cyber-stagiaire",
+      "methode": "POST",
+      "chemin": "/formation/question",
+      "route": "/formation/question",
+      "requete": {},
+      "corps": {
+        "question": "que faire si un courriel me demande mon mot de passe"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "formation-question-cyber-stagiaire.json",
+      "statut": 200,
+      "niveau": 1
+    },
+    {
+      "nom": "formation-question-cyber-referent",
+      "methode": "POST",
+      "chemin": "/formation/question",
+      "route": "/formation/question",
+      "requete": {},
+      "corps": {
+        "question": "que faire si un courriel me demande mon mot de passe"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "formation-question-cyber-referent.json",
+      "statut": 200,
+      "niveau": 3
     }
   ],
-  "reenregistre_le": "2026-12-05T15:26:24+01:00",
+  "reenregistre_le": "2026-12-05T15:40:52+01:00",
   "reenregistre": [
     "brief-gare",
     "brief-gare-apres",
     "brief-question",
+    "formation-question-cyber-referent",
+    "formation-question-cyber-stagiaire",
     "proposition-valider",
     "propositions",
     "propositions-toutes",

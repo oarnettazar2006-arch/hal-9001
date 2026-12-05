@@ -204,6 +204,25 @@ export type EtapeDemo = "lena" | "resolu";
 /** GET /api/demo and POST /api/demo/reset. */
 export type DemoStateResponse = { etapes: EtapeDemo[] };
 
+// ---- Sign-in and access levels (O15) ----
+
+/** Level of a Formation chunk: 1 everyone, 2 technician and up, 3 referent and up. */
+export type Niveau = 1 | 2 | 3;
+
+export type Role = "stagiaire" | "technicien" | "referent" | "admin";
+
+/** The signed-in user. `voit_tout`: the admin, who reads every level. */
+export type Utilisateur = { identifiant: string; nom: string; role: Role; niveau: Niveau; voit_tout: boolean };
+
+/** POST /api/auth/connexion body. */
+export type ConnexionRequest = { identifiant: string; mot_de_passe: string };
+
+/**
+ * POST /api/auth/connexion, POST /api/auth/deconnexion, GET /api/auth/moi.
+ * Without session: `{ utilisateur: null, niveau: 1, voit_tout: false }`.
+ */
+export type SessionResponse = { utilisateur: Utilisateur | null; niveau: Niveau; voit_tout: boolean };
+
 // ---- Errors ----
 
 export type ApiErrorCode =
@@ -219,6 +238,9 @@ export type ApiErrorCode =
   | "PROPOSITION_TRAITEE"
   | "PHOTO_ILLISIBLE"
   | "PHOTO_ABSENTE"
+  // Sign-in (O15):
+  | "IDENTIFIANTS_INVALIDES"
+  | "SESSION_INVALIDE"
   // Added by the Next.js relay (frontend/app/api/):
   | "BACKEND_INDISPONIBLE"
   | "MOCK_ABSENT"

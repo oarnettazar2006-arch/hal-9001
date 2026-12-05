@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from hal.ai.base import ChatModel, Embedder
+from hal.auth.accounts import PUBLIC_LEVEL
 from hal.formation.store import FormationStore, Hit
 from hal.models import UNKNOWN_ANSWER, Answer, Source, format_minute
 from hal.signaler.reference import glossary_block
@@ -142,17 +143,18 @@ class FormationService:
         self._max_distance = max_distance
         self._context_distance = max(context_distance, max_distance)
 
-    def retrieve(self, text: str, *, max_distance: float | None = None) -> list[Hit]:
+    def retrieve(self, text: str, *, max_distance: float | None = None, max_level: int | None = PUBLIC_LEVEL) -> list[Hit]:
         """Chunks the model may read, in reading order. Empty if no reliable source.
 
         The best chunk must be under `max_distance` (the brief bridge passes
         its own: a report is a statement, farther from a chunk than a
-        question). Its neighbours in meaning under `context_distance` come
+        question). `max_level` (O15): the reader's level, filtered inside the
+        Chroma query; level 1 by default, None for the administrator. Its neighbours in meaning under `context_distance` come
         along, often the end of a cut sentence.
         """
 
         [vector] = self._embedder.embed([text])
-        hits = self._store.search(vector, self._top_k)
+        hits = self._store.search(vector, self._top_k, max_level=max_level)
         limit = self._max_distance if max_distance is None else max_distance
         if not hits or hits[0].distance > limit:
             return []
@@ -160,8 +162,8 @@ class FormationService:
         # Video order (start) or document order (page, then chunk id).
         return sorted(kept, key=lambda hit: (hit.media_id, hit.page or 0, hit.start, hit.chunk_id))
 
-    def answer(self, question: str) -> Answer:
-        hits = self.retrieve(question)
+    def answer(self, question: str, *, max_level: int | None = PUBLIC_LEVEL) -> Answer:
+        hits = self.retrieve(question, max_level=max_level)
         if not hits:
             # No reliable source: say so without waking the language model.
             return Answer.unknown()
