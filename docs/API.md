@@ -9,7 +9,23 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Vidéos et documents de démo : `frontend/public/media/` (servis en `/media/...`, en local comme sur Vercel). Accord de Josué demandé dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
-- Mocks : si `NEXT_PUBLIC_USE_MOCKS=1`, le client lit `frontend/lib/mocks/<route>.json`. Sur Vercel, les mocks sont des résultats réels calculés en local.
+- Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
+- Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Types du contrat dans `frontend/lib/api/types.ts`.
+
+## Fausses données (mocks)
+- Si `NEXT_PUBLIC_USE_MOCKS=1`, chaque route `/api/...` rend le fichier `frontend/lib/mocks/<fichier>` au lieu d'appeler le serveur Python. Le front ne change rien : il appelle les mêmes routes.
+- Un fichier = la réponse réussie de la route, au format exact de ce contrat. Fichier absent : 503 `MOCK_ABSENT`. Le build passe sans ces fichiers.
+- Sur Vercel, les mocks sont des résultats réels calculés en local ; `frontend/next.config.ts` les inclut au déploiement.
+
+| Route | Fonction de `@/lib/api` | Fichier attendu | Statut rendu |
+|---|---|---|---|
+| `GET /api/secteurs` | `getSectors()` | `secteurs.json` | 200 |
+| `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur })`, `transcribeAudio(blob, auteur)` | `signalements-transcrire.json` | 200 |
+| `POST /api/signalements` | `createReport(fiche)` | `signalements.json` | 201 |
+| `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | `signalement-patch.json` | 200 |
+| `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
+| `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
+| `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
 
 ## Types communs
@@ -129,3 +145,4 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - v1.2 · sam. 12h40 · Oscar (O03) : erreurs communes `MODELE_INDISPONIBLE` (503) et `REQUETE_INVALIDE` (400) ; Signaler réel : formats audio acceptés, champs vides permis dans le brouillon, nouveau champ `assistee`, champs obligatoires et code 201 de `POST /api/signalements`, erreur `SECTEUR_INCONNU` ; `GET /api/secteurs` lu dans `backend/config/secteurs.json`
 - v1.3 · sam. 13h · Oscar (O08) : Source `document` pour les interviews écrites (`.txt`, `.md`, `.pdf`) : `page`, `minute: null`, `url` en `/media/<fichier>#page=<n>` ; vidéos et documents cités dans la même réponse
 - v1.4 · sam. 13h05 · Oscar (O04, écrite comme v1.3 puis renumérotée après la fusion de O08) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté. Le pont peut aussi viser une interview écrite (`source.type: "document"`, « interview de Michel, page 2 »)
+- v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
