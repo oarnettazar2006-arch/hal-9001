@@ -200,6 +200,7 @@ Décision d'Oscar à 22h35. Zone front reprise par Oscar. Aucune bibliothèque, 
 - [x] « C'est réglé » sur chaque carte ouverte : confirmation dans la carte, `PATCH` statut `resolu`, la carte passe dans « Réglé » ; en rejoué, seule la fiche dont la réparation est enregistrée (Léna, 9h04) le porte : étape `resolu`
 - [x] Après O27 (PR #50) : `loginDemo()` d'O27, menu « Démo » pour la session de démo, PDF « après Marc » réimprimé (« Réglé à 14h10 par Marc »)
 - [x] Navigateur, build de production en rejoué, 390 et 1280 px : 12 contrôles sur 12 ; liens de scène des 4 tours : 10 sur 10, aucun 5xx ; captures `.vca-tmp/captures-o28/` ; explication `.vca-tmp/explications/O28.md` (worktree O28)
+- [x] Décision d'Oscar à 23h16 : plus d'heure de validation pour « Retour terrain · Porte » (« Validée par Nadia, le 05/12 ») ; aucune heure de validation ni de source à l'écran de Formation, vérifié à 390 et 1280 px
 - [x] Prompt de zone pour Giovanni : « brief lu à voix haute » dans `PROJET.md` et `docs/DEMO.md` (Tableau)
 
 ### O20 · Répétition générale et tunnel en battle 1 · fini
