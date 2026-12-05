@@ -200,6 +200,14 @@ Build de production (`next start`), profils de navigateur neufs (Playwright). Au
 - [x] `auto` par le tunnel : connecté, 11 sur 11, 50,6 s ; serveur arrêté en plein parcours, 6 étapes rejouées ; sans connexion, 401 `CONNEXION_REQUISE` et 7 liens de scène sur 10 bloqués
 - [x] Verdict « tunnel en battle 1 : non en l'état », options chiffrées dans le Tableau ; `docs/API.md` v1.20 (mise en ligne après la PR #42) ; explication `.vca-tmp/explications/O20.md` (worktree O20), captures `.vca-tmp/captures-o20/`
 
+### O27 · Heure de réparation, direct partiel B, connexion démo · fini
+Bloquée par : O20 (PR #49, option B décidée par Oscar) · Infos manquantes : -
+Côté serveur et relais seulement ; le front (boutons « Entrer en démo », « Voir mon brief », « C'est réglé ») est fait par O28. 0 appel Ministral, bge-m3 seul, aucun crédit, aucun tunnel.
+- [x] Heure de Marc : champ facultatif `heure` du `PATCH /signalements/<id>` (heure dite dans la note si entre la fiche et maintenant, sinon heure du serveur) ; « Réglé à 14h10 par Marc » au lieu de 15h54 ; tests `test_o27.py`
+- [x] Rejoués refaits (`hal-record --only`, copie de `demo-data-o14` en scène `depart`) : `signalement-resolu`, `brief-gare-apres`, `brief-gare-boucle`, `metriques-gare-apres`, `propositions`, `proposition-valider`, `propositions-toutes` ; `formation-question` gardé (Ministral)
+- [x] Option B en `auto` : 401 `CONNEXION_REQUISE` sans session rejoué (`x-echo-repli: connexion`), Formation en direct sans connexion ; session rejouée jamais envoyée au serveur Python, même en `live`
+- [x] `POST /api/auth/demo` et `loginDemo()` : session sans compte (`demo: true`), une personne par fonction ; tests du relais `frontend/app/api/_lib/o27-acces-demo.test.mjs` (0 requête vers Python en `auto` et `live`) ; `docs/API.md` v1.21
+
 ### O26 · Front d'Écho fidèle à la vitrine V2-4 · fini
 Bloquée par : J17 (PR #43), O25 · Infos manquantes : -
 Zone front reprise par Oscar à 21h05 (Tableau). Part de la tête de la PR #43 de Josué, qu'elle remplace. Aucune bibliothèque, 0 appel Ministral, aucun crédit.

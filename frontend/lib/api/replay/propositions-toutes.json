@@ -13,9 +13,9 @@
         "secteur": "gare-de-lyon-suisse",
         "organe": "Porte",
         "titre": "Retour terrain · Porte",
-        "texte": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu (Marc, le 05/12 à 15h54).",
+        "texte": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la deuxième voiture ne se verrouille pas et le réarmement ne fonctionne pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu (Marc, le 05/12 à 14h10).",
         "nombre": 3,
-        "creee_le": "2026-12-05T16:42:09+01:00",
+        "creee_le": "2026-12-05T11:30:00+01:00",
         "fiches": [
           {
             "materiel": "Rame 63B",
@@ -31,7 +31,7 @@
             "id": "sig_ca80d05b1110",
             "resolution": {
               "par": "Marc",
-              "le": "2026-12-05T15:54:00+01:00",
+              "le": "2026-12-05T14:10:00+01:00",
               "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
             },
             "photo_url": null
@@ -69,17 +69,18 @@
         ],
         "decision": {
           "par": "Nadia",
-          "le": "2026-12-05T16:43:00+01:00"
+          "le": "2026-12-05T23:01:00+01:00"
         },
         "source": {
           "type": "document",
           "id": "ret_6aa6a21362d1",
           "titre": "Retour terrain · Porte",
           "auteur": "Retour terrain",
-          "date": "2026-12-05T16:43:00+01:00",
+          "date": "2026-12-05T23:01:00+01:00",
           "minute": null,
           "page": null,
-          "url": null
+          "url": null,
+          "extrait": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la…"
         }
       }
     ]

@@ -195,9 +195,10 @@
       "corps": {
         "statut": "resolu",
         "par": "Marc",
-        "note": "{transcrire-reparation.fiche.description}"
+        "note": "{transcrire-reparation.fiche.description}",
+        "heure": "{transcrire-reparation.fiche.heure}"
       },
-      "note": "Marc répond oui : la fiche proposée par cloture_possible est résolue."
+      "note": "Marc répond oui : la fiche proposée par cloture_possible est résolue. O27 : heure de la note (14h10), pas celle de la validation."
     },
     {
       "nom": "brief-gare-apres",

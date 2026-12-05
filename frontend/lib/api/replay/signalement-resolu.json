@@ -6,7 +6,8 @@
   "envoye": {
     "statut": "resolu",
     "par": "Marc",
-    "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
+    "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu.",
+    "heure": "2026-12-05T14:10:00+01:00"
   },
   "statut": 200,
   "reponse": {
@@ -24,11 +25,11 @@
       "id": "sig_ca80d05b1110",
       "resolution": {
         "par": "Marc",
-        "le": "2026-12-05T15:54:00+01:00",
+        "le": "2026-12-05T14:10:00+01:00",
         "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
       },
       "photo_url": null
     }
   },
-  "note": "Marc répond oui : la fiche proposée par cloture_possible est résolue."
+  "note": "Marc répond oui : la fiche proposée par cloture_possible est résolue. O27 : heure de la note (14h10), pas celle de la validation."
 }

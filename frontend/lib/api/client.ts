@@ -166,9 +166,14 @@ export function patchReport(id: string, payload: PatchSignalementRequest): Promi
   return postJson<FicheResponse>(`/signalements/${encodeURIComponent(id)}`, payload, "PATCH");
 }
 
-/** PATCH /api/signalements/<id> with statut "resolu". The server sets `resolution.le`. */
-export function resolveReport(id: string, par: string, note: string): Promise<FicheResponse> {
-  return patchReport(id, { statut: "resolu", par, note });
+/**
+ * PATCH /api/signalements/<id> with statut "resolu".
+ * `heure` (O27, optional): the `fiche.heure` of the repair draft that offered the
+ * closing (« il est 14h10 »). The server keeps it as `resolution.le` when it lies
+ * between the report and now; otherwise, or without it, `resolution.le` is the server time.
+ */
+export function resolveReport(id: string, par: string, note: string, heure?: string): Promise<FicheResponse> {
+  return patchReport(id, heure ? { statut: "resolu", par, note, heure } : { statut: "resolu", par, note });
 }
 
 /** PATCH /api/signalements/<id> with statut "ouvert": `resolution` goes back to null. */
@@ -273,6 +278,18 @@ export function rejectProposal(id: string, par?: string): Promise<PropositionRes
 export function login(identifiant: string, motDePasse: string): Promise<SessionResponse> {
   const payload: ConnexionRequest = { identifiant, mot_de_passe: motDePasse };
   return postJson<SessionResponse>("/auth/connexion", payload);
+}
+
+/**
+ * POST /api/auth/demo (O27), « Entrer en démo »: no password, no account.
+ * Returns `{ utilisateur: null, niveau: 1, voit_tout: false, demo: true }` and sets a
+ * replay session: every later call is answered from the recording (x-echo-mode: replay),
+ * never by the Python server, whatever ECHO_MODE. Each feature keeps its own person
+ * (Léna's note, Marc's closing): send `auteur` / `par` as in the demo buttons.
+ * logout() ends it.
+ */
+export function loginDemo(): Promise<SessionResponse> {
+  return request<SessionResponse>("/auth/demo", { method: "POST" });
 }
 
 /** POST /api/auth/deconnexion: back to level 1. */

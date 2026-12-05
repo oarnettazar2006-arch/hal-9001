@@ -9,6 +9,14 @@
 // each side accepts the other's cookies (auto mode).
 // Accounts: frontend/lib/api/replay/comptes.json, a copy of
 // backend/config/comptes.json written by hal-record (hashes only).
+//
+// Audiences: "live" tokens are written by Python (a real sign-in), "replay"
+// tokens by this file (demo scenes of O16, demo sign-in of O27). Python refuses
+// "replay" tokens, and the relay never sends them to it (relay.ts).
+// O27, demo sign-in (POST /api/auth/demo, no password): a "replay" token with
+// the claim demo: true and no account behind it. Every feature keeps its own
+// person (Léna's note, Marc's closing, Nadia's validation): no account name
+// replaces them, and the reader has level 1.
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -41,14 +49,24 @@ function sign(payload: string): string {
   return b64url(createHmac("sha256", secret()).update(payload).digest());
 }
 
-function createReplayToken(identifiant: string): string {
-  const claims = { u: identifiant, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS, aud: "replay" };
+/** O27: identifiant written in a demo token. Never looked up among the accounts. */
+export const DEMO_SESSION = "demo";
+
+function createReplayToken(identifiant: string, demo = false): string {
+  const claims = {
+    u: identifiant,
+    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    aud: "replay",
+    ...(demo ? { demo: true } : {}),
+  };
   const payload = b64url(Buffer.from(JSON.stringify(claims), "utf8"));
   return `${payload}.${sign(payload)}`;
 }
 
-/** The identifiant of a valid token; null if forged, altered or expired. */
-export function readToken(token: string | null | undefined, audience?: "live" | "replay"): string | null {
+type Claims = { u: string; aud: "live" | "replay"; demo: boolean };
+
+/** The claims of a valid token; null if absent, forged, altered or expired. */
+function readClaims(token: string | null | undefined): Claims | null {
   if (!token) return null;
   const [payload, signature, ...rest] = token.split(".");
   if (!payload || !signature || rest.length > 0) return null;
@@ -56,14 +74,42 @@ export function readToken(token: string | null | undefined, audience?: "live" | 
   const given = Buffer.from(signature);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
-    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown; exp?: unknown; aud?: unknown };
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      u?: unknown;
+      exp?: unknown;
+      aud?: unknown;
+      demo?: unknown;
+    };
     if (claims.aud !== "live" && claims.aud !== "replay") return null;
-    if (audience && claims.aud !== audience) return null;
-    if (typeof claims.u !== "string" || typeof claims.exp !== "number") return null;
-    return Date.now() / 1000 < claims.exp ? claims.u : null;
+    if (typeof claims.u !== "string" || !claims.u || typeof claims.exp !== "number") return null;
+    if (Date.now() / 1000 >= claims.exp) return null;
+    // A demo token is a replay token only: a "live" token claiming demo is refused.
+    const demo = claims.demo === true;
+    if (demo && claims.aud !== "replay") return null;
+    return { u: claims.u, aud: claims.aud, demo };
   } catch {
     return null;
   }
+}
+
+/** The identifiant of a valid token; null if forged, altered or expired. */
+export function readToken(token: string | null | undefined, audience?: "live" | "replay"): string | null {
+  const claims = readClaims(token);
+  if (!claims || (audience && claims.aud !== audience)) return null;
+  return claims.u;
+}
+
+/**
+ * O27: the visitor holds a replay session (a demo scene's account, or the demo
+ * sign-in). Its requests are answered from the recording, in every mode.
+ */
+export function hasReplaySession(cookieHeader: string | null): boolean {
+  return readClaims(cookieValue(cookieHeader, SESSION_COOKIE))?.aud === "replay";
+}
+
+/** O27: the visitor entered through POST /api/auth/demo (no account). */
+export function hasDemoSession(cookieHeader: string | null): boolean {
+  return readClaims(cookieValue(cookieHeader, SESSION_COOKIE))?.demo === true;
 }
 
 /** Value of one cookie in a Cookie header. */
@@ -75,10 +121,14 @@ export function cookieValue(cookieHeader: string | null, name: string): string |
   return null;
 }
 
-/** Cookie header for the Python server: the session only (never the demo state). */
+/**
+ * Cookie header for the Python server: the session only (never the demo state).
+ * O27: never a replay session either (demo scenes, demo sign-in): it stays in Next.js.
+ */
 export function sessionCookieForBackend(cookieHeader: string | null): string | null {
   const token = cookieValue(cookieHeader, SESSION_COOKIE);
-  return token ? `${SESSION_COOKIE}=${token}` : null;
+  if (!token || readClaims(token)?.aud === "replay") return null;
+  return `${SESSION_COOKIE}=${token}`;
 }
 
 /**
@@ -121,9 +171,10 @@ export async function sessionCookieFor(identifiant: string | null, https: boolea
   return account ? setCookie(createReplayToken(account.identifiant), SESSION_TTL_SECONDS, https) : setCookie("", 0, https);
 }
 
-/** O16: the demo account of a valid session cookie, or null. */
+/** O16: the demo account of a valid session cookie, or null (O27: null for the demo sign-in, no account). */
 export function sessionIdentifiant(cookieHeader: string | null): string | null {
-  return readToken(cookieValue(cookieHeader, SESSION_COOKIE));
+  const claims = readClaims(cookieValue(cookieHeader, SESSION_COOKIE));
+  return claims && !claims.demo ? claims.u : null;
 }
 
 async function readAccounts(): Promise<Account[]> {
@@ -157,12 +208,16 @@ export async function verifyPassword(password: string, encoded: string): Promise
   }
 }
 
-async function accountFromCookie(cookieHeader: string | null): Promise<{ token: string | null; account: Account | null }> {
+async function accountFromCookie(
+  cookieHeader: string | null,
+): Promise<{ token: string | null; account: Account | null; demo: boolean }> {
   const token = cookieValue(cookieHeader, SESSION_COOKIE);
-  const identifiant = readToken(token);
-  if (!identifiant) return { token, account: null };
-  const account = (await readAccounts()).find((item) => item.identifiant === identifiant) ?? null;
-  return { token, account };
+  const claims = readClaims(token);
+  if (!claims) return { token, account: null, demo: false };
+  // O27: a demo token has no account, even if one were named "demo".
+  if (claims.demo) return { token, account: null, demo: true };
+  const account = (await readAccounts()).find((item) => item.identifiant === claims.u) ?? null;
+  return { token, account, demo: false };
 }
 
 /**
@@ -175,7 +230,9 @@ export async function readerLevel(cookieHeader: string | null): Promise<number> 
   return account.role === "admin" ? ALL_LEVELS : account.niveau;
 }
 
-function sessionBody(account: Account | null) {
+function sessionBody(account: Account | null, demo = false) {
+  // O27: the demo sign-in has no user, so no name replaces the person of a feature.
+  if (demo) return { utilisateur: null, niveau: PUBLIC_LEVEL, voit_tout: false, demo: true };
   if (!account) return { utilisateur: null, niveau: PUBLIC_LEVEL, voit_tout: false };
   const voitTout = account.role === "admin";
   return {
@@ -202,7 +259,8 @@ export async function localAuth(request: LocalRequest): Promise<Response> {
   if (request.backendPath === "/auth/deconnexion") return json(sessionBody(null), 200, setCookie("", 0, request.https));
 
   if (request.backendPath === "/auth/moi") {
-    const { token, account } = await accountFromCookie(request.cookie);
+    const { token, account, demo } = await accountFromCookie(request.cookie);
+    if (demo) return json(sessionBody(null, true), 200);
     if (token && !account) {
       return error(401, "SESSION_INVALIDE", "Session invalide ou expirée : reconnecte-toi.", setCookie("", 0, request.https));
     }
@@ -232,4 +290,16 @@ export async function localAuth(request: LocalRequest): Promise<Response> {
     return error(401, "IDENTIFIANTS_INVALIDES", "Identifiant ou mot de passe incorrect.");
   }
   return json(sessionBody(account), 200, setCookie(createReplayToken(account.identifiant), SESSION_TTL_SECONDS, request.https));
+}
+
+/**
+ * POST /api/auth/demo (O27), « Entrer en démo »: no password, no account.
+ * Opens a replay session (same nature as the demo scenes): every request of
+ * this visitor is answered from the recording, in every ECHO_MODE, and never
+ * reaches the Python server (relay.ts). Level 1, no user name.
+ */
+export function demoSignIn(https: boolean): Response {
+  const response = json(sessionBody(null, true), 200, setCookie(createReplayToken(DEMO_SESSION, true), SESSION_TTL_SECONDS, https));
+  response.headers.set("cache-control", "no-store");
+  return response;
 }

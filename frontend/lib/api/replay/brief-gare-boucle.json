@@ -113,7 +113,7 @@
           "id": "sig_ca80d05b1110",
           "resolution": {
             "par": "Marc",
-            "le": "2026-12-05T15:54:00+01:00",
+            "le": "2026-12-05T14:10:00+01:00",
             "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu."
           },
           "photo_url": null
@@ -129,7 +129,7 @@
           "url": null,
           "extrait": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre."
         },
-        "texte": "Réglé à 15h54 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu. Signalé à 9h04 par Léna."
+        "texte": "Réglé à 14h10 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème de verrouillage résolu. Signalé à 9h04 par Léna."
       }
     ],
     "metriques": {
@@ -137,8 +137,8 @@
       "alerte": "Problème qui revient : porte, voie 11, 7 fois en 7 jours.",
       "detail": {
         "secteur": "gare-de-lyon-suisse",
-        "depuis": "2026-11-28T20:59:00+01:00",
-        "jusqua": "2026-12-05T20:59:00+01:00",
+        "depuis": "2026-11-28T23:01:00+01:00",
+        "jusqua": "2026-12-05T23:01:00+01:00",
         "fuseau": "Europe/Paris",
         "total": 23,
         "ouverts": 5,
@@ -147,8 +147,8 @@
         "ecart": 23,
         "resolution_moyenne": {
           "nombre": 18,
-          "minutes": 421,
-          "texte": "7 h 01 min"
+          "minutes": 415,
+          "texte": "6 h 55 min"
         },
         "par_organe": [
           {
@@ -375,8 +375,8 @@
           }
         ],
         "precedente": {
-          "depuis": "2026-11-21T20:59:00+01:00",
-          "jusqua": "2026-11-28T20:59:00+01:00",
+          "depuis": "2026-11-21T23:01:00+01:00",
+          "jusqua": "2026-11-28T23:01:00+01:00",
           "total": 0,
           "ouverts": 0,
           "regles": 0,
@@ -387,37 +387,30 @@
           }
         },
         "questions": {
-          "total": 21,
-          "sans_reponse": 7,
+          "total": 15,
+          "sans_reponse": 5,
           "simulees": 15,
           "par_theme": [
             {
               "cle": "porte",
               "libelle": "Porte",
-              "nombre": 9,
+              "nombre": 6,
               "sans_reponse": 1,
               "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?"
             },
             {
               "cle": "pantographe",
               "libelle": "Pantographe",
-              "nombre": 4,
-              "sans_reponse": 4,
-              "exemple": "Comment remplacer un pantographe ?"
+              "nombre": 3,
+              "sans_reponse": 3,
+              "exemple": "Qui sait réparer un pantographe sur la voie 7 ?"
             },
             {
               "cle": "climatisation",
               "libelle": "Climatisation",
-              "nombre": 4,
+              "nombre": 3,
               "sans_reponse": 0,
-              "exemple": "Que faire quand la climatisation d'une voiture ne refroidit plus ?"
-            },
-            {
-              "cle": "autre",
-              "libelle": "Autre",
-              "nombre": 2,
-              "sans_reponse": 2,
-              "exemple": "Quel temps fera-t-il demain à Genève ?"
+              "exemple": "Comment relancer le disjoncteur du groupe de clim ?"
             },
             {
               "cle": "frein",
@@ -425,6 +418,13 @@
               "nombre": 2,
               "sans_reponse": 0,
               "exemple": "Le frein de parking de la 62B est réparé ?"
+            },
+            {
+              "cle": "autre",
+              "libelle": "Autre",
+              "nombre": 1,
+              "sans_reponse": 1,
+              "exemple": "Où trouver le planning des astreintes ?"
             }
           ]
         }

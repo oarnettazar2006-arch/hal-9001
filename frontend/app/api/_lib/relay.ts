@@ -17,12 +17,21 @@
 // ngrok-skip-browser-warning. In auto mode, a closed tunnel (ngrok error),
 // a refused key (401 with x-hal-relay: refuse), an HTML page or a 5xx all
 // fall back to the replay: the jury never sees an error.
+// O27, option B decided by Oscar:
+// - a replay session (demo scenes, demo sign-in POST /api/auth/demo) is
+//   answered from the recording in every mode, live included: it never
+//   reaches the Python server (only a real sign-in, /auth/connexion, goes on,
+//   without that session);
+// - auto mode, no valid session: a 401 CONNEXION_REQUISE from the server
+//   (field routes) is replayed instead (x-echo-repli: connexion), so the demo
+//   scene links work with the tunnel open, while Formation questions, open
+//   to everyone, are answered live.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
 import { readRelayBody } from "./request-body";
 import { replayResponse, type ReplayRequest } from "./replay";
-import { cookieValue, readToken, requestIsHttps, SESSION_COOKIE, sessionCookieForBackend } from "./session";
+import { cookieValue, hasReplaySession, readToken, requestIsHttps, SESSION_COOKIE, sessionCookieForBackend } from "./session";
 import { changesFieldData, unknownWriteError, verificationCookie, verificationPath, VERIFY_COOKIE } from "../../../lib/api/write-outcome";
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
@@ -93,6 +102,20 @@ function notFromBackend(upstream: Response): boolean {
   if (upstream.headers.get("ngrok-error-code")) return true;
   if (upstream.headers.get("x-hal-relay") === "refuse") return true;
   return (upstream.headers.get("content-type") ?? "").toLowerCase().includes("text/html");
+}
+
+/**
+ * O27, option B: the server refused because nobody is signed in (field routes
+ * of PR #42). It answered before writing anything, so replaying is safe.
+ */
+async function signInRequired(response: Response): Promise<boolean> {
+  if (response.status !== 401) return false;
+  try {
+    const body = (await response.clone().json()) as { error?: { code?: unknown } } | null;
+    return body?.error?.code === "CONNEXION_REQUISE";
+  } catch {
+    return false;
+  }
 }
 
 export function mocksEnabled(): boolean {
@@ -261,6 +284,10 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
 
   if (mode === "replay") return offline(outgoing);
 
+  // O27: a replay session never reaches the Python server, whatever the mode.
+  // A real sign-in (/auth/connexion) still goes on, without that session.
+  if (outgoing.backendPath !== "/auth/connexion" && hasReplaySession(outgoing.cookie)) return offline(outgoing);
+
   // Once a write has been forwarded, an interrupted response cannot tell
   // us whether it was saved. Replaying a success would hide that uncertainty.
   const writes = changesFieldData(outgoing.method, outgoing.backendPath);
@@ -272,9 +299,6 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
   });
 
   if (mode === "auto") {
-    if (outgoing.backendPath !== "/auth/connexion" && readToken(cookieValue(outgoing.cookie, SESSION_COOKIE), "replay")) {
-      return offline(outgoing);
-    }
     if (!(await backendAlive())) return offline(outgoing);
     try {
       const { response: live, failed } = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
@@ -284,6 +308,13 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
         lastHealth = null;
         if (writes) return unknownWrite();
         return offline(outgoing);
+      }
+      // O27, option B: no valid session and a sign-in required: the recording.
+      // A signed-in visitor whose session the server refuses keeps the 401 (sign in again).
+      if (!readToken(cookieValue(outgoing.cookie, SESSION_COOKIE)) && (await signInRequired(live))) {
+        const replayed = await offline(outgoing);
+        replayed.headers.set("x-echo-repli", "connexion");
+        return replayed;
       }
       return live;
     } catch {
