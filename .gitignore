@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.vercel/
+coverage/
+*.log
+.env*
+!.env.example
+.claude/worktrees/
+.claude/settings.local.json
+.vca-tmp/

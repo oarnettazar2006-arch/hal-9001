@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lancement VCA"
+  short_description: "Lance le dépôt du jour J en trois étapes"
+policy:
+  allow_implicit_invocation: false

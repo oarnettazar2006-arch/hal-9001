@@ -1,0 +1,42 @@
+{
+  "description": "Équipe HAL 9001 : rappels au début de session et après compaction, nouveautés du Tableau à chaque message.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$(git rev-parse --show-toplevel)/.claude/hooks/debut-session.md\"",
+            "commandWindows": "powershell -NoProfile -Command \"[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); Get-Content -Raw -Encoding UTF8 (Join-Path (git rev-parse --show-toplevel) '.claude/hooks/debut-session.md')\"",
+            "statusMessage": "Rappel VCA (début)"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$(git rev-parse --show-toplevel)/.claude/hooks/apres-compaction.md\"",
+            "commandWindows": "powershell -NoProfile -Command \"[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); Get-Content -Raw -Encoding UTF8 (Join-Path (git rev-parse --show-toplevel) '.claude/hooks/apres-compaction.md')\"",
+            "statusMessage": "Rappel VCA"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/nouveautes.mjs\"",
+            "commandWindows": "powershell -NoProfile -Command \"[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); node (Join-Path (git rev-parse --show-toplevel) 'scripts/nouveautes.mjs')\"",
+            "timeout": 5,
+            "statusMessage": "Nouveautés VCA"
+          }
+        ]
+      }
+    ]
+  }
+}

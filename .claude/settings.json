@@ -1,0 +1,188 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --prefix frontend run *)",
+      "Bash(npm run *)",
+      "Bash(npm.cmd --prefix frontend run *)",
+      "Bash(npm --prefix frontend install)",
+      "Bash(npm.cmd --prefix frontend install)",
+      "Bash(npm --prefix frontend ci)",
+      "Bash(node scripts/*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git branch*)",
+      "Bash(git fetch*)",
+      "Bash(git merge *)",
+      "Bash(git restore *)",
+      "Bash(git grep *)",
+      "Bash(git rev-parse *)",
+      "Bash(git worktree list*)",
+      "Bash(git push -u origin HEAD)",
+      "Bash(git push)",
+      "Bash(git -C * status*)",
+      "Bash(git -C * diff*)",
+      "Bash(git -C * log*)",
+      "Bash(git -C * add *)",
+      "Bash(git -C * commit *)",
+      "Bash(git -C * switch *)",
+      "Bash(git -C * fetch*)",
+      "Bash(git -C * merge *)",
+      "Bash(git -C * push -u origin HEAD)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr checks*)",
+      "Bash(gh pr list*)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr diff*)",
+      "Bash(gh pr merge * --auto --squash*)",
+      "Bash(gh issue view*)",
+      "Bash(gh issue comment *)",
+      "Bash(gh issue list*)",
+      "Bash(gh api repos/*)",
+      "Bash(gh run list*)",
+      "Bash(gh run view*)",
+      "Bash(rm *)",
+      "Bash(date*)",
+      "PowerShell(npm.cmd --prefix frontend run *)",
+      "PowerShell(npm.cmd --prefix frontend install)",
+      "PowerShell(node scripts/*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git switch *)",
+      "PowerShell(git branch*)",
+      "PowerShell(git fetch*)",
+      "PowerShell(git merge *)",
+      "PowerShell(git push -u origin HEAD)",
+      "PowerShell(gh pr create *)",
+      "PowerShell(gh pr view*)",
+      "PowerShell(gh pr checks*)",
+      "PowerShell(gh pr list*)",
+      "PowerShell(gh pr merge * --auto --squash*)",
+      "PowerShell(gh issue view*)",
+      "PowerShell(gh issue comment *)",
+      "PowerShell(gh api repos/*)"
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm --prefix frontend install *)",
+      "Bash(npm.cmd --prefix frontend install *)",
+      "Bash(npx *)",
+      "Bash(rm -*r*)",
+      "Bash(rm -*R*)",
+      "Bash(rm -f -r *)",
+      "Bash(git rm *)",
+      "Bash(git push * main*)",
+      "Bash(git -C * push * main*)",
+      "Bash(gh api * -X *)",
+      "Bash(gh api * --method *)",
+      "Bash(gh api * -f *)",
+      "Bash(gh api * -F *)",
+      "Bash(gh api * --input *)",
+      "PowerShell(npm.cmd --prefix frontend install *)",
+      "PowerShell(npx *)",
+      "PowerShell(Remove-Item *-Recurse*)",
+      "PowerShell(del *)",
+      "PowerShell(rd *)",
+      "PowerShell(rmdir *)",
+      "PowerShell(git rm *)",
+      "PowerShell(git push * main*)",
+      "PowerShell(gh api * -X *)",
+      "PowerShell(gh api * --method *)",
+      "PowerShell(gh api * -f *)",
+      "PowerShell(gh api * --input *)",
+      "PowerShell(gh api * -F *)",
+      "Bash(git restore .*)",
+      "Bash(git branch -D*)",
+      "Bash(git switch --discard-changes*)",
+      "PowerShell(git branch -D*)",
+      "PowerShell(git switch --discard-changes*)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git -C * push * --force*)",
+      "Bash(git -C * push * -f*)",
+      "Bash(git -C * push * +*)",
+      "Bash(git reset --hard*)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(* --no-verify*)",
+      "Bash(gh pr merge * --admin*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push * +*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(* --no-verify*)",
+      "PowerShell(gh pr merge * --admin*)",
+      "Read(./.env)",
+      "Read(./frontend/.env)",
+      "Read(./frontend/.env.local)",
+      "Read(./frontend/.env.*.local)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.claude/hooks/debut-session.md\""
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.claude/hooks/apres-compaction.md\""
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.claude/hooks/consignes-compaction.md\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/nouveautes.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/rappel-design.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

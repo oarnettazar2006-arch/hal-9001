@@ -1,0 +1,5 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Relais écrit avant de dormir ou de passer la main"
+policy:
+  allow_implicit_invocation: false
