@@ -142,10 +142,29 @@ Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK n
 
 ## Giovanni · projet, jury, pitch
 
+### G01 · Relecture du projet, du jury et de la démo · fini
+Bloquée par : - · Infos manquantes : mesure du parcours et vidéo de Michel
+- [x] Distinguer les objectifs, fonctions prévues et résultats vérifiés
+- [x] Renforcer les réponses au jury et prévoir un secours pour la démo
+- [x] Vérifier le lint et le build de la branche de relecture
+
 ### X01 · Message et script du pitch · à faire
 Bloquée par : idée choisie · Infos manquantes : -
-- [ ] Message (fiche 06 de vca)
-- [ ] Script minuté
+- [x] Préparer trois ouvertures en sous-titres pour le même clic du brief vers l’extrait de Michel.
+- [ ] Choisir une ouverture et chronométrer sa lecture à l’écran dans le format de la battle.
+
+### G02 · Extrait de Michel pour la démo · à faire
+- [ ] Confirmer ensemble qui joue Michel, Léna et Quentin. Une personne par rôle est envisagée.
+- [ ] Viser un premier extrait de 1 à 2 min avant 15h. Relever le minutage du passage utile et transmettre le fichier à Oscar.
+- [ ] Vérifier le clic dans le brief avec la vidéo intégrée.
+
+### G03 · Montage et vidéo de secours · à faire
+- [ ] Filmer sur le poste local le clic depuis la fiche de Léna jusqu’au passage de Michel.
+- [ ] Giovanni incruste les sous-titres et exporte le film sans piste audio. Tester la lisibilité depuis l’URL publique et conserver une copie.
+
+### G04 · Préparation des réponses au jury · à faire
+- [x] Approfondir recherche de sources, traitement local, coûts et limites avec les preuves des PR.
+- [ ] Choisir les répondants avec l’équipe et répéter les réponses à voix haute.
 
 ## À répartir (hors code)
 

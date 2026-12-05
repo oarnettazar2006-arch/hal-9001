@@ -6,7 +6,7 @@
 - Phrase à retenir (15 mots au plus) : HAL 9001 transmet à chaque agent de terrain le savoir des anciens et la journée des collègues.
 - Utilisateur principal : agent de terrain en équipe postée (démo : maintenance ferroviaire, opérateur fictif).
 - Problème vécu : le savoir des experts part à la retraite ; ce qui se passe dans la journée se perd à la relève de poste.
-- Promesse (résultat mesurable) : un signalement en 20 secondes à la voix ; un brief de relève où chaque ligne cite sa source. Chiffres d'impact : recherche d'Oscar en cours, aucun chiffre sans source.
+- Promesse à vérifier en démo : une note vocale courte, visée à 20 secondes, et un brief de relève où chaque ligne cite sa source. Mesurer la durée et le résultat pendant les répétitions ; aucun gain de temps n'est encore démontré.
 - Wow (montrable en 30 s) : dans le brief de 19h, le problème signalé à 9h04 est relié à la procédure de l'expert ; un clic ouvre sa vidéo à la bonne minute.
 
 ## Décisions
@@ -14,19 +14,21 @@ Une ligne par décision : date, ce qui est décidé, ce qui est abandonné. Les 
 - 05.12 11h20 · Thème 4 « Company Brain » (Arena 4). Autres thèmes abandonnés.
 - 05.12 11h32 · Idée : transmettre le savoir du terrain (long terme : experts ; court terme : relève de poste). Texte de référence : commentaire d'Oscar dans le Tableau.
 - 05.12 11h32 · Démo ferroviaire avec un opérateur fictif. Ni nom ni logo SNCF. Bandeau « données simulées ».
-- 05.12 11h30 · IA locale sur le PC d'Oscar (souveraine). Démo filmée et sous-titrée. Interface sur Vercel avec des résultats réels calculés en local, sans IA en ligne.
+- 05.12 11h30 · Oscar fait tourner l’IA sur son PC. Pour la battle, l’équipe prévoit une démo filmée et sous-titrée et une interface publique qui affiche les résultats calculés en local.
 - 05.12 11h32 · Point 0 de l'étape 3 : on garde le squelette Next.js ; Oscar ajoute un serveur Python local dans `backend/` (FastAPI, faster-whisper, embeddings multilingues, ChromaDB, Ollama).
 - 05.12 11h32 · Le moteur RAG multimodal vient d'un prototype d'Oscar (septembre 2026). Il est réécrit ici et annoncé au jury. Règle de l'orga demandée par Oscar, réponse gardée par écrit.
 - 05.12 11h37 · Priorité 1 avant 18h00 : Signaler puis Brief avec le pont. Formation ensuite. Ajouts de la partie 6 de l'idée après le parcours complet.
+- 05.12 · Même application pour tous. Léna signale un problème de maintenance et Léo un problème de bureau. Michel, à un an de la retraite, transmet son expérience en vidéo ou par écrit. L’interface livrée comporte Journal, Direct, Formation et Tendances. Quentin retrouve son brief dans Direct. [Décision d’équipe](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7437457132) · [Navigation livrée](https://github.com/oarnettazar2006-arch/hal-9001/pull/17).
+- 05.12 · La battle présente une seule fonctionnalité, le clic du signalement de Léna vers le passage de Michel. Giovanni monte la capture locale pour la page publique sur Vercel. Toute la présentation est muette, avec des sous-titres incrustés. La distribution des trois rôles reste ouverte.
 
 ## Parcours principal (5 étapes au plus)
-1. Signaler : Léna dicte 20 secondes sur la porte de la rame 63B. L'IA transcrit et propose une fiche.
+1. Signaler : Léna dicte une note courte sur la porte de la rame 63B. L'IA transcrit et propose une fiche que Léna vérifie.
 2. Valider : Léna valide la fiche en un clic, ou la corrige.
-3. Brief : Quentin choisit son secteur à 19h. Il voit les problèmes depuis sa dernière prise de service, du plus grave au moins grave, avec leur source.
-4. Pont : le problème de Léna est relié à la procédure de Michel ; un clic ouvre la vidéo à la bonne minute.
-5. Formation : une question libre reçoit une réponse citée, ou « Je ne sais pas » sans source fiable.
+3. À 19h, Quentin choisit son secteur et indique sa prise de service. Le brief distingue les incidents à surveiller de ceux réglés depuis sa dernière prise de service. Pour chaque résolution, il retrouve qui est intervenu, quand et comment.
+4. Sur le problème ouvert de Léna, Quentin lit le court texte du lien, si disponible. Un clic ouvre la vidéo de Michel au passage cité.
+5. Dans Formation, une question libre peut renvoyer à une vidéo horodatée ou à une interview écrite (texte, Markdown, PDF). Pour un PDF, Quentin peut ouvrir la page citée. Sans source pertinente, il lit « Je ne sais pas ».
 
-Ajouts validés, dans l'ordre, après le parcours complet : boucle terrain vers formation (3 signalements identiques deviennent une fiche proposée au référent), statut ouvert ou résolu, brief lu à voix haute par le navigateur, glossaire métier.
+Le backend peut proposer une fiche au référent après trois signalements proches et suggérer un incident à clôturer après une note de réparation. L’essai local a vérifié que la proposition attend une validation humaine. La connexion à l’agenda relève de la vision produit. [Essais du backend](https://github.com/oarnettazar2006-arch/hal-9001/pull/19).
 
 ## Hors périmètre (on ne le fait pas)
 - Vrais comptes et connexion.
@@ -39,11 +41,13 @@ Ces points vont sur la slide « vision » seulement.
 ## Réel ou simulé
 | Élément | Réel | Simulé et annoncé |
 |---|---|---|
-| Transcription et fiche proposée | En local, sur le PC d'Oscar | Sur Vercel : résultats calculés en local, bandeau |
-| Brief et pont | En local | Sur Vercel : résultats calculés en local, bandeau |
-| Réponses de Formation | En local | Sur Vercel : résultats calculés en local, bandeau |
+| Transcription et fiche proposée | Note écrite et note vocale fictive essayées sur le backend local [#9](https://github.com/oarnettazar2006-arch/hal-9001/pull/9) | Sur Vercel, résultats préparés et signalés |
+| Brief et pont | Essai backend sur vidéo simulée, y compris un incident sans lien pertinent [#12](https://github.com/oarnettazar2006-arch/hal-9001/pull/12). Clic à vérifier dans l’interface avec le film final. | Sur Vercel, résultats préparés et signalés |
+| Réponses de Formation | Interview fictive en PDF citée à la page 2 lors d’un essai local [#11](https://github.com/oarnettazar2006-arch/hal-9001/pull/11) | Sur Vercel, résultats préparés et signalés |
 | Opérateur, rames, personnes | Non | Fictifs, bandeau « données simulées » |
-| Vidéos d'expert | Tournées par l'équipe | Le rôle de Michel est joué |
+| Vidéos d'expert | À tourner et à vérifier par l'équipe | Le rôle de Michel est joué |
+
+Avant le passage, vérifier chaque ligne sur la version retenue et annoncer au jury ce qui est simulé ou encore prévu.
 
 ## Démo
 Voir `docs/DEMO.md` (script et parcours clic par clic).

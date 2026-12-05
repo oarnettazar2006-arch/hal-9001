@@ -1,38 +1,31 @@
-# docs/DEMO.md · script de démo
+# Battle · du signalement de Léna au passage de Michel
 
-Écrit à l'étape 3 de `vca-lancement`. Tenu par Giovanni. Ce qu'on montre, donc ce qu'on code.
-Personnes fictives. Opérateur ferroviaire fictif, sans nom ni logo SNCF. Bandeau « données simulées » sur chaque écran.
-Durées : battle 3 min (1 min problème et solution, puis la démo) ; finale 5 min, puis 5 min de jury. Démo filmée en local, sous-titrée, intégrée à la présentation (pas de son, pas de PC sur scène).
+**Une seule fonctionnalité à l’écran.** Dans son brief, Quentin clique sur la source associée au signalement de Léna. La vidéo de Michel s’ouvre au passage qui concerne la porte.
 
-## Les personnes
-- **Léna**, agente de maintenance de jour. Elle signale un problème en 20 secondes, à la voix.
-- **Quentin**, prend son service à 19h, gare de Lyon, secteur des trains vers la Suisse. Il ne croise jamais Léna.
-- **Michel**, expert qui part à la retraite. Il a enregistré des vidéos sur son métier.
+**Format.** Présentation entièrement muette. Les sous-titres sont incrustés, y compris dans l’extrait de Michel. Le format de la battle prévoit 1 min pour le problème et la solution, puis 2 min pour la démo. Garder le bandeau « données simulées » sur les écrans du scénario ferroviaire fictif.
 
-## Situation
-Michel part à la retraite avec ses gestes. Léna et Quentin ne se croisent jamais : la journée de Léna se perd à la relève.
+## Ouverture · choisir un sous-titre
 
-## Action qui lance la démo
-9h04 : Léna appuie sur « Signaler » et dicte 20 secondes sur la porte de la rame 63B qui ne se verrouille plus.
+| Variante | Première image | Sous-titre |
+|---|---|---|
+| A · La relève | Quentin arrive à son poste. | « 19h. Quentin prend la relève. Léna est déjà partie. » |
+| B · L’expert | Michel devant la caméra. | « Dans un an, Michel part à la retraite. Il a filmé ce qu’il sait. » |
+| C · La question | Gros plan sur la note de Léna. | « Une porte pose problème sur la rame 63B. Où retrouver le passage qui en parle ? » |
 
-## Parcours
-1. **9h04 · Signaler.** La transcription apparaît. L'IA propose une fiche : matériel (rame 63B), organe (porte), heure, lieu, secteur, gravité, description, statut.
-2. **Valider.** Léna valide en un clic.
-3. **19h00 · Brief.** Quentin choisit « Gare de Lyon · trains vers la Suisse ». Le problème de Léna arrive en tête, avec sa source : Léna, 9h04.
-4. **Moment wow · le pont.** Sous le problème : « Procédure habituelle : on réarme la porte depuis le pupitre (vidéo de Michel, 12:34). Mais ce matin à 9h04, Léna a signalé que sur la rame 63B, le réarmement ne suffit pas. » Exemple fictif, à ajuster avec les vraies vidéos.
-5. **Clic.** La vidéo de Michel s'ouvre à 12:34.
+Choisir une seule ouverture. Poser ensuite le contexte en deux images, en évitant de répéter le premier sous-titre. La note du matin est déjà dans le brief. Michel a documenté cette porte. Finir l’introduction sur le regard de Quentin et la question « Où, dans la vidéo de Michel ? ».
 
-## Conclusion
-La procédure des anciens et la réalité du jour, au même endroit. Demain, le problème de Léna, signalé 3 fois, devient une fiche de formation pour les prochains.
+## Démo · un seul clic
 
-## Scénarios (fiche 05)
-- Spectaculaire : le parcours ci-dessus.
-- Difficile tenu : une note dictée avec du bruit et du jargon, bien transcrite.
-- « Je ne sais pas » : une question de Formation sans source fiable reçoit « Je ne sais pas. »
+| Image à monter | Sous-titre incrusté |
+|---|---|
+| Dans l’onglet Direct, partir de la carte déjà dépliée. Cadrer « Léna, 9h04 » et le bouton « Ouvrir la vidéo ». | « Ce matin, Léna a signalé un problème de porte sur la rame 63B. » |
+| Suivre le curseur jusqu’au lien de Michel. Filmer le clic et l’ouverture du lecteur en une prise. | « Quentin ouvre l’extrait associé à cette porte. » |
+| Laisser à l’écran Michel, le geste filmé et le minutage réel du lecteur. | Incruster les mots exacts de Michel après le tournage. Laisser le temps de les lire et de voir le geste. |
+| Terminer sur le passage trouvé. | « Démonstration enregistrée sur notre machine locale. » |
 
-## Si on a le temps
-- Formation : question libre, réponse citée, vidéo ou document au bon endroit.
-- Boucle : 3 signalements identiques deviennent une fiche proposée au référent formation.
-- Statut ouvert ou résolu dans le brief suivant.
-- Brief lu à voix haute.
-- Glossaire métier pour la transcription et le modèle.
+## Tournage et montage
+
+- Viser un premier film de Michel de 1 à 2 minutes avant 15h. Placer le passage utile après une courte introduction pour que le saut soit visible. Les trois membres envisagent de jouer chacun un personnage. La distribution reste ouverte.
+- Avant la capture, transmettre le fichier à Oscar et vérifier que le clic depuis le brief atteint le bon passage de cette version.
+- Giovanni monte le film et incruste les sous-titres. Exporter la présentation sans piste audio et conserver une copie du film.
+- Relire l’export depuis la page publique sur un autre appareil. Vérifier que les sous-titres laissent visibles le lien, le minutage et le geste de Michel.
