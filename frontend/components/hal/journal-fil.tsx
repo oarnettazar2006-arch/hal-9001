@@ -22,6 +22,7 @@ import {
   ApiError,
   createReport,
   getSectors,
+  getSession,
   resolveReport,
   transcribeAudio,
   transcribeText,
@@ -85,14 +86,15 @@ function photoRefusee(e: unknown) {
  * l'agent la valide. Une réparation peut clore la fiche du problème, à la voix.
  */
 export function JournalFil({
-  personnes,
+  auteurParDefaut,
   secteurParDefaut,
 }: {
-  /** Qui peut parler dans la démo. Le prénom part avec chaque note. */
-  personnes: string[];
+  /** Prénom envoyé avec chaque note quand personne n'est connecté. */
+  auteurParDefaut: string;
   secteurParDefaut: string;
 }) {
-  const [auteur, setAuteur] = useState(personnes[0]);
+  // On parle sous son compte : le prénom vient de la session, pas d'un choix à l'écran.
+  const [auteur, setAuteur] = useState(auteurParDefaut);
   const [tours, setTours] = useState<Tour[]>([]);
   const [secteurs, setSecteurs] = useState<Secteur[]>([]);
   const [saisie, setSaisie] = useState("");
@@ -108,6 +110,13 @@ export function JournalFil({
     let actif = true;
     getSectors().then(
       (r) => actif && setSecteurs(r.secteurs),
+      () => undefined,
+    );
+    getSession().then(
+      (s) => {
+        const prenom = s.utilisateur?.nom.trim().split(/\s+/)[0];
+        if (actif && prenom) setAuteur(prenom);
+      },
       () => undefined,
     );
     return () => {
@@ -245,24 +254,6 @@ export function JournalFil({
       <p className="mb-4 text-pretty text-muted-foreground">
         Dicte vingt secondes. Écho propose une fiche, tu la valides.
       </p>
-
-      <div
-        role="group"
-        aria-labelledby="qui-parle"
-        className="mb-4 flex flex-wrap gap-2"
-      >
-        <p
-          id="qui-parle"
-          className="w-full text-[13px] font-semibold text-muted-foreground"
-        >
-          Qui parle
-        </p>
-        {personnes.map((p) => (
-          <Puce key={p} active={p === auteur} onClick={() => setAuteur(p)}>
-            {p}
-          </Puce>
-        ))}
-      </div>
 
       {tours.length === 0 && (
         <p className="rounded-lg border border-dashed border-line-strong p-4 text-pretty text-muted-foreground">
