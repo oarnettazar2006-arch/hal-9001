@@ -115,6 +115,14 @@ Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à i
 - [x] `docs/API.md` v1.3 : cas document ; tests sans Ollama ni Whisper ; essai réel sur une interview simulée en PDF
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O08.md`)
 
+### O07 · Outils partenaires RTK et CybeDefend · fini
+Bloquée par : - · Infos manquantes : -
+Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK ni à CybeDefend.
+- [x] RTK 1.3.0 installé par le script officiel, sans hook ni télémétrie ; mesure sur `pytest` du backend (97 % d'octets en moins sur la suite verte)
+- [x] Scan CybeDefend opengrep 1.0.0 en local (SARIF, sans `--upload`) : 28 fichiers de `backend/hal` analysés, `backend/tests` ignoré par défaut (40 fichiers en forçant)
+- [x] 1 alerte `python-sql-string-format` (migration O04) corrigée avec un test ; scan relancé : 0 alerte
+- [x] Explication écrite pour Oscar (`.vca-tmp/explications/O07.md`)
+
 ## Giovanni · projet, jury, pitch
 
 ### X01 · Message et script du pitch · à faire

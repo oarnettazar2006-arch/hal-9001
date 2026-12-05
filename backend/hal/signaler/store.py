@@ -80,8 +80,14 @@ _UPDATE_STATUS = (
     "WHERE id = ?"
 )
 _TABLE_INFO = "PRAGMA table_info(signalements)"
-# The column name comes from the constant tuple above, never from a request.
-_ADD_COLUMN = "ALTER TABLE signalements ADD COLUMN {name} TEXT"
+# One constant statement per column: no SQL text is ever built by formatting
+# (CybeDefend opengrep rule python-sql-string-format, CWE-89).
+_ADD_COLUMN = {
+    "resolu_par": "ALTER TABLE signalements ADD COLUMN resolu_par TEXT",
+    "resolu_le": "ALTER TABLE signalements ADD COLUMN resolu_le TEXT",
+    "resolu_le_utc": "ALTER TABLE signalements ADD COLUMN resolu_le_utc TEXT",
+    "resolution_note": "ALTER TABLE signalements ADD COLUMN resolution_note TEXT",
+}
 _DELETE_ONE = "DELETE FROM signalements WHERE id = ?"
 _COUNT = "SELECT COUNT(*) FROM signalements"
 
@@ -106,7 +112,7 @@ class ReportRepository:
             present = {row["name"] for row in connection.execute(_TABLE_INFO)}
             for name in _RESOLUTION_COLUMNS:
                 if name not in present:
-                    connection.execute(_ADD_COLUMN.format(name=name))
+                    connection.execute(_ADD_COLUMN[name])
             connection.execute(_CREATE_INDEX)
 
     def _connect(self) -> sqlite3.Connection:
