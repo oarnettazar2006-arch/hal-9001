@@ -111,7 +111,8 @@ components:
 
 ## Overview
 Direction « Un seul verre » (vitrine V2-4 d'Oscar), choisie par Bonvin le 05.12.2026 à 19h13. Elle remplace le thème noir du matin.
-Zone front reprise par Oscar le 05.12.2026 à 21h05 (Tableau). Tâche O26 : le site reprend le rendu de V2-4, valeurs exactes (`:root`, recette du verre, `.e-prob`, `.e-msg--echo`, `.chip`, `.tab`). Référence : `.vca-tmp/vitrines/V2-4/`.
+Source de ce fichier : le mail d'Oscar du 05.12.2026 à 20h14 (validé par Bonvin à 20h15) et la vitrine V2-4. En cas de doute, la vitrine fait foi.
+Zone front reprise par Oscar le 05.12.2026 à 21h05 (Tableau). `DESIGN.md` repris par Josué le 06.12.2026 à 00h30 (Tableau). Tâche O26 : le site reprend le rendu de V2-4, valeurs exactes (`:root`, recette du verre, `.e-prob`, `.e-msg--echo`, `.chip`, `.tab`). Référence : `.vca-tmp/vitrines/V2-4/`.
 Une seule surface en verre : le dock, en bas. Tout le reste est plat et opaque. Calme, sûr, humain.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
 Mobile d'abord : l'agent parle debout, d'une main. L'app tutoie l'agent.
@@ -120,6 +121,7 @@ Nom à l'écran : Écho. Logo : trois ronds qui s'effacent, puis le mot « écho
 ## Structure de l'app
 Onglets du dock, noms et ordre de V2-4 (O26) : Informer (`/journal`, le signalement), Formation (`/formation`), Relève (`/direct`). Pas de quatrième onglet. Les adresses ne changent pas : les liens de scène des battles restent valides.
 Relève a deux vues, choisies par deux puces sous le titre : Service (le brief) et Semaine (`/direct?vue=semaine`). Semaine : un titre qui conclut (le problème qui revient), une barre par organe (ouverts en rouge, réglés en gris), le bloc des questions titré par le nombre de questions sans réponse, avec « Demander un enregistrement » par thème. Aucun chiffre deux fois sur un écran. `/tendances` renvoie à la vue Semaine.
+Semaine, le temps : le dernier signalement en phrase (« dernier : aujourd'hui 11h30 ») et le délai moyen en phrase (« Réglé en 7 h en moyenne »). Pas de comparaison avec la semaine d'avant sans historique : la note « Première semaine de données ». En pied, une note grise dit comment les chiffres sont calculés (sur les fiches du secteur, sans modèle de langue) et à quelle heure. Pas de jargon d'API à l'écran.
 Informer : deux puces « Notes de démo, sans micro » (Léna, 9h04 ; Marc, 14h10) jouent la démo sans micro sur scène.
 Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de démo par leurs scènes, questions d'exemple), puis la carte de la boucle.
 Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
@@ -137,7 +139,7 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire.
 - La couleur vive a deux emplois, et deux seulement :
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
-  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation, le point d'attente. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
+  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
 - Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
 - Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et « Réglé » : neutres.
