@@ -233,11 +233,54 @@
   animation: ligne-ok 1600ms var(--ease-hal);
 }
 
+/* Plan des voies : la rame grave s'allume le long de sa voie, une fois. */
+@keyframes plan-allume {
+  from {
+    stroke-dashoffset: 106;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.plan-allume {
+  stroke-dasharray: 106;
+  animation: plan-allume 900ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+/* La rame choisie s'épaissit ; sa bulle sort de la rame, comme une épingle de Plans. */
+.plan-rame {
+  transition: stroke-width 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.plan-marque:active .plan-rame {
+  opacity: 0.7;
+}
+@keyframes plan-bulle {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.plan-bulle {
+  animation: plan-bulle 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.plan-marque:focus-visible .plan-focus {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-property: opacity !important;
     animation: none !important;
+  }
+  /* Sans animation, la coche et la rame restent visibles. */
+  .vu path,
+  .plan-allume {
+    stroke-dashoffset: 0;
   }
 }

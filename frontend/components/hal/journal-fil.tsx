@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { graviteDepuisApi } from "@/components/hal/etiquettes";
+import { PlanVoies, voieDe } from "@/components/hal/plan-voies";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -57,9 +58,9 @@ const GRAVITES: {
   {
     valeur: "basse",
     mot: "Info",
-    texte: "text-info",
-    fond: "bg-info/15 ring-info",
-    point: "bg-info",
+    texte: "text-muted-foreground",
+    fond: "bg-muted-foreground/15 ring-muted-foreground",
+    point: "bg-muted-foreground",
   },
 ];
 const STYLE_GRAVITE = {
@@ -88,6 +89,11 @@ export function JournalFil({
   const [erreur, setErreur] = useState<string | null>(null);
   const [nouvelle, setNouvelle] = useState<string | null>(null);
   const [brouillon, setBrouillon] = useState("");
+  const [choix, setChoisie] = useState<string | null>(null);
+  const graves = notes.filter((n) => n.gravite === "haute").length;
+  // Sans choix, le plan montre la note grave la plus récente.
+  const choisie = choix ?? notes.find((n) => n.gravite === "haute")?.id ?? null;
+  const [gare, emplacement] = lieu.split(",").map((s) => s.trim());
 
   // La coche de la nouvelle note s'efface après 1,8 s.
   useEffect(() => {
@@ -147,6 +153,7 @@ export function JournalFil({
       });
       setNotes((n) => [enregistree, ...n]);
       setNouvelle(enregistree.id);
+      setChoisie(enregistree.id);
       setFeuille({ etape: "fermee" });
     } catch (e) {
       setErreur(
@@ -162,64 +169,91 @@ export function JournalFil({
     setFeuille({ etape: "fermee" });
   }
 
+  // Échap ferme la feuille.
+  const ouverte = feuille.etape !== "fermee";
+  useEffect(() => {
+    if (!ouverte) return;
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setErreur(null);
+        setFeuille({ etape: "fermee" });
+      }
+    };
+    window.addEventListener("keydown", surTouche);
+    return () => window.removeEventListener("keydown", surTouche);
+  }, [ouverte]);
+
   const texteSaisi = brouillon.trim();
 
   return (
-    <div className="flex flex-col gap-8 pb-28">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-[40px] leading-[1.05] font-semibold tracking-[-0.03em]">
+    <div className="flex flex-col gap-5 pb-28">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-[34px] leading-[1.1] font-bold tracking-[-0.022em]">
           Journal
         </h1>
-        <hr className="my-1 h-px border-0 bg-outline/40" />
-        <p className="text-[17px] font-semibold">
+        <p className="text-muted-foreground">
           {auteur} · {poste}
+          {emplacement ? ` · ${emplacement}` : ""}
         </p>
-        <p className="text-[15px] text-muted-foreground">{lieu}</p>
+        <p className="font-medium">
+          {notes.length} {notes.length > 1 ? "notes" : "note"} aujourd&apos;hui
+          {graves > 0 && (
+            <span className="text-danger">
+              , dont {graves} {graves > 1 ? "graves" : "grave"}
+            </span>
+          )}
+        </p>
       </header>
+
+      <PlanVoies
+        gare={gare}
+        notes={notes}
+        choisie={choisie}
+        onChoisir={(id) => {
+          setChoisie(id);
+          document
+            .getElementById(`note-${id}`)
+            ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }}
+      />
 
       {notes.length === 0 ? (
         <p className="text-muted-foreground">Rien noté aujourd&apos;hui.</p>
       ) : (
-        <ol aria-label="Notes du jour" className="relative flex flex-col gap-2">
-          <span
-            aria-hidden
-            className="absolute top-3.5 bottom-3.5 left-[61px] w-px bg-outline/35"
-          />
+        <ol aria-label="Notes du jour" className="-mx-4 flex flex-col md:-mx-8">
           {notes.map((n) => {
             const g = STYLE_GRAVITE[graviteDepuisApi(n.gravite)];
             const estNouvelle = n.id === nouvelle;
+            const voie = voieDe(n.lieu);
             return (
               <li
                 key={n.id}
+                id={`note-${n.id}`}
+                onClick={() => setChoisie(n.id)}
                 className={cn(
-                  "relative grid grid-cols-[48px_28px_1fr] items-start rounded-lg py-3 pr-3 pb-4",
+                  "grid cursor-pointer grid-cols-[52px_18px_1fr] items-start gap-2.5 px-4 py-3.5 transition-colors duration-150 not-first:shadow-[inset_0_1px_0_rgb(117_134_170/0.25)] active:bg-on-surface/10 md:px-8",
+                  n.id === choisie && "bg-on-surface/[0.06]",
                   estNouvelle &&
                     "ligne-ok animate-in fade-in slide-in-from-top-2 duration-250 ease-hal",
                 )}
               >
                 <time
                   dateTime={n.heure}
-                  className="pt-0.5 text-right font-mono text-[15px] font-semibold tabular-nums"
+                  className="pt-0.5 font-mono text-sm text-muted-foreground tabular-nums"
                 >
                   {heureCourte(n.heure)}
                 </time>
                 <span
                   aria-hidden
-                  className={cn(
-                    "mt-[7px] size-3 justify-self-center rounded-full shadow-[0_0_0_4px_var(--surface)]",
-                    g.point,
-                  )}
-                />
-                <div className="flex min-w-0 flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        "text-[13px] font-semibold tracking-[0.02em]",
-                        g.texte,
-                      )}
-                    >
-                      {g.mot}
-                    </span>
+                  className="mt-[3px] grid size-[18px] place-items-center rounded-full bg-black/60"
+                >
+                  <span className={cn("size-2.5 rounded-full", g.point)} />
+                </span>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[17px] leading-[1.3] font-semibold">
+                      {n.materiel} · {n.organe}
+                    </p>
                     {estNouvelle && (
                       <span className="vu" role="img" aria-label="Enregistré">
                         <svg
@@ -242,10 +276,13 @@ export function JournalFil({
                       </span>
                     )}
                   </div>
-                  <p className="text-[19px] leading-[1.3] font-semibold tracking-[-0.01em]">
-                    {n.materiel} · {n.organe}
+                  <p className="text-on-surface/85">{n.description}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    <span className={cn("font-semibold", g.texte)}>
+                      {g.mot}
+                    </span>
+                    {voie ? ` · voie ${voie}` : ""} · {n.auteur}
                   </p>
-                  <p className="text-muted-foreground">{n.description}</p>
                 </div>
               </li>
             );
@@ -684,7 +721,7 @@ function FicheProposee({
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="sticky bottom-0 -mx-6 flex flex-col gap-2 bg-surface-raised px-6 pt-3 pb-3 shadow-[0_-1px_0_rgb(117_134_170/0.25)]">
         <Button
           className="h-14 w-full rounded-full text-[17px] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_18px_rgb(0_0_0/0.35)] hover:bg-primary-hover active:scale-[0.97]"
           disabled={envoi}
