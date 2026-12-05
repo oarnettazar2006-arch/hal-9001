@@ -27,6 +27,7 @@ from hal.metriques.service import MetricsService
 from hal.models import UNKNOWN_ANSWER, Answer, Source
 from hal.signaler.models import Fiche
 from hal.signaler.reference import glossary_block
+from hal.signaler.service import _fold
 from hal.signaler.store import ReportRepository, TerrainIndex
 
 log = logging.getLogger(__name__)
@@ -152,6 +153,17 @@ def _field_solution(text: str) -> str | None:
     return None if text.startswith("Problème signalé") else text
 
 
+def _card_part(card: Hit) -> str:
+    """The part a validated field card is about: « Retour terrain · Porte · Rame 63B » gives « porte ».
+
+    The loop (O05) groups reports of one part only and writes the card title
+    as « Retour terrain · <organe>[ · <matériel>] ».
+    """
+
+    parts = card.title.split(" · ")
+    return _fold(parts[1]) if len(parts) > 1 else ""
+
+
 def _sentences(block: _Block) -> list[tuple[Hit, str]]:
     """Each sentence with the last chunk starting at or before it: its minute
     is then never after the sentence."""
@@ -275,6 +287,7 @@ class BriefService:
         The expert comes first: a training card validated from the field
         (O05) is cited only when no expert passage is under the threshold,
         by its solutions: « Retour terrain validé : … (fiche …). Mais … ».
+        A card bridges only a report about its own part (O18).
 
         Null when no chunk of the Formation base is under the threshold,
         or when the embedding service is off: the brief still comes back.
@@ -294,7 +307,14 @@ class BriefService:
             log.warning("Embeddings unavailable, bridge skipped for %s: %s", fiche.id, exc)
             return None
 
-        cards = sorted((hit for hit in hits if hit.is_field_feedback), key=lambda hit: hit.distance)
+        # O18: a field card is about one part, and its text repeats generic
+        # failure words (« ne fonctionne pas », « deuxième »). Léo's badge
+        # printer sat at 0.472 from the door card: a card bridges only a
+        # report about the same part.
+        part = _fold(fiche.organe)
+        cards = sorted(
+            (hit for hit in hits if hit.is_field_feedback and _card_part(hit) == part), key=lambda hit: hit.distance
+        )
         for card in cards:
             solution = _field_solution(card.text)
             if card.distance <= self._bridge_max_distance and solution:

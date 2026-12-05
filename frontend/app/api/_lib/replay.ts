@@ -55,10 +55,13 @@ export type ReplayRequest = {
 //   lena   : Léna's card was validated (POST /signalements, auteur Léna);
 //   resolu : Marc's repair was validated, or a card was marked resolved
 //            (POST /signalements by Marc, or PATCH statut "resolu").
+//   boucle : the "Retour terrain" card of the loop was validated (O16,
+//            POST /formation/propositions/[id]/valider).
 // GET /brief then gives the brief after the repair (Léna in "resolus").
 // POST /api/demo/reset clears the cookie. No cookie: the starting state.
+// O16: GET /api/demo/scene/<nom> sets a whole state at once (see scenes.ts).
 export const DEMO_COOKIE = "hal_demo";
-const DEMO_STEPS = ["lena", "resolu"] as const;
+export const DEMO_STEPS = ["lena", "resolu", "boucle"] as const;
 export type DemoStep = (typeof DEMO_STEPS)[number];
 const DEMO_COOKIE_MAX_AGE = 24 * 60 * 60;
 
@@ -160,11 +163,33 @@ async function requestAuthor(request: ReplayRequest): Promise<unknown> {
 }
 
 const REPLAY_DIR = path.join(process.cwd(), "lib", "api", "replay");
-// Recording given once the demo state has "resolu" (files not in index.json).
-const AFTER_REPAIR: Record<string, string> = {
-  "brief-gare": "brief-gare-apres",
-  "metriques-gare": "metriques-gare-apres",
-};
+
+/**
+ * The recording that matches the visitor's demo state (O12, O16). The files
+ * named here are not in index.json: they replace the indexed one.
+ * - before the repair: the loop's proposal without « Solutions notées »;
+ * - after the repair: the brief and the metrics with Léna resolved;
+ * - before the loop is validated: the door answer without the "Retour terrain" card;
+ * - after it: no pending proposal, and the brief recorded at that moment.
+ */
+export function recordingForState(nom: string, steps: Set<DemoStep>): string {
+  const resolu = steps.has("resolu");
+  const boucle = steps.has("boucle");
+  switch (nom) {
+    case "brief-gare":
+      return boucle ? "brief-gare-boucle" : resolu ? "brief-gare-apres" : nom;
+    case "metriques-gare":
+      return resolu || boucle ? "metriques-gare-apres" : nom;
+    case "propositions":
+      return boucle ? "propositions-boucle" : resolu ? nom : "propositions-depart";
+    case "propositions-toutes":
+      return boucle ? nom : resolu ? "propositions" : "propositions-depart";
+    case "formation-question":
+      return boucle ? nom : "formation-question-depart";
+    default:
+      return nom;
+  }
+}
 
 // Generated ids in a path: sig_3f9a1c2b7d4e, prop_375196cd3d1c (same rule as backend/hal/record.py).
 const ID_SEGMENT = /^(sig|prop)_[A-Za-z0-9]+$/;
@@ -308,6 +333,8 @@ export async function replayResponse(request: ReplayRequest): Promise<Response> 
     if (statut === "resolu") steps.add("resolu");
     if (statut === "ouvert") steps.delete("resolu");
   }
+  // O16: validating the loop's card makes it citable in Formation.
+  if (method === "POST" && route === "/formation/propositions/[id]/valider") steps.add("boucle");
 
   // 2. Every other route: the index (exact request, else the closest one).
   if (!nom) {
@@ -331,9 +358,9 @@ export async function replayResponse(request: ReplayRequest): Promise<Response> 
     nom = path.basename(entry.fichier, ".json");
   }
 
-  // 3. After the repair, the station brief shows Léna in "resolus",
-  //    and the station metrics count her report as resolved (O14).
-  if (steps.has("resolu")) nom = AFTER_REPAIR[nom] ?? nom;
+  // 3. The recording of the visitor's state: after the repair, Léna in
+  //    "resolus" (O12, O14); after the loop, the "Retour terrain" card cited (O16).
+  nom = recordingForState(nom, steps);
 
   // basename: never read outside the replay folder.
   const file = `${path.basename(nom)}.json`;

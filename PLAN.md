@@ -184,6 +184,23 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O16 · Scènes de démo · fini
+Bloquée par : O12, O14, O15 · Infos manquantes : -
+Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. 2 appels Ministral sur 3 permis. Aucune bibliothèque, aucun écran.
+- [x] `GET /api/demo/scene/<nom>?vers=` : `depart`, `apres-lena`, `apres-marc`, `boucle`, `stagiaire`, `referent` ; cookies `hal_demo` et `hal_session`, puis 303 relative ; `vers` limité au site
+- [x] Étape `boucle` du cookie (aussi posée par la validation) ; `GET /api/demo` rend la scène courante et la liste ; coupure `HAL_DEMO_SCENES=0`
+- [x] Réenregistré sur une copie de `demo-data-o14` (`hal-record --only`) : proposition sans puis avec la solution de Marc, réponse porte sans puis avec « Retour terrain », propositions après validation, brief à l'étape boucle
+- [x] Preuve curl, backend arrêté, `replay` : 6 scènes, 2e visiteur au départ, validation qui pose `boucle`, garde-fous ; `auto` vérifié
+- [x] `docs/API.md` v1.14 ; explication `.vca-tmp/explications/O16.md`
+
+### O18 · Marge du pont · fini
+Bloquée par : O04, O13, O14 · Infos manquantes : -
+Signalé par O13 à 15h30 (Léo à 0,471 pour un seuil de 0,47), décision d'Oscar à 16h06. 0 appel Ministral, aucun réenregistrement.
+- [x] Distances mesurées sur une copie de `demo-data-o14` : Léna 0,352, Sami 0,313, Inès 0,337 ; Léo 0,519 ; « Slack ne fonctionne pas » 0,581 ; 22 fiches d'historique
+- [x] Cause : Léo à 0,472 de la fiche « Retour terrain · Porte » validée (mots génériques de panne), reproduite sur une seconde copie
+- [x] Règle : une fiche « Retour terrain » sert de pont seulement à un signalement du même organe ; seuil `HAL_BRIEF_BRIDGE_MAX_DISTANCE` 0,47 → 0,42 (marge 0,068 et 0,099 sur la démo)
+- [x] `test_thresholds.py` mis à jour, test de la règle dans `test_loop.py` ; ponts identiques aux enregistrements ; explication `O18.md`
+
 ### O14 · Métriques des signalements · fini
 Bloquée par : O04, O12 · Infos manquantes : -
 Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine »). Choix du Chef : 5 portes voie 11 dans l'historique, + Léna et Inès = 7. 0 appel Ministral.

@@ -77,13 +77,21 @@ class Settings(BaseSettings):
     # Re-measured on Giovanni's real files (O06 part 2): Léna and Sami 0.289
     # to the door video at 00:10, Inès 0.378 (00:18), Léo's printer 0.509
     # (no bridge, kept at 0.47).
+    # O18, on the O14 demo base (bge-m3, nearest expert chunk): Léna 0.352,
+    # Sami 0.313, Inès 0.337 (door video 00:10); history: brakes pressure
+    # 0.368 (brake video), air conditioning 0.405 (interview page 2). Wrong
+    # topics: coupler cover 0.437 (door video), wiper 0.454, lighting 0.460,
+    # Léo's printer 0.519, « Slack ne fonctionne pas » 0.581. 0.47 let 3
+    # wrong history bridges through and left Léo 0.049 away: 0.42, the
+    # middle of 0.405 and 0.437. Léo's 0.472 from the validated door card is
+    # handled by the part rule (a card bridges only a report of its part).
     # A free question about the day also reads the sector's reports whose
     # description is under brief_terrain_max_distance from the question.
     # Real files (O06 part 2): « Qu'est-ce qui s'est passé aujourd'hui sur les
     # portes ? » to the 3 door reports 0.517-0.547 (0.50 found none, so
     # « Je ne sais pas. »); « Quel temps fera-t-il demain à Genève ? » 0.651.
     brief_default_hours: float = Field(default=12, gt=0)
-    brief_bridge_max_distance: float = Field(default=0.47, gt=0, le=2)
+    brief_bridge_max_distance: float = Field(default=0.42, gt=0, le=2)
     brief_top_k: int = Field(default=4, gt=0)
     brief_terrain_max_distance: float = Field(default=0.58, gt=0, le=2)
 

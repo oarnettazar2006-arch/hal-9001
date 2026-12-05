@@ -84,6 +84,21 @@ function setCookie(value: string, maxAge: number): string {
   return `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
 }
 
+/**
+ * O16, demo scenes: Set-Cookie that signs this demo account in (a fresh signed
+ * token), or signs the visitor out (null). Unknown account: signed out.
+ */
+export async function sessionCookieFor(identifiant: string | null): Promise<string> {
+  if (!identifiant) return setCookie("", 0);
+  const account = (await readAccounts()).find((item) => item.identifiant === identifiant);
+  return account ? setCookie(createToken(account.identifiant), SESSION_TTL_SECONDS) : setCookie("", 0);
+}
+
+/** O16: the demo account of a valid session cookie, or null. */
+export function sessionIdentifiant(cookieHeader: string | null): string | null {
+  return readToken(cookieValue(cookieHeader, SESSION_COOKIE));
+}
+
 async function readAccounts(): Promise<Account[]> {
   try {
     const raw = JSON.parse(await readFile(ACCOUNTS_FILE, "utf8")) as { comptes?: Account[] };
