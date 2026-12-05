@@ -37,9 +37,9 @@ Bloquée par : DESIGN.md validé · Infos manquantes : -
 - [ ] Couleurs, polices, espacements de DESIGN.md
 - [ ] Composants shadcn de base
 
-### J02 · Fausses données au format de docs/API.md · à faire
+### J02 · Fausses données au format de docs/API.md · fini
 Bloquée par : docs/API.md v1 · Infos manquantes : -
-- [ ] Une fausse donnée par route présente
+- [x] Une fausse donnée par route de `docs/API.md` v1.4, dans `frontend/lib/mocks/` (liste des cas : `README.md` du dossier)
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -

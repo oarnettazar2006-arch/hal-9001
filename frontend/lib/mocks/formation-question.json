@@ -1,0 +1,26 @@
+{
+  "reponse": "Réarmez la porte depuis le pupitre : appuyez trois secondes sur le bouton de réarmement, puis vérifiez que le voyant vert s'allume [1]. Si le voyant reste éteint, contrôlez le capteur de fin de course au-dessus du vantail [2].",
+  "sources": [
+    {
+      "type": "video",
+      "id": "vid_michel_portes",
+      "titre": "Michel · portes (vidéo provisoire)",
+      "auteur": "Michel",
+      "date": null,
+      "minute": "12:34",
+      "page": null,
+      "url": "/media/michel-portes.mp4#t=754"
+    },
+    {
+      "type": "document",
+      "id": "doc_michel_interview",
+      "titre": "Michel · interview écrite",
+      "auteur": "Michel",
+      "date": null,
+      "minute": null,
+      "page": 2,
+      "url": "/media/michel-interview.pdf#page=2"
+    }
+  ],
+  "sait": true
+}

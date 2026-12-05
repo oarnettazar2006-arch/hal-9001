@@ -1,0 +1,17 @@
+{
+  "transcription": "Rame 63B, voie 11, la porte ne se verrouille plus. J'ai réarmé depuis le pupitre, ça ne suffit pas. Il faut quelqu'un ce soir.",
+  "fiche": {
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "2026-12-05T09:04:00+01:00",
+    "lieu": "Gare de Lyon, voie 11",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "haute",
+    "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+    "statut": "ouvert",
+    "auteur": "Léna",
+    "transcription": "Rame 63B, voie 11, la porte ne se verrouille plus. J'ai réarmé depuis le pupitre, ça ne suffit pas. Il faut quelqu'un ce soir.",
+    "resolution": null
+  },
+  "assistee": true
+}
