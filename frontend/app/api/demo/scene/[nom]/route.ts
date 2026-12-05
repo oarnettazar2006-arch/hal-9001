@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { demoCookieHeader } from "../../../_lib/replay";
 import { findScene, safeTarget, scenesEnabled, SCENES } from "../../../_lib/scenes";
-import { sessionCookieFor } from "../../../_lib/session";
+import { requestIsHttps, sessionCookieFor } from "../../../_lib/session";
 
 // GET /api/demo/scene/<nom>?vers=/<page> (O16): puts this visitor in a demo scene,
 // then redirects (303) to the page asked for (default: the scene's page).
@@ -38,6 +38,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ nom:
     "x-demo-scene": scene.nom,
   });
   headers.append("set-cookie", demoCookieHeader(new Set(scene.etapes)));
-  headers.append("set-cookie", await sessionCookieFor(scene.compte));
+  headers.append("set-cookie", await sessionCookieFor(scene.compte, requestIsHttps(request)));
   return new Response(null, { status: 303, headers });
 }

@@ -125,8 +125,8 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 | `referent` (Nadia) | `referent` | 3 | niveaux 1 à 3 |
 | `admin` | `admin` | 3, `voit_tout: true` | tout |
 
-- Mots de passe : jamais dans le dépôt ni dans le Tableau. Oscar les donne de vive voix. Hashes scrypt dans `backend/config/comptes.json`.
-- Session : cookie `hal_session`, `HttpOnly`, `SameSite=Lax`, `Path=/`, 12 h, signé HMAC-SHA256 (secret `HAL_SESSION_SECRET`, sinon au hasard au démarrage). Le navigateur l'envoie seul avec chaque `fetch('/api/...')` : le front ne le lit jamais.
+- Mots de passe : jamais dans le dépôt ni dans le Tableau. Oscar les donne de vive voix. Hashes scrypt dans `backend/config/comptes.json`. Depuis O19 : 32 caractères aléatoires (`secrets`), ceux d'O15 ne marchent plus.
+- Session : cookie `hal_session`, `HttpOnly`, `SameSite=Lax`, `Path=/`, 12 h, signé HMAC-SHA256 (secret `HAL_SESSION_SECRET`, sinon au hasard au démarrage). `Secure` quand la requête arrive en HTTPS (O19, voir « Mise en ligne »). Le navigateur l'envoie seul avec chaque `fetch('/api/...')` : le front ne le lit jamais.
 - Un cookie falsifié, modifié ou expiré vaut « pas de session » (niveau 1) sur toutes les routes ; `GET /api/auth/moi` le refuse (401) et l'efface.
 - Base de démo : document fictif « Formation cybersécurité interne (simulé) » au niveau 3, sans fichier public (`url: null`). La même question donne « Je ne sais pas. » à la stagiaire et une réponse citée à la référente.
 
@@ -149,6 +149,28 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 - Sortie (200) : la Session (`utilisateur: null` sans cookie).
 - Erreurs : `SESSION_INVALIDE` (401, cookie falsifié, modifié ou expiré ; le cookie est effacé : montrer l'écran de connexion)
 - Statut : réel en local et en `replay` (O15)
+
+## Mise en ligne (Vercel) (O19)
+Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (Settings, Environment Variables, Production), côté serveur seulement :
+
+| Variable | Valeur pour les battles et la finale | Pourquoi |
+|---|---|---|
+| `ECHO_MODE` | `replay` | Pas de serveur Python sur Vercel : le relais rend les vraies réponses enregistrées |
+| `HAL_DEMO_SCENES` | vide (ou `1`) | Scènes actives pour les liens des 4 tours. `0` les coupe (404 `SCENES_INDISPONIBLES`) |
+| `HAL_SESSION_SECURE_COOKIE` | vide (automatique) ou `1` | Vide : `Secure` dès que `x-forwarded-proto` vaut `https`, ce que Vercel envoie. `1` le force, `0` le coupe |
+| `HAL_SESSION_SECRET` | 32 caractères aléatoires, tirés le jour même | Sans lui, chaque fonction Vercel tire son secret : les sessions se perdent |
+| `NEXT_PUBLIC_USE_MOCKS` | vide ou `0` | `replay` passe déjà avant les fausses données |
+| `BACKEND_URL` | seulement en mode direct (`live` ou `auto` vers un serveur Python joignable en HTTPS) | Inutile en `replay` |
+
+- Cookie `Secure`, règle commune au relais Next.js et au serveur Python : `1` toujours, `0` jamais, vide selon la requête. Le relais transmet `x-forwarded-proto` au serveur Python. En local en `http://`, rien ne change : la connexion marche.
+- Le secret de session ne va jamais dans le dépôt, le Tableau ou un log. Tire-le avec `openssl rand -hex 16`.
+- Mode direct (`live` ou `auto`) : même `HAL_SESSION_SECRET` côté Python, sinon les cookies ne se croisent pas.
+
+**Après la finale (dimanche)**
+1. `HAL_DEMO_SCENES=0` : plus de connexion sans mot de passe par lien.
+2. Changer `HAL_SESSION_SECRET` : toutes les sessions ouvertes tombent.
+3. Redéployer pour appliquer. Ou mettre le projet Vercel en pause s'il ne sert plus.
+4. Mots de passe de démo : à refaire avant toute nouvelle mise en ligne publique.
 
 ## Types communs
 
@@ -369,3 +391,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.12 · sam. 16h45 · Oscar (O15) : connexion et niveaux d'accès. Routes `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (fonctions `login`, `logout`, `getSession` ; types `SessionResponse`, `Utilisateur`, `ConnexionRequest`, `Niveau`, `Role`) ; cookie `hal_session` ; erreurs `IDENTIFIANTS_INVALIDES` et `SESSION_INVALIDE`. Formation, pont du brief et question du brief filtrés par niveau. Mode rejoué : réponse enregistrée selon le niveau connecté. Pas de changement de format des routes existantes
 - v1.13 · sam. 16h00 · Oscar (O14, écrite comme v1.12 puis renumérotée après la fusion de O15) : route `GET /api/metriques` (comptes exacts par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; lieu normalisé sans IA), fonction `getMetrics()` et types `MetriquesResponse`, `BriefMetriques` ; champ `metriques` de `GET /api/brief` ; historique fictif `hal-historique` (champ `simulees`) ; mode rejoué `metriques-gare` et `metriques-gare-apres`
 - v1.14 · sam. 17h · Oscar (O16) : partie « Scènes de démo ». Route `GET /api/demo/scene/<nom>?vers=` (6 scènes) ; étape `boucle` du cookie de démo ; `GET /api/demo` rend `compte`, `scene`, `scenes_actives`, `scenes` ; type `SceneDemo` ; réponses rejouées selon l'état (`propositions-depart`, `formation-question-depart`, `propositions-boucle`, `brief-gare-boucle`) ; variable `HAL_DEMO_SCENES`. Pas de changement de format des routes existantes
+- v1.15 · sam. 17h30 · Oscar (O19) : partie « Mise en ligne (Vercel) ». Cookie `hal_session` `Secure` en HTTPS (automatique, `HAL_SESSION_SECURE_COOKIE=1` le force, `0` le coupe) ; le relais transmet `x-forwarded-proto` ; mots de passe de démo changés (aléatoires). Pas de changement de format des routes

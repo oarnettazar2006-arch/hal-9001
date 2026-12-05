@@ -47,6 +47,8 @@ export type ReplayRequest = {
   body: ArrayBuffer | undefined;
   /** Incoming Cookie header: carries the demo state (O12). */
   cookie: string | null;
+  /** O19: the browser reached the site over HTTPS (session cookie marked Secure). */
+  https: boolean;
 };
 
 // --- Demo state (O12) -------------------------------------------------------

@@ -202,6 +202,14 @@ Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend
 - [x] Signalé, non corrigé (choix d'Oscar) : scène `referent` connectée sans mot de passe, à couper par `HAL_DEMO_SCENES=0` hors battles ; pas de limite d'essais ; `HAL_SESSION_SECURE_COOKIE=1` sur Vercel
 - [x] RTK sur 273 tests : 1 867 → 28 octets (98,50 %) ; explication `.vca-tmp/explications/O17.md`
 
+### O19 · Durcissement avant la mise en ligne · fini
+Bloquée par : O15, O16, O17 · Infos manquantes : -
+Décision d'Oscar à 16h57 sur les constats 3, 5 et 6 d'O17. Aucune bibliothèque nouvelle, 0 appel Ministral.
+- [x] Scènes de démo gardées en `replay` et `auto` ; coupées par `HAL_DEMO_SCENES=0` (404 `SCENES_INDISPONIBLES`), preuve `curl`
+- [x] 4 mots de passe de démo aléatoires (32 caractères, `secrets`), hachés scrypt dans `comptes.json` et sa copie du relais ; anciens refusés (401), nouveaux acceptés en `replay` et en `live` ; en clair hors Git seulement
+- [x] Cookie `hal_session` `Secure` en HTTPS (`x-forwarded-proto`), Python et relais ; `HAL_SESSION_SECURE_COOKIE=1` force, `0` coupe ; HTTP local inchangé ; tests `test_secure_cookie_o19.py`
+- [x] `docs/API.md` v1.15, partie « Mise en ligne (Vercel) » : variables de dim. 08h00 et ce qu'on coupe après la finale ; `frontend/.env.example` à jour
+
 ### O18 · Marge du pont · fini
 Bloquée par : O04, O13, O14 · Infos manquantes : -
 Signalé par O13 à 15h30 (Léo à 0,471 pour un seuil de 0,47), décision d'Oscar à 16h06. 0 appel Ministral, aucun réenregistrement.
