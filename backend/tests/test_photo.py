@@ -146,6 +146,26 @@ def test_part_seen_on_the_photo_only_is_flagged(client, chat):
     assert body["lu_sur_photo"] == ["materiel", "organe"]
 
 
+def test_part_with_an_invented_number_is_refused(client, chat):
+    chat.answer = json.dumps({**PHOTO_PROPOSAL, "organe": "Porte 72C"}, ensure_ascii=False)
+
+    body = draft(client).json()
+
+    assert body["fiche"]["organe"] == ""
+    assert body["lu_sur_photo"] == ["materiel"]
+
+
+def test_place_read_on_the_photo_only_is_flagged_even_without_number(client, chat):
+    chat.answer = json.dumps(
+        {**PHOTO_PROPOSAL, "lieu": "Atelier Sud", "texte_visible": "RAME 63B ATELIER SUD"}, ensure_ascii=False
+    )
+
+    body = draft(client, note="La porte est bloquée.").json()
+
+    assert body["fiche"]["lieu"] == "Atelier Sud"
+    assert body["lu_sur_photo"] == ["lieu", "materiel"]
+
+
 def test_ai_off_with_a_photo_still_gives_a_card(client, chat):
     chat.error = AiUnavailableError("Ollama éteint")
 
@@ -320,6 +340,32 @@ def test_sips_gets_an_argument_list_without_shell(monkeypatch, tmp_path):
     assert isinstance(seen["arguments"], list)
     assert seen["arguments"][:4] == ["/usr/bin/sips", "-s", "format", "jpeg"]
     assert seen["kwargs"].get("shell") in (None, False)
+
+
+def test_photo_sips_cannot_decode_is_refused():
+    def broken_shrink(source, destination, max_side):
+        raise photo_module.unreadable("Photo illisible : la conversion a échoué.")
+
+    with pytest.raises(ApiError) as error:
+        prepare(FAKE_JPEG, shrink=broken_shrink)
+
+    assert error.value.code == "PHOTO_ILLISIBLE"
+
+
+def test_failed_photo_write_leaves_no_partial_file(tmp_path, monkeypatch):
+    store = photo_module.PhotoStore(tmp_path / "photos")
+    photo = prepare(PNG, shrink=lambda *args: None)
+    original = Path.write_bytes
+
+    def half_write(self, data):
+        original(self, data[:10])
+        raise OSError("disque plein")
+
+    monkeypatch.setattr(Path, "write_bytes", half_write)
+    with pytest.raises(OSError):
+        store.save("sig_0123456789ab", photo)
+
+    assert list((tmp_path / "photos").glob("*")) == []
 
 
 def test_heic_without_sips_is_refused(monkeypatch):
