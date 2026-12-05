@@ -15,3 +15,8 @@ UM : unité multiple, deux rames ou plus attelées et conduites depuis une seule
 voie
 capteur de fin de course
 conduite générale : conduite d'air comprimé qui commande les freins du train
+réarmer
+voyant vert
+vantail
+raccord
+essai de frein

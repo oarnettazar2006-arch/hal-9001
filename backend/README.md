@@ -36,7 +36,7 @@ Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
 ## Fichiers de configuration (`backend/config/`, dans Git)
 
 - `secteurs.json` : la liste fictive des secteurs, servie par `GET /secteurs`.
-- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper et aux prompts de Ministral (Signaler, Formation, question du brief). Seulement des termes au sens certain. À compléter par l'équipe. Redémarre le serveur après un changement.
+- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper (notes vocales, et vidéos ingérées par `hal-ingest` sans `--glossaire`) et aux prompts de Ministral (Signaler, Formation, question du brief). Seulement des termes au sens certain. À compléter par l'équipe. Redémarre le serveur après un changement.
 
 ## Réglages
 
@@ -45,12 +45,12 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_FORMATION_MAX_DISTANCE` (0.42) : au-dessus, pas de source fiable, donc « Je ne sais pas. » sans appeler le modèle.
 - `HAL_FORMATION_CONTEXT_DISTANCE` (0.55) : extraits voisins lus par le modèle quand une source fiable existe.
 - `HAL_BRIEF_BRIDGE_MAX_DISTANCE` (0.47) : au-dessus, une fiche du brief n'a pas de pont vers une vidéo (`pont: null`).
-- `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.5) : fiches du secteur lues pour une question libre du brief.
+- `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.58) : fiches du secteur lues pour une question libre du brief. Mesuré sur les vrais fichiers (O06 partie 2) : fiches porte 0,517 à 0,547, question hors sujet 0,651.
 - `HAL_BRIEF_DEFAULT_HOURS` (12) : période du brief quand `depuis` manque.
 - `HAL_LOOP_MIN_REPORTS` (3) et `HAL_LOOP_MAX_DISTANCE` (0.4) : la boucle propose une fiche de formation après 3 fiches proches (même secteur, même organe).
 - `HAL_CLOSURE_MAX_DISTANCE` (0.42) : une réparation dictée propose de clore la fiche ouverte la plus proche sous ce seuil.
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
-- `HAL_WHISPER_MODEL` (small).
+- `HAL_WHISPER_MODEL` (small). Pour ingérer les vidéos de démo et enregistrer la démo : `large-v3`. Sur la vraie vidéo de Michel, `small` entend « pépisseur » au lieu de « pupitre ».
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.
 - `HAL_AUDIO_MAX_BYTES` (25 Mo) : taille maximale d'une note vocale.
 - `HAL_PHOTO_MAX_BYTES` (10 Mo) : taille maximale d'une photo (JPEG, PNG ou HEIC converti par `sips`).

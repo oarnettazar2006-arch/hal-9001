@@ -4,27 +4,29 @@
   "chemin": "/signalements/transcrire",
   "requete": {},
   "envoye": {
-    "audio": "lena-note-simulee.m4a",
+    "audio": "sami-porte-71a.m4a",
     "auteur": "Léna"
   },
   "statut": 200,
   "reponse": {
-    "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas.",
+    "transcription": "Ici Léna, il est 9h04, je suis à gare de Lyon voie 11 sur la rame 63B, un train pour la Suisse, la porte de la deuxième voiture ne se verrouille plus, j'ai fait le réarmement depuis le pupitre, ça ne suffit pas, c'est urgent, le train ne peut pas partir comme ça.",
     "fiche": {
       "materiel": "Rame 63B",
       "organe": "Porte",
       "heure": "2026-12-05T09:04:00+01:00",
-      "lieu": "gare de Lyon, voie 11",
+      "lieu": "gare de Lyon voie 11",
       "secteur": "gare-de-lyon-suisse",
-      "gravite": "moyenne",
-      "description": "La porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+      "gravite": "haute",
+      "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
       "statut": "ouvert",
       "auteur": "Léna",
-      "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas."
+      "transcription": "Ici Léna, il est 9h04, je suis à gare de Lyon voie 11 sur la rame 63B, un train pour la Suisse, la porte de la deuxième voiture ne se verrouille plus, j'ai fait le réarmement depuis le pupitre, ça ne suffit pas, c'est urgent, le train ne peut pas partir comme ça."
     },
     "assistee": true,
     "nature": "probleme",
-    "cloture_possible": null
+    "cloture_possible": null,
+    "lu_sur_photo": [],
+    "texte_photo": ""
   },
-  "note": "9h04 : Léna dicte sa note. Toute note audio envoyée en mode rejoué rend celle-ci."
+  "note": "9h04 : Léna dicte sa note (vraie note ; fichier nommé sami-porte-71a.m4a, noms inversés). Toute note audio envoyée en mode rejoué rend celle-ci."
 }

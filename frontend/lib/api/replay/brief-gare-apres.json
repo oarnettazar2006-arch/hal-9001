@@ -17,19 +17,20 @@
           "materiel": "Rame 63B",
           "organe": "Porte",
           "heure": "2026-12-05T11:30:00+01:00",
-          "lieu": "Gare de Lyon, voie 11",
+          "lieu": "voie 11",
           "secteur": "gare-de-lyon-suisse",
           "gravite": "haute",
-          "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+          "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
           "statut": "ouvert",
           "auteur": "Inès",
-          "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
-          "id": "sig_3a0b643e515e",
-          "resolution": null
+          "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+          "id": "sig_74aaaeacebfa",
+          "resolution": null,
+          "photo_url": null
         },
         "source": {
           "type": "signalement",
-          "id": "sig_3a0b643e515e",
+          "id": "sig_74aaaeacebfa",
           "titre": "Inès, 11h30",
           "auteur": "Inès",
           "date": "2026-12-05T11:30:00+01:00",
@@ -38,16 +39,16 @@
           "url": null
         },
         "pont": {
-          "texte": "Procédure habituelle : question : que faire si le voyant vert ne s'allume pas après le réarmement ? (interview de Michel, page 2). Mais à 11h30, Inès a signalé que la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+          "texte": "Procédure habituelle : si le voyant vert ne s'allume pas, le réarmement ne suffit pas (vidéo de Michel, 00:18). Mais à 11h30, Inès a signalé que la porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
           "source": {
-            "type": "document",
-            "id": "doc_michel_interview",
-            "titre": "Michel · interview écrite (simulée)",
+            "type": "video",
+            "id": "vid_michel_portes",
+            "titre": "Michel · portes",
             "auteur": "Michel",
             "date": null,
-            "minute": null,
-            "page": 2,
-            "url": "/media/michel-interview.pdf#page=2"
+            "minute": "00:18",
+            "page": null,
+            "url": "/media/michel-portes.mp4#t=18"
           }
         }
       },
@@ -58,17 +59,18 @@
           "heure": "2026-12-05T10:15:00+01:00",
           "lieu": "Gare de Lyon, voie 9",
           "secteur": "gare-de-lyon-suisse",
-          "gravite": "haute",
-          "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+          "gravite": "moyenne",
+          "description": "La porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre.",
           "statut": "ouvert",
           "auteur": "Sami",
-          "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
-          "id": "sig_a2cf5c304958",
-          "resolution": null
+          "transcription": "Ici Samy, il est 10h15, gare de Lyon, voie 9, rame 71A. Pour la Suisse, une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+          "id": "sig_342534c30836",
+          "resolution": null,
+          "photo_url": null
         },
         "source": {
           "type": "signalement",
-          "id": "sig_a2cf5c304958",
+          "id": "sig_342534c30836",
           "titre": "Sami, 10h15",
           "auteur": "Sami",
           "date": "2026-12-05T10:15:00+01:00",
@@ -77,16 +79,16 @@
           "url": null
         },
         "pont": {
-          "texte": "Procédure habituelle : question : et si la porte reste en défaut après cette refermeture ? (interview de Michel, page 1). Mais à 10h15, Sami a signalé que une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+          "texte": "Procédure habituelle : quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur (vidéo de Michel, 00:10). Mais à 10h15, Sami a signalé que la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre.",
           "source": {
-            "type": "document",
-            "id": "doc_michel_interview",
-            "titre": "Michel · interview écrite (simulée)",
+            "type": "video",
+            "id": "vid_michel_portes",
+            "titre": "Michel · portes",
             "auteur": "Michel",
             "date": null,
-            "minute": null,
-            "page": 1,
-            "url": "/media/michel-interview.pdf#page=1"
+            "minute": "00:10",
+            "page": null,
+            "url": "/media/michel-portes.mp4#t=10"
           }
         }
       }
@@ -97,23 +99,24 @@
           "materiel": "Rame 63B",
           "organe": "Porte",
           "heure": "2026-12-05T09:04:00+01:00",
-          "lieu": "gare de Lyon, voie 11",
+          "lieu": "gare de Lyon voie 11",
           "secteur": "gare-de-lyon-suisse",
-          "gravite": "moyenne",
-          "description": "La porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+          "gravite": "haute",
+          "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
           "statut": "resolu",
           "auteur": "Léna",
-          "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas.",
-          "id": "sig_3a447e8aaf0b",
+          "transcription": "Ici Léna, il est 9h04, je suis à gare de Lyon voie 11 sur la rame 63B, un train pour la Suisse, la porte de la deuxième voiture ne se verrouille plus, j'ai fait le réarmement depuis le pupitre, ça ne suffit pas, c'est urgent, le train ne peut pas partir comme ça.",
+          "id": "sig_10c6bf8762cd",
           "resolution": {
             "par": "Marc",
-            "le": "2026-12-05T14:24:00+01:00",
+            "le": "2026-12-05T14:54:00+01:00",
             "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau."
-          }
+          },
+          "photo_url": null
         },
         "source": {
           "type": "signalement",
-          "id": "sig_3a447e8aaf0b",
+          "id": "sig_10c6bf8762cd",
           "titre": "Léna, 9h04",
           "auteur": "Léna",
           "date": "2026-12-05T09:04:00+01:00",
@@ -121,7 +124,7 @@
           "page": null,
           "url": null
         },
-        "texte": "Réglé à 14h24 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau. Signalé à 9h04 par Léna."
+        "texte": "Réglé à 14h54 par Marc : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau. Signalé à 9h04 par Léna."
       }
     ]
   },

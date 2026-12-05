@@ -1,16 +1,16 @@
 {
-  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (5 en tout).",
+  "_note": "Scénario de démo (O06), joué par hal-record sur le backend lancé. Suit docs/DEMO.md et le Tableau (commentaire 7438163083). Personnes et procédures fictives. {today} = date du jour ; {etape.champ} = valeur d'une réponse déjà enregistrée ; {\"$ref\": ...} = objet entier. repli : réponse rendue quand une requête inconnue arrive sur cette route. ministral : l'étape appelle Ministral (8 en tout). Vraies notes de Giovanni (partie 2) : les fichiers lena-porte-63b.m4a et sami-porte-71a.m4a sont inversés à l'enregistrement (la voix de Léna est dans sami-porte-71a.m4a) ; chaque étape pointe vers le fichier qui contient la bonne voix. Le mode rejoué rend toujours la note de Léna pour une note audio : les autres notes sont écrites dans leur fichier, sans index.",
   "etapes": [
     { "nom": "secteurs", "methode": "GET", "route": "/secteurs" },
     {
       "nom": "transcrire-lena",
       "methode": "POST",
       "route": "/signalements/transcrire",
-      "audio": "lena-note-simulee.m4a",
+      "audio": "sami-porte-71a.m4a",
       "champs": { "auteur": "Léna" },
       "repli": true,
       "ministral": true,
-      "note": "9h04 : Léna dicte sa note. Toute note audio envoyée en mode rejoué rend celle-ci."
+      "note": "9h04 : Léna dicte sa note (vraie note ; fichier nommé sami-porte-71a.m4a, noms inversés). Toute note audio envoyée en mode rejoué rend celle-ci."
     },
     {
       "nom": "signalement-lena",
@@ -29,52 +29,79 @@
       "note": "Léna valide la fiche proposée, telle quelle."
     },
     {
+      "nom": "transcrire-sami",
+      "methode": "POST",
+      "route": "/signalements/transcrire",
+      "audio": "lena-porte-63b.m4a",
+      "champs": { "auteur": "Sami" },
+      "indexer": false,
+      "ministral": true,
+      "note": "10h15 : la note de Sami (vraie note ; fichier nommé lena-porte-63b.m4a, noms inversés)."
+    },
+    {
       "nom": "signalement-sami",
       "methode": "POST",
       "route": "/signalements",
       "corps": {
-        "materiel": "Rame 71A",
-        "organe": "Porte",
-        "heure": "{today}T10:15:00+01:00",
-        "lieu": "Gare de Lyon, voie 9",
-        "secteur": "gare-de-lyon-suisse",
-        "gravite": "haute",
-        "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
-        "auteur": "Sami",
-        "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre."
+        "$ref": "transcrire-sami.fiche",
+        "$defaut": {
+          "materiel": "Rame 71A",
+          "organe": "Porte",
+          "lieu": "Gare de Lyon, voie 9",
+          "secteur": "gare-de-lyon-suisse",
+          "gravite": "haute"
+        }
       }
+    },
+    {
+      "nom": "transcrire-ines",
+      "methode": "POST",
+      "route": "/signalements/transcrire",
+      "audio": "ines-porte-63b.m4a",
+      "champs": { "auteur": "Inès" },
+      "indexer": false,
+      "ministral": true,
+      "note": "11h30 : la note d'Inès (vraie note)."
     },
     {
       "nom": "signalement-ines",
       "methode": "POST",
       "route": "/signalements",
       "corps": {
-        "materiel": "Rame 63B",
-        "organe": "Porte",
-        "heure": "{today}T11:30:00+01:00",
-        "lieu": "Gare de Lyon, voie 11",
-        "secteur": "gare-de-lyon-suisse",
-        "gravite": "haute",
-        "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
-        "auteur": "Inès",
-        "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+        "$ref": "transcrire-ines.fiche",
+        "$defaut": {
+          "materiel": "Rame 63B",
+          "organe": "Porte",
+          "lieu": "Gare de Lyon, voie 11",
+          "secteur": "gare-de-lyon-suisse",
+          "gravite": "haute"
+        }
       },
       "note": "3e signalement du même problème : la boucle propose une fiche de formation."
+    },
+    {
+      "nom": "transcrire-leo",
+      "methode": "POST",
+      "route": "/signalements/transcrire",
+      "audio": "leo-badges.m4a",
+      "champs": { "auteur": "Léo" },
+      "indexer": false,
+      "ministral": true,
+      "note": "8h40 : la note de Léo, aux bureaux (vraie note)."
     },
     {
       "nom": "signalement-leo",
       "methode": "POST",
       "route": "/signalements",
       "corps": {
-        "materiel": "Imprimante des badges",
-        "organe": "Imprimante",
-        "heure": "{today}T08:40:00+01:00",
-        "lieu": "Siège, deuxième étage",
-        "secteur": "siege-informatique",
-        "gravite": "moyenne",
-        "description": "L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leur badge pour entrer.",
-        "auteur": "Léo",
-        "transcription": "Ici Léo, au siège, il est 8h40. L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leur badge pour entrer."
+        "$ref": "transcrire-leo.fiche",
+        "$defaut": {
+          "materiel": "Imprimante des badges",
+          "organe": "Imprimante",
+          "lieu": "Siège, deuxième étage",
+          "secteur": "siege-informatique",
+          "gravite": "moyenne"
+        }
       },
       "note": "Problème de bureau : aucun expert n'en parle, donc pas de pont."
     },
@@ -117,22 +144,22 @@
       "nom": "transcrire-reparation",
       "methode": "POST",
       "route": "/signalements/transcrire",
-      "corps": {
-        "texte": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
-        "auteur": "Marc"
-      },
+      "audio": "reparation-porte-63b.m4a",
+      "champs": { "auteur": "Marc" },
+      "indexer": false,
       "ministral": true,
-      "note": "Réparation dictée : cloture_possible propose de clore une fiche porte ouverte."
+      "note": "14h10 : Marc dicte sa réparation (vraie note). cloture_possible propose de clore la fiche de Léna."
     },
     {
       "nom": "signalement-resolu",
       "methode": "PATCH",
-      "route": "/signalements/{signalement-lena.fiche.id}",
+      "route": "/signalements/{transcrire-reparation.cloture_possible.id}",
       "corps": {
         "statut": "resolu",
         "par": "Marc",
         "note": "{transcrire-reparation.fiche.description}"
-      }
+      },
+      "note": "Marc répond oui : la fiche proposée par cloture_possible est résolue."
     },
     {
       "nom": "brief-gare-apres",

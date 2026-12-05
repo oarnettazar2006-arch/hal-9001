@@ -8,37 +8,37 @@
   },
   "statut": 200,
   "reponse": {
-    "reponse": "Je regarde d'abord le voyant de la porte sur le pupitre pour vérifier son état [1]. Si le réarmement depuis le pupitre ne fonctionne pas, j'isole la porte avec la clé carrée, j'attends dix secondes, puis je la remets en service [2]. Si le problème persiste, je nettoie le capteur de fin de course de la porte concernée [3].",
+    "reponse": "Quand une porte ne se verrouille plus, on doit d’abord appuyer trois secondes sur le bouton de réarmement depuis le pupitre du conducteur [1]. Si le verrouillage ne fonctionne toujours pas après réarmement, il faut nettoyer le capteur de fin de course de la porte concernée [2][3]. Le voyant vert doit s’allumer après le réarmement pour confirmer que le système est opérationnel [1].",
     "sources": [
+      {
+        "type": "video",
+        "id": "vid_michel_portes",
+        "titre": "Michel · portes",
+        "auteur": "Michel",
+        "date": null,
+        "minute": "00:10",
+        "page": null,
+        "url": "/media/michel-portes.mp4#t=10"
+      },
+      {
+        "type": "document",
+        "id": "ret_320f8cc408ed",
+        "titre": "Retour terrain · Porte",
+        "auteur": "Retour terrain",
+        "date": "2026-12-05T14:54:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null
+      },
       {
         "type": "document",
         "id": "doc_michel_interview",
-        "titre": "Michel · interview écrite (simulée)",
+        "titre": "Michel · interview écrite",
         "auteur": "Michel",
         "date": null,
         "minute": null,
         "page": 1,
         "url": "/media/michel-interview.pdf#page=1"
-      },
-      {
-        "type": "document",
-        "id": "doc_michel_interview",
-        "titre": "Michel · interview écrite (simulée)",
-        "auteur": "Michel",
-        "date": null,
-        "minute": null,
-        "page": 2,
-        "url": "/media/michel-interview.pdf#page=2"
-      },
-      {
-        "type": "document",
-        "id": "ret_60deaee54d60",
-        "titre": "Retour terrain · Porte",
-        "auteur": "Retour terrain",
-        "date": "2026-12-05T14:24:00+01:00",
-        "minute": null,
-        "page": null,
-        "url": null
       }
     ],
     "sait": true

@@ -67,12 +67,18 @@ class Settings(BaseSettings):
     # is a statement, so it sits farther from a chunk than a question does.
     # Measured with bge-m3 on the simulated video: door reports 0.41-0.45,
     # brakes 0.29, office reports (printer, wifi) 0.50-0.56.
+    # Re-measured on Giovanni's real files (O06 part 2): Léna and Sami 0.289
+    # to the door video at 00:10, Inès 0.378 (00:18), Léo's printer 0.509
+    # (no bridge, kept at 0.47).
     # A free question about the day also reads the sector's reports whose
     # description is under brief_terrain_max_distance from the question.
+    # Real files (O06 part 2): « Qu'est-ce qui s'est passé aujourd'hui sur les
+    # portes ? » to the 3 door reports 0.517-0.547 (0.50 found none, so
+    # « Je ne sais pas. »); « Quel temps fera-t-il demain à Genève ? » 0.651.
     brief_default_hours: float = Field(default=12, gt=0)
     brief_bridge_max_distance: float = Field(default=0.47, gt=0, le=2)
     brief_top_k: int = Field(default=4, gt=0)
-    brief_terrain_max_distance: float = Field(default=0.5, gt=0, le=2)
+    brief_terrain_max_distance: float = Field(default=0.58, gt=0, le=2)
 
     # Loop (O05): a problem reported loop_min_reports times (distinct
     # reports, same sector, same part, descriptions under loop_max_distance
