@@ -126,9 +126,9 @@ Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Journal en conversation : la note de l'agent à droite (bulle grise, photo au-dessus), puis la fiche en pleine largeur. La note la plus récente est en bas.
+- Journal : une seule page qui réagit. Les mots de l'agent ne s'affichent pas : la page montre les fiches en pleine largeur, et le plan des voies suit. La fiche la plus récente est en bas. Photo jointe : vignette de 64 px dans la fiche.
 - Fiche : gravité (barres + mot), titre « matériel · organe », description, puis une bande de trois données (Voie, Heure, Fiche). Une fiche enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
-- Fiche proposée : dans le fil, pas dans une feuille. Lignes libellé et valeur, correction sur place, gravité en trois segments, « Valider la fiche ».
+- Fiche proposée : dans la page, pas dans une feuille. Lignes libellé et valeur, correction sur place, gravité en trois segments, « Valider la fiche ».
 - Saisie du Journal : barre en bas, au-dessus des onglets. Appareil photo, champ « Écrire une note », pilule blanche « Parler » ; dès qu'on écrit, elle devient « Envoyer ». L'écoute se fait dans la barre : niveau du micro, minuteur, « Terminer ».
 - En-tête du Journal : titre, plan des voies. Sur ordinateur, le plan passe à droite du titre.
 - Alignement à gauche. Testé à 375 px et à 1280 px.
@@ -141,7 +141,7 @@ Une seule ombre, pour ce qui flotte (lecteur vidéo) : `0 8px 24px rgba(0,0,0,0.
 ## Shapes
 - `sm` 4 px : badges de gravité, segments de gravité, champs en correction.
 - `md` 12 px : fiches, boutons secondaires, champs.
-- `lg` 16 px : bulle de l'agent, cartes du Direct, lecteur vidéo.
+- `lg` 16 px : cartes du Direct, lecteur vidéo.
 - `full` : bouton principal (Parler, Valider la fiche, Envoyer). Barre de saisie : 28 px.
 
 ## Motion & Micro-interaction
