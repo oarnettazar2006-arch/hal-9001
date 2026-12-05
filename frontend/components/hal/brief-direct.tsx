@@ -283,7 +283,7 @@ export function Releve({ secteur }: { secteur: string }) {
             <div className="rounded-lg border border-line bg-surface p-4">
               <p className="text-pretty">{brief.metriques.texte}</p>
               {brief.metriques.alerte && (
-                <p className="mt-2.5 flex items-start gap-2 rounded-md bg-haute-bg px-3 py-2.5 font-semibold text-pretty text-haute-text">
+                <p className="mt-2.5 flex items-start gap-2 border-t border-line pt-2.5 font-semibold text-pretty text-haute-text">
                   <TriangleAlert
                     className="mt-0.5 size-5 shrink-0"
                     aria-hidden
@@ -498,8 +498,8 @@ function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
       </h3>
       <p className="mt-1.5 text-pretty">{fiche.description}</p>
       {pont && (
-        <div className="mt-3 rounded-md border border-teal-line bg-teal-bg p-3">
-          <p className="flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
+        <div className="mt-3 border-l-2 border-teal-line pl-3">
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
             <Link2 className="size-4" aria-hidden />
             Pont vers la procédure
           </p>
