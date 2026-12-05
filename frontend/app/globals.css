@@ -171,6 +171,23 @@
   animation: fondu 150ms var(--ease-hal);
 }
 
+/* Changement de page : fondu et montée de 8 px. La montée s'arrête avant 300 ms,
+   donc les éléments fixes ne restent pas décalés. */
+@keyframes page {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.page {
+  animation: page 280ms var(--ease-hal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: fondu 150ms var(--ease-hal);
+  }
+}
+
 /* Entrée d'un message du fil : il monte de 6 px. */
 @keyframes entree {
   from {
