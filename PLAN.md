@@ -59,6 +59,18 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 Bloquée par : O09 · Infos manquantes : -
 - [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
 
+### J08 · Formation : questions et réponses structurées · fini
+Bloquée par : - · Infos manquantes : métier de la démo (questions provisoires) ; champs `etapes`, `precision`, `occasion` du contrat (prompt de zone prêt, pas envoyé)
+- [x] Champ de question, 5 questions fréquentes cliquables (`frontend/lib/mocks/formation-demo.json`, un seul fichier)
+- [x] Réponse structurée : phrase, étapes numérotées, encadré « Source » (senior, date ou occasion, vidéo ou page)
+- [x] Question de précision à options (2 au plus), puis la réponse ; marche aussi avec la réponse actuelle sans étapes
+- [x] États : vide, chargement, erreur avec « Réessayer », champ vide, « Je ne sais pas. » ; vérifiée à 375 et 1280 px
+
+### J09 · Direct : Mon service (créneau de l'agent) · à faire
+Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
+- [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
+- [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
