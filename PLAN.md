@@ -65,10 +65,12 @@ Bloquée par : J02, J04 · Infos manquantes : -
 - [ ] Fiche proposée, « Valider » ou « Corriger », confirmation « Noté »
 - [ ] Cas de démo : Léna, 9h04, rame 63B, porte
 
-### J08 · Formation : question libre et cours des anciens · à faire
-Bloquée par : J02, J04 · Infos manquantes : -
-- [ ] Question libre, 2 ou 3 cours d'anciens avec 3 étapes et leur source à la bonne minute ou page
-- [ ] « Je ne sais pas. » sans source
+### J08 · Formation : questions et réponses structurées · fini
+Bloquée par : - · Infos manquantes : métier de la démo (questions provisoires) ; champs `etapes`, `precision`, `occasion` du contrat (prompt de zone prêt, pas envoyé)
+- [x] Champ de question, 5 questions fréquentes cliquables (`frontend/lib/mocks/formation-demo.json`, un seul fichier)
+- [x] Réponse structurée : phrase, étapes numérotées, encadré « Source » (senior, date ou occasion, vidéo ou page)
+- [x] Question de précision à options (2 au plus), puis la réponse ; marche aussi avec la réponse actuelle sans étapes
+- [x] États : vide, chargement, erreur avec « Réessayer », champ vide, « Je ne sais pas. » ; vérifiée à 375 et 1280 px
 
 ### J09 · Pages impeccables · à faire
 Bloquée par : J05, J06, J08 · Infos manquantes : -
@@ -90,6 +92,11 @@ Bloquée par : J10 · Infos manquantes : vraie vidéo de Michel dans `frontend/p
 Bloquée par : J11 · Infos manquantes : -
 - [ ] Parcours joué trois fois de suite sans accroc en local
 - [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
+
+### J13 · Direct : Mon service (créneau de l'agent) · à faire
+Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
+- [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
+- [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
