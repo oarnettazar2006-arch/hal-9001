@@ -32,14 +32,20 @@ Si un membre ne livre plus, qui reprend sa zone (décidé au lancement) : zone d
 
 ## Josué · interface et design
 
-### J01 · Page de référence /design · à faire
+### J01 · Page de référence /design · fini
 Bloquée par : DESIGN.md validé · Infos manquantes : -
-- [ ] Couleurs, polices, espacements de DESIGN.md
-- [ ] Composants shadcn de base
+- [x] Couleurs, polices, espacements de DESIGN.md (jetons dans `app/globals.css`)
+- [x] Composants shadcn de base réglés (bouton et champ 48 px, carte), bandeau, badges de gravité, étiquette de source
 
-### J02 · Fausses données au format de docs/API.md · à faire
+### J04 · Coque de l'app à 4 onglets · fini
+Bloquée par : J01 · Infos manquantes : -
+- [x] Onglets Journal, Direct, Formation, Tendances : en bas sur téléphone, en haut sur ordinateur, fondu de 150 ms
+- [x] Bandeau « Données simulées » sur chaque écran ; `/` ouvre Journal
+- [x] Vérifiée à 375 et 1280 px
+
+### J02 · Fausses données au format de docs/API.md · fini
 Bloquée par : docs/API.md v1 · Infos manquantes : -
-- [ ] Une fausse donnée par route présente
+- [x] Une fausse donnée par route de `docs/API.md` v1.4, dans `frontend/lib/mocks/` (liste des cas : `README.md` du dossier)
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -

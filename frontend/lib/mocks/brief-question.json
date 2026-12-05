@@ -1,0 +1,26 @@
+{
+  "reponse": "Oui. Ce matin à 9h04, Léna a signalé que la porte de la rame 63B ne se verrouille plus et que le réarmement ne suffit pas [1]. La procédure habituelle est le réarmement depuis le pupitre [2].",
+  "sources": [
+    {
+      "type": "signalement",
+      "id": "sig_45394577e534",
+      "titre": "Léna, 9h04",
+      "auteur": "Léna",
+      "date": "2026-12-05T09:04:00+01:00",
+      "minute": null,
+      "page": null,
+      "url": null
+    },
+    {
+      "type": "video",
+      "id": "vid_michel_portes",
+      "titre": "Michel · portes (vidéo provisoire)",
+      "auteur": "Michel",
+      "date": null,
+      "minute": "12:34",
+      "page": null,
+      "url": "/media/michel-portes.mp4#t=754"
+    }
+  ],
+  "sait": true
+}
