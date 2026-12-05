@@ -1,7 +1,8 @@
 """Formation base in ChromaDB: one entry per chunk, with its provenance.
 
 Each chunk keeps what a citation needs (and what the brief bridge, O04,
-reuses): media id, public file name, start and end in seconds, author, title.
+reuses): media id, public file name, start and end in seconds (videos and
+audios) or page (PDF documents), author, title.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import chromadb
 from chromadb.config import Settings as ChromaSettings
 
 from hal.formation.chunking import Chunk
-from hal.models import Source, format_minute, media_url
+from hal.models import Source, document_url, format_minute, media_url
 
 COLLECTION = "formation"
 
@@ -25,7 +26,7 @@ class MediaInfo:
     file_name: str  # public name under frontend/public/media/
     title: str
     author: str
-    media_type: str  # "video" or "audio"
+    media_type: str  # "video", "audio" or "document"
     date: str | None = None  # ISO 8601 recording date, if known
 
 
@@ -43,8 +44,26 @@ class Hit:
     start: float
     end: float
     date: str | None
+    media_type: str = "video"
+    page: int | None = None  # PDF page from 1; None for media and plain text
+
+    @property
+    def is_document(self) -> bool:
+        return self.media_type == "document"
 
     def to_source(self) -> Source:
+        if self.is_document:
+            # A document has no minute; a PDF opens at the cited page.
+            return Source(
+                type="document",
+                id=self.media_id,
+                titre=self.title,
+                auteur=self.author,
+                date=self.date,
+                minute=None,
+                page=self.page,
+                url=document_url(self.file_name, self.page),
+            )
         # Audio and video are both timed media: the contract calls them "video".
         return Source(
             type="video",
@@ -101,6 +120,8 @@ class FormationStore:
                     "debut": float(chunk.start),
                     "fin": float(chunk.end),
                     "index": chunk.index,
+                    # Chroma metadata cannot hold None: 0 means "no page".
+                    "page": chunk.page or 0,
                 }
                 for chunk in chunks
             ],
@@ -138,6 +159,8 @@ class FormationStore:
                     start=float(meta["debut"]),
                     end=float(meta["fin"]),
                     date=str(meta["date"]) or None,
+                    media_type=str(meta.get("media_type", "video")),
+                    page=int(meta.get("page") or 0) or None,
                 )
             )
         return hits

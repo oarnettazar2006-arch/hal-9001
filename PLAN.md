@@ -104,6 +104,13 @@ Bloquée par : O04 · Infos manquantes : URL Vercel
 - [ ] Script qui joue le scénario de `docs/DEMO.md` et sauvegarde les vraies réponses pour Vercel
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O08 · Formation : interviews écrites et PDF · fini
+Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à ingérer avec `hal-ingest`)
+- [x] `hal-ingest` lit aussi `.txt`, `.md` et `.pdf` (`pypdf`), morceaux par paragraphes, même collection « formation »
+- [x] `POST /formation/question` cite un document à la bonne page (`type: "document"`, `url` en `#page=<n>`), vidéos et documents ensemble
+- [x] `docs/API.md` v1.3 : cas document ; tests sans Ollama ni Whisper ; essai réel sur une interview simulée en PDF
+- [x] Explication écrite pour Oscar (`.vca-tmp/explications/O08.md`)
+
 ## Giovanni · projet, jury, pitch
 
 ### X01 · Message et script du pitch · à faire

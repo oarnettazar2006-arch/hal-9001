@@ -18,6 +18,9 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 // Source : d'où vient une information
 { "type": "signalement | video | document", "id": "sig_001", "titre": "Léna, 9h04", "auteur": "Léna", "date": "2026-12-05T09:04:00+01:00", "minute": "12:34", "page": null, "url": "/media/michel-portes.mp4#t=754" }
 
+// Source d'un document (interview écrite en PDF) : pas de minute, une page
+{ "type": "document", "id": "doc_michel_interview", "titre": "Michel · interview écrite", "auteur": "Michel", "date": null, "minute": null, "page": 2, "url": "/media/michel-interview.pdf#page=2" }
+
 // Fiche de signalement
 { "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "..." }
 ```
@@ -85,7 +88,10 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Entrée : `{ "question": "Comment débloquer une porte qui ne se verrouille plus ?" }`
 - Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
 - Erreurs : `QUESTION_VIDE`
-- Statut : simulé puis réel en local
+- Sources : vidéos et audios des experts (`type: "video"`, `minute`, `url` en `#t=<secondes>`) et interviews écrites (`type: "document"`). Une même réponse peut citer les deux.
+- Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
+- `[n]` dans `reponse` désigne `sources[n-1]`. Deux extraits de la même page d'un document partagent un seul numéro.
+- Statut : réel en local (O02 vidéos, O08 documents)
 
 ### Plus tard (si on a le temps)
 - `PATCH /api/signalements/<id>` : `{ "statut": "resolu" }`.
@@ -95,3 +101,4 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - v1 · sam. 11h40 · création à l'étape 3, à valider par Oscar
 - v1.1 · sam. 11h50 · validée par Oscar : adresse du serveur Python (`BACKEND_URL`), route `POST /api/brief/question`, dossier `frontend/public/media/`
 - v1.2 · sam. 12h40 · Oscar (O03) : erreurs communes `MODELE_INDISPONIBLE` (503) et `REQUETE_INVALIDE` (400) ; Signaler réel : formats audio acceptés, champs vides permis dans le brouillon, nouveau champ `assistee`, champs obligatoires et code 201 de `POST /api/signalements`, erreur `SECTEUR_INCONNU` ; `GET /api/secteurs` lu dans `backend/config/secteurs.json`
+- v1.3 · sam. 13h · Oscar (O08) : Source `document` pour les interviews écrites (`.txt`, `.md`, `.pdf`) : `page`, `minute: null`, `url` en `/media/<fichier>#page=<n>` ; vidéos et documents cités dans la même réponse
