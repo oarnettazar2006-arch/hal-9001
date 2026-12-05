@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from starlette.datastructures import FormData, UploadFile
 
-from hal.audio import AudioError
+from hal.audio import AudioError, AudioTooLongError
 from hal.auth.accounts import Account
 from hal.auth.terrain import field_account
 from hal.errors import ApiError
@@ -116,6 +116,12 @@ async def transcribe(request: Request, account: Account | None = Depends(field_a
                     path = await _save_upload(upload, Path(tmp), max_bytes)
                     try:
                         transcription = await run_in_threadpool(service.transcribe_file, path)
+                    except AudioTooLongError as exc:
+                        raise ApiError(
+                            400,
+                            "NOTE_TROP_LONGUE",
+                            f"Note trop longue : {exc.max_seconds:g} secondes au plus. Coupe-la en deux notes.",
+                        ) from exc
                     except AudioError as exc:
                         raise ApiError(400, "AUDIO_ILLISIBLE", f"Note vocale illisible : {exc}") from exc
             else:

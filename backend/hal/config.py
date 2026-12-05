@@ -134,6 +134,14 @@ class Settings(BaseSettings):
     audio_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
     # Photo joined to a report (O11): a phone photo is 2 to 5 MB.
     photo_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+    # O24: a voice note longer than this is refused (NOTE_TROP_LONGUE),
+    # measured on the sound ffmpeg decodes. A field note lasts 10 to 40 s;
+    # a very long one would hold Whisper on the demo Mac. Formation videos
+    # and audio (hal-ingest) have no limit.
+    audio_note_max_seconds: float = Field(default=120, gt=0)
+    # O24: a photo above this many pixels is refused (PHOTO_TROP_GRANDE),
+    # read from its header before sips or FFmpeg decode it.
+    photo_max_pixels: int = Field(default=50_000_000, gt=0)
 
     # Sign-in and access levels (O15). Fictional demo accounts with scrypt
     # hashes; their passwords are never in Git. The session cookie is signed

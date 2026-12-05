@@ -124,7 +124,9 @@ def signaler(
         closure_top_k=settings.closure_top_k,
         photos=PhotoStore(settings.photos_dir),
         # No sips in tests (CI runs on Linux): HEIC goes through a fake converter.
-        prepare_photo=lambda data: prepare(data, convert_heic=heic_converter, shrink=no_shrink),
+        prepare_photo=lambda data: prepare(
+            data, convert_heic=heic_converter, shrink=no_shrink, measure_heic=lambda _path: (8, 8)
+        ),
     )
 
 

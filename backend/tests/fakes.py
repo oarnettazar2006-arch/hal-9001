@@ -37,7 +37,7 @@ class FakeEmbedder:
             for word in _words(text):
                 # Stem lightly so "porte"/"portes" and "frein"/"freinage" match.
                 stem = word[:5]
-                slot = int(hashlib.md5(stem.encode()).hexdigest(), 16) % self.dimension
+                slot = int(hashlib.md5(stem.encode(), usedforsecurity=False).hexdigest(), 16) % self.dimension
                 vector[slot] += 1.0
             norm = math.sqrt(sum(v * v for v in vector)) or 1.0
             vectors.append([v / norm for v in vector] if any(vector) else [1.0 / math.sqrt(self.dimension)] * self.dimension)
@@ -181,8 +181,14 @@ def make_png(width: int = 4, height: int = 3) -> bytes:
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
-# Start of a JPEG (SOI + JFIF header), padded: enough for the server's check.
-FAKE_JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" + b"\x00" * 200 + b"\xff\xd9"
+# Start of a JPEG (SOI + JFIF header + an 8 x 8 frame header), padded:
+# enough for the server's checks, not decodable.
+FAKE_JPEG = (
+    b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    + b"\xff\xc0\x00\x0b\x08\x00\x08\x00\x08\x01\x01\x11\x00"
+    + b"\x00" * 200
+    + b"\xff\xd9"
+)
 # Start of an iPhone HEIC file: ISO box "ftyp", brand "heic".
 FAKE_HEIC = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic" + b"\x00" * 64
 

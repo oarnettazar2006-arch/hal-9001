@@ -413,7 +413,9 @@ def test_without_sips_the_image_is_decoded_and_corrupt_data_is_refused(monkeypat
         checked = prepare(photo)
         assert checked.data == photo
         assert sniff(checked.model_data) == checked.extension
-    for photo in (FAKE_JPEG, PNG[:35]):
+    # A JPEG start with no frame header (refused before decoding since O24), a cut PNG.
+    no_frame_jpeg = FAKE_JPEG[:20] + b"\x00" * 200 + b"\xff\xd9"
+    for photo in (no_frame_jpeg, PNG[:35]):
         with pytest.raises(ApiError) as error:
             prepare(photo)
         assert error.value.code == "PHOTO_ILLISIBLE"
@@ -442,7 +444,7 @@ def test_sips_gets_an_argument_list_without_shell(monkeypatch, tmp_path):
     monkeypatch.setattr(photo_module.shutil, "which", lambda name: "/usr/bin/sips")
     monkeypatch.setattr(photo_module.subprocess, "run", fake_run)
 
-    result = prepare(FAKE_HEIC, shrink=lambda *args: None)
+    result = prepare(FAKE_HEIC, shrink=lambda *args: None, measure_heic=lambda _path: (8, 8))
 
     assert result.extension == "jpg"
     assert isinstance(seen["arguments"], list)

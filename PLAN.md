@@ -184,6 +184,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O24 · Plafonds des notes vocales et des photos, alertes Bandit · fini
+Bloquée par : O11, O17 · Infos manquantes : -
+D'après le mail de Giovanni de 20h27, pour le bonus Ship Clean. Aucune bibliothèque nouvelle, 0 appel Ministral.
+- [x] Note vocale : 120 s au plus (`HAL_AUDIO_NOTE_MAX_SECONDS`), ffmpeg coupé à 121 s (`-t`), durée mesurée sur le son décodé ; erreur `NOTE_TROP_LONGUE` ; Formation sans limite
+- [x] Photo : 50 millions de pixels au plus (`HAL_PHOTO_MAX_PIXELS`), lus dans l'en-tête PNG ou JPEG, ou par `sips -g` (HEIC), avant `sips` et FFmpeg ; erreur `PHOTO_TROP_GRANDE`
+- [x] Tests `test_plafonds_o24.py` : plafonds abaissés, sous la limite et juste au-dessus, audio WAV et MP3, PNG, JPEG, HEIC
+- [x] Bandit local avant et après : MD5 des tests en `usedforsecurity=False`, `/tmp` remplacé par `tmp_path`, chemin complet de ffmpeg ; `docs/API.md` v1.18 ; explication `.vca-tmp/explications/O24.md`
+
 ### O16 · Scènes de démo · fini
 Bloquée par : O12, O14, O15 · Infos manquantes : -
 Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. 2 appels Ministral sur 3 permis. Aucune bibliothèque, aucun écran.
