@@ -151,8 +151,8 @@ export function Formation() {
           La mémoire des anciens
         </h1>
         <p className="mt-1.5 max-w-[68ch] text-pretty text-muted-foreground">
-          Chaque réponse cite sa vidéo à la minute près. Sans source fiable,
-          Écho dit « Je ne sais pas. ».
+          Chaque réponse cite sa source. Sans source fiable, Écho dit « Je ne
+          sais pas. ».
         </p>
       </header>
 
@@ -274,7 +274,7 @@ function TourFormation({
       </MessageAgent>
 
       {tour.etat === "envoi" && (
-        <EnAttente>Recherche dans les vidéos et les documents</EnAttente>
+        <EnAttente>Recherche dans les fiches et les documents</EnAttente>
       )}
 
       {tour.etat === "erreur" && (

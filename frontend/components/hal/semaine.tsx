@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { CarteEcho, EnAttente, Note, jourCourt } from "@/components/hal/fil";
-import { BoutonSource } from "@/components/hal/source";
+import { BoutonSource, cachee } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import {
   getMetrics,
@@ -125,7 +125,7 @@ export function Semaine({
             <p className="mt-1.5 text-sm text-muted-foreground">
               Dernier signalement : {quand(revient.dernier, m.jusqua)}.
             </p>
-            {pont && (
+            {pont && !cachee(pont.source) && (
               <div className="mt-3 max-w-[360px]">
                 <BoutonSource source={pont.source} />
               </div>

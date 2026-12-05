@@ -19,7 +19,12 @@ import {
 } from "@/components/hal/fil";
 import { BoutonMonService } from "@/components/hal/mon-service";
 import { Semaine } from "@/components/hal/semaine";
-import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
+import {
+  BoutonSource,
+  ListeSources,
+  TexteCite,
+  VIDEOS_VISIBLES,
+} from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,7 +72,7 @@ function texteParle(brief: BriefResponse) {
     brief.metriques?.alerte,
     ...brief.problemes.map(
       (p) =>
-        `${titreFiche(p.fiche.materiel, p.fiche.organe)}. ${p.fiche.description} ${p.pont?.texte ?? ""}`,
+        `${titreFiche(p.fiche.materiel, p.fiche.organe)}. ${p.fiche.description} ${VIDEOS_VISIBLES ? (p.pont?.texte ?? "") : ""}`,
     ),
     ...brief.resolus.map((r) => r.texte),
   ]
@@ -497,7 +502,7 @@ function CarteProbleme({ probleme }: { probleme: BriefProbleme }) {
         )}
       </h3>
       <p className="mt-1.5 text-pretty">{fiche.description}</p>
-      {pont && (
+      {pont && VIDEOS_VISIBLES && (
         <div className="mt-3 border-l-2 border-teal-line pl-3">
           <p className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
             <Link2 className="size-4" aria-hidden />

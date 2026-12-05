@@ -22,6 +22,17 @@ function detail(s: Source) {
 const ICONES = { video: Play, signalement: MapPin, document: FileText };
 
 /**
+ * Décision de Josué (05.12, 20h24) : aucune vidéo à l'écran.
+ * Passer à true pour les remettre : boutons, citations et lecteur reviennent.
+ */
+export const VIDEOS_VISIBLES = false;
+
+/** Une source que l'écran ne montre pas. */
+export function cachee(s: Source) {
+  return s.type === "video" && !VIDEOS_VISIBLES;
+}
+
+/**
  * Une source, en bouton : un appui l'ouvre dans la colonne (ordinateur) ou la fenêtre (téléphone).
  * Une vidéo de l'expert est en sarcelle : c'est le pont vers le savoir des anciens.
  */
@@ -35,6 +46,7 @@ export function BoutonSource({
   const Icone = ICONES[source.type] ?? FileText;
   const expert = source.type === "video";
 
+  if (cachee(source)) return null;
   return (
     <button
       type="button"
@@ -84,7 +96,7 @@ export function TexteCite({
         const n = /^\[(\d+)\]$/.exec(m)?.[1];
         const source = n ? sources[Number(n) - 1] : undefined;
         if (!n) return <span key={i}>{m}</span>;
-        if (!source) return null;
+        if (!source || cachee(source)) return null;
         return (
           <button
             key={i}
@@ -113,6 +125,7 @@ export function ListeSources({
 }) {
   const vues = new Set<string>();
   const uniques = sources.filter((s) => {
+    if (cachee(s)) return false;
     const cle = `${s.id}-${s.minute ?? ""}-${s.page ?? ""}`;
     if (vues.has(cle)) return false;
     vues.add(cle);
@@ -324,8 +337,7 @@ export function PanneauSource() {
               Aucune pour l&apos;instant
             </h2>
             <Note>
-              Touche une source ou un numéro de citation. La vidéo de
-              l&apos;expert s&apos;ouvre ici, à la minute citée.
+              Touche une source ou un numéro de citation pour l&apos;ouvrir ici.
             </Note>
           </>
         )}
