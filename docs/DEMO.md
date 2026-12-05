@@ -1,31 +1,28 @@
-# Battle · du signalement de Léna au passage de Michel
+# Écho · démo battle et finale
 
-**Une seule fonctionnalité à l’écran.** Dans son brief, Quentin clique sur la source associée au signalement de Léna. La vidéo de Michel s’ouvre au passage qui concerne la porte.
+Scénario fictif : personnages, incidents et opérateur ferroviaire sont inventés. Aucun nom ni logo SNCF. Afficher le bandeau « données simulées » et annoncer le mode utilisé.
 
-**Format.** Présentation entièrement muette. Les sous-titres sont incrustés, y compris dans l’extrait de Michel. Le format de la battle prévoit 1 min pour le problème et la solution, puis 2 min pour la démo. Garder le bandeau « données simulées » sur les écrans du scénario ferroviaire fictif.
+## Battle · 3 minutes
 
-## Ouverture · choisir un sous-titre
+La première minute présente le problème et la solution. Les deux minutes suivantes montrent Écho en ligne, en mode « rejoué » : l’équipe clique dans l’interface et les réponses prévues ont été calculées et enregistrées auparavant sur le Mac d’Oscar. L’enregistrement reste à réaliser et à vérifier. [Décision du 05.12 à 14h00](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7438383305).
 
-| Variante | Première image | Sous-titre |
-|---|---|---|
-| A · La relève | Quentin arrive à son poste. | « 19h. Quentin prend la relève. Léna est déjà partie. » |
-| B · L’expert | Michel devant la caméra. | « Dans un an, Michel part à la retraite. Il a filmé ce qu’il sait. » |
-| C · La question | Gros plan sur la note de Léna. | « Une porte pose problème sur la rame 63B. Où retrouver le passage qui en parle ? » |
+1. **Problème et solution · 1 min.** Léna signale une porte défaillante ; Quentin prend la relève ; Michel transmet son savoir. Écho relie l’incident à une source vérifiable.
+2. **Clip · 30 s environ.** Montrer la chaîne locale : une note vocale de Léna devient une fiche à vérifier. Sous-titrer le clip, sans compter sur le son du poste du jury.
+3. **Brief et pont.** Dans Direct, ouvrir la fiche de Léna puis le passage de Michel associé. Vérifier l’horodatage avec la vidéo définitive.
+4. **Expliquer le mode.** Le traitement a lieu sur le Mac ; le site public affiche les réponses enregistrées pour ce scénario. Annoncer les données fictives et les limites.
 
-Choisir une seule ouverture. Poser ensuite le contexte en deux images, en évitant de répéter le premier sous-titre. La note du matin est déjà dans le brief. Michel a documenté cette porte. Finir l’introduction sur le regard de Quentin et la question « Où, dans la vidéo de Michel ? ».
+Le minutage des clics et du clip reste à répéter dans le temps imparti. Le parcours de secours et l’accès à l’URL publique doivent être testés depuis un autre appareil.
 
-## Démo · un seul clic
+## Finale · 5 minutes, puis 5 minutes de questions
 
-| Image à monter | Sous-titre incrusté |
-|---|---|
-| Dans l’onglet Direct, partir de la carte déjà dépliée. Cadrer « Léna, 9h04 » et le bouton « Ouvrir la vidéo ». | « Ce matin, Léna a signalé un problème de porte sur la rame 63B. » |
-| Suivre le curseur jusqu’au lien de Michel. Filmer le clic et l’ouverture du lecteur en une prise. | « Quentin ouvre l’extrait associé à cette porte. » |
-| Laisser à l’écran Michel, le geste filmé et le minutage réel du lecteur. | Incruster les mots exacts de Michel après le tournage. Laisser le temps de les lire et de voir le geste. |
-| Terminer sur le passage trouvé. | « Démonstration enregistrée sur notre machine locale. » |
+Reprendre la démonstration ci-dessus. Si le mode direct est prêt et testé, proposer au jury une question libre dont le traitement vient du Mac d’Oscar. Le tunnel sécurisé et la bascule automatique vers les réponses enregistrées sont prévus, mais restent à construire et tester. Si le direct ne fonctionne pas, annoncer le mode réellement montré et rester sur le scénario rejoué.
 
-## Tournage et montage
+Le modèle et la base sont prévus sur le Mac. Le site public et le tunnel peuvent relayer des données hors du bâtiment : vérifier les flux avant de revendiquer qu’aucune donnée ne sort.
 
-- Viser un premier film de Michel de 1 à 2 minutes avant 15h. Placer le passage utile après une courte introduction pour que le saut soit visible. Les trois membres envisagent de jouer chacun un personnage. La distribution reste ouverte.
-- Avant la capture, transmettre le fichier à Oscar et vérifier que le clic depuis le brief atteint le bon passage de cette version.
-- Giovanni monte le film et incruste les sous-titres. Exporter la présentation sans piste audio et conserver une copie du film.
-- Relire l’export depuis la page publique sur un autre appareil. Vérifier que les sous-titres laissent visibles le lien, le minutage et le geste de Michel.
+## Contenus et vérifications
+
+- Giovanni prépare les deux vidéos de Michel, l’interview PDF, cinq notes vocales et la photo de porte 63B, selon les [consignes](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7438163083) et la [demande de photo](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7438513571). Les procédures sont fictives.
+- Oscar ingère les contenus, vérifie les seuils et enregistre les réponses pour le mode rejoué.
+- Vérifier le clic jusqu’au passage exact, les sous-titres, les données affichées et le mode sur la version retenue.
+- Conserver une vidéo et des captures de secours. Tester leur usage sur le poste prévu pour la présentation.
+- La photo et son analyse sont prévues après l’enregistreur O06 ; ne pas les présenter comme livrées avant vérification.
