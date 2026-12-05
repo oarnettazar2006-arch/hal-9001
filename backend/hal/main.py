@@ -8,13 +8,18 @@ from dataclasses import dataclass
 from fastapi import FastAPI, Request
 
 from hal import __version__
-from hal.ai.base import Embedder
+from collections.abc import Callable
+from datetime import datetime
+
+from hal.ai.base import ChatModel, Embedder
+from hal.brief.router import router as brief_router
+from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
 from hal.errors import install_error_handlers
 from hal.formation.answer import FormationService
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
-from hal.signaler.reference import load_glossary, load_sectors
+from hal.signaler.reference import Sector, load_glossary, load_sectors
 from hal.signaler.router import router as signaler_router
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -29,6 +34,36 @@ class Services:
     embedder: Embedder
     formation: FormationService
     signaler: SignalerService
+    brief: BriefService
+
+
+def make_brief(
+    settings: Settings,
+    *,
+    repository: ReportRepository,
+    index: TerrainIndex,
+    formation: FormationService,
+    embedder: Embedder,
+    chat: ChatModel,
+    sectors: list[Sector],
+    clock: Callable[[], datetime] | None = None,
+) -> BriefService:
+    """The brief reads the Signaler's SQLite and « terrain », and the Formation base."""
+
+    return BriefService(
+        repository=repository,
+        index=index,
+        formation=formation,
+        embedder=embedder,
+        chat=chat,
+        sector_ids={sector.id for sector in sectors},
+        timezone=settings.timezone,
+        default_hours=settings.brief_default_hours,
+        bridge_max_distance=settings.brief_bridge_max_distance,
+        top_k=settings.brief_top_k,
+        terrain_max_distance=settings.brief_terrain_max_distance,
+        clock=clock,
+    )
 
 
 def build_services(settings: Settings) -> Services:
@@ -63,6 +98,10 @@ def build_services(settings: Settings) -> Services:
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
     )
+    # One SQLite repository and one « terrain » index, shared by Signaler and Brief.
+    repository = ReportRepository(settings.sqlite_path)
+    index = TerrainIndex(chroma)
+    sectors = load_sectors(settings.sectors_path)
     signaler = SignalerService(
         chat=chat,
         # Whisper loads on the first voice note, not at startup.
@@ -73,13 +112,24 @@ def build_services(settings: Settings) -> Services:
             language=settings.whisper_language,
         ),
         embedder=embedder,
-        repository=ReportRepository(settings.sqlite_path),
-        index=TerrainIndex(chroma),
-        sectors=load_sectors(settings.sectors_path),
+        repository=repository,
+        index=index,
+        sectors=sectors,
         glossary=load_glossary(settings.glossary_path),
         timezone=settings.timezone,
     )
-    return Services(settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler)
+    brief = make_brief(
+        settings,
+        repository=repository,
+        index=index,
+        formation=formation,
+        embedder=embedder,
+        chat=chat,
+        sectors=sectors,
+    )
+    return Services(
+        settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler, brief=brief
+    )
 
 
 def create_app(services: Services | None = None) -> FastAPI:
@@ -103,6 +153,7 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     app.include_router(formation_router)
     app.include_router(signaler_router)
+    app.include_router(brief_router)
     return app
 
 

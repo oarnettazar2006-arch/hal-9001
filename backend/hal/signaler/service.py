@@ -24,7 +24,7 @@ from pydantic import ValidationError
 from hal.ai.base import ChatModel, Embedder, Transcriber
 from hal.audio import extract_audio
 from hal.errors import AiUnavailableError, ApiError
-from hal.signaler.models import Fiche, FicheBase, Proposal
+from hal.signaler.models import Fiche, FicheBase, Proposal, Resolution, StatusUpdate
 from hal.signaler.reference import Sector, whisper_prompt
 from hal.signaler.store import ReportRepository, TerrainIndex
 
@@ -193,7 +193,14 @@ class SignalerService:
             raise ApiError(400, "SECTEUR_INCONNU", f"Secteur inconnu : {card.secteur}.")
         moment = self._parse_time(card.heure)
 
-        report = Fiche(id=f"sig_{secrets.token_hex(6)}", **card.model_dump(exclude={"heure"}), heure=moment.isoformat())
+        # A new report is always open: resolving one goes through set_status(),
+        # which records who, when and how.
+        report = Fiche(
+            id=f"sig_{secrets.token_hex(6)}",
+            **card.model_dump(exclude={"heure", "statut"}),
+            heure=moment.isoformat(),
+            statut="ouvert",
+        )
         # Vector first: if Ollama is off, nothing is stored and the agent retries.
         [vector] = self._embedder.embed([report.description])
         self._repository.insert(
@@ -208,3 +215,38 @@ class SignalerService:
             self._repository.delete(report.id)
             raise
         return report
+
+    # Step 3: status (O04) ---------------------------------------------------
+
+    def set_status(self, report_id: str, update: StatusUpdate) -> Fiche:
+        """Resolve a report (who, server time, how) or open it again.
+
+        SQLite and the « terrain » metadata change together: if ChromaDB
+        fails, SQLite gets its previous values back.
+        """
+
+        before = self._repository.get(report_id)
+        if before is None:
+            raise ApiError(404, "SIGNALEMENT_INCONNU", f"Signalement inconnu : {report_id}.")
+
+        if update.statut == "resolu":
+            missing = [name for name in ("par", "note") if not getattr(update, name)]
+            if missing:
+                raise ApiError(400, "CHAMP_MANQUANT", "Champs à remplir : " + ", ".join(missing) + ".")
+            moment = self.now()
+            resolution = Resolution(par=update.par, le=moment.isoformat(), note=update.note)
+            self._repository.set_status(report_id, resolution, resolved_utc=moment.astimezone(UTC).isoformat())
+        else:
+            self._repository.set_status(report_id, None)
+
+        after = self._repository.get(report_id)
+        if after is None:  # deleted between the two calls
+            raise ApiError(404, "SIGNALEMENT_INCONNU", f"Signalement inconnu : {report_id}.")
+        try:
+            self._index.set_status(after)
+        except Exception:
+            previous = before.resolution
+            previous_utc = datetime.fromisoformat(previous.le).astimezone(UTC).isoformat() if previous else None
+            self._repository.set_status(report_id, previous, resolved_utc=previous_utc)
+            raise
+        return after
