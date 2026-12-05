@@ -66,12 +66,12 @@ Bloquée par : docs/API.md v1.1 · Infos manquantes : -
 - [ ] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/`
 - [ ] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL`
 
-### O02 · Feature Formation, avec le socle du serveur · à faire
-Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00)
-- [ ] Socle `backend/` : uv, Python 3.12, FastAPI, route de santé, réglages, tests
-- [ ] Ingestion : vidéo, audio, transcription datée, morceaux, vecteurs `bge-m3`, ChromaDB
-- [ ] `POST /formation/question` : réponse citée avec la minute, ou « Je ne sais pas. »
-- [ ] Explication écrite pour Oscar
+### O02 · Feature Formation, avec le socle du serveur · fini
+Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00) : les ingérer, puis vérifier le seuil avec `hal-chercher`
+- [x] Socle `backend/` : uv, Python 3.12, FastAPI, route de santé, réglages, tests (34, adaptateurs simulés), job CI `backend`
+- [x] Ingestion : vidéo, audio, transcription datée, morceaux, vecteurs `bge-m3`, ChromaDB (testée sur une vidéo simulée)
+- [x] `POST /formation/question` : réponse citée avec la minute, ou « Je ne sais pas. »
+- [x] Explication écrite pour Oscar (`.vca-tmp/explications/O02.md`)
 
 ### O03 · Feature Signaler · à faire
 Bloquée par : O02 · Infos manquantes : -
