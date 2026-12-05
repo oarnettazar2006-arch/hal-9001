@@ -192,6 +192,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O24 · Plafonds des notes vocales et des photos, alertes Bandit · fini
+Bloquée par : O11, O17 · Infos manquantes : -
+D'après le mail de Giovanni de 20h27, pour le bonus Ship Clean. Aucune bibliothèque nouvelle, 0 appel Ministral.
+- [x] Note vocale : 120 s au plus (`HAL_AUDIO_NOTE_MAX_SECONDS`), ffmpeg coupé à 121 s (`-t`), durée mesurée sur le son décodé ; erreur `NOTE_TROP_LONGUE` ; Formation sans limite
+- [x] Photo : 50 millions de pixels au plus (`HAL_PHOTO_MAX_PIXELS`), lus dans l'en-tête PNG ou JPEG, ou par `sips -g` (HEIC), avant `sips` et FFmpeg ; erreur `PHOTO_TROP_GRANDE`
+- [x] Tests `test_plafonds_o24.py` : plafonds abaissés, sous la limite et juste au-dessus, audio WAV et MP3, PNG, JPEG, HEIC
+- [x] Bandit local avant et après : MD5 des tests en `usedforsecurity=False`, `/tmp` remplacé par `tmp_path`, chemin complet de ffmpeg ; `docs/API.md` v1.18 ; explication `.vca-tmp/explications/O24.md`
+
 ### O16 · Scènes de démo · fini
 Bloquée par : O12, O14, O15 · Infos manquantes : -
 Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. 2 appels Ministral sur 3 permis. Aucune bibliothèque, aucun écran.
@@ -209,6 +217,15 @@ Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend
 - [x] Corrigé : cookie non ASCII qui donnait 500 ; compte inconnu refusé sans scrypt (énumération par le temps), côté Python et relais rejoué ; 6 tests dans `test_security_o17.py`
 - [x] Signalé, non corrigé (choix d'Oscar) : scène `referent` connectée sans mot de passe, à couper par `HAL_DEMO_SCENES=0` hors battles ; pas de limite d'essais ; `HAL_SESSION_SECURE_COOKIE=1` sur Vercel
 - [x] RTK sur 273 tests : 1 867 → 28 octets (98,50 %) ; explication `.vca-tmp/explications/O17.md`
+
+### O23 · Compteur des questions posées · fini
+Bloquée par : O14 · Infos manquantes : -
+Demande de Josué pour la vue « Semaine » de Relève : un vrai compteur à la place du bloc « Questions les plus posées » inventé. 0 appel Ministral.
+- [x] Chaque question de `POST /formation/question` et `POST /brief/question` gardée dans SQLite (`questions_posees`) : texte, thème, heure, route, secteur, niveau, `sait` ; aucun nom ni compte
+- [x] Champ facultatif `questions` de `GET /metriques` : `total`, `sans_reponse`, `simulees`, 5 thèmes ; thème sans IA (organes signalés, puis glossaire, sinon « autre ») ; « pantographe » ajouté au glossaire ; tests `test_questions_o23.py`
+- [x] `hal-historique` : 16 questions simulées (portes voie 11, clim, pantographe sans réponse) ; ajoutées seules sur une base O14 ; réparé depuis la PR #42 (client local)
+- [x] `metriques-gare` et `-apres` réenregistrés sur une copie de `demo-data-o14` ; `docs/API.md` v1.17, types, fausse donnée `metriques.json`
+- [x] Cohérence (oui d'Oscar 20h37) : clim (disjoncteur) et frein de parking 62B passent à `sait=true` ; 5 sans réponse ; rejoués refaits à 20h36
 
 ### O19 · Durcissement avant la mise en ligne · fini
 Bloquée par : O15, O16, O17 · Infos manquantes : -

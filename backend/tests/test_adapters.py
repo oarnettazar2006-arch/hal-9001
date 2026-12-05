@@ -92,7 +92,7 @@ def test_extract_audio_rejects_a_missing_file(tmp_path):
 def test_extract_audio_writes_a_16k_mono_wav(tmp_path, extension):
     source = tmp_path / f"tone.{extension}"
     subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", str(source)],
+        [shutil.which("ffmpeg"), "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", str(source)],
         check=True,
     )
 

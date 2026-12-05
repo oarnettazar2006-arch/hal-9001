@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from functools import partial
 
 from fastapi import Depends, FastAPI, Request
 
@@ -17,6 +18,7 @@ from hal.auth.router import router as auth_router
 from hal.auth.sessions import SessionCodec, new_secret
 from hal.auth.terrain import field_account
 from hal.brief.router import router as brief_router
+from hal.audio import extract_audio
 from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
 from hal.errors import install_error_handlers
@@ -26,6 +28,7 @@ from hal.formation.answer import FormationService
 from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
+from hal.metriques.questions import QuestionLog
 from hal.metriques.router import router as metriques_router
 from hal.metriques.service import MetricsService
 from hal.metriques.store import MetricsRepository
@@ -33,6 +36,7 @@ from hal.relay_guard import has_valid_key, install_relay_guard
 from hal.request_size import RequestSizeLimit
 from hal.signaler.reference import Sector, load_glossary, load_sectors
 from hal.signaler.photo import PhotoStore
+from hal.signaler.photo import prepare as prepare_photo
 from hal.signaler.router import router as signaler_router
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -57,7 +61,10 @@ class Services:
 def make_metrics(
     settings: Settings, *, sectors: list[Sector], clock: Callable[[], datetime] | None = None
 ) -> MetricsService:
-    """Metrics read the Signaler's SQLite only (O14): no vector, no language model."""
+    """Metrics read the Signaler's SQLite only (O14): no vector, no language model.
+
+    O23: the asked questions live in the same SQLite (`questions_posees`).
+    """
 
     return MetricsService(
         repository=MetricsRepository(settings.sqlite_path),
@@ -67,6 +74,7 @@ def make_metrics(
         recurring_min=settings.metrics_recurring_min,
         recurring_limit=settings.metrics_recurring_limit,
         clock=clock,
+        questions=QuestionLog(settings.sqlite_path, load_glossary(settings.glossary_path)),
     )
 
 
@@ -199,6 +207,9 @@ def build_services(settings: Settings) -> Services:
         closure_max_distance=settings.closure_max_distance,
         closure_top_k=settings.closure_top_k,
         photos=PhotoStore(settings.photos_dir),
+        # O24: voice notes and photos have their own caps; Formation has none.
+        extract=partial(extract_audio, max_seconds=settings.audio_note_max_seconds),
+        prepare_photo=partial(prepare_photo, max_pixels=settings.photo_max_pixels),
     )
     metrics = make_metrics(settings, sectors=sectors)
     brief = make_brief(

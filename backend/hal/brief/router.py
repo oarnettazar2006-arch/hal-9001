@@ -9,6 +9,7 @@ from hal.auth.accounts import max_level
 from hal.brief.models import BriefQuestionIn, BriefResponse
 from hal.brief.service import BriefService
 from hal.errors import ApiError
+from hal.metriques.questions import keep_question
 from hal.models import Answer
 
 router = APIRouter(prefix="/brief", tags=["brief"])
@@ -31,4 +32,11 @@ async def ask(body: BriefQuestionIn, request: Request) -> Answer:
     question = (body.question or "").strip()
     if not question:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
-    return await run_in_threadpool(_service(request).answer, body.secteur, question, max_level(request))
+    level = max_level(request)
+    answer = await run_in_threadpool(_service(request).answer, body.secteur, question, level)
+    # O23: counted in GET /metriques (the sector was checked by the answer).
+    sector = (body.secteur or "").strip() or None
+    await run_in_threadpool(
+        keep_question, request.app.state.services.metrics, question, "/brief/question", sector, level, answer.sait
+    )
+    return answer

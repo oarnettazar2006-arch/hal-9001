@@ -257,7 +257,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
   - `secteur` est un `id` de `GET /api/secteurs`, ou `""`. `gravite` vaut `haute`, `moyenne`, `basse` ou `""`.
   - `heure` : l'heure dite dans la note, sinon l'heure du serveur (Europe/Paris, ISO 8601).
   - `assistee: false` : l'IA locale (Ollama) ne répond pas. La fiche revient quand même : `description` = la transcription, `heure` = l'heure du serveur, `auteur` rempli, les autres champs vides, à remplir par l'agent.
-- Erreurs : `AUDIO_ILLISIBLE` (400, fichier vide, illisible ou trop lourd), `PHOTO_ILLISIBLE` (400, photo vide, illisible, d'un autre format ou de plus de 10 Mo ; rien n'est envoyé au modèle), `TRANSCRIPTION_VIDE` (400, aucune parole ou texte vide), `CHAMP_MANQUANT` (400, `auteur` absent), `REQUETE_INVALIDE` (400), `MODELE_INDISPONIBLE` (503, Whisper absent)
+- Erreurs : `AUDIO_ILLISIBLE` (400, fichier vide, illisible ou trop lourd), `NOTE_TROP_LONGUE` (400, plus de 120 s de son ; durée mesurée sur le son décodé par ffmpeg, jamais lue dans les métadonnées du fichier ; réglage `HAL_AUDIO_NOTE_MAX_SECONDS` ; les vidéos et audios de Formation n'ont pas de limite), `PHOTO_ILLISIBLE` (400, photo vide, illisible, sans dimensions lisibles, d'un autre format ou de plus de 10 Mo ; rien n'est envoyé au modèle), `PHOTO_TROP_GRANDE` (400, plus de 50 millions de pixels ; dimensions lues dans l'en-tête PNG ou JPEG, ou par `sips -g` pour un HEIC, avant tout décodage ; réglage `HAL_PHOTO_MAX_PIXELS`), `TRANSCRIPTION_VIDE` (400, aucune parole ou texte vide), `CHAMP_MANQUANT` (400, `auteur` absent), `REQUETE_INVALIDE` (400), `MODELE_INDISPONIBLE` (503, Whisper absent)
 - Statut : réel en local (O03, photo O11)
 
 ### `POST /api/signalements`
@@ -268,7 +268,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 - Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
 - `heure` : ISO 8601 ; sans fuseau, elle est lue en Europe/Paris.
 - Sortie (201) : `{ "fiche": <Fiche avec id> }`, `id` de la forme `sig_3f9a1c2b7d4e`.
-- Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible, gravité hors liste, champ `fiche` absent ou pas du JSON), `PHOTO_ILLISIBLE` (400, comme au brouillon), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, ni fiche ni photo, l'agent réessaie)
+- Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible, gravité hors liste, champ `fiche` absent ou pas du JSON), `PHOTO_ILLISIBLE` et `PHOTO_TROP_GRANDE` (400, comme au brouillon), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, ni fiche ni photo, l'agent réessaie)
 - Statut : réel en local (O03, photo O11)
 
 ### `GET /api/signalements/<id>/photo`
@@ -351,6 +351,31 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 - Erreurs : `SECTEUR_INCONNU` (400, secteur absent ou hors liste), `REQUETE_INVALIDE` (400, date illisible, ou `depuis` après `jusqua`)
 - Mode rejoué : `metriques-gare` (Léna ouverte), et `metriques-gare-apres` quand le cookie de démo a l'étape `resolu`, comme le brief.
 - Statut : réel en local (O14)
+
+#### Champ `questions` (O23, facultatif)
+Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`, réenregistré le 05.12 à 20h36 sur la base de démo ; toutes simulées) :
+
+```json
+"questions": {
+  "total": 15, "sans_reponse": 5, "simulees": 15,
+  "par_theme": [
+    { "cle": "porte", "libelle": "Porte", "nombre": 6, "sans_reponse": 1, "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?" },
+    { "cle": "pantographe", "libelle": "Pantographe", "nombre": 3, "sans_reponse": 3, "exemple": "Qui sait réparer un pantographe sur la voie 7 ?" },
+    { "cle": "climatisation", "libelle": "Climatisation", "nombre": 3, "sans_reponse": 0, "exemple": "Comment relancer le disjoncteur du groupe de clim ?" },
+    { "cle": "frein", "libelle": "Frein", "nombre": 2, "sans_reponse": 0, "exemple": "Le frein de parking de la 62B est réparé ?" },
+    { "cle": "autre", "libelle": "Autre", "nombre": 1, "sans_reponse": 1, "exemple": "Où trouver le planning des astreintes ?" }
+  ]
+}
+```
+- Source : chaque question de `POST /api/formation/question` et de `POST /api/brief/question` est gardée dans SQLite (table `questions_posees`) : texte, thème, heure, route, secteur (brief seulement), niveau du lecteur, `sait`. Aucun nom, aucun identifiant de compte. Une question refusée (vide, secteur inconnu) ou une erreur du modèle ne compte pas.
+- Périmètre : les questions du brief **de ce secteur**, plus toutes les questions de Formation (sans secteur, elles servent tous les secteurs).
+- Période : celle des fiches. Sans `jusqua`, la minute en cours compte aussi.
+- `sans_reponse` : questions où HAL a répondu « Je ne sais pas. » (`sait: false`). Chacune montre un savoir à enregistrer avec un expert.
+- `par_theme` : 5 au plus, du plus posé au moins posé (à égalité : le plus de `sans_reponse` d'abord). `exemple` : la dernière question du thème restée sans réponse, sinon la dernière question du thème.
+- Thème sans IA (`backend/hal/metriques/questions.py`), mots comparés sans accent, casse ni pluriel, comme `keys.py` : d'abord un organe déjà signalé (« Comment débloquer une porte ? » donne `porte`), puis un terme du glossaire, hors lieux et rame (« pantographe »), sinon `autre`. Un mot de 4 lettres ou plus qui commence un terme long le désigne (« clim » donne `climatisation`).
+- `simulees` : questions de l'historique fictif (`hal-historique`). Plus de 0 : afficher le bandeau « données simulées ».
+- Absent ou `null` : pas de journal des questions (ancienne réponse rejouée, comme `metriques-siege`).
+- Statut : réel en local (O23)
 
 ### `POST /api/brief/question`
 - Entrée : `{ "secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00", "question": "La 63B a-t-elle déjà eu ce problème ?" }`
@@ -436,3 +461,5 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.14 · sam. 17h · Oscar (O16) : partie « Scènes de démo ». Route `GET /api/demo/scene/<nom>?vers=` (6 scènes) ; étape `boucle` du cookie de démo ; `GET /api/demo` rend `compte`, `scene`, `scenes_actives`, `scenes` ; type `SceneDemo` ; réponses rejouées selon l'état (`propositions-depart`, `formation-question-depart`, `propositions-boucle`, `brief-gare-boucle`) ; variable `HAL_DEMO_SCENES`. Pas de changement de format des routes existantes
 - v1.15 · sam. 17h30 · Oscar (O19) : partie « Mise en ligne (Vercel) ». Cookie `hal_session` `Secure` en HTTPS (automatique, `HAL_SESSION_SECURE_COOKIE=1` le force, `0` le coupe) ; le relais transmet `x-forwarded-proto` ; mots de passe de démo changés (aléatoires). Pas de changement de format des routes
 - v1.16 · sam. 17h30 · Oscar (O10) : partie « Mode direct » (commande `backend/bin/mode-direct.sh`, tunnel ngrok à domaine fixe, remise à zéro `hal-demo-reset`) ; clé partagée `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, erreur `RELAIS_REFUSE` 401, `/health` réduit sans clé) ; bascule `auto` sur erreur ngrok, clé refusée ou page HTML ; route `GET /api/fil` (fonction `getFeed`, type `FilResponse`, étape rejouée `fil`) ; variables de la finale dans « Mise en ligne ». Pas de changement de format des routes existantes
+- v1.17 · sam. 20h30 · Oscar (O23) : champ facultatif `questions` de `GET /api/metriques` (types `QuestionsMetriques`, `ThemeQuestions`) : questions posées, `sans_reponse`, `simulees`, 5 thèmes trouvés sans IA. Questions simulées dans `hal-historique`. `metriques-gare` et `metriques-gare-apres` réenregistrées ; fausse donnée `frontend/lib/mocks/metriques.json` créée. Pas d'autre changement de format
+- v1.18 · sam. 21h00 · Oscar (O24) : erreurs `NOTE_TROP_LONGUE` (400, note vocale de plus de 120 s, `HAL_AUDIO_NOTE_MAX_SECONDS`) et `PHOTO_TROP_GRANDE` (400, photo de plus de 50 millions de pixels, `HAL_PHOTO_MAX_PIXELS`) sur `POST /api/signalements/transcrire`, et `PHOTO_TROP_GRANDE` sur `POST /api/signalements`. Pas de changement de format
