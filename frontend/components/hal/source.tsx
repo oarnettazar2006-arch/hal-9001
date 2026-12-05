@@ -437,7 +437,8 @@ export function PanneauSource() {
     if ((!ouverte || large) && d.open) d.close();
   }, [ouverte, large]);
 
-  // O30 : la colonne s'arrête au-dessus du dock, sous l'en-tête comme une fois collée en haut.
+  // O30 : la colonne s'arrête 28 px au-dessus du dock (DESIGN.md, Layout), sous l'en-tête
+  // comme une fois collée en haut.
   // Sa hauteur suit sa position à l'écran (--colonne-haut) ; le reste défile dans la colonne.
   useEffect(() => {
     const el = colonne.current;
@@ -469,7 +470,7 @@ export function PanneauSource() {
         <aside
           ref={colonne}
           aria-label="Source consultée"
-          className="sticky top-5 hidden max-h-[calc(100dvh-var(--colonne-haut,20px)-var(--dock)-8px)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
+          className="sticky top-5 hidden max-h-[calc(100dvh-var(--colonne-haut,20px)-var(--dock)-28px)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
         >
           <p className="text-[13px] text-muted-foreground">Source ouverte</p>
           <div className="mt-0.5 mb-3 flex items-start justify-between gap-2">

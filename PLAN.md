@@ -204,10 +204,10 @@ Bloquée par : R01 (PR #54) · Infos manquantes : -
 Relecture de Josué de 00h07 (vérificateur, 6/10) ; ses points 1, 2 et 4 venaient des fausses données. Zone front reprise par Oscar. Aucune bibliothèque, aucun crédit ; pont, boucle et réponses rejouées inchangés.
 - [x] Fausses données alignées sur le rejoué : vidéo de Michel à 00:10 avec l'extrait, plus de « (vidéo provisoire) » ni de fiche « Rame 41A, porte <B> & quai 2 » ; question inconnue : « Je ne sais pas. » (Formation et Relève)
 - [x] Vue Semaine : après « C'est réglé », porte 3 ouverts puis 2, comme le Service, en rejoué et en fausses données (`lib/hal/semaine.ts`, mêmes comptes que le serveur)
-- [x] À 1280 x 800 et 1280 x 720, la colonne Source s'arrête au-dessus du dock ; captures à 390 px
+- [x] À 1280 x 800 et 1280 x 720, la colonne Source s'arrête 28 px au-dessus du dock (règle de J18) ; captures à 390 px
 - [x] Tutoiement partout ; un seul nom selon le mode (Léna sur Informer et Quentin ailleurs, « Session de démo », compte connecté) ; plus de « Sans compte » ni « Démo N1 »
 - [x] R01 option B : `.gitleaksignore` (6 empreintes), gitleaks `--network none` sur 147 commits : 6 alertes sans, 0 avec ; option H : `components/ui/card.tsx` supprimé (0 import, oui d'Oscar)
-- [x] `DESIGN.md` : `QUESTION_TROP_LONGUE` ; navigateur, build de production : rejoué 31 sur 31 (dont 20 liens de scène de la battle 1), fausses données 9 sur 9 ; explication `.vca-tmp/explications/O30.md`
+- [x] `DESIGN.md`, repris par Josué à 00h30 : ligne `QUESTION_TROP_LONGUE` demandée par prompt de zone (Tableau, 00h50, choix A du Chef) ; navigateur, build de production : rejoué 31 sur 31 (dont 20 liens de scène de la battle 1), fausses données 9 sur 9 ; explication `.vca-tmp/explications/O30.md`
 
 ### R01 · Pré-audit qualité Regis · fini
 Bloquée par : O29 (PR #52) · Infos manquantes : -
