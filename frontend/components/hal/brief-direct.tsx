@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link2, TriangleAlert } from "lucide-react";
+import { Link2 } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte } from "@/components/hal/coque";
@@ -18,7 +18,6 @@ import {
   titreFiche,
 } from "@/components/hal/fil";
 import { BoutonMonService } from "@/components/hal/mon-service";
-import { Semaine } from "@/components/hal/semaine";
 import {
   BoutonSource,
   ListeSources,
@@ -76,7 +75,6 @@ export function Releve({ secteur }: { secteur: string }) {
   const [essai, setEssai] = useState(0);
   const [tours, setTours] = useState<Tour[]>([]);
   const [saisie, setSaisie] = useState("");
-  const [vue, setVue] = useState<"service" | "semaine">("service");
   const compteur = useRef(0);
 
   const nomSecteur = etat.etat === "pret" ? etat.nomSecteur : "";
@@ -209,50 +207,7 @@ export function Releve({ secteur }: { secteur: string }) {
       )}
 
       {brief && (
-        <div
-          role="group"
-          aria-label="Période affichée"
-          className="flex self-start rounded-full bg-sunk p-1"
-        >
-          {(["service", "semaine"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={vue === v}
-              onClick={() => setVue(v)}
-              className={`h-11 rounded-full px-5 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                vue === v
-                  ? "bg-surface text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {v === "service" ? "Service" : "Semaine"}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {brief && vue === "semaine" && (
-        <Semaine secteur={secteur} problemes={brief.problemes} />
-      )}
-
-      {brief && vue === "service" && (
         <>
-          {brief.metriques && (
-            <div className="rounded-lg border border-line bg-surface p-4">
-              <p className="text-pretty">{brief.metriques.texte}</p>
-              {brief.metriques.alerte && (
-                <p className="mt-2.5 flex items-start gap-2 border-t border-line pt-2.5 font-semibold text-pretty text-haute-text">
-                  <TriangleAlert
-                    className="mt-0.5 size-5 shrink-0"
-                    aria-hidden
-                  />
-                  {brief.metriques.alerte}
-                </p>
-              )}
-            </div>
-          )}
-
           {rien ? (
             <div className="rounded-lg bg-sunk p-4">
               <p className="font-semibold">

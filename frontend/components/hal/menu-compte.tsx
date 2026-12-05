@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogOut, PanelRight, X } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, LogOut, PanelRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -176,6 +177,20 @@ function Tiroir({ onFermer }: { onFermer: () => void }) {
             </Button>
           )}
         </section>
+
+        <Link
+          href="/tendances"
+          onClick={() => fenetre.current?.close()}
+          className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-line-strong px-3.5 transition-colors duration-150 ease-hal hover:bg-sunk"
+        >
+          <span>
+            <span className="block font-semibold">Bilan de la semaine</span>
+            <span className="text-[13px] text-muted-foreground">
+              Ce qui revient sur ton secteur, organe par organe
+            </span>
+          </span>
+          <ChevronRight className="size-4 shrink-0" aria-hidden />
+        </Link>
 
         {COMPTES_DEMO.some((c) => liens[c.scene]) && (
           <section aria-labelledby="titre-demo">

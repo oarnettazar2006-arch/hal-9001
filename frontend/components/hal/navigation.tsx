@@ -23,6 +23,7 @@ const CONTEXTES: Record<string, Contexte> = {
   "/journal": { qui: "Léna", ou: SECTEUR },
   "/formation": { qui: "Lecteur", ou: SECTEUR },
   "/direct": { qui: "Quentin, technicien", ou: SECTEUR },
+  "/tendances": { qui: "Bilan de la semaine", ou: SECTEUR },
 };
 
 /** En-tête : le logo à gauche, qui tient l'écran et où à droite. */
