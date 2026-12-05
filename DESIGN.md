@@ -29,9 +29,10 @@ colors:
 typography:
   title:
     fontFamily: "Instrument Sans"
-    fontSize: 28px
+    fontSize: 36px
     fontWeight: 700
-    lineHeight: 1.15
+    lineHeight: 1.08
+    letterSpacing: -0.02em
   heading:
     fontFamily: "Instrument Sans"
     fontSize: 20px
@@ -42,14 +43,24 @@ typography:
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.55
+  answer:
+    fontFamily: "Instrument Sans"
+    fontSize: 17px
+    fontWeight: 400
+    lineHeight: 1.55
   small:
     fontFamily: "Instrument Sans"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.4
+  label:
+    fontFamily: "Instrument Sans"
+    fontSize: 13px
+    fontWeight: 600
+    lineHeight: 1.4
   mono:
     fontFamily: "Fragment Mono"
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 400
     lineHeight: 1.4
 rounded:
@@ -111,7 +122,7 @@ components:
 
 ## Overview
 Direction « Un seul verre » (vitrine V2-4 d'Oscar), choisie par Bonvin le 05.12.2026 à 19h13. Elle remplace le thème noir du matin.
-Source de ce fichier : le mail d'Oscar du 05.12.2026 à 20h14 (validé par Bonvin à 20h15) et la vitrine V2-4. En cas de doute, la vitrine fait foi.
+Source de ce fichier : le mail d'Oscar du 05.12.2026 à 20h14 (validé par Bonvin à 20h15) et la vitrine V2-4 (`echo-V2-4-un-seul-verre.html`, dossier `vca/v2-4/` des fichiers du projet). En cas de doute, la vitrine fait foi, sauf écart écrit ici.
 Zone front reprise par Oscar le 05.12.2026 à 21h05 (Tableau). `DESIGN.md` repris par Josué le 06.12.2026 à 00h30 (Tableau). Tâche O26 : le site reprend le rendu de V2-4, valeurs exactes (`:root`, recette du verre, `.e-prob`, `.e-msg--echo`, `.chip`, `.tab`). Référence : `.vca-tmp/vitrines/V2-4/`.
 Une seule surface en verre : le dock, en bas. Tout le reste est plat et opaque. Calme, sûr, humain.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
@@ -125,9 +136,10 @@ Semaine, le temps : le dernier signalement en phrase (« dernier : aujourd'hui 1
 Informer : deux puces « Notes de démo, sans micro » (Léna, 9h04 ; Marc, 14h10) jouent la démo sans micro sur scène.
 Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de démo par leurs scènes, questions d'exemple), puis la carte de la boucle.
 Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
-En-tête : le logo à gauche ; qui tient l'écran et où, à droite. Ce texte ouvre le panneau du compte (compte, comptes de démo, connexion) : pas d'icône de plus.
-Bandeau « Données simulées » : pleine largeur, en haut de chaque écran, jamais masqué. Il défile avec la page (V2-4) : il ne couvre jamais le haut d'une fiche ni la colonne des sources.
-Fenêtres (source sur téléphone, « Mon service ») : `<dialog>` natif, au-dessus du dock ; Échap ferme et rend le focus.
+En-tête : le logo à gauche (symbole de 34 px, mot « écho » de 22 px de haut, fichiers SVG, jamais le mot tapé en texte) ; qui tient l'écran (600, `ink`) et où (13 px, `muted`), à droite. Ce texte ouvre le panneau du compte (compte, comptes de démo, connexion) : pas d'icône de plus. Le même nom de compte partout : en-tête, panneau, écrans.
+Bandeau « Données simulées » : pleine largeur, en haut de chaque écran, jamais masqué, même par le panneau du compte. 13 px, `muted` (le mot fort en `ink`), fond `surface`, filet `line` en bas, marges 8 et 16 px. Il défile avec la page (V2-4) : il ne couvre jamais le haut d'une fiche ni la colonne des sources.
+Fenêtres (source sur téléphone, « Mon service ») : `<dialog>` natif, au-dessus du dock, 440 px au plus, rayon 18 px, voile d'encre à 45 % ; Échap ferme et rend le focus.
+Semaine, le titre qui conclut (mail d'Oscar, 20h14) : le fait et le lieu (« Voie 11 : 7 portes en 7 jours, sur 6 rames différentes. »), un sous-titre qui dit quoi vérifier, puis le bouton de la vidéo de Michel juste dessous. Barres sans numéros de rang. Détail seulement pour un organe avec un problème ouvert ; un organe tout réglé tient sur une ligne grise. Chaque chiffre de Semaine se calcule sur les mêmes fiches que Service.
 Sources : sur ordinateur (1100 px et plus), une colonne « Source ouverte » de 380 px à droite de la réponse. Sans choix, elle montre la vidéo de l'expert citée par l'écran. Sans aucune source, pas de colonne vide : le fil prend la largeur (880 px au plus). En dessous de 1100 px, une fenêtre par-dessus l'écran, seulement sur demande. Informer n'a pas de colonne.
 Vidéos de l'expert : visibles (O26 remplace le réglage `VIDEOS_VISIBLES` du 05.12 à 20h24). Vignette et lecteur : un cadre neutre (`cadre`) et un bouton lecture, jamais une image tirée de la vidéo. Un appui lance la vidéo, son coupé, à la minute citée.
 
@@ -136,18 +148,19 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - `mist` : fond de page. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
 - `line` : bordure de carte, 1 px (décor). `line-strong` : bordure de bouton et de champ, à 3:1 au moins sur `surface`.
 - Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
-- `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire.
+- `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
+- Noms dans le code (shadcn) : le `muted` de ce fichier s'appelle `muted-foreground` dans `globals.css` ; la classe `bg-muted` y vaut `sunk`. `teal-text` et `haute-text` sont les `--teal-11` et `--haute-11` de V2-4.
 - La couleur vive a deux emplois, et deux seulement :
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
-  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
+  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente, le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
 - Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
-- Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et « Réglé » : neutres.
+- Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et carte réglée : neutres (`sunk`).
 - Une gravité s'affiche toujours avec son mot (« Gravité haute »), jamais par la seule couleur.
 
 ## Typography
 Instrument Sans pour le texte. Fragment Mono pour les données seulement : heure, minute de vidéo, minuteur, niveau, compteur.
-Tailles : titre d'écran de 26 à 36 px selon la largeur (V2-4 : `clamp(26px, 7vw, 36px)`, interlettrage -0,02 em), titre de partie et de fenêtre 20 px, titre de carte 19 px, texte et réponses 16 px, puces 15 px, note 14 px, libellé discret 13 px (le plus petit). « Je ne sais pas. » : 26 px.
+Tailles : titre d'écran de 26 à 36 px selon la largeur (V2-4 : `clamp(26px, 7vw, 36px)`, interlettrage -0,02 em), interligne 1,08 ; titre de partie, de fiche et de colonne 20 px, titre de fenêtre 17 px, titre de carte 19 px, texte 16 px, réponse et transcription 17 px (62 caractères par ligne au plus), puces, onglets et titres de source 15 px, note 14 px, libellé discret 13 px. Rien sous 13 px, mono compris (V2-4 met le détail mono à 12 px : on monte à 13). « Je ne sais pas. » : 26 px, 700, sans ponctuation ajoutée.
 Graisses : 400 pour le texte, 500 pour les puces et les valeurs d'une fiche, 600 pour les boutons, les onglets et les libellés forts, 700 pour les titres.
 Le mono ne porte jamais une phrase : seulement le chiffre (« Ouverte à » en Instrument Sans, « 00:10 » en mono).
 Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: pretty` sur les paragraphes, `balance` sur les titres.
@@ -156,17 +169,19 @@ Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: p
 - Marge latérale : 16 px sur téléphone, 32 px à partir de 1100 px.
 - Informer : une colonne de 800 px au plus. Relève et Formation : contenu, plus la colonne de sources de 380 px.
 - Un élément atteint au clavier reste au-dessus du dock (`scroll-padding-bottom`). Un mot très long passe à la ligne dans sa carte.
-- Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px. Un message qui arrive est amené au-dessus du dock.
+- Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px (36 px à partir de 1100 px). Un message qui arrive est amené au-dessus du dock.
+- À partir de 1100 px : contenu de 1240 px au plus (1304 px avec les marges), grille `1fr` + 380 px, 32 px entre les deux. La colonne de sources est collante (20 px du haut), 18 px de marge intérieure, et ne passe jamais sous le dock : sa hauteur s'arrête au-dessus du dock, plus 28 px.
+- Dock : flottant, 12 px des bords et du bas (plus la zone sûre du téléphone), 768 px au plus, centré, 8 px de marge intérieure.
 - Espaces : 4, 8, 12, 16, 20, 28 px. Carte : 16 px de marge intérieure, 12 à 14 px entre deux cartes.
 - Alignement à gauche. Vérifié à 375 px et à 1280 px.
 
 ## Elevation & Depth
-Le dock est le seul élément en verre et le seul qui porte une ombre : fond `glass`, flou de 20 px, reflet en haut, ombre douce.
+Le dock est le seul élément en verre et le seul qui porte une ombre. Recette exacte : fond `glass`, `backdrop-filter: blur(20px) saturate(1.5)`, bord 1 px `glass-edge`, rayon 28 px, ombre `inset 0 1px 0 oklch(100% 0 0 / .7), 0 12px 32px oklch(22% 0.015 220 / .16)`.
 Si l'appareil demande moins de transparence, ou ne sait pas flouter, le dock devient `surface` plein.
 Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte réglée : `sunk`, même bordure, texte `muted` (V2-4 : `.e-prob--regle`).
 
 ## Shapes
-- `sm` 8 px : numéro de citation, vignette. `md` 12 px : champs, bouton de source, bloc du pont.
+- `sm` 8 px : numéro de citation et vignette (7 px dans V2-4), anneau de focus. `md` 12 px : champs, bouton de source, bloc du pont, fiche proposée, clôture, vidéo.
 - `lg` 14 px : cartes. `xl` 18 px : bulle de l'agent, fenêtre de source. `2xl` 28 px : dock.
 - `full` : boutons, onglets, puces, pastilles, barre de chat.
 
@@ -179,7 +194,8 @@ Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte régl
 - `prefers-reduced-motion: reduce` : plus d'animation.
 
 ## Voice & Content Strategy
-Ton : direct, factuel, terrain. L'app tutoie (« Dicte vingt secondes », « Vérifie la connexion, puis réessaie »).
+Ton : direct, factuel, terrain. L'app tutoie (« Dicte vingt secondes », « Vérifie la connexion, puis réessaie »), réponses enregistrées de Formation comprises (« réarme », pas « réarmez »).
+Aucun texte de chantier à l'écran : ni « provisoire », ni « test », ni balise, ni jargon d'API. Un même nom s'écrit partout pareil (personnes, rames, lieux).
 Verbe d'action sur les boutons (« Valider », « Corriger », « Écouter », « Réessayer »).
 Chaque réponse cite sa source : personne et heure, vidéo et minute, document et page. Un numéro de citation ouvre la source.
 Sans source fiable : « Je ne sais pas. » Puis une note courte, rien d'autre.
@@ -189,16 +205,19 @@ Une seule exception, voulue : le badge de calcul (O25) dit « aucune IA externe 
 Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dans une carte comme dans une phrase (composant `Heures`). Une minute de vidéo reste « 00:10 ».
 
 ## Components
-- Dock : onglets (48 px de haut, l'actif en `ink`), puis la barre de chat de l'écran courant (champ, appareil photo et micro sur Informer, envoi). Le contenu défile dessous : on le voit flou à travers le verre.
-- Bouton principal : pilule `ink`, texte `surface`, 48 px. Bouton secondaire : pilule `surface`, bordure `line-strong`.
+- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `ink`, texte `surface`), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`ink`). Le contenu défile dessous : on le voit flou à travers le verre.
+- Bouton principal : pilule `ink`, texte `surface`, 48 px, 600. Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
+- Pastille de gravité : pilule, 13 px, 600, icône et mot ; haute en `haute-text` sur `haute-bg`, moyenne en `moyenne-text` sur `moyenne-bg`, basse en `ink` sur `sunk`.
+- Compteur : pastille `ink` de 26 px, chiffre mono 13 px en `surface`.
+- Fiche proposée (Informer) : bloc `sunk`, rayon 12 px, titre 20 px, puis les champs en deux colonnes sous un filet `line` (libellé 13 px `muted`, valeur 500).
 - Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
 - Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
 - Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied.
 - Pont vers la procédure : bloc `teal-bg` sans bordure (V2-4 : `.e-pont`), libellé, texte en `teal-ink`, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
-- Bouton de source : titre, détail en mono. Seule la vidéo porte une vignette neutre (sarcelle, bord `teal-edge`). Pas d'icône répétée sous chaque problème.
+- Bouton de source : 48 px au moins, rayon 12 px, titre 15 px 600 en Instrument Sans, détail court (date, minute, page) en mono 13 px. Titre sans mention de chantier (« provisoire », « test »). Seule la vidéo porte une vignette neutre (sarcelle, bord `teal-edge`). Pas d'icône répétée sous chaque problème.
 - Extrait (O25) : les mots exacts du passage cité, entre guillemets, sous chaque source de la réponse. Les sources passent alors en colonne.
 - Badge de calcul (O25), sous la réponse : « Calculé sur notre machine · modèles · durée · aucune IA externe ». Modèles et durée en mono.
-- Numéro de citation : 24 px, collé à la ponctuation qui le suit.
+- Numéro de citation : 24 px, chiffre mono 13 px en `teal-text` sur `teal-bg`, zone d'appui élargie à 44 px, collé à la ponctuation qui le suit.
 - États de chaque élément cliquable : survol (`sunk` ou `ink-soft`), focus clavier (anneau `ink` de 2 px, décalé de 2 px), désactivé (opacité 50 %), chargement (libellé gardé).
 - Erreur : texte `haute-text`, `role="alert"`, puis « Réessayer ».
 - Cible tactile : 44 × 44 px au moins. Chaque champ a un libellé, visible ou lu.

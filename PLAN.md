@@ -110,7 +110,8 @@ Bloquée par : J09 · Infos manquantes : -
 Bloquée par : - · Infos manquantes : -
 - [x] `DESIGN.md` repris par Josué (Tableau, 06.12 00h30)
 - [x] Vue Semaine : dernier signalement, délai moyen, « Première semaine de données », note de calcul en pied
-- [x] Sarcelle : pont, vidéo, numéro de citation (V2-4 `.e-cite`), point d'attente, rien d'autre
+- [x] Sarcelle : pont, vidéo, citation, attente, clôture, boucle, rien d'autre
+- [x] Comparaison complète avec V2-4 et le site : titres, tailles (rien sous 13 px), dock, barre, colonne de sources, bandeau, en-tête, pastilles, fiche, ton, textes de chantier interdits
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
