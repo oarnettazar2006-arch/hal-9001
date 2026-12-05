@@ -353,16 +353,16 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 - Statut : réel en local (O14)
 
 #### Champ `questions` (O23, facultatif)
-Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`, réenregistré le 05.12 à 20h29 sur la base de démo ; toutes simulées) :
+Questions posées à HAL sur la même période. Exemple réel (`metriques-gare`, réenregistré le 05.12 à 20h36 sur la base de démo ; toutes simulées) :
 
 ```json
 "questions": {
-  "total": 15, "sans_reponse": 7, "simulees": 15,
+  "total": 15, "sans_reponse": 5, "simulees": 15,
   "par_theme": [
     { "cle": "porte", "libelle": "Porte", "nombre": 6, "sans_reponse": 1, "exemple": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?" },
     { "cle": "pantographe", "libelle": "Pantographe", "nombre": 3, "sans_reponse": 3, "exemple": "Qui sait réparer un pantographe sur la voie 7 ?" },
-    { "cle": "climatisation", "libelle": "Climatisation", "nombre": 3, "sans_reponse": 1, "exemple": "Comment relancer le disjoncteur du groupe de clim ?" },
-    { "cle": "frein", "libelle": "Frein", "nombre": 2, "sans_reponse": 1, "exemple": "Le frein de parking de la 62B est réparé ?" },
+    { "cle": "climatisation", "libelle": "Climatisation", "nombre": 3, "sans_reponse": 0, "exemple": "Comment relancer le disjoncteur du groupe de clim ?" },
+    { "cle": "frein", "libelle": "Frein", "nombre": 2, "sans_reponse": 0, "exemple": "Le frein de parking de la 62B est réparé ?" },
     { "cle": "autre", "libelle": "Autre", "nombre": 1, "sans_reponse": 1, "exemple": "Où trouver le planning des astreintes ?" }
   ]
 }

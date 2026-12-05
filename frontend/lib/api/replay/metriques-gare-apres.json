@@ -9,8 +9,8 @@
   "statut": 200,
   "reponse": {
     "secteur": "gare-de-lyon-suisse",
-    "depuis": "2026-11-28T20:29:00+01:00",
-    "jusqua": "2026-12-05T20:29:00+01:00",
+    "depuis": "2026-11-28T20:36:00+01:00",
+    "jusqua": "2026-12-05T20:36:00+01:00",
     "fuseau": "Europe/Paris",
     "total": 23,
     "ouverts": 5,
@@ -247,8 +247,8 @@
       }
     ],
     "precedente": {
-      "depuis": "2026-11-21T20:29:00+01:00",
-      "jusqua": "2026-11-28T20:29:00+01:00",
+      "depuis": "2026-11-21T20:36:00+01:00",
+      "jusqua": "2026-11-28T20:36:00+01:00",
       "total": 0,
       "ouverts": 0,
       "regles": 0,
@@ -260,7 +260,7 @@
     },
     "questions": {
       "total": 15,
-      "sans_reponse": 7,
+      "sans_reponse": 5,
       "simulees": 15,
       "par_theme": [
         {
@@ -281,14 +281,14 @@
           "cle": "climatisation",
           "libelle": "Climatisation",
           "nombre": 3,
-          "sans_reponse": 1,
+          "sans_reponse": 0,
           "exemple": "Comment relancer le disjoncteur du groupe de clim ?"
         },
         {
           "cle": "frein",
           "libelle": "Frein",
           "nombre": 2,
-          "sans_reponse": 1,
+          "sans_reponse": 0,
           "exemple": "Le frein de parking de la 62B est réparé ?"
         },
         {

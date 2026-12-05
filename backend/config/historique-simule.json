@@ -33,14 +33,14 @@
     {"jour": -5, "heure": "10:00", "route": "formation", "question": "Comment abaisser le pantographe à la main ?", "sait": false},
     {"jour": -4, "heure": "06:50", "route": "formation", "question": "Que faire quand le voyant d'une porte reste éteint ?", "sait": true},
     {"jour": -4, "heure": "11:00", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Le groupe de climatisation de la 62B s'arrête seul, quelqu'un a déjà vu ça ?", "sait": true},
-    {"jour": -4, "heure": "11:15", "route": "formation", "question": "Comment relancer le disjoncteur du groupe de clim ?", "sait": false},
+    {"jour": -4, "heure": "11:15", "route": "formation", "question": "Comment relancer le disjoncteur du groupe de clim ?", "sait": true},
     {"jour": -3, "heure": "07:20", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Combien de portes en panne sur la voie 11 cette semaine ?", "sait": true},
     {"jour": -3, "heure": "14:00", "route": "formation", "question": "Pantographe qui ne monte plus : quelle procédure ?", "sait": false},
     {"jour": -2, "heure": "07:10", "route": "formation", "question": "Comment débloquer une porte qui ne se verrouille plus ?", "sait": true},
     {"jour": -2, "heure": "15:00", "route": "formation", "question": "Où trouver le planning des astreintes ?", "sait": false},
     {"jour": -2, "heure": "15:20", "route": "brief", "secteur": "siege-informatique", "question": "L'imprimante des badges est réparée ?", "sait": true},
     {"jour": -1, "heure": "08:30", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Qui sait réparer un pantographe sur la voie 7 ?", "sait": false},
-    {"jour": -1, "heure": "10:00", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Le frein de parking de la 62B est réparé ?", "sait": false},
+    {"jour": -1, "heure": "10:00", "route": "brief", "secteur": "gare-de-lyon-suisse", "question": "Le frein de parking de la 62B est réparé ?", "sait": true},
     {"jour": -1, "heure": "22:00", "route": "formation", "question": "Porte qui frotte à l'ouverture : quelle pièce faut-il graisser ?", "sait": false}
   ]
 }
