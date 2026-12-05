@@ -1,11 +1,19 @@
-// Keep the upload plus its multipart fields within the Python ingress defaults.
+const MIB = 1024 * 1024;
+
+/** Deployment settings shared with FastAPI, expressed in bytes. */
+function fileLimit(name: "HAL_PHOTO_MAX_BYTES" | "HAL_AUDIO_MAX_BYTES", defaultBytes: number): number {
+  const raw = process.env[name];
+  if (raw === undefined) return defaultBytes;
+  const bytes = Number(raw);
+  if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new Error(`Invalid byte limit: ${name}`);
+  return bytes;
+}
+
 function requestLimit(path: string, contentType: string | null): number {
-  const mib = 1024 * 1024;
-  if (contentType?.split(";", 1)[0].trim().toLowerCase() === "multipart/form-data") {
-    if (path === "/signalements/transcrire") return 36 * mib;
-    if (path === "/signalements") return 11 * mib;
-  }
-  return mib;
+  if (contentType?.split(";", 1)[0].trim().toLowerCase() !== "multipart/form-data") return MIB;
+  if (path !== "/signalements" && path !== "/signalements/transcrire") return MIB;
+  const photoBudget = MIB + fileLimit("HAL_PHOTO_MAX_BYTES", 10 * MIB);
+  return path === "/signalements" ? photoBudget : photoBudget + fileLimit("HAL_AUDIO_MAX_BYTES", 25 * MIB);
 }
 
 export async function readRelayBody(request: Request, backendPath: string): Promise<ArrayBuffer | Response> {

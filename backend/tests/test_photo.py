@@ -267,7 +267,7 @@ def test_failed_vector_store_removes_the_photo(client, settings, terrain, monkey
     assert sqlite_rows(settings) == []
 
 
-def test_recovery_preserves_linked_photos_and_reconciles_both_crash_states(tmp_path):
+def test_recovery_quarantines_only_unlinked_files(tmp_path):
     repository = ReportRepository(tmp_path / "reports.db")
     folder = tmp_path / "photos"
     folder.mkdir()
@@ -283,13 +283,44 @@ def test_recovery_preserves_linked_photos_and_reconciles_both_crash_states(tmp_p
     for _ in range(2):
         repository.reconcile_photos(photo_module.PhotoStore(folder))
 
-    assert repository.get(missing).photo_url is None
+    assert repository.photo(missing) == f"{missing}.png"
     assert repository.get(kept).photo_url
     assert (folder / f"{kept}.png").read_bytes() == PNG
     assert (folder / "notes.txt").is_file()
     assert not orphan.exists()
     recovered, = (folder.parent / "photos-orphaned").glob("*.jpg")
     assert recovered.read_bytes() == JPEG
+
+
+@pytest.mark.parametrize("storage_state", ["absent", "empty", "inaccessible"])
+def test_photo_link_recovers_when_storage_returns(client, repository, settings, monkeypatch, storage_state):
+    fiche = save(client).json()["fiche"]
+    photo_url = fiche["photo_url"].removeprefix("/api")
+    folder = settings.photos_dir
+    detached = folder.with_name("detached")
+    folder.rename(detached)
+    if storage_state != "absent":
+        folder.mkdir()
+
+    with monkeypatch.context() as scope:
+        if storage_state == "inaccessible":
+            original_iterdir = Path.iterdir
+
+            def iterdir(path):
+                if path == folder:
+                    raise PermissionError("photo directory unavailable")
+                return original_iterdir(path)
+
+            scope.setattr(Path, "iterdir", iterdir)
+        repository.reconcile_photos(photo_module.PhotoStore(folder))
+    assert client.get(photo_url).status_code == 404
+
+    if folder.exists():
+        folder.rmdir()
+    detached.rename(folder)
+    response = client.get(photo_url)
+    assert response.status_code == 200
+    assert response.content == PNG
 
 
 def test_recovery_waits_for_in_flight_photo(tmp_path):

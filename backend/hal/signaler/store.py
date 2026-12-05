@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
@@ -170,18 +171,16 @@ class ReportRepository:
                 write_photo()
 
     def reconcile_photos(self, photos: PhotoStore) -> None:
-        """Repair links after a crash or a restore, without racing another server's insert."""
+        """Quarantine unlinked files. A temporarily unavailable file still belongs to its report."""
 
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
-            rows = connection.execute("SELECT id, photo FROM signalements WHERE photo IS NOT NULL").fetchall()
-            linked: set[str] = set()
-            for row in rows:
-                if photos.find(row["photo"]) is not None:
-                    linked.add(row["photo"])
-                else:
-                    connection.execute("UPDATE signalements SET photo = NULL WHERE id = ?", (row["id"],))
-            photos.quarantine_orphans(linked)
+            rows = connection.execute("SELECT photo FROM signalements WHERE photo IS NOT NULL")
+            linked = {row["photo"] for row in rows}
+            try:
+                photos.quarantine_orphans(linked)
+            except OSError:
+                logging.getLogger(__name__).warning("Photo quarantine deferred until the next startup.", exc_info=True)
 
     def photo(self, report_id: str) -> str | None:
         """File name of the report's photo in backend/data/photos/, or None."""

@@ -1,4 +1,5 @@
 import type { BriefResponse } from "@/lib/api/types";
+import { parisTimestamp } from "../../_lib/paris-time";
 import { echoMode, errorResponse, mocksEnabled, mockResponse, relay } from "../../_lib/relay";
 
 async function mockStatus(id: string, body?: ArrayBuffer): Promise<Response> {
@@ -20,7 +21,7 @@ async function mockStatus(id: string, body?: ArrayBuffer): Promise<Response> {
       const missing = [!par && "par", !note && "note"].filter(Boolean).join(", ");
       return errorResponse(400, "CHAMP_MANQUANT", `Champs à remplir : ${missing}.`);
     }
-    resolution = { par, note, le: new Date().toISOString() };
+    resolution = { par, note, le: parisTimestamp(new Date()) };
   }
   return Response.json({ fiche: { ...fiche, statut: update.statut, resolution } }, { headers: snapshot.headers });
 }

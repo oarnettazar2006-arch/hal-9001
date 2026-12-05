@@ -48,3 +48,21 @@ test("applies the declared body limit by route and multipart content type", asyn
     assert.equal(chunks.length, 1);
   }
 });
+
+test("uses deployment audio and photo limits for multipart requests", async (t) => {
+  const oldPhoto = process.env.HAL_PHOTO_MAX_BYTES;
+  const oldAudio = process.env.HAL_AUDIO_MAX_BYTES;
+  t.after(() => {
+    if (oldPhoto === undefined) delete process.env.HAL_PHOTO_MAX_BYTES;
+    else process.env.HAL_PHOTO_MAX_BYTES = oldPhoto;
+    if (oldAudio === undefined) delete process.env.HAL_AUDIO_MAX_BYTES;
+    else process.env.HAL_AUDIO_MAX_BYTES = oldAudio;
+  });
+  process.env.HAL_PHOTO_MAX_BYTES = "300";
+  process.env.HAL_AUDIO_MAX_BYTES = "700";
+  for (const [path, max] of [["/signalements", mib + 300], ["/signalements/transcrire", mib + 1000]]) {
+    const headers = { "content-type": "multipart/form-data; boundary=x" };
+    assert.equal((await readRelayBody(request(headers, [new Uint8Array(max)]), path)).byteLength, max);
+    assert.equal((await readRelayBody(request(headers, [new Uint8Array(max + 1)]), path)).status, 413);
+  }
+});

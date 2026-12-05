@@ -1,7 +1,7 @@
 // Typed client of the API, one function per route of docs/API.md v1.9.
 // Always calls the Next.js routes under /api/...; they relay to the Python
 // backend, or serve frontend/lib/mocks/ when NEXT_PUBLIC_USE_MOCKS=1.
-import { changesFieldData, UNKNOWN_WRITE } from "./write-outcome";
+import { changesFieldData, unknownWriteError, verificationCookie, verificationPath } from "./write-outcome";
 import type {
   ApiErrorBody,
   BriefParams,
@@ -48,12 +48,25 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
   return typeof error === "object" && error !== null && "code" in error && "message" in error;
 }
 
+function uncertainWrite(status: number, path: string): ApiError {
+  // The network may have dropped the relay response, including Set-Cookie.
+  if (typeof document !== "undefined") {
+    try {
+      document.cookie = verificationCookie(verificationPath(path));
+    } catch {
+      // The explicit verification URL also works when cookie storage is blocked.
+    }
+  }
+  const { code, message } = unknownWriteError(path);
+  return new ApiError(status, code, message);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, { cache: "no-store", ...init });
   } catch {
-    if (changesFieldData(init?.method, path)) throw new ApiError(0, UNKNOWN_WRITE.code, UNKNOWN_WRITE.message);
+    if (changesFieldData(init?.method, path)) throw uncertainWrite(0, path);
     throw new ApiError(0, "RESEAU_INDISPONIBLE", "Impossible de joindre le serveur. Vérifie ta connexion.");
   }
   let body: unknown = null;
@@ -63,14 +76,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     // Not JSON: handled below.
   }
   if (!response.ok) {
-    if (isErrorBody(body)) throw new ApiError(response.status, body.error.code, body.error.message);
+    if (isErrorBody(body)) {
+      if (body.error.code === "ECRITURE_A_VERIFIER" && changesFieldData(init?.method, path)) {
+        throw uncertainWrite(response.status, path);
+      }
+      throw new ApiError(response.status, body.error.code, body.error.message);
+    }
     if (response.status >= 500 && changesFieldData(init?.method, path)) {
-      throw new ApiError(response.status, UNKNOWN_WRITE.code, UNKNOWN_WRITE.message);
+      throw uncertainWrite(response.status, path);
     }
     throw new ApiError(response.status, "REPONSE_ILLISIBLE", `Réponse inattendue du serveur (${response.status}).`);
   }
   if (body === null) {
-    if (changesFieldData(init?.method, path)) throw new ApiError(response.status, UNKNOWN_WRITE.code, UNKNOWN_WRITE.message);
+    if (changesFieldData(init?.method, path)) throw uncertainWrite(response.status, path);
     throw new ApiError(response.status, "REPONSE_ILLISIBLE", "Réponse vide ou illisible du serveur.");
   }
   return body as T;

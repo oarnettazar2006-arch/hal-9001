@@ -11,7 +11,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
 - Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Erreur du serveur Python lancé avec une clé de relais (O10) : `RELAIS_REFUSE` (401, en-tête `x-hal-relay-key` absent ou faux ; voir « Mode direct »). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
 - En-tête de réponse `x-echo-mode` sur toutes les routes `/api` : `live` (réponse du serveur Python), `replay` (réponse réelle enregistrée d'avance) ou `mock` (fausse donnée écrite à la main). Pour l'indicateur du mode à l'écran. Voir « Modes du relais ».
-- Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Si le navigateur ne reçoit aucune réponse HTTP, le code est `RESEAU_INDISPONIBLE` et le statut vaut 0. Types du contrat dans `frontend/lib/api/types.ts`.
+- Le client typé (`@/lib/api`) appelle `/api/...` et lève une `ApiError` avec un code, un message et un statut. Si le navigateur ne reçoit aucune réponse HTTP, le statut vaut 0. Le code est `ECRITURE_A_VERIFIER` pour la création d’un signalement, son changement de statut et la validation ou le rejet d’une proposition. Pour les autres appels, le code est `RESEAU_INDISPONIBLE`. Les types figurent dans `frontend/lib/api/types.ts`.
 
 ## Fausses données (mocks)
 - Si `NEXT_PUBLIC_USE_MOCKS=1`, chaque route `/api/...` rend le fichier `frontend/lib/mocks/<fichier>` au lieu d'appeler le serveur Python. Le front ne change rien : il appelle les mêmes routes.
@@ -122,9 +122,9 @@ En direct, les fiches de terrain, les photos, le fil, le brief, les métriques e
 
 Les sessions portent une audience signée. Une session de scène ou de connexion hors ligne ouvre les données rejouées uniquement. Les utilisateurs déjà connectés avant cette modification doivent se reconnecter. L’enregistreur local peut travailler sans session sur un serveur lié à la boucle locale, appelé directement, sans relais ni clé de tunnel.
 
-Le relais et le backend limitent le corps complet avant de traiter les données : 1 Mio en JSON, 11 Mio pour une création multipart et 36 Mio pour une transcription multipart avec les limites de fichiers par défaut. Un dépassement donne HTTP 413 `REQUETE_TROP_LOURDE`. Chaque fichier garde également sa propre limite.
+Le relais et le backend réservent 1 Mio aux champs de la requête. Pour une création multipart, ils ajoutent le plafond photo. Pour une transcription multipart, ils ajoutent les plafonds photo et audio. Définir les mêmes valeurs en octets pour `HAL_PHOTO_MAX_BYTES` et `HAL_AUDIO_MAX_BYTES` dans les deux environnements. Par défaut, les enveloppes totales sont respectivement de 11 et 36 Mio. Un dépassement donne HTTP 413 `REQUETE_TROP_LOURDE`. Chaque fichier garde également sa propre limite.
 
-Si une réponse se perd après l’envoi d’une écriture, le client rend `ECRITURE_A_VERIFIER`. Consulter le fil ou la liste des propositions, puis vérifier la fiche avant un nouvel envoi. Une écriture directe dont le résultat est incertain ne déclenche aucune simulation de succès.
+Si une réponse se perd après l’envoi d’une écriture, le client rend `ECRITURE_A_VERIFIER`. Le message indique où vérifier l’état en direct. Consulter `/api/fil?verification=direct` pour un signalement ou `/api/formation/propositions?verification=direct` pour une décision. Si le serveur réel est indisponible, la modification reste à confirmer. Un nouvel envoi risque de la dupliquer.
 Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
 
 | Compte de démo (fictif) | `role` | `niveau` | Lit |
@@ -235,7 +235,7 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 
 ### `POST /api/signalements/transcrire`
 - Entrée, au choix :
-  - note vocale : `multipart/form-data`, champ `audio` (fichier) et champ `auteur`. Formats acceptés : tout ce que lit ffmpeg, dont webm/opus (micro du navigateur), ogg, wav, m4a, mp3. 25 Mo au plus.
+  - note vocale : `multipart/form-data`, champ `audio` (fichier) et champ `auteur`. Fournir un fichier autonome lisible par FFmpeg, par exemple WebM/Opus (micro du navigateur), Ogg, WAV, M4A ou MP3. La conversion lit uniquement le fichier transmis. La limite par défaut est de 25 Mio.
   - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`, ou `multipart/form-data` avec les champs `texte` et `auteur` (forme obligatoire avec une photo).
   - photo (O11, facultative, multipart seulement) : champ `photo`, avec la note vocale ou écrite. JPEG, PNG ou HEIC (iPhone, converti en JPEG sur le Mac par `sips`). Le type est lu dans le contenu, pas dans le nom. 10 Mo au plus.
 - Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null, "lu_sur_photo": [], "texte_photo": "" }`
@@ -270,7 +270,8 @@ Fil en direct du grand écran : les dernières fiches validées, **tous secteurs
 
 ### `GET /api/signalements/<id>/photo`
 - Sortie (200) : l'image, `content-type` `image/jpeg` ou `image/png`. C'est l'adresse de `fiche.photo_url` : à mettre telle quelle dans `<img src>`.
-- Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ; aussi en mode fausses données), `REJOUE_ABSENT` (404, mode `replay` : aucune photo enregistrée)
+- Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ou fichier absent, également en mode fausses données), `REJOUE_ABSENT` (404, mode `replay` : aucune photo enregistrée).
+- Si le stockage des photos est temporairement indisponible, la fiche conserve son lien. La même URL sert de nouveau la photo dès la restauration du fichier. Au démarrage, les fichiers sans fiche associée sont mis en quarantaine.
 - Statut : réel en local (O11)
 
 ### `PATCH /api/signalements/<id>`
