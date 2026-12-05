@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     chat_temperature: float = Field(default=0.1, ge=0, le=1)
     chat_max_tokens: int = Field(default=350, gt=0)
     chat_context_tokens: int = Field(default=4096, gt=0)
+    # Context of a call with a photo (O11): the 1024 px copy costs about a
+    # thousand tokens on top of the prompt.
+    chat_image_context_tokens: int = Field(default=8192, gt=0)
     # Short keep_alive: the 14B model leaves memory soon after answering.
     chat_keep_alive: str = "30s"
     embed_keep_alive: str = "5m"
@@ -95,6 +98,8 @@ class Settings(BaseSettings):
     timezone: str = "Europe/Paris"
     # A browser voice note is a few hundred kB; refuse anything absurd.
     audio_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
+    # Photo joined to a report (O11): a phone photo is 2 to 5 MB.
+    photo_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
 
     @property
     def chroma_dir(self) -> Path:
@@ -103,6 +108,10 @@ class Settings(BaseSettings):
     @property
     def transcripts_dir(self) -> Path:
         return self.data_dir / "transcriptions"
+
+    @property
+    def photos_dir(self) -> Path:
+        return self.data_dir / "photos"
 
     @property
     def sqlite_path(self) -> Path:

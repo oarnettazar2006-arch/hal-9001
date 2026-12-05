@@ -1,4 +1,4 @@
-// TypeScript types of the API contract, docs/API.md v1.7.
+// TypeScript types of the API contract, docs/API.md v1.9.
 // Field names stay in French: they are the JSON keys of the contract.
 
 /** ISO 8601 date with time zone, e.g. "2026-12-05T09:04:00+01:00". */
@@ -57,7 +57,15 @@ export type Fiche = FicheBase & {
   statut: Statut;
   transcription: string;
   resolution: Resolution | null;
+  /**
+   * O11. "/api/signalements/<id>/photo" when a photo was joined at validation,
+   * else null. Use it as is in <img src>. Optional for older mocks.
+   */
+  photo_url?: string | null;
 };
+
+/** O11. Draft fields read on the photo only (not in the note): the agent confirms them. */
+export type ChampLuSurPhoto = "materiel" | "lieu" | "organe";
 
 /**
  * Draft card returned by POST /api/signalements/transcrire. Nothing is saved.
@@ -144,6 +152,10 @@ export type TranscrireResponse = {
   nature: Nature | "";
   /** For a repair: the closest open report of the same sector, else null. */
   cloture_possible: CloturePossible | null;
+  /** O11. Fields whose value comes from the photo only, e.g. ["materiel"]. [] without photo. */
+  lu_sur_photo?: ChampLuSurPhoto[];
+  /** O11. Inscriptions the local AI read on the photo ("RAME 63B"), "" otherwise. */
+  texte_photo?: string;
 };
 
 export type PropositionsResponse = { propositions: Proposition[] };
@@ -197,6 +209,8 @@ export type ApiErrorCode =
   | "QUESTION_VIDE"
   | "PROPOSITION_INCONNUE"
   | "PROPOSITION_TRAITEE"
+  | "PHOTO_ILLISIBLE"
+  | "PHOTO_ABSENTE"
   // Added by the Next.js relay (frontend/app/api/):
   | "BACKEND_INDISPONIBLE"
   | "MOCK_ABSENT"

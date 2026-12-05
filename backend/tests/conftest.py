@@ -5,7 +5,16 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fakes import LENA_SEGMENTS, MICHEL_SEGMENTS, FakeChat, FakeEmbedder, FakeTranscriber, fake_extract
+from fakes import (
+    LENA_SEGMENTS,
+    MICHEL_SEGMENTS,
+    FakeChat,
+    FakeEmbedder,
+    FakeHeicConverter,
+    FakeTranscriber,
+    fake_extract,
+    no_shrink,
+)
 from fastapi.testclient import TestClient
 
 from hal.config import Settings
@@ -13,6 +22,7 @@ from hal.formation.answer import FormationService
 from hal.formation.ingest import ingest_media
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.main import Services, create_app, make_brief, make_loop
+from hal.signaler.photo import PhotoStore, prepare
 from hal.signaler.reference import load_glossary, load_sectors
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -84,7 +94,13 @@ def terrain(chroma: Any) -> TerrainIndex:
 
 
 @pytest.fixture
+def heic_converter() -> FakeHeicConverter:
+    return FakeHeicConverter()
+
+
+@pytest.fixture
 def signaler(
+    heic_converter: FakeHeicConverter,
     settings: Settings,
     chat: FakeChat,
     transcriber: FakeTranscriber,
@@ -106,6 +122,9 @@ def signaler(
         clock=lambda: NOW,
         closure_max_distance=settings.closure_max_distance,
         closure_top_k=settings.closure_top_k,
+        photos=PhotoStore(settings.photos_dir),
+        # No sips in tests (CI runs on Linux): HEIC goes through a fake converter.
+        prepare_photo=lambda data: prepare(data, convert_heic=heic_converter, shrink=no_shrink),
     )
 
 

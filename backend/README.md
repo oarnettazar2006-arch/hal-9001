@@ -29,6 +29,7 @@ La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources p
 - `chroma/` : la base de vecteurs, avec deux collections séparées : `formation` (vidéos des experts) et `terrain` (descriptions des signalements validés).
 - `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité, avec leur résolution (qui, quand, comment). Requêtes paramétrées uniquement. Une base créée avant O04 reçoit les colonnes de résolution au démarrage, sans perdre ses fiches. Depuis O05, aussi les propositions de la boucle (tables `propositions` et `proposition_signalements`, créées au démarrage). Une proposition validée entre dans `formation` comme document de « Retour terrain » (identifiant `ret_…`).
 - `transcriptions/` : les transcriptions datées des vidéos, en JSON.
+- `photos/` (O11) : les photos jointes aux fiches validées, une par fiche (`sig_….jpg` ou `.png`). Le nom du fichier est gardé dans la colonne `photo` de `signalements`. Une photo de brouillon n'y entre jamais.
 
 Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
 
@@ -52,3 +53,5 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_WHISPER_MODEL` (small).
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.
 - `HAL_AUDIO_MAX_BYTES` (25 Mo) : taille maximale d'une note vocale.
+- `HAL_PHOTO_MAX_BYTES` (10 Mo) : taille maximale d'une photo (JPEG, PNG ou HEIC converti par `sips`).
+- `HAL_CHAT_IMAGE_CONTEXT_TOKENS` (8192) : contexte de Ministral quand une photo est jointe.

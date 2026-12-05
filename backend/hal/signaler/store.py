@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hal.signaler.models import Fiche, Resolution
+from hal.signaler.models import PHOTO_URL, Fiche, Resolution
 
 TERRAIN_COLLECTION = "terrain"
 
@@ -40,7 +40,9 @@ _COLUMNS = (
 # Added by O04. NULL while the report is open. A database created by O03
 # gets them at startup (ALTER TABLE ADD COLUMN), with its rows kept.
 _RESOLUTION_COLUMNS = ("resolu_par", "resolu_le", "resolu_le_utc", "resolution_note")
-_HIDDEN_COLUMNS = {"heure_utc", "cree_le", *_RESOLUTION_COLUMNS}
+# Added by O11: file name of the photo in backend/data/photos/, NULL without photo.
+_PHOTO_COLUMN = "photo"
+_HIDDEN_COLUMNS = {"heure_utc", "cree_le", _PHOTO_COLUMN, *_RESOLUTION_COLUMNS}
 
 _CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS signalements (
@@ -60,15 +62,16 @@ CREATE TABLE IF NOT EXISTS signalements (
     resolu_par TEXT,
     resolu_le TEXT,
     resolu_le_utc TEXT,
-    resolution_note TEXT
+    resolution_note TEXT,
+    photo TEXT
 )
 """
 _CREATE_INDEX = "CREATE INDEX IF NOT EXISTS signalements_secteur_heure ON signalements (secteur, heure_utc)"
 _INSERT = """
 INSERT INTO signalements (
     id, materiel, organe, heure, heure_utc, lieu, secteur, gravite,
-    description, statut, auteur, transcription, cree_le
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    description, statut, auteur, transcription, cree_le, photo
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 _SELECT_ONE = "SELECT * FROM signalements WHERE id = ?"
 _SELECT_SECTOR = "SELECT * FROM signalements WHERE secteur = ? AND heure_utc >= ? ORDER BY heure_utc"
@@ -87,7 +90,9 @@ _ADD_COLUMN = {
     "resolu_le": "ALTER TABLE signalements ADD COLUMN resolu_le TEXT",
     "resolu_le_utc": "ALTER TABLE signalements ADD COLUMN resolu_le_utc TEXT",
     "resolution_note": "ALTER TABLE signalements ADD COLUMN resolution_note TEXT",
+    "photo": "ALTER TABLE signalements ADD COLUMN photo TEXT",
 }
+_SELECT_PHOTO = "SELECT photo FROM signalements WHERE id = ?"
 _DELETE_ONE = "DELETE FROM signalements WHERE id = ?"
 _COUNT = "SELECT COUNT(*) FROM signalements"
 
@@ -98,6 +103,8 @@ def _to_fiche(row: sqlite3.Row) -> Fiche:
         data["resolution"] = Resolution(
             par=row["resolu_par"] or "", le=row["resolu_le"], note=row["resolution_note"] or ""
         )
+    if row["photo"]:
+        data["photo_url"] = PHOTO_URL.format(id=row["id"])
     return Fiche.model_validate(data)
 
 
@@ -110,7 +117,7 @@ class ReportRepository:
         with closing(self._connect()) as connection, connection:
             connection.execute(_CREATE_TABLE)
             present = {row["name"] for row in connection.execute(_TABLE_INFO)}
-            for name in _RESOLUTION_COLUMNS:
+            for name in (*_RESOLUTION_COLUMNS, _PHOTO_COLUMN):
                 if name not in present:
                     connection.execute(_ADD_COLUMN[name])
             connection.execute(_CREATE_INDEX)
@@ -120,10 +127,21 @@ class ReportRepository:
         connection.row_factory = sqlite3.Row
         return connection
 
-    def insert(self, fiche: Fiche, *, heure_utc: str, created_at: str) -> None:
-        values = {**fiche.model_dump(exclude={"resolution"}), "heure_utc": heure_utc, "cree_le": created_at}
+    def insert(self, fiche: Fiche, *, heure_utc: str, created_at: str, photo: str | None = None) -> None:
+        values = {
+            **fiche.model_dump(exclude={"resolution", "photo_url"}),
+            "heure_utc": heure_utc,
+            "cree_le": created_at,
+        }
         with closing(self._connect()) as connection, connection:
-            connection.execute(_INSERT, tuple(values[column] for column in _COLUMNS))
+            connection.execute(_INSERT, (*(values[column] for column in _COLUMNS), photo))
+
+    def photo(self, report_id: str) -> str | None:
+        """File name of the report's photo in backend/data/photos/, or None."""
+
+        with closing(self._connect()) as connection:
+            row = connection.execute(_SELECT_PHOTO, (report_id,)).fetchone()
+        return row["photo"] if row else None
 
     def get(self, report_id: str) -> Fiche | None:
         with closing(self._connect()) as connection:

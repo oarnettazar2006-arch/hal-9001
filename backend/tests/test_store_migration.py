@@ -47,17 +47,19 @@ def test_o03_database_gets_resolution_columns_and_keeps_rows(tmp_path: Path):
 
     repository = ReportRepository(path)
 
-    assert _columns(path)[-4:] == ["resolu_par", "resolu_le", "resolu_le_utc", "resolution_note"]
+    # O04 resolution columns, then the O11 photo column.
+    assert _columns(path)[-5:] == ["resolu_par", "resolu_le", "resolu_le_utc", "resolution_note", "photo"]
     fiche = repository.get("sig_o03")
     assert fiche is not None
     assert fiche.description == "La porte de l'UM ne se verrouille plus."
+    assert fiche.photo_url is None
     # Opening it again adds nothing twice.
     ReportRepository(path)
-    assert len(_columns(path)) == 17
+    assert len(_columns(path)) == 18
 
 
 def test_migration_statements_are_constant():
-    assert set(store._ADD_COLUMN) == set(store._RESOLUTION_COLUMNS)
+    assert set(store._ADD_COLUMN) == {*store._RESOLUTION_COLUMNS, store._PHOTO_COLUMN}
     for name, statement in store._ADD_COLUMN.items():
         assert statement == f"ALTER TABLE signalements ADD COLUMN {name} TEXT"
         assert "{" not in statement

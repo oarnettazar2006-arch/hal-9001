@@ -21,6 +21,7 @@ from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
 from hal.signaler.reference import Sector, load_glossary, load_sectors
+from hal.signaler.photo import PhotoStore
 from hal.signaler.router import router as signaler_router
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -114,6 +115,7 @@ def build_services(settings: Settings) -> Services:
         temperature=settings.chat_temperature,
         max_tokens=settings.chat_max_tokens,
         context_tokens=settings.chat_context_tokens,
+        image_context_tokens=settings.chat_image_context_tokens,
         keep_alive=settings.chat_keep_alive,
         timeout=settings.ollama_timeout_seconds,
     )
@@ -149,6 +151,7 @@ def build_services(settings: Settings) -> Services:
         timezone=settings.timezone,
         closure_max_distance=settings.closure_max_distance,
         closure_top_k=settings.closure_top_k,
+        photos=PhotoStore(settings.photos_dir),
     )
     brief = make_brief(
         settings,

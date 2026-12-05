@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import re
 
 import httpx
@@ -76,9 +77,12 @@ class OllamaChat:
         context_tokens: int,
         keep_alive: str,
         timeout: float,
+        image_context_tokens: int | None = None,
         client: httpx.Client | None = None,
     ) -> None:
         self._model = model
+        # A photo costs about a thousand tokens: a call with one gets a larger context.
+        self._image_context_tokens = max(image_context_tokens or context_tokens, context_tokens)
         self._options = {
             "temperature": temperature,
             "num_predict": max_tokens,
@@ -87,16 +91,26 @@ class OllamaChat:
         self._keep_alive = keep_alive
         self._client = client or httpx.Client(base_url=url, timeout=timeout)
 
-    def chat(self, system: str, user: str, *, json_schema: dict | None = None) -> str:
+    def chat(
+        self,
+        system: str,
+        user: str,
+        *,
+        json_schema: dict | None = None,
+        images: list[bytes] | None = None,
+    ) -> str:
+        user_message: dict = {"role": "user", "content": user}
+        options = dict(self._options)
+        if images:
+            # Ollama reads base64 images next to the text: one call, local only.
+            user_message["images"] = [base64.b64encode(image).decode("ascii") for image in images]
+            options["num_ctx"] = self._image_context_tokens
         payload: dict = {
             "model": self._model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
+            "messages": [{"role": "system", "content": system}, user_message],
             "stream": False,
             "keep_alive": self._keep_alive,
-            "options": self._options,
+            "options": options,
         }
         if json_schema is not None:
             # Ollama structured output: decoding is constrained to this schema.

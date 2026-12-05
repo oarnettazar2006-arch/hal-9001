@@ -1,4 +1,4 @@
-// Typed client of the API, one function per route of docs/API.md v1.7.
+// Typed client of the API, one function per route of docs/API.md v1.9.
 // Always calls the Next.js routes under /api/...; they relay to the Python
 // backend, or serve frontend/lib/mocks/ when NEXT_PUBLIC_USE_MOCKS=1.
 import type {
@@ -71,26 +71,55 @@ export function getSectors(): Promise<SecteursResponse> {
   return request<SecteursResponse>("/secteurs");
 }
 
-/** POST /api/signalements/transcrire, written note. Returns a draft card, nothing saved. */
-export function transcribeText(payload: TranscrireTexteRequest): Promise<TranscrireResponse> {
-  return postJson<TranscrireResponse>("/signalements/transcrire", payload);
+function appendPhoto(form: FormData, photo: Blob): void {
+  form.append("photo", photo, photo instanceof File ? photo.name : "photo.jpg");
+}
+
+/**
+ * POST /api/signalements/transcrire, written note. Returns a draft card, nothing saved.
+ * `photo` (O11, optional): JPEG, PNG or HEIC, 10 MB max, read by the local AI in the same call.
+ * Keep the photo on screen: send it again to createReport() after validation.
+ */
+export function transcribeText(payload: TranscrireTexteRequest, photo?: Blob | null): Promise<TranscrireResponse> {
+  if (!photo) return postJson<TranscrireResponse>("/signalements/transcrire", payload);
+  const form = new FormData();
+  form.append("texte", payload.texte);
+  form.append("auteur", payload.auteur);
+  appendPhoto(form, photo);
+  // No content-type header: the browser sets it with the multipart boundary.
+  return request<TranscrireResponse>("/signalements/transcrire", { method: "POST", body: form });
 }
 
 /**
  * POST /api/signalements/transcrire, voice note (multipart, fields `audio` and `auteur`).
  * `audio`: a Blob from MediaRecorder (webm/opus) or a File. 25 MB max.
+ * `photo` (O11, optional): JPEG, PNG or HEIC, 10 MB max.
  */
-export function transcribeAudio(audio: Blob, auteur: string, fileName = "note.webm"): Promise<TranscrireResponse> {
+export function transcribeAudio(
+  audio: Blob,
+  auteur: string,
+  fileName = "note.webm",
+  photo?: Blob | null,
+): Promise<TranscrireResponse> {
   const form = new FormData();
   form.append("audio", audio, audio instanceof File ? audio.name : fileName);
   form.append("auteur", auteur);
+  if (photo) appendPhoto(form, photo);
   // No content-type header: the browser sets it with the multipart boundary.
   return request<TranscrireResponse>("/signalements/transcrire", { method: "POST", body: form });
 }
 
-/** POST /api/signalements: saves the validated card (always "ouvert"). 201. */
-export function createReport(fiche: FicheBase): Promise<FicheResponse> {
-  return postJson<FicheResponse>("/signalements", fiche);
+/**
+ * POST /api/signalements: saves the validated card (always "ouvert"). 201.
+ * With `photo` (O11): multipart, fields `fiche` (JSON) and `photo`. The photo is
+ * stored with the card and `fiche.photo_url` points to it.
+ */
+export function createReport(fiche: FicheBase, photo?: Blob | null): Promise<FicheResponse> {
+  if (!photo) return postJson<FicheResponse>("/signalements", fiche);
+  const form = new FormData();
+  form.append("fiche", JSON.stringify(fiche));
+  appendPhoto(form, photo);
+  return request<FicheResponse>("/signalements", { method: "POST", body: form });
 }
 
 /** PATCH /api/signalements/<id>: generic form, prefer resolveReport / reopenReport. */

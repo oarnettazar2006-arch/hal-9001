@@ -33,9 +33,18 @@ class Embedder(Protocol):
 
 
 class ChatModel(Protocol):
-    def chat(self, system: str, user: str, *, json_schema: dict | None = None) -> str:
+    def chat(
+        self,
+        system: str,
+        user: str,
+        *,
+        json_schema: dict | None = None,
+        images: list[bytes] | None = None,
+    ) -> str:
         """Return the model's answer to one system + user message pair.
 
         With `json_schema`, the model must answer with JSON matching it.
+        With `images` (JPEG or PNG bytes), the model reads them with the user
+        message, in the same call (O11).
         """
         ...
