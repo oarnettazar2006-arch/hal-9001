@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   AudioLines,
@@ -11,10 +11,8 @@ import {
   X,
 } from "lucide-react";
 
-import { graviteDepuisApi } from "@/components/hal/etiquettes";
 import { PlanVoies, voieDe } from "@/components/hal/plan-voies";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   createReport,
   transcribeAudio,
@@ -26,51 +24,72 @@ import {
 import { heureCourte, type Fiche } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
 
-type Feuille =
-  | { etape: "fermee" }
-  | { etape: "ecoute" }
-  | { etape: "ecriture" }
-  | { etape: "redaction" }
-  | { etape: "fiche"; transcription: string; fiche: FicheBrouillon };
-
 const DUREE_MAX = 20;
+const PHOTO_MAX = 10 * 1024 * 1024;
+
 const GRAVITES: {
   valeur: Gravite;
   mot: string;
+  barres: 1 | 2 | 3;
   texte: string;
-  fond: string;
-  point: string;
+  choisi: string;
 }[] = [
   {
-    valeur: "haute",
-    mot: "Grave",
-    texte: "text-danger",
-    fond: "bg-danger/15 ring-danger",
-    point: "bg-danger",
+    valeur: "basse",
+    mot: "Info",
+    barres: 1,
+    texte: "text-muted-foreground",
+    choisi: "text-on-surface",
   },
   {
     valeur: "moyenne",
     mot: "À surveiller",
+    barres: 2,
     texte: "text-warning",
-    fond: "bg-warning/15 ring-warning",
-    point: "bg-warning",
+    choisi: "text-warning",
   },
   {
-    valeur: "basse",
-    mot: "Info",
-    texte: "text-muted-foreground",
-    fond: "bg-muted-foreground/15 ring-muted-foreground",
-    point: "bg-muted-foreground",
+    valeur: "haute",
+    mot: "Grave",
+    barres: 3,
+    texte: "text-danger",
+    choisi: "text-danger",
   },
 ];
-const STYLE_GRAVITE = {
-  grave: GRAVITES[0],
-  a_surveiller: GRAVITES[1],
-  info: GRAVITES[2],
-  resolu: GRAVITES[2],
+
+type Photo = { url: string; fichier: File };
+
+/** Un échange du fil : les mots de l'agent, puis la fiche enregistrée. */
+type Echange = {
+  cle: string;
+  texte: string;
+  photo: string | null;
+  fiche: Fiche;
 };
 
-/** Journal, modèle « Fil d'abord » : le fil horaire du poste, une barre de saisie, et la dictée en feuille du bas. */
+/** L'échange en cours : la note part, puis la fiche proposée attend la validation. */
+type EnCours =
+  | { etape: "envoi"; texte: string | null; duree: number; photo: Photo | null }
+  | {
+      etape: "brouillon";
+      texte: string;
+      photo: Photo | null;
+      fiche: FicheBrouillon;
+    };
+
+/** « sig_7e1b0c5a2f93 » devient « 2F93 » : le numéro court de la fiche. */
+function numero(id: string) {
+  return id.slice(-4).toUpperCase();
+}
+
+function deuxChiffres(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+/**
+ * Journal en conversation : l'agent parle, écrit ou photographie ;
+ * la note devient une fiche de données, à valider dans le fil.
+ */
 export function JournalFil({
   auteur,
   poste,
@@ -84,340 +103,757 @@ export function JournalFil({
   secteurParDefaut: string;
   notesInitiales: Fiche[];
 }) {
-  const [notes, setNotes] = useState<Fiche[]>(notesInitiales);
-  const [feuille, setFeuille] = useState<Feuille>({ etape: "fermee" });
+  // Le fil se lit comme une conversation : la note la plus récente en bas.
+  const [notes, setNotes] = useState<Echange[]>(() =>
+    [...notesInitiales]
+      .sort((a, b) => new Date(a.heure).getTime() - new Date(b.heure).getTime())
+      .map((fiche, i) => ({
+        cle: `debut-${i}`,
+        texte: fiche.transcription || fiche.description,
+        photo: null,
+        fiche,
+      })),
+  );
+  const [enCours, setEnCours] = useState<EnCours | null>(null);
+  const [ecoute, setEcoute] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [nouvelle, setNouvelle] = useState<string | null>(null);
   const [brouillon, setBrouillon] = useState("");
-  const [choix, setChoisie] = useState<string | null>(null);
-  const graves = notes.filter((n) => n.gravite === "haute").length;
-  // Sans choix, le plan montre la note grave la plus récente.
-  const choisie = choix ?? notes.find((n) => n.gravite === "haute")?.id ?? null;
-  const [gare, emplacement] = lieu.split(",").map((s) => s.trim());
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [nouvelle, setNouvelle] = useState<string | null>(null);
+  const [choix, setChoix] = useState<string | null>(null);
+  const [hauteurSaisie, setHauteurSaisie] = useState(60);
+  const compteur = useRef(0);
+  const premierRendu = useRef(true);
+  const saisie = useRef<HTMLFormElement>(null);
+  const champ = useRef<HTMLTextAreaElement>(null);
 
-  // La coche de la nouvelle note s'efface après 1,8 s.
+  const graves = notes.filter((n) => n.fiche.gravite === "haute").length;
+  // Sans choix, le plan montre la note grave la plus récente.
+  const choisie =
+    choix ??
+    [...notes].reverse().find((n) => n.fiche.gravite === "haute")?.cle ??
+    null;
+  const gare = lieu.split(",")[0].trim();
+  const saisieVisible = enCours === null;
+  const texteSaisi = brouillon.trim();
+
+  // La coche de la nouvelle fiche s'efface après 1,8 s.
   useEffect(() => {
     if (!nouvelle) return;
     const t = setTimeout(() => setNouvelle(null), 1800);
     return () => clearTimeout(t);
   }, [nouvelle]);
 
-  const recevoir = useCallback(
-    (r: TranscrireResponse) => {
-      setFeuille({
-        etape: "fiche",
-        transcription: r.transcription,
-        fiche: { ...r.fiche, secteur: r.fiche.secteur || secteurParDefaut },
-      });
-    },
-    [secteurParDefaut],
-  );
+  // Le fil garde la place de la barre de saisie, même quand elle grandit.
+  useEffect(() => {
+    const barre = saisie.current;
+    if (!barre) return;
+    const observateur = new ResizeObserver(() =>
+      setHauteurSaisie(barre.offsetHeight),
+    );
+    observateur.observe(barre);
+    return () => observateur.disconnect();
+  }, [saisieVisible]);
 
-  const envoyerAudio = useCallback(
-    async (audio: Blob) => {
-      setFeuille({ etape: "redaction" });
-      setErreur(null);
-      try {
-        recevoir(await transcribeAudio(audio, auteur));
-      } catch {
-        setErreur("Le son n'est pas clair. Réessayez, ou écrivez.");
-        setFeuille({ etape: "ecriture" });
-      }
-    },
-    [auteur, recevoir],
-  );
+  // Un texte remis dans la barre (annulation, erreur) retrouve sa hauteur.
+  useLayoutEffect(() => {
+    if (saisieVisible && champ.current) ajusterHauteur(champ.current);
+  }, [saisieVisible]);
+
+  // Le fil suit la dernière ligne, comme une conversation.
+  useEffect(() => {
+    const doux =
+      !premierRendu.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    premierRendu.current = false;
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: doux ? "smooth" : "auto",
+    });
+  }, [notes.length, enCours?.etape, ecoute, photo, hauteurSaisie]);
+
+  // Une note écrite garde les mots de l'agent ; une note vocale prend sa transcription.
+  function recevoir(
+    r: TranscrireResponse,
+    jointe: Photo | null,
+    ecrit: string | null,
+  ) {
+    setEnCours({
+      etape: "brouillon",
+      texte: ecrit ?? r.transcription,
+      photo: jointe,
+      fiche: { ...r.fiche, secteur: r.fiche.secteur || secteurParDefaut },
+    });
+  }
 
   async function envoyerTexte(texte: string) {
-    setFeuille({ etape: "redaction" });
+    const jointe = photo;
+    setBrouillon("");
+    setPhoto(null);
     setErreur(null);
+    setEnCours({ etape: "envoi", texte, duree: 0, photo: jointe });
     try {
-      recevoir(await transcribeText({ texte, auteur }));
+      recevoir(await transcribeText({ texte, auteur }), jointe, texte);
     } catch {
-      setErreur(
-        "Connexion perdue. Votre note est gardée sur ce téléphone. Réessayez.",
-      );
-      setFeuille({ etape: "ecriture" });
+      setEnCours(null);
+      setBrouillon(texte);
+      setPhoto(jointe);
+      setErreur("Connexion perdue. Votre note est gardée ici. Réessayez.");
     }
   }
 
-  async function valider(fiche: FicheBrouillon) {
+  async function envoyerAudio(audio: Blob, duree: number) {
+    const jointe = photo;
+    setEcoute(false);
+    setPhoto(null);
+    setErreur(null);
+    setEnCours({ etape: "envoi", texte: null, duree, photo: jointe });
+    try {
+      recevoir(await transcribeAudio(audio, auteur), jointe, null);
+    } catch {
+      setEnCours(null);
+      setPhoto(jointe);
+      setErreur("Le son n'est pas clair. Réessayez, ou écrivez.");
+    }
+  }
+
+  async function valider() {
+    if (enCours?.etape !== "brouillon") return;
+    const { fiche, texte, photo: jointe } = enCours;
     if (!fiche.gravite) {
       setErreur("Choisissez la gravité.");
       return;
     }
     setErreur(null);
+    setEnvoi(true);
     try {
       const { fiche: enregistree } = await createReport({
         ...fiche,
         gravite: fiche.gravite,
       });
-      setNotes((n) => [enregistree, ...n]);
-      setNouvelle(enregistree.id);
-      setChoisie(enregistree.id);
-      setFeuille({ etape: "fermee" });
+      compteur.current += 1;
+      const cle = `note-${compteur.current}`;
+      setNotes((n) => [
+        ...n,
+        { cle, texte, photo: jointe?.url ?? null, fiche: enregistree },
+      ]);
+      setNouvelle(cle);
+      setChoix(cle);
+      setEnCours(null);
     } catch (e) {
       setErreur(
         e instanceof Error && e.message
           ? e.message
           : "L'envoi a échoué. Votre note est gardée. Réessayez.",
       );
+    } finally {
+      setEnvoi(false);
     }
   }
 
-  function fermer() {
+  // Annuler ne perd rien : le texte et la photo reviennent dans la barre.
+  function annuler() {
+    if (enCours?.etape === "brouillon") {
+      setBrouillon(enCours.texte);
+      setPhoto(enCours.photo);
+    }
     setErreur(null);
-    setFeuille({ etape: "fermee" });
+    setEnCours(null);
   }
 
-  // Échap ferme la feuille.
-  const ouverte = feuille.etape !== "fermee";
-  useEffect(() => {
-    if (!ouverte) return;
-    const surTouche = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setErreur(null);
-        setFeuille({ etape: "fermee" });
-      }
-    };
-    window.addEventListener("keydown", surTouche);
-    return () => window.removeEventListener("keydown", surTouche);
-  }, [ouverte]);
+  function joindrePhoto(fichier: File | undefined) {
+    if (!fichier) return;
+    if (fichier.size > PHOTO_MAX) {
+      setErreur("Photo illisible ou trop lourde (10 Mo au plus). Reprenez-la.");
+      return;
+    }
+    setErreur(null);
+    setPhoto((ancienne) => {
+      if (ancienne) URL.revokeObjectURL(ancienne.url);
+      return { url: URL.createObjectURL(fichier), fichier };
+    });
+  }
 
-  const texteSaisi = brouillon.trim();
+  function retirerPhoto() {
+    setPhoto((ancienne) => {
+      if (ancienne) URL.revokeObjectURL(ancienne.url);
+      return null;
+    });
+  }
 
   return (
-    <div className="flex flex-col gap-5 pb-44">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.04em]">
-          Journal
-        </h1>
-        <p className="text-muted-foreground">
-          {auteur} · {poste}
-          {emplacement ? ` · ${emplacement}` : ""}
-        </p>
-        <p className="font-medium">
-          {notes.length} {notes.length > 1 ? "notes" : "note"} aujourd&apos;hui
-          {graves > 0 && (
-            <span className="text-danger">
-              , dont {graves} {graves > 1 ? "graves" : "grave"}
+    <div
+      className="flex flex-1 flex-col"
+      style={{
+        paddingBottom: saisieVisible ? Math.max(0, hauteurSaisie - 8) : 0,
+      }}
+    >
+      {/* Téléphone : titre, puis plan. Ordinateur : titre à gauche, plan à droite, sous les onglets. */}
+      <header className="verre sticky top-0 z-10 -mx-4 -mt-6 flex flex-col gap-2 px-4 pt-4 pb-1 shadow-[inset_0_-1px_0_var(--filet)] md:top-16 md:-mx-8 md:-mt-8 md:flex-row md:items-center md:gap-8 md:px-8 md:py-3">
+        <div className="min-w-0 md:flex-1">
+          <h1 className="text-2xl leading-[1.2] font-semibold tracking-[-0.04em]">
+            Journal
+          </h1>
+          <p className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground md:flex-col md:gap-0">
+            <span className="truncate md:max-w-full">
+              {auteur}
+              <span className="hidden md:inline"> · {poste}</span>
+              <span className="md:hidden"> · {lieu}</span>
             </span>
-          )}
-        </p>
+            <span className="shrink-0 tabular-nums">
+              <span className="hidden md:inline">{lieu} · </span>
+              {notes.length} {notes.length > 1 ? "notes" : "note"}
+              {graves > 0 && (
+                <span className="text-danger">
+                  {" "}
+                  · {graves} {graves > 1 ? "graves" : "grave"}
+                </span>
+              )}
+            </span>
+          </p>
+        </div>
+        <div className="md:w-[320px] md:shrink-0">
+          <PlanVoies gare={gare} notes={notes} choisie={choisie} />
+        </div>
       </header>
 
-      <PlanVoies
-        gare={gare}
-        notes={notes}
-        choisie={choisie}
-        onChoisir={(id) => {
-          setChoisie(id);
-          document
-            .getElementById(`note-${id}`)
-            ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        }}
-      />
+      <ol
+        aria-label="Notes du jour"
+        className="flex flex-1 flex-col justify-end gap-7 pt-6"
+      >
+        {notes.length === 0 && !enCours && (
+          <li className="flex flex-col gap-1">
+            <p className="font-semibold">Aucune note aujourd&apos;hui.</p>
+            <p className="text-pretty text-muted-foreground">
+              Parlez, écrivez ou prenez une photo. La note devient une fiche.
+            </p>
+          </li>
+        )}
+        {notes.map((e) => (
+          <li key={e.cle} className="flex flex-col gap-2.5">
+            <Bulle texte={e.texte} photo={e.photo} />
+            <CarteFiche
+              fiche={e.fiche}
+              nouvelle={e.cle === nouvelle}
+              choisie={e.cle === choisie}
+              onChoisir={() => setChoix(e.cle)}
+            />
+          </li>
+        ))}
+        {enCours && (
+          <li className="flex flex-col gap-2.5 animate-in fade-in slide-in-from-bottom-2 duration-250 ease-hal">
+            <Bulle
+              texte={enCours.texte}
+              duree={enCours.etape === "envoi" ? enCours.duree : 0}
+              photo={enCours.photo?.url ?? null}
+            />
+            {enCours.etape === "envoi" ? (
+              <MiseEnFiche />
+            ) : (
+              <FicheProposee
+                fiche={enCours.fiche}
+                erreur={erreur}
+                envoi={envoi}
+                onChange={(fiche) => setEnCours({ ...enCours, fiche })}
+                onValider={valider}
+                onAnnuler={annuler}
+              />
+            )}
+          </li>
+        )}
+      </ol>
 
-      {notes.length === 0 ? (
-        <p className="text-muted-foreground">Rien noté aujourd&apos;hui.</p>
-      ) : (
-        <ol aria-label="Notes du jour" className="-mx-4 flex flex-col md:-mx-8">
-          {notes.map((n) => {
-            const g = STYLE_GRAVITE[graviteDepuisApi(n.gravite)];
-            const estNouvelle = n.id === nouvelle;
-            const voie = voieDe(n.lieu);
-            return (
-              <li
-                key={n.id}
-                id={`note-${n.id}`}
-                onClick={() => setChoisie(n.id)}
-                className={cn(
-                  "grid cursor-pointer grid-cols-[52px_18px_1fr] items-start gap-2.5 px-4 py-3.5 transition-colors duration-150 not-first:shadow-[inset_0_1px_0_var(--filet)] active:bg-on-surface/[0.06] md:px-8",
-                  n.id === choisie && "bg-surface-raised",
-                  estNouvelle &&
-                    "ligne-ok animate-in fade-in slide-in-from-top-2 duration-250 ease-hal",
-                )}
-              >
-                <time
-                  dateTime={n.heure}
-                  className="pt-0.5 font-mono text-sm text-muted-foreground tabular-nums"
-                >
-                  {heureCourte(n.heure)}
-                </time>
-                <span
-                  aria-hidden
-                  className="mt-[3px] grid size-[18px] place-items-center"
-                >
-                  <span className={cn("size-2.5 rounded-full", g.point)} />
-                </span>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-[17px] leading-[1.3] font-semibold">
-                      {n.materiel} · {n.organe}
-                    </p>
-                    {estNouvelle && (
-                      <span className="vu" role="img" aria-label="Enregistré">
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden
-                        >
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-on-surface/85">{n.description}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    <span className={cn("font-semibold", g.texte)}>
-                      {g.mot}
-                    </span>
-                    {voie ? ` · voie ${voie}` : ""} · {n.auteur}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+      {erreur && saisieVisible && (
+        <p role="alert" className="pt-4 text-sm text-danger">
+          {erreur}
+        </p>
       )}
+      <p role="status" className="sr-only">
+        {nouvelle ? "Fiche enregistrée." : ""}
+      </p>
 
-      {feuille.etape === "fermee" && (
+      {saisieVisible && (
         <form
+          ref={saisie}
           onSubmit={(e) => {
             e.preventDefault();
-            if (!texteSaisi) return;
-            setBrouillon("");
-            envoyerTexte(texteSaisi);
+            if (texteSaisi) envoyerTexte(texteSaisi);
           }}
-          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[664px] flex-col gap-1 rounded-[22px] py-3 pr-2.5 pl-4 shadow-[0_0_0_1px_var(--filet),0_8px_28px_rgb(0_0_0/0.5)] md:bottom-6"
+          className="verre-carte fixed inset-x-2 bottom-[calc(74px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[664px] rounded-[28px] md:max-w-[616px] p-1.5 ring-1 ring-border transition-shadow duration-150 ease-hal has-[textarea:focus-visible]:ring-muted-foreground md:bottom-6"
         >
-          <label htmlFor="saisie-note" className="sr-only">
-            Note écrite
-          </label>
-          <textarea
-            id="saisie-note"
-            rows={1}
-            value={brouillon}
-            onChange={(e) => {
-              setBrouillon(e.target.value);
-              e.target.style.height = "auto";
-              e.target.style.height = `${Math.min(96, e.target.scrollHeight)}px`;
-            }}
-            placeholder="Noter ce que vous avez vu…"
-            className="h-6 max-h-24 w-full resize-none bg-transparent text-[17px] leading-6 text-on-surface outline-none placeholder:text-muted-foreground"
-          />
-          <div className="flex items-center justify-end">
-            {texteSaisi ? (
-              <button
-                type="submit"
-                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
-              >
-                <ArrowUp className="size-5" strokeWidth={2.6} aria-hidden />
-                Envoyer
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setErreur(null);
-                  setFeuille({ etape: "ecoute" });
-                }}
-                className="flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
-              >
-                <AudioLines className="size-5" strokeWidth={2.4} aria-hidden />
-                Parler
-              </button>
-            )}
-          </div>
-        </form>
-      )}
-
-      {feuille.etape !== "fermee" && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center">
-          <button
-            type="button"
-            aria-label="Fermer"
-            onClick={fermer}
-            className="absolute inset-0 bg-black/60 animate-in fade-in duration-250"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Nouvelle note"
-            className="relative flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-y-auto rounded-t-[22px] bg-surface-raised px-6 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] shadow-[0_0_0_1px_var(--filet),0_-12px_40px_rgb(0_0_0/0.5)] animate-in slide-in-from-bottom duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:mb-8 md:rounded-[22px]"
-          >
-            <span
-              aria-hidden
-              className="mb-4 h-[5px] w-9 self-center rounded-full bg-muted-foreground/45"
+          {photo && (
+            <div className="flex items-center gap-3 p-1.5 pb-2.5">
+              <span className="relative shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photo.url}
+                  alt="Photo à joindre à la note"
+                  className="size-16 rounded-md object-cover ring-1 ring-border"
+                />
+                <button
+                  type="button"
+                  aria-label="Retirer la photo"
+                  onClick={retirerPhoto}
+                  className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-on-surface text-surface transition-transform duration-100 ease-out before:absolute before:-inset-2.5 before:content-[''] active:scale-[0.94]"
+                >
+                  <X className="size-4" strokeWidth={2.5} aria-hidden />
+                </button>
+              </span>
+              <p className="text-sm text-pretty text-muted-foreground">
+                Photographiez le matériel, pas les personnes.
+              </p>
+            </div>
+          )}
+          {ecoute ? (
+            <Ecoute
+              onAudio={envoyerAudio}
+              onAnnuler={() => setEcoute(false)}
+              onMicroBloque={() => {
+                setEcoute(false);
+                setErreur(
+                  "Le micro est bloqué. Écrivez votre note, ou autorisez-le dans les réglages.",
+                );
+              }}
             />
-            {feuille.etape === "ecoute" && (
-              <Ecoute
-                onAudio={envoyerAudio}
-                onEcrire={() => setFeuille({ etape: "ecriture" })}
-                onAnnuler={fermer}
-                onMicroBloque={() => {
-                  setErreur(
-                    "Le micro est bloqué. Écrivez votre note, ou autorisez-le dans les réglages.",
-                  );
-                  setFeuille({ etape: "ecriture" });
+          ) : (
+            <div className="flex items-end gap-1.5">
+              <label className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-on-surface/80 transition-[background-color,transform] duration-100 ease-out hover:bg-muted active:scale-[0.94] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  onChange={(e) => {
+                    joindrePhoto(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <Camera className="size-[22px]" strokeWidth={1.8} aria-hidden />
+                <span className="sr-only">
+                  {photo ? "Changer la photo" : "Joindre une photo"}
+                </span>
+              </label>
+              <label htmlFor="saisie-note" className="sr-only">
+                Note écrite
+              </label>
+              <textarea
+                id="saisie-note"
+                ref={champ}
+                rows={1}
+                value={brouillon}
+                onChange={(e) => {
+                  setBrouillon(e.target.value);
+                  ajusterHauteur(e.target);
                 }}
+                onKeyDown={(e) => {
+                  // Sur ordinateur, Entrée envoie ; Maj + Entrée passe à la ligne.
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing &&
+                    window.matchMedia("(pointer: fine)").matches
+                  ) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder="Écrire une note"
+                className="h-12 max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-3 leading-6 text-on-surface outline-none placeholder:text-muted-foreground"
               />
-            )}
-            {feuille.etape === "ecriture" && (
-              <Ecriture
-                erreur={erreur}
-                onEnvoyer={envoyerTexte}
-                onAnnuler={fermer}
-              />
-            )}
-            {feuille.etape === "redaction" && (
-              <div className="flex flex-col gap-4" aria-busy="true">
-                <p className="text-muted-foreground" aria-live="polite">
-                  J&apos;écris votre fiche
-                </p>
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="h-12 animate-pulse rounded-md bg-muted"
+              {texteSaisi ? (
+                <button
+                  type="submit"
+                  aria-label="Envoyer"
+                  className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-on-primary transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.94]"
+                >
+                  <ArrowUp
+                    className="size-[22px]"
+                    strokeWidth={2.4}
+                    aria-hidden
                   />
-                ))}
-              </div>
-            )}
-            {feuille.etape === "fiche" && (
-              <FicheProposee
-                transcription={feuille.transcription}
-                fiche={feuille.fiche}
-                erreur={erreur}
-                onChange={(fiche) => setFeuille({ ...feuille, fiche })}
-                onValider={valider}
-                onAnnuler={fermer}
-              />
-            )}
-          </div>
-        </div>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErreur(null);
+                    setEcoute(true);
+                  }}
+                  className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97]"
+                >
+                  <AudioLines
+                    className="size-5"
+                    strokeWidth={2.2}
+                    aria-hidden
+                  />
+                  Parler
+                </button>
+              )}
+            </div>
+          )}
+        </form>
       )}
     </div>
   );
 }
 
-/** Écoute : le micro enregistre jusqu'à 20 s, puis envoie la note vocale. */
+function ajusterHauteur(champ: HTMLTextAreaElement) {
+  champ.style.height = "auto";
+  champ.style.height = `${Math.min(120, champ.scrollHeight)}px`;
+}
+
+/** Gravité en trois barres : une pour « info », trois pour « grave ». Jamais la couleur seule. */
+function Barres({
+  niveau,
+  className,
+}: {
+  niveau: 1 | 2 | 3;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 14 12"
+      width="14"
+      height="12"
+      aria-hidden
+      className={cn("shrink-0", className)}
+    >
+      {[0, 1, 2].map((i) => (
+        <rect
+          key={i}
+          x={i * 5}
+          y={8 - i * 4}
+          width="4"
+          height={4 + i * 4}
+          rx="1"
+          fill="currentColor"
+          opacity={i < niveau ? 1 : 0.25}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** Les mots de l'agent, à droite. Une note vocale s'affiche avec sa durée, le temps de l'écrire. */
+function Bulle({
+  texte,
+  duree = 0,
+  photo,
+}: {
+  texte: string | null;
+  duree?: number;
+  photo: string | null;
+}) {
+  return (
+    <div className="flex flex-col items-end gap-1.5 pl-12">
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo}
+          alt="Photo jointe à la note"
+          className="max-h-52 max-w-full rounded-lg object-cover ring-1 ring-border"
+        />
+      )}
+      {texte === null ? (
+        <p className="flex items-center gap-2 rounded-lg rounded-br-sm bg-muted px-3.5 py-2.5">
+          <AudioLines className="size-5" strokeWidth={2} aria-hidden />
+          Note vocale
+          <span className="font-mono text-sm text-muted-foreground tabular-nums">
+            0:{deuxChiffres(duree)}
+          </span>
+        </p>
+      ) : (
+        <p className="rounded-lg rounded-br-sm bg-muted px-3.5 py-2.5 text-pretty">
+          {texte}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Une donnée de la fiche : son nom, puis sa valeur en Geist Mono. */
+function Donnee({ libelle, valeur }: { libelle: string; valeur: string }) {
+  return (
+    <div className="flex min-w-0 flex-col px-3.5 py-2">
+      <dt className="text-sm text-muted-foreground">{libelle}</dt>
+      <dd className="truncate font-mono text-sm tabular-nums">{valeur}</dd>
+    </div>
+  );
+}
+
+/** La fiche enregistrée : gravité, titre, description, puis la ligne de données. */
+function CarteFiche({
+  fiche,
+  nouvelle,
+  choisie,
+  onChoisir,
+}: {
+  fiche: Fiche;
+  nouvelle: boolean;
+  choisie: boolean;
+  onChoisir: () => void;
+}) {
+  const g = GRAVITES.find((x) => x.valeur === fiche.gravite) ?? GRAVITES[0];
+  const voie = voieDe(fiche.lieu);
+  return (
+    <article
+      className={cn(
+        "relative overflow-hidden rounded-md bg-surface-raised ring-1 ring-border transition-shadow duration-150 ease-hal has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-primary",
+        choisie && "ring-outline",
+      )}
+    >
+      <div className="flex h-10 items-center justify-between gap-3 px-3.5">
+        <p
+          className={cn(
+            "flex items-center gap-2 text-sm font-semibold",
+            g.texte,
+          )}
+        >
+          <Barres niveau={g.barres} />
+          {g.mot}
+        </p>
+        {nouvelle && (
+          <span className="vu" role="img" aria-label="Enregistré">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </div>
+      <div className="flex flex-col gap-0.5 px-3.5 pb-3.5">
+        <h2 className="font-semibold">
+          {/* Toute la carte montre la note sur le plan des voies. */}
+          <button
+            type="button"
+            aria-pressed={choisie}
+            onClick={onChoisir}
+            className="text-left outline-none after:absolute after:inset-0 after:content-['']"
+          >
+            {fiche.materiel} · {fiche.organe}
+          </button>
+        </h2>
+        <p className="text-pretty text-on-surface/75">{fiche.description}</p>
+      </div>
+      <dl className="grid grid-cols-3 divide-x divide-border border-t">
+        <Donnee
+          libelle={voie ? "Voie" : "Lieu"}
+          valeur={voie ? `V${voie}` : fiche.lieu || "Non noté"}
+        />
+        <Donnee libelle="Heure" valeur={heureCourte(fiche.heure)} />
+        <Donnee libelle="Fiche" valeur={numero(fiche.id)} />
+      </dl>
+    </article>
+  );
+}
+
+/** La note part : la fiche se prépare, à la forme de la carte qui arrive. */
+function MiseEnFiche() {
+  return (
+    <div
+      role="status"
+      className="overflow-hidden rounded-md bg-surface-raised ring-1 ring-border"
+    >
+      <p className="flex h-10 items-center gap-2 px-3.5 text-sm font-semibold text-muted-foreground">
+        <Barres niveau={3} className="barres-attente" />
+        Mise en fiche
+      </p>
+      <div className="flex flex-col gap-2.5 px-3.5 pb-4" aria-hidden>
+        <span className="h-4 w-2/5 animate-pulse rounded-sm bg-muted" />
+        <span className="h-4 w-4/5 animate-pulse rounded-sm bg-muted" />
+        <span className="h-4 w-3/5 animate-pulse rounded-sm bg-muted" />
+      </div>
+    </div>
+  );
+}
+
+const CHAMPS: {
+  cle: "materiel" | "organe" | "lieu" | "description";
+  libelle: string;
+}[] = [
+  { cle: "materiel", libelle: "Matériel" },
+  { cle: "organe", libelle: "Organe" },
+  { cle: "lieu", libelle: "Lieu" },
+  { cle: "description", libelle: "Problème" },
+];
+
+/** La fiche proposée : l'agent relit, corrige sur place, choisit la gravité, valide. */
+function FicheProposee({
+  fiche,
+  erreur,
+  envoi,
+  onChange,
+  onValider,
+  onAnnuler,
+}: {
+  fiche: FicheBrouillon;
+  erreur: string | null;
+  envoi: boolean;
+  onChange: (f: FicheBrouillon) => void;
+  onValider: () => void;
+  onAnnuler: () => void;
+}) {
+  const [correction, setCorrection] = useState(false);
+  const champ =
+    "w-full rounded-sm bg-muted px-2.5 text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary";
+
+  return (
+    <section
+      aria-label="Fiche proposée"
+      className="overflow-hidden rounded-md bg-surface-raised ring-1 ring-border"
+    >
+      <div className="flex h-10 items-center justify-between gap-3 px-3.5">
+        <h2 className="text-sm font-semibold">Fiche proposée</h2>
+        <p className="text-sm text-muted-foreground">À valider</p>
+      </div>
+
+      <div className="border-t">
+        {CHAMPS.map(({ cle, libelle }) => (
+          <div
+            key={cle}
+            className={cn(
+              "grid grid-cols-[84px_1fr] gap-3 border-b px-3.5",
+              correction ? "items-center py-1.5" : "items-baseline py-2.5",
+            )}
+          >
+            {correction ? (
+              <>
+                <label
+                  htmlFor={`fiche-${cle}`}
+                  className="text-sm text-muted-foreground"
+                >
+                  {libelle}
+                </label>
+                {cle === "description" ? (
+                  <textarea
+                    id={`fiche-${cle}`}
+                    rows={3}
+                    value={fiche[cle]}
+                    onChange={(e) =>
+                      onChange({ ...fiche, [cle]: e.target.value })
+                    }
+                    className={cn(champ, "resize-none py-2.5 leading-6")}
+                  />
+                ) : (
+                  <input
+                    id={`fiche-${cle}`}
+                    value={fiche[cle]}
+                    onChange={(e) =>
+                      onChange({ ...fiche, [cle]: e.target.value })
+                    }
+                    className={cn(champ, "h-11")}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">{libelle}</p>
+                <p className="text-pretty">
+                  {fiche[cle] || (
+                    <span className="text-warning">À compléter</span>
+                  )}
+                </p>
+              </>
+            )}
+          </div>
+        ))}
+        <div className="grid grid-cols-[84px_1fr] items-baseline gap-3 px-3.5 py-2.5">
+          <p className="text-sm text-muted-foreground">Heure</p>
+          <p className="font-mono text-sm tabular-nums">
+            {fiche.heure ? heureCourte(fiche.heure) : "À compléter"}
+          </p>
+        </div>
+      </div>
+
+      <div
+        role="group"
+        aria-labelledby="fiche-gravite"
+        className="flex flex-col gap-2 border-t px-3.5 pt-2.5 pb-3.5"
+      >
+        <p id="fiche-gravite" className="text-sm text-muted-foreground">
+          Gravité
+        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {GRAVITES.map((g) => {
+            const choisi = fiche.gravite === g.valeur;
+            return (
+              <button
+                key={g.valeur}
+                type="button"
+                aria-pressed={choisi}
+                onClick={() => onChange({ ...fiche, gravite: g.valeur })}
+                className={cn(
+                  "flex h-14 flex-col items-center justify-center gap-1.5 rounded-sm text-sm ring-1 ring-inset transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.97]",
+                  choisi
+                    ? cn("bg-muted font-semibold ring-current", g.choisi)
+                    : "text-muted-foreground ring-border hover:text-on-surface",
+                )}
+              >
+                <Barres niveau={g.barres} />
+                {g.mot}
+              </button>
+            );
+          })}
+        </div>
+        {erreur && (
+          <p role="alert" className="text-sm text-danger">
+            {erreur}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5 border-t p-3.5">
+        <Button
+          className="h-13 w-full rounded-full active:scale-[0.98]"
+          disabled={envoi}
+          onClick={onValider}
+        >
+          <Check className="size-5" strokeWidth={2.5} aria-hidden />
+          Valider la fiche
+        </Button>
+        <div className="flex gap-1.5">
+          <Button
+            variant="ghost"
+            className="flex-1 rounded-full"
+            onClick={() => setCorrection((c) => !c)}
+          >
+            <Pencil className="size-[18px]" aria-hidden />
+            {correction ? "Terminer" : "Corriger"}
+          </Button>
+          <Button
+            variant="ghost"
+            className="flex-1 rounded-full text-muted-foreground"
+            onClick={onAnnuler}
+          >
+            Annuler
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Écoute, dans la barre de saisie : le micro enregistre 20 s au plus, les barres suivent la voix. */
 function Ecoute({
   onAudio,
-  onEcrire,
   onAnnuler,
   onMicroBloque,
 }: {
-  onAudio: (audio: Blob) => void;
-  onEcrire: () => void;
+  onAudio: (audio: Blob, duree: number) => void;
   onAnnuler: () => void;
   onMicroBloque: () => void;
 }) {
@@ -426,31 +862,65 @@ function Ecoute({
   const enregistreur = useRef<MediaRecorder | null>(null);
   const morceaux = useRef<Blob[]>([]);
   const annule = useRef(false);
+  const niveau = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let flux: MediaStream | null = null;
+    let contexte: AudioContext | null = null;
+    let image = 0;
     let actif = true;
     (async () => {
       try {
         flux = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!actif) return flux.getTracks().forEach((p) => p.stop());
         const r = new MediaRecorder(flux);
+        const debut = performance.now();
         r.ondataavailable = (e) =>
           e.data.size > 0 && morceaux.current.push(e.data);
         r.onstop = () => {
           flux?.getTracks().forEach((p) => p.stop());
           if (!annule.current)
-            onAudio(new Blob(morceaux.current, { type: r.mimeType }));
+            onAudio(
+              new Blob(morceaux.current, { type: r.mimeType }),
+              Math.min(
+                DUREE_MAX,
+                Math.round((performance.now() - debut) / 1000),
+              ),
+            );
         };
         r.start();
         enregistreur.current = r;
         setPret(true);
+
+        // Les barres suivent le niveau du micro : l'agent voit qu'il est entendu.
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          contexte = new AudioContext();
+          const analyseur = contexte.createAnalyser();
+          analyseur.fftSize = 64;
+          contexte.createMediaStreamSource(flux).connect(analyseur);
+          const niveaux = new Uint8Array(analyseur.frequencyBinCount);
+          const dessiner = () => {
+            analyseur.getByteFrequencyData(niveaux);
+            const traits = niveau.current?.children;
+            if (traits) {
+              for (let i = 0; i < traits.length; i++) {
+                const hauteur = 0.12 + (niveaux[i + 1] / 255) * 0.88;
+                (traits[i] as HTMLElement).style.transform =
+                  `scaleY(${hauteur})`;
+              }
+            }
+            image = requestAnimationFrame(dessiner);
+          };
+          dessiner();
+        }
       } catch {
         if (actif) onMicroBloque();
       }
     })();
     return () => {
       actif = false;
+      cancelAnimationFrame(image);
+      contexte?.close();
       if (enregistreur.current?.state === "recording") {
         annule.current = true;
         enregistreur.current.stop();
@@ -468,8 +938,19 @@ function Ecoute({
 
   useEffect(() => {
     if (secondes >= DUREE_MAX) arreter();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secondes]);
+
+  // Échap annule la note vocale.
+  useEffect(() => {
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      annule.current = true;
+      onAnnuler();
+    };
+    window.addEventListener("keydown", surTouche);
+    return () => window.removeEventListener("keydown", surTouche);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function arreter() {
     if (enregistreur.current?.state === "recording")
@@ -477,281 +958,54 @@ function Ecoute({
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        aria-label="Annuler la note vocale"
+        onClick={() => {
+          annule.current = true;
+          onAnnuler();
+        }}
+        className="grid size-12 shrink-0 place-items-center rounded-full text-on-surface/80 transition-[background-color,transform] duration-100 ease-out hover:bg-muted active:scale-[0.94]"
+      >
+        <X className="size-[22px]" strokeWidth={1.8} aria-hidden />
+      </button>
+      <div className="flex min-w-0 flex-1 items-center gap-3 pr-1.5">
+        <p role="status" className="sr-only">
+          {pret ? "J'écoute." : "J'allume le micro."}
+        </p>
+        {pret ? (
+          <span
+            ref={niveau}
+            aria-hidden
+            className="flex h-8 min-w-0 flex-1 items-center gap-[3px] overflow-hidden"
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <span
+                key={i}
+                className="h-full w-[3px] shrink-0 rounded-full bg-on-surface"
+                style={{ transform: "scaleY(0.12)" }}
+              />
+            ))}
+          </span>
+        ) : (
+          <span aria-hidden className="flex-1 truncate text-muted-foreground">
+            J&apos;allume le micro
+          </span>
+        )}
+        <span className="shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
+          0:{deuxChiffres(secondes)} / 0:{DUREE_MAX}
+        </span>
+      </div>
       <button
         type="button"
         onClick={arreter}
         disabled={!pret}
-        aria-label="Arrêter et envoyer"
-        className="flex size-[96px] items-center justify-center rounded-full bg-primary text-on-primary animate-respire disabled:opacity-50"
+        className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary pr-5 pl-4 font-semibold text-on-primary transition-[background-color,transform,opacity] duration-100 ease-out hover:bg-primary-hover active:scale-[0.97] disabled:opacity-50"
       >
-        <Square className="size-7 fill-current" aria-hidden />
+        <Square className="size-4 fill-current" aria-hidden />
+        Terminer
       </button>
-      <p className="font-semibold" aria-live="polite">
-        {pret ? "J'écoute" : "J'allume le micro"}
-      </p>
-      <p className="font-mono text-sm text-muted-foreground">
-        0:{String(secondes).padStart(2, "0")} / 0:{DUREE_MAX}
-      </p>
-      <p className="text-muted-foreground">
-        Dites ce que vous avez fait ou vu, où, sur quel matériel.
-      </p>
-      <div className="flex gap-2">
-        <Button variant="ghost" onClick={onEcrire}>
-          Écrire plutôt
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            annule.current = true;
-            onAnnuler();
-          }}
-        >
-          Annuler
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function Ecriture({
-  erreur,
-  onEnvoyer,
-  onAnnuler,
-}: {
-  erreur: string | null;
-  onEnvoyer: (texte: string) => void;
-  onAnnuler: () => void;
-}) {
-  const [texte, setTexte] = useState("");
-  const [vide, setVide] = useState(false);
-  const message = vide ? "Écrivez votre note." : erreur;
-
-  return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!texte.trim()) return setVide(true);
-        onEnvoyer(texte.trim());
-      }}
-    >
-      <div className="flex items-center justify-between gap-4">
-        <label
-          htmlFor="note-ecrite"
-          className="text-2xl font-semibold leading-tight"
-        >
-          Votre note
-        </label>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Fermer"
-          onClick={onAnnuler}
-        >
-          <X aria-hidden />
-        </Button>
-      </div>
-      <textarea
-        id="note-ecrite"
-        value={texte}
-        onChange={(e) => {
-          setTexte(e.target.value);
-          setVide(false);
-        }}
-        rows={4}
-        aria-invalid={!!message}
-        aria-describedby={message ? "erreur-ecriture" : undefined}
-        placeholder="Rame 63B, voie 11, la porte ne se verrouille plus."
-        className="w-full rounded-md border border-outline bg-surface p-4 text-base text-on-surface placeholder:text-muted-foreground aria-invalid:border-danger"
-      />
-      {message && (
-        <p id="erreur-ecriture" className="text-sm text-danger">
-          {message}
-        </p>
-      )}
-      <Button type="submit" className="w-full">
-        Envoyer
-      </Button>
-    </form>
-  );
-}
-
-function FicheProposee({
-  transcription,
-  fiche,
-  erreur,
-  onChange,
-  onValider,
-  onAnnuler,
-}: {
-  transcription: string;
-  fiche: FicheBrouillon;
-  erreur: string | null;
-  onChange: (f: FicheBrouillon) => void;
-  onValider: (f: FicheBrouillon) => void;
-  onAnnuler: () => void;
-}) {
-  const [correction, setCorrection] = useState(false);
-  const [mots, setMots] = useState(0);
-  const [envoi, setEnvoi] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
-  const liste = transcription.split(" ");
-
-  // « Ce que vous avez dit » s'écrit mot à mot.
-  useEffect(() => {
-    if (mots >= liste.length) return;
-    const t = setTimeout(() => setMots((n) => n + 1), 50);
-    return () => clearTimeout(t);
-  }, [mots, liste.length]);
-
-  const champs: {
-    cle: "materiel" | "organe" | "lieu" | "description";
-    libelle: string;
-  }[] = [
-    { cle: "materiel", libelle: "Matériel" },
-    { cle: "organe", libelle: "Organe" },
-    { cle: "lieu", libelle: "Lieu" },
-    { cle: "description", libelle: "Problème" },
-  ];
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">Ce que vous avez dit</p>
-        <p className="text-muted-foreground">
-          {liste.slice(0, mots).join(" ")}
-        </p>
-      </div>
-
-      <h2 className="text-2xl font-semibold leading-tight">Fiche proposée</h2>
-
-      <dl className="flex flex-col gap-4">
-        {champs.map(({ cle, libelle }) => (
-          <div key={cle} className="flex flex-col gap-1">
-            {correction ? (
-              <>
-                <label
-                  htmlFor={`f-${cle}`}
-                  className="text-sm text-muted-foreground"
-                >
-                  {libelle}
-                </label>
-                <Input
-                  id={`f-${cle}`}
-                  value={fiche[cle]}
-                  onChange={(e) =>
-                    onChange({ ...fiche, [cle]: e.target.value })
-                  }
-                  className="bg-surface"
-                />
-              </>
-            ) : (
-              <>
-                <dt className="text-sm text-muted-foreground">{libelle}</dt>
-                <dd>
-                  {fiche[cle] || (
-                    <span className="text-warning">À compléter</span>
-                  )}
-                </dd>
-              </>
-            )}
-          </div>
-        ))}
-        <div className="flex flex-col gap-1">
-          <dt className="text-sm text-muted-foreground">Heure</dt>
-          <dd className="font-mono">
-            {fiche.heure ? heureCourte(fiche.heure) : "À compléter"}
-          </dd>
-        </div>
-      </dl>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm text-muted-foreground">Gravité</legend>
-        <div className="flex flex-wrap gap-2">
-          {GRAVITES.map((g) => (
-            <button
-              key={g.valeur}
-              type="button"
-              aria-pressed={fiche.gravite === g.valeur}
-              onClick={() => onChange({ ...fiche, gravite: g.valeur })}
-              className={cn(
-                "flex min-h-12 items-center gap-2 rounded-full pr-[18px] pl-3.5 ring-inset transition-[background-color,transform] duration-100 ease-out active:scale-[0.97]",
-                fiche.gravite === g.valeur
-                  ? cn("font-semibold ring-[1.5px]", g.fond, g.texte)
-                  : "text-on-surface ring-1 ring-outline/50",
-              )}
-            >
-              <span
-                aria-hidden
-                className={cn("size-2.5 rounded-full", g.point)}
-              />
-              {g.mot}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      {erreur && <p className="text-sm text-danger">{erreur}</p>}
-
-      {/* Photo : aperçu sur l'écran seulement, pas encore envoyée (O11 en préparation). */}
-      <div className="flex items-center gap-3">
-        <label className="relative flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary/15 font-semibold text-primary-hover transition-[background-color,transform] duration-100 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary hover:bg-primary/25 active:scale-[0.97]">
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="sr-only"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) setPhoto(URL.createObjectURL(f));
-            }}
-          />
-          <Camera className="size-[18px]" aria-hidden />
-          {photo ? "Changer la photo" : "Ajouter une photo"}
-        </label>
-        {photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photo}
-            alt="Photo jointe"
-            className="size-12 rounded-md object-cover"
-          />
-        )}
-      </div>
-
-      <div className="sticky bottom-0 -mx-6 flex flex-col gap-2 bg-surface-raised px-6 pt-3 pb-3 shadow-[0_-1px_0_var(--filet)]">
-        <Button
-          className="h-14 w-full rounded-full text-[17px] hover:bg-primary-hover active:scale-[0.97]"
-          disabled={envoi}
-          onClick={async () => {
-            setEnvoi(true);
-            await onValider(fiche);
-            setEnvoi(false);
-          }}
-        >
-          <Check className="size-5" strokeWidth={2.5} aria-hidden />
-          Valider la fiche
-        </Button>
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            className="flex-1 rounded-full bg-primary/15 text-primary-hover hover:bg-primary/25 active:scale-[0.97]"
-            onClick={() => setCorrection((c) => !c)}
-          >
-            <Pencil className="size-[18px]" aria-hidden />
-            {correction ? "Terminer" : "Corriger"}
-          </Button>
-          <Button
-            variant="ghost"
-            className="flex-1 rounded-full active:scale-[0.97]"
-            onClick={onAnnuler}
-          >
-            Annuler
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }

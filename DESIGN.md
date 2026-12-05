@@ -3,18 +3,18 @@ version: alpha
 name: HAL 9001
 description: "Noir et blanc, couleur réservée à la gravité : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
 colors:
-  primary: "#E6E6E6"
+  primary: "#E5E5E6"
   primary-hover: "#FFFFFF"
   on-primary: "#08090A"
   surface: "#08090A"
-  surface-raised: "#111214"
+  surface-raised: "#0F1011"
   on-surface: "#F7F8F8"
   muted: "#8A8F98"
-  outline: "#4A4C52"
-  filet: "#1F2124"
-  danger: "#F2555A"
+  outline: "#34343A"
+  filet: "#23252A"
+  danger: "#FF6166"
   warning: "#FFB224"
-  success: "#4CC38A"
+  success: "#45A557"
   info: "#52A8FF"
 typography:
   heading:
@@ -96,27 +96,28 @@ Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
 ## Structure de l'app
 Figée par Josué le 05.12.2026 à 12h57 : la structure ne bouge plus, seul le contenu des pages évolue.
 Même interface pour tous les rôles. Quatre onglets fixes en bas de l'écran (en haut sur ordinateur) : Journal, Direct, Formation, Tendances.
-Onglet actif en `on-surface` sur fond `surface-raised`, les autres en `muted`. Cible de 48 × 48 px. Changement d'onglet par fondu de 150 ms.
+Onglet actif en `primary`, les autres en `muted`. Cible de 48 × 48 px. Changement d'onglet par fondu de 150 ms. Sur ordinateur, les onglets restent collés en haut.
 Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
 
 ## Colors
 Thème unique sombre : noir en fond, texte blanc cassé, action en blanc. La couleur sert seulement à la gravité.
 Sens : l'écran reste neutre ; une couleur qui apparaît signale toujours un état du matériel.
-Choix de Bonvin le 05.12.2026 à 15h18 (« thème noir »), références Linear et Geist de Vercel.
-- `primary` (#E6E6E6) : action principale (Parler, Valider), onglet actif, anneau de focus.
+Choix de Bonvin le 05.12.2026 à 15h18 (« thème noir »). Valeurs mesurées le même jour : fonds, filets et textes de Linear ; rouge, ambre et vert de Geist (Vercel).
+- `primary` (#E5E5E6) : action principale (Parler, Valider), onglet actif, anneau de focus.
 - `primary-hover` (#FFFFFF) : survol et appui ; aussi texte des boutons teintés (fond `primary` à 15 %).
 - `on-primary` (#08090A) : texte noir sur le bouton blanc.
-- `surface` (#08090A) : fond de page. `surface-raised` (#111214) : cartes, feuilles, ligne choisie.
+- `surface` (#08090A) : fond de page. `surface-raised` (#0F1011) : fiches. Gris `#1C1C1F` : bulle de l'agent, champs en correction.
 - `on-surface` (#F7F8F8) : texte principal.
 - `muted` (#8A8F98) : texte secondaire, heures, sources.
-- `filet` (#1F2124) : séparateurs et contours de cartes, 1 px. `outline` (#4A4C52) : bordures de champs.
-- Gravité : `danger` = grave, `warning` = à surveiller, gris `muted` = info. `success` = résolu et coche d'enregistrement. `info` = liens d'information.
+- `filet` (#23252A) : séparateurs et contours de fiches, 1 px. `outline` (#34343A) : voies du plan, fiche choisie.
+- Gravité : `danger` = grave, `warning` = à surveiller, gris `muted` = info. `success` = résolu et coche d'enregistrement. Rien d'autre n'est en couleur.
+- Gravité en trois barres (une, deux, trois), toujours avec son mot.
 - Plan des voies : une note s'allume sur sa voie dans la couleur de sa gravité ; la note choisie devient une pastille.
 - Une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), jamais par la seule couleur.
 - Barres (onglets, saisie) : matière translucide floutée (`.verre`, `.verre-carte`), pleine si l'appareil demande moins de transparence.
 
 ## Typography
-Geist pour tout (choisie au duel de polices), Geist Mono pour les sources et les horaires (« Léna · 9h04 », « 12:34 »). Déjà chargées dans le squelette.
+Geist pour le texte (choisie au duel de polices). Geist Mono pour les données seulement : heure, voie (« V11 »), numéro de fiche, minuteur. Déjà chargées dans le squelette.
 Trois tailles : titre 24 px, texte 16 px, petit texte 14 px. Deux graisses : 400 et 600.
 Grand chiffre d'heure du brief : 32 px, graisse 600, seule exception.
 Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
@@ -125,26 +126,30 @@ Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
 - Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
 - Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
 - Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Saisie du Journal : barre façon app de chat, en bas au-dessus des onglets. Champ « Noter ce que vous avez vu… » et pilule blanche « Parler » (ondes) ; dès qu'on écrit, elle devient « Envoyer ».
-- Fil du Journal : heure à gauche (Geist Mono), point de couleur de gravité sur un trait fin, puis la note. Une note enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
+- Journal en conversation : la note de l'agent à droite (bulle grise, photo au-dessus), puis la fiche en pleine largeur. La note la plus récente est en bas.
+- Fiche : gravité (barres + mot), titre « matériel · organe », description, puis une bande de trois données (Voie, Heure, Fiche). Une fiche enregistrée affiche une coche verte qui se trace puis s'efface (1,8 s).
+- Fiche proposée : dans le fil, pas dans une feuille. Lignes libellé et valeur, correction sur place, gravité en trois segments, « Valider la fiche ».
+- Saisie du Journal : barre en bas, au-dessus des onglets. Appareil photo, champ « Écrire une note », pilule blanche « Parler » ; dès qu'on écrit, elle devient « Envoyer ». L'écoute se fait dans la barre : niveau du micro, minuteur, « Terminer ».
+- En-tête du Journal : titre, plan des voies. Sur ordinateur, le plan passe à droite du titre.
 - Alignement à gauche. Testé à 375 px et à 1280 px.
 
 ## Elevation & Depth
 La hiérarchie vient des espaces et des filets de 1 px.
-Cartes : `surface-raised` sur `surface`, contour `filet` de 1 px, sans ombre.
-Une seule ombre, pour ce qui flotte (lecteur vidéo, feuille du bas) : `0 8px 24px rgba(0,0,0,0.35)`.
+Fiches : `surface-raised` sur `surface`, contour `filet` de 1 px, sans ombre.
+Une seule ombre, pour ce qui flotte (lecteur vidéo) : `0 8px 24px rgba(0,0,0,0.35)`.
 
 ## Shapes
-- `sm` 4 px : badges de gravité, étiquettes de source.
-- `md` 12 px : boutons, champs.
-- `lg` 16 px : cartes, feuille du bas, lecteur vidéo.
-- `full` : bouton micro, avatars.
+- `sm` 4 px : badges de gravité, segments de gravité, champs en correction.
+- `md` 12 px : fiches, boutons secondaires, champs.
+- `lg` 16 px : bulle de l'agent, cartes du Direct, lecteur vidéo.
+- `full` : bouton principal (Parler, Valider la fiche, Envoyer). Barre de saisie : 28 px.
 
 ## Motion & Micro-interaction
-- Survol et focus : 150 ms. Panneaux et feuille du bas : 250 ms. Rien au-delà de 400 ms.
+- Survol et focus : 150 ms. Entrée d'une note ou d'une fiche : 250 ms. Rien au-delà de 400 ms, sauf la rame grave qui s'allume sur le plan (900 ms, une fois).
+- Changement d'onglet : fondu en opacité seule, sans `transform` (les barres fixes restent calées).
 - Courbe : `cubic-bezier(0.2, 0, 0, 1)`.
 - Animer seulement `opacity` et `transform`.
-- Dictée : le bouton micro respire doucement (échelle 1 à 1,04) pendant l'écoute. La transcription apparaît mot à mot, sans curseur clignotant.
+- Écoute : les traits suivent le niveau du micro ; le minuteur compte jusqu'à 0:20. Mise en fiche : les trois barres s'allument tour à tour.
 - Pont : la carte de la procédure de Michel glisse sous le problème de Léna (250 ms). C'est le seul effet appuyé de l'app.
 - `@media (prefers-reduced-motion: reduce)` : fondu seulement.
 
@@ -165,7 +170,8 @@ Jamais « IA », « magique », « intelligent » dans l'interface. On montre le
 Tailles : boutons et champs de 48 px de haut ; cible tactile de 48 × 48 px au minimum (gants, quai).
 Un seul bouton principal par écran. Chaque champ a un libellé visible.
 Mention « Données simulées » : petite pastille « Simulé » en haut à droite de chaque écran, texte `muted` 12 px, jamais masquée (choix de Bonvin, 05.12.2026).
-Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en bas.
+Carte de problème (Direct) : gravité (mot + couleur), titre, lieu, puis `source-tag` en bas.
+Bouton principal : pilule blanche pleine, texte noir, 48 px au moins (52 px pour « Valider la fiche »).
 
 ## Do's and Don'ts
 - Faire : contraste 4,5:1 pour le texte, 3:1 pour les icônes, bordures et focus.
@@ -174,7 +180,9 @@ Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en
 - Ne pas faire : petites capitales au-dessus des titres, cartes toutes identiques, dégradés décoratifs.
 - Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur.
 - Ne pas faire : texte gris ou de couleur sur le bouton blanc ; sur lui, noir seulement.
-- Ne pas faire : étincelles, halos violets, bulles de chat façon assistant. Aucun « look IA ».
+- Ne pas faire : étincelles, halos violets, avatar de robot. Aucun « look IA ».
+- Ne pas faire : réponse de l'app dans une bulle. Seul l'agent a une bulle ; l'app répond par une fiche de données.
+- Ne pas faire : Geist Mono pour du texte courant ou des libellés.
 - Ne pas faire : logo, nom ou couleurs d'une vraie entreprise.
 - Ne pas faire : texte de moins de 16 px dans les champs.
 - Ne pas faire : variante claire. L'app a un seul thème, sombre.

@@ -5,7 +5,7 @@ export type Gravite = "grave" | "a_surveiller" | "info" | "resolu";
 const GRAVITES: Record<Gravite, { mot: string; classe: string }> = {
   grave: { mot: "Grave", classe: "text-danger ring-danger/60" },
   a_surveiller: { mot: "À surveiller", classe: "text-warning ring-warning/60" },
-  info: { mot: "Info", classe: "text-info ring-info/60" },
+  info: { mot: "Info", classe: "text-muted-foreground ring-outline" },
   resolu: { mot: "Résolu", classe: "text-success ring-success/60" },
 };
 

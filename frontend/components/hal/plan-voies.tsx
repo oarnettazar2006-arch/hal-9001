@@ -1,23 +1,23 @@
-"use client";
-
 import type { Fiche } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
 
 // Schéma fixe de la gare de démo (fictif) : chaque voie a sa ligne.
 const VOIES: Record<string, number> = {
-  4: 30,
-  9: 60,
-  11: 90,
-  13: 120,
-  15: 150,
+  4: 12,
+  9: 32,
+  11: 52,
+  13: 72,
+  15: 92,
 };
-const DEBUT = 204;
-const FIN = 300;
+const DEBUT = 196;
+const FIN = 292;
+const BUTOIR = 318;
 const COULEUR = {
   haute: "var(--danger)",
   moyenne: "var(--warning)",
   basse: "var(--muted-foreground)",
 };
+const MOT = { haute: "grave", moyenne: "à surveiller", basse: "info" };
 
 /** Numéro de voie lu dans le lieu d'une fiche : « Gare de Lyon, voie 11 » donne « 11 ». */
 export function voieDe(lieu: string) {
@@ -29,155 +29,120 @@ function nomCourt(materiel: string) {
   return materiel.replace(/^Rame\s+/i, "");
 }
 
-/** Plan des voies : chaque note du jour s'allume sur sa voie, dans la couleur de sa gravité. */
+/**
+ * Plan des voies : chaque note du jour s'allume sur sa voie, dans la couleur de sa gravité.
+ * C'est une image d'état, sans geste : on choisit une note dans le fil.
+ */
 export function PlanVoies({
   gare,
   notes,
   choisie,
-  onChoisir,
 }: {
   gare: string;
-  notes: Fiche[];
+  /** De la plus ancienne à la plus récente. */
+  notes: { cle: string; fiche: Fiche }[];
   choisie: string | null;
-  onChoisir: (id: string) => void;
 }) {
-  // Une note par voie : la plus récente (les notes arrivent de la plus récente à la plus ancienne).
-  const parVoie = new Map<string, Fiche>();
+  // Une note par voie : la plus récente gagne.
+  const parVoie = new Map<string, { cle: string; fiche: Fiche }>();
   for (const n of notes) {
-    const v = voieDe(n.lieu);
-    if (v && v in VOIES && !parVoie.has(v)) parVoie.set(v, n);
+    const v = voieDe(n.fiche.lieu);
+    if (v && v in VOIES) parVoie.set(v, n);
   }
-  // La note choisie se dessine en dernier : sa bulle passe au-dessus des autres.
+  // La note choisie se dessine en dernier : sa pastille passe au-dessus.
   const marques = [...parVoie].sort(
-    ([, a], [, b]) => Number(a.id === choisie) - Number(b.id === choisie),
+    ([, a], [, b]) => Number(a.cle === choisie) - Number(b.cle === choisie),
   );
+  const resume = marques.length
+    ? marques
+        .map(
+          ([v, n]) =>
+            `voie ${v}, ${n.fiche.materiel}, ${MOT[n.fiche.gravite] ?? "info"}`,
+        )
+        .join(" ; ")
+    : "aucune note";
 
   return (
-    <section
-      aria-label={`Plan des voies, ${gare}`}
-      className="rounded-[14px] bg-surface-raised px-3 pt-4 pb-3 ring-1 ring-border"
+    <svg
+      viewBox="0 0 358 104"
+      role="img"
+      aria-label={`Plan des voies, ${gare} : ${resume}`}
+      className="block h-auto w-full"
     >
-      <h2 className="flex items-baseline justify-between px-2 text-[17px] font-semibold tracking-[-0.01em]">
-        {gare}
-        <span className="text-[15px] font-normal tracking-normal text-muted-foreground">
-          Plan des voies
-        </span>
-      </h2>
-      <svg viewBox="0 -16 358 184" className="block h-auto w-full">
-        <path
-          d="M6 90H326M6 120H326M28 120L52 90M70 90L100 60H326M122 60L152 30H326M72 120L102 150H326"
-          fill="none"
-          stroke="var(--on-surface)"
-          strokeOpacity="0.22"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {Object.entries(VOIES).map(([v, y]) => (
-          <g key={v}>
+      <path
+        d={`M6 52H${BUTOIR}M6 72H${BUTOIR}M28 72L48 52M70 52L90 32H${BUTOIR}M116 32L136 12H${BUTOIR}M72 72L92 92H${BUTOIR}`}
+        fill="none"
+        stroke="var(--outline)"
+        strokeWidth="1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {Object.entries(VOIES).map(([v, y]) => (
+        <g key={v}>
+          <path
+            d={`M${BUTOIR} ${y - 4}v8`}
+            stroke="var(--muted-foreground)"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+          <text
+            x="352"
+            y={y + 4}
+            textAnchor="end"
+            className="fill-muted-foreground font-mono text-[11px] tabular-nums"
+          >
+            V{v}
+          </text>
+        </g>
+      ))}
+      {marques.map(([v, n]) => {
+        const y = VOIES[v];
+        const actif = n.cle === choisie;
+        const couleur = COULEUR[n.fiche.gravite] ?? COULEUR.basse;
+        // La note choisie devient une pastille qui porte son nom, sur sa voie.
+        const nom = `${nomCourt(n.fiche.materiel)} · ${n.fiche.organe}`;
+        const largeur = Math.max(nom.length * 6.4 + 20, FIN - DEBUT + 8);
+        const centre = (DEBUT + FIN) / 2;
+        const gauche = Math.min(
+          Math.max(centre - largeur / 2, 4),
+          BUTOIR - 6 - largeur,
+        );
+        return (
+          <g key={n.cle}>
             <path
-              d={`M326 ${y - 5}v10`}
-              stroke="var(--on-surface)"
-              strokeOpacity="0.4"
-              strokeWidth="2"
+              d={`M${DEBUT} ${y}H${FIN}`}
+              stroke={couleur}
+              strokeWidth="4"
               strokeLinecap="round"
+              className={cn(n.fiche.gravite === "haute" && "plan-allume")}
             />
-            <text
-              x="350"
-              y={y + 4}
-              textAnchor="end"
-              className="fill-muted-foreground font-mono text-[12px] tabular-nums"
-            >
-              {v}
-            </text>
-          </g>
-        ))}
-        {marques.map(([v, n]) => {
-          const y = VOIES[v];
-          const actif = n.id === choisie;
-          const couleur = COULEUR[n.gravite] ?? COULEUR.basse;
-          // La rame choisie devient une pastille qui porte son nom, sur sa voie.
-          const bulle = `${nomCourt(n.materiel)} · ${n.organe}`;
-          const largeur = Math.max(bulle.length * 6.9 + 24, FIN - DEBUT + 12);
-          const centre = (DEBUT + FIN) / 2;
-          const gauche = Math.min(
-            Math.max(centre - largeur / 2, 4),
-            354 - largeur,
-          );
-          return (
-            <g
-              key={n.id}
-              role="button"
-              tabIndex={0}
-              aria-pressed={actif}
-              aria-label={`${n.materiel}, ${n.organe}, voie ${v}`}
-              onClick={() => onChoisir(n.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onChoisir(n.id);
-                }
-              }}
-              className="plan-marque cursor-pointer outline-none"
-            >
-              {/* Zone de toucher de 44 px de haut. */}
-              <rect
-                x={DEBUT - 14}
-                y={y - 15}
-                width={FIN - DEBUT + 28}
-                height="30"
-                rx="15"
-                className="plan-focus"
-                fill="transparent"
-              />
-              <path
-                d={`M${DEBUT} ${y}H${FIN}`}
-                stroke={couleur}
-                strokeLinecap="round"
-                className={cn(
-                  "plan-rame",
-                  n.gravite === "haute" && "plan-allume",
-                )}
-                style={{ strokeWidth: 6 }}
-              />
-              {!actif && (
-                <text
-                  x={DEBUT}
+            {actif && (
+              <g
+                className="plan-bulle"
+                style={{ transformOrigin: `${centre}px ${y}px` }}
+              >
+                <rect
+                  x={gauche}
                   y={y - 9}
+                  width={largeur}
+                  height="18"
+                  rx="9"
                   fill={couleur}
+                />
+                <text
+                  x={gauche + largeur / 2}
+                  y={y + 4}
+                  textAnchor="middle"
+                  fill="var(--on-primary)"
                   className="text-[11px] font-semibold"
                 >
-                  {nomCourt(n.materiel)}
+                  {nom}
                 </text>
-              )}
-              {actif && (
-                <g
-                  className="plan-bulle"
-                  style={{ transformOrigin: `${centre}px ${y}px` }}
-                >
-                  <rect
-                    x={gauche}
-                    y={y - 12}
-                    width={largeur}
-                    height="24"
-                    rx="12"
-                    fill={couleur}
-                  />
-                  <text
-                    x={gauche + largeur / 2}
-                    y={y + 4.5}
-                    textAnchor="middle"
-                    fill="var(--on-primary)"
-                    className="text-[12px] font-bold"
-                  >
-                    {bulle}
-                  </text>
-                </g>
-              )}
-            </g>
-          );
-        })}
-      </svg>
-    </section>
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
