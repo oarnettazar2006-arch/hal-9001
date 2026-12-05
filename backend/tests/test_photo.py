@@ -1,0 +1,372 @@
+"""O11: a photo joined to a report, read by the model, stored only at validation."""
+
+from __future__ import annotations
+
+import base64
+import json
+import sqlite3
+import subprocess
+from pathlib import Path
+
+import httpx
+import pytest
+from fakes import FAKE_HEIC, FAKE_JPEG, FakeChat, make_png
+
+from hal.ai.ollama import OllamaChat
+from hal.errors import AiUnavailableError, ApiError
+from hal.signaler import photo as photo_module
+from hal.signaler.photo import prepare, sniff
+
+# A written note with no equipment number: the number can only come from the photo.
+NOTE = "Gare de Lyon voie 11, la porte ne se verrouille plus, le réarmement depuis le pupitre ne suffit pas."
+NOTE_WITH_NUMBER = "Rame 63B, gare de Lyon voie 11 : la porte ne se verrouille plus."
+
+PHOTO_PROPOSAL = {
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "",
+    "lieu": "Gare de Lyon, voie 11",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "haute",
+    "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+    "nature": "probleme",
+    "texte_visible": "RAME 63B",
+}
+
+CARD = {
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "2026-12-05T09:04:00+01:00",
+    "lieu": "Gare de Lyon, voie 11",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "haute",
+    "description": "La porte ne se verrouille plus.",
+    "auteur": "Léna",
+}
+
+PNG = make_png()
+
+
+@pytest.fixture
+def chat() -> FakeChat:
+    return FakeChat(answer=json.dumps(PHOTO_PROPOSAL, ensure_ascii=False))
+
+
+def draft(client, note: str = NOTE, photo: bytes | None = PNG, name: str = "porte.png"):
+    files = {"photo": (name, photo, "image/png")} if photo is not None else None
+    return client.post("/signalements/transcrire", data={"texte": note, "auteur": "Léna"}, files=files)
+
+
+def save(client, photo: bytes | None = PNG, card: dict = CARD):
+    if photo is None:
+        return client.post("/signalements", json=card)
+    return client.post(
+        "/signalements",
+        data={"fiche": json.dumps(card, ensure_ascii=False)},
+        files={"photo": ("porte.png", photo, "image/png")},
+    )
+
+
+def sqlite_rows(settings) -> list[sqlite3.Row]:
+    connection = sqlite3.connect(settings.sqlite_path)
+    connection.row_factory = sqlite3.Row
+    try:
+        return connection.execute("SELECT id, photo FROM signalements").fetchall()
+    finally:
+        connection.close()
+
+
+def stored_photos(settings) -> list[Path]:
+    return sorted(settings.photos_dir.glob("*")) if settings.photos_dir.exists() else []
+
+
+# --- The model reads the photo -------------------------------------------------
+
+
+def test_photo_is_passed_to_the_model_in_the_same_call(client, chat):
+    response = draft(client)
+
+    assert response.status_code == 200
+    # One single call: the card and the photo together.
+    assert len(chat.calls) == 1
+    assert chat.images == [[PNG]]
+    system, user = chat.calls[0]
+    assert "Ne décris jamais une personne" in system
+    assert "texte_visible" in system
+    assert "PHOTO : jointe" in user
+    assert "texte_visible" in chat.schemas[0]["properties"]
+
+
+def test_note_without_photo_keeps_the_old_call(client, chat):
+    chat.answer = json.dumps({k: v for k, v in PHOTO_PROPOSAL.items() if k != "texte_visible"})
+
+    response = client.post("/signalements/transcrire", json={"texte": NOTE_WITH_NUMBER, "auteur": "Léna"})
+
+    assert response.status_code == 200
+    assert chat.images == [None]
+    assert "PHOTO" not in chat.calls[0][0]
+    assert response.json()["lu_sur_photo"] == []
+    assert response.json()["texte_photo"] == ""
+
+
+def test_number_read_on_the_photo_only_is_flagged(client):
+    body = draft(client).json()
+
+    assert body["assistee"] is True
+    assert body["fiche"]["materiel"] == "Rame 63B"
+    # Not in the note: the agent must confirm it on screen.
+    assert body["lu_sur_photo"] == ["materiel"]
+    assert body["texte_photo"] == "RAME 63B"
+
+
+def test_number_said_in_the_note_is_not_flagged(client):
+    body = draft(client, note=NOTE_WITH_NUMBER).json()
+
+    assert body["fiche"]["materiel"] == "Rame 63B"
+    assert body["lu_sur_photo"] == []
+
+
+def test_invented_number_is_refused(client, chat):
+    # Neither in the note nor among the inscriptions read on the photo.
+    chat.answer = json.dumps({**PHOTO_PROPOSAL, "materiel": "Rame 72C", "lieu": "Voie 14"}, ensure_ascii=False)
+
+    body = draft(client).json()
+
+    assert body["fiche"]["materiel"] == ""
+    assert body["fiche"]["lieu"] == ""
+    assert body["lu_sur_photo"] == []
+
+
+def test_part_seen_on_the_photo_only_is_flagged(client, chat):
+    chat.answer = json.dumps({**PHOTO_PROPOSAL, "organe": "Marchepied"}, ensure_ascii=False)
+
+    body = draft(client).json()
+
+    assert body["fiche"]["organe"] == "Marchepied"
+    assert body["lu_sur_photo"] == ["materiel", "organe"]
+
+
+def test_ai_off_with_a_photo_still_gives_a_card(client, chat):
+    chat.error = AiUnavailableError("Ollama éteint")
+
+    body = draft(client).json()
+
+    assert body["assistee"] is False
+    assert body["fiche"]["description"] == NOTE
+    assert body["lu_sur_photo"] == []
+
+
+def test_voice_note_takes_a_photo_too(client, chat, transcriber):
+    response = client.post(
+        "/signalements/transcrire",
+        data={"auteur": "Léna"},
+        files={"audio": ("note.webm", b"webm", "audio/webm"), "photo": ("porte.png", PNG, "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert len(transcriber.calls) == 1
+    assert chat.images == [[PNG]]
+
+
+# --- Never stored before validation ----------------------------------------------
+
+
+def test_draft_with_a_photo_is_never_stored(client, settings, terrain):
+    assert draft(client).status_code == 200
+
+    assert stored_photos(settings) == []
+    assert sqlite_rows(settings) == []
+    assert terrain.count() == 0
+
+
+# --- Stored and served after validation ------------------------------------------
+
+
+def test_validated_photo_is_stored_linked_and_served(client, settings):
+    response = save(client)
+
+    assert response.status_code == 201
+    fiche = response.json()["fiche"]
+    assert fiche["photo_url"] == f"/api/signalements/{fiche['id']}/photo"
+    # One file, named after the report, linked in SQLite.
+    assert [path.name for path in stored_photos(settings)] == [f"{fiche['id']}.png"]
+    assert [tuple(row) for row in sqlite_rows(settings)] == [(fiche["id"], f"{fiche['id']}.png")]
+
+    served = client.get(f"/signalements/{fiche['id']}/photo")
+    assert served.status_code == 200
+    assert served.headers["content-type"] == "image/png"
+    assert served.content == PNG
+
+
+def test_brief_cards_carry_the_photo_url(client):
+    with_photo = save(client).json()["fiche"]
+    without = save(client, photo=None, card={**CARD, "description": "Le marchepied grince."}).json()["fiche"]
+
+    brief = client.get("/brief", params={"secteur": "gare-de-lyon-suisse", "depuis": "2026-12-05T07:00:00+01:00"})
+
+    urls = {item["fiche"]["id"]: item["fiche"]["photo_url"] for item in brief.json()["problemes"]}
+    assert urls == {with_photo["id"]: with_photo["photo_url"], without["id"]: None}
+
+
+def test_report_without_photo_and_unknown_report(client):
+    fiche = save(client, photo=None).json()["fiche"]
+
+    assert fiche["photo_url"] is None
+    missing = client.get(f"/signalements/{fiche['id']}/photo")
+    unknown = client.get("/signalements/sig_000000000000/photo")
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "PHOTO_ABSENTE")
+    assert (unknown.status_code, unknown.json()["error"]["code"]) == (404, "SIGNALEMENT_INCONNU")
+
+
+def test_a_photo_url_sent_by_the_front_is_ignored(client):
+    fiche = save(client, photo=None, card={**CARD, "photo_url": "https://ailleurs.example/x.png"}).json()["fiche"]
+
+    assert fiche["photo_url"] is None
+
+
+def test_failed_vector_store_removes_the_photo(client, settings, terrain, monkeypatch):
+    def broken(*args, **kwargs):
+        raise RuntimeError("ChromaDB en panne")
+
+    monkeypatch.setattr(terrain, "add", broken)
+    with pytest.raises(RuntimeError):
+        save(client)
+
+    assert stored_photos(settings) == []
+    assert sqlite_rows(settings) == []
+
+
+def test_incomplete_card_with_a_photo_stores_nothing(client, settings):
+    response = save(client, card={**CARD, "materiel": ""})
+
+    assert (response.status_code, response.json()["error"]["code"]) == (400, "CHAMP_MANQUANT")
+    assert stored_photos(settings) == []
+
+
+def test_multipart_card_must_be_json(client):
+    response = client.post("/signalements", data={"fiche": "pas du json"}, files={"photo": ("p.png", PNG, "image/png")})
+
+    assert (response.status_code, response.json()["error"]["code"]) == (400, "REQUETE_INVALIDE")
+
+
+# --- Refused files -----------------------------------------------------------------
+
+
+def test_too_big_photo_is_refused(client, chat, settings):
+    too_big = PNG + b"\x00" * settings.photo_max_bytes
+
+    drafted = draft(client, photo=too_big)
+    saved = save(client, photo=too_big)
+
+    for response in (drafted, saved):
+        assert response.status_code == 400
+        assert response.json()["error"]["code"] == "PHOTO_ILLISIBLE"
+        assert "10 Mo" in response.json()["error"]["message"]
+    assert chat.calls == []
+    assert stored_photos(settings) == []
+    assert sqlite_rows(settings) == []
+
+
+@pytest.mark.parametrize("content", [b"pas une image", b"", b"GIF89a" + b"\x00" * 300, PNG[:12]])
+def test_unreadable_photo_is_refused(client, chat, settings, content):
+    drafted = draft(client, photo=content)
+    saved = save(client, photo=content)
+
+    for response in (drafted, saved):
+        assert (response.status_code, response.json()["error"]["code"]) == (400, "PHOTO_ILLISIBLE")
+    assert chat.calls == []
+    assert sqlite_rows(settings) == []
+
+
+def test_type_comes_from_the_content_not_the_name(client, settings):
+    # A JPEG named .png, sent as image/png: stored and served as a JPEG.
+    fiche = client.post(
+        "/signalements",
+        data={"fiche": json.dumps(CARD)},
+        files={"photo": ("porte.png", FAKE_JPEG, "image/png")},
+    ).json()["fiche"]
+
+    served = client.get(f"/signalements/{fiche['id']}/photo")
+    assert served.headers["content-type"] == "image/jpeg"
+    assert served.content == FAKE_JPEG
+
+
+# --- HEIC (iPhone) -------------------------------------------------------------------
+
+
+def test_heic_is_converted_to_jpeg_before_the_model(client, chat, heic_converter):
+    response = draft(client, photo=FAKE_HEIC, name="IMG_0001.HEIC")
+
+    assert response.status_code == 200
+    assert len(heic_converter.calls) == 1
+    assert chat.images == [[FAKE_JPEG]]
+
+
+def test_sips_gets_an_argument_list_without_shell(monkeypatch, tmp_path):
+    seen: dict = {}
+
+    def fake_run(arguments, **kwargs):
+        seen["arguments"] = arguments
+        seen["kwargs"] = kwargs
+        Path(arguments[-1]).write_bytes(FAKE_JPEG)
+        return subprocess.CompletedProcess(arguments, 0)
+
+    monkeypatch.setattr(photo_module.shutil, "which", lambda name: "/usr/bin/sips")
+    monkeypatch.setattr(photo_module.subprocess, "run", fake_run)
+
+    result = prepare(FAKE_HEIC, shrink=lambda *args: None)
+
+    assert result.extension == "jpg"
+    assert isinstance(seen["arguments"], list)
+    assert seen["arguments"][:4] == ["/usr/bin/sips", "-s", "format", "jpeg"]
+    assert seen["kwargs"].get("shell") in (None, False)
+
+
+def test_heic_without_sips_is_refused(monkeypatch):
+    monkeypatch.setattr(photo_module.shutil, "which", lambda name: None)
+
+    with pytest.raises(ApiError) as error:
+        prepare(FAKE_HEIC)
+
+    assert error.value.code == "PHOTO_ILLISIBLE"
+
+
+def test_sniff_reads_the_first_bytes():
+    assert sniff(PNG) == "png"
+    assert sniff(FAKE_JPEG) == "jpg"
+    assert sniff(FAKE_HEIC) == "heic"
+    assert sniff(b"%PDF-1.4" + b"\x00" * 200) is None
+
+
+# --- Ollama adapter -------------------------------------------------------------------
+
+
+def test_ollama_sends_the_photo_in_base64_with_a_larger_context():
+    seen: dict = {}
+
+    def handler(request):
+        seen.update(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"content": "{}"}})
+
+    chat = OllamaChat(
+        url="",
+        model="ministral-3:14b",
+        temperature=0.1,
+        max_tokens=350,
+        context_tokens=4096,
+        image_context_tokens=8192,
+        keep_alive="30s",
+        timeout=1,
+        client=httpx.Client(base_url="http://ollama.test", transport=httpx.MockTransport(handler)),
+    )
+
+    chat.chat("système", "note", images=[PNG])
+
+    user = seen["messages"][1]
+    assert user["images"] == [base64.b64encode(PNG).decode("ascii")]
+    assert seen["options"]["num_ctx"] == 8192
+    assert seen["keep_alive"] == "30s"
+
+    chat.chat("système", "note")
+    assert "images" not in seen["messages"][1]
+    assert seen["options"]["num_ctx"] == 4096

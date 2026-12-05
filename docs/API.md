@@ -20,8 +20,9 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | Route | Fonction de `@/lib/api` | Fichier attendu | Statut rendu |
 |---|---|---|---|
 | `GET /api/secteurs` | `getSectors()` | `secteurs.json` | 200 |
-| `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur })`, `transcribeAudio(blob, auteur)` | `signalements-transcrire.json` | 200 |
-| `POST /api/signalements` | `createReport(fiche)` | `signalements.json` | 201 |
+| `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur }, photo?)`, `transcribeAudio(blob, auteur, nom?, photo?)` | `signalements-transcrire.json` | 200 |
+| `POST /api/signalements` | `createReport(fiche, photo?)` | `signalements.json` | 201 |
+| `GET /api/signalements/<id>/photo` | aucune : `fiche.photo_url` dans `<img src>` | aucun : une fausse fiche met `photo_url` vers `/media/<fichier>` ; la route rend 404 `PHOTO_ABSENTE` | 200 |
 | `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | `signalement-patch.json` | 200 |
 | `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
 | `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
@@ -41,7 +42,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 { "type": "document", "id": "doc_michel_interview", "titre": "Michel · interview écrite", "auteur": "Michel", "date": null, "minute": null, "page": 2, "url": "/media/michel-interview.pdf#page=2" }
 
 // Fiche de signalement
-{ "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "...", "resolution": null }
+{ "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "...", "resolution": null, "photo_url": "/api/signalements/sig_001/photo" }
 
 // Résolution : champ `resolution` d'une fiche résolue (null tant qu'elle est ouverte)
 { "par": "Quentin", "le": "2026-12-05T19:20:00+01:00", "note": "Capteur de fin de course remplacé." }
@@ -49,14 +50,22 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 - `resolution.le` est l'heure du serveur au moment du `PATCH` (Europe/Paris), jamais une heure envoyée par le front.
 - Une source de type `signalement` a `minute`, `page` et `url` à `null` ; `titre` vaut « auteur, heure » (« Léna, 9h04 »).
+- `photo_url` (O11) : `"/api/signalements/<id>/photo"` si une photo a été jointe à la validation, sinon `null`. Le serveur le remplit ; une valeur envoyée par le front est ignorée. La fiche du brief (`problemes[].fiche`, `resolus[].fiche`) et celles des propositions le portent aussi.
 
 ## Routes
 
 ### `POST /api/signalements/transcrire`
 - Entrée, au choix :
   - note vocale : `multipart/form-data`, champ `audio` (fichier) et champ `auteur`. Formats acceptés : tout ce que lit ffmpeg, dont webm/opus (micro du navigateur), ogg, wav, m4a, mp3. 25 Mo au plus.
-  - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`.
-- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null }`
+  - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`, ou `multipart/form-data` avec les champs `texte` et `auteur` (forme obligatoire avec une photo).
+  - photo (O11, facultative, multipart seulement) : champ `photo`, avec la note vocale ou écrite. JPEG, PNG ou HEIC (iPhone, converti en JPEG sur le Mac par `sips`). Le type est lu dans le contenu, pas dans le nom. 10 Mo au plus.
+- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null, "lu_sur_photo": [], "texte_photo": "" }`
+- Photo (O11) :
+  - Ministral lit la photo dans le **même appel** que la fiche. Il lit le matériel seulement (numéro de rame, plaque, panneau, organe visible). Il ne décrit jamais une personne. Consigne à l'écran : « Photographiez le matériel, pas les personnes. »
+  - `texte_photo` : les inscriptions lues sur la photo, par exemple `"RAME 63B"`. `""` sans photo ou sans texte lisible.
+  - `lu_sur_photo` : les champs dont la valeur vient **seulement** de la photo, pas de la note : `"materiel"`, `"lieu"`, `"organe"`. Exemple : `["materiel"]`. Le front marque ces champs « lu sur la photo, à confirmer ». `[]` sans photo.
+  - Un numéro (rame, voie) qui n'est ni dans la note ni dans `texte_photo` est refusé : le champ vaut `""`.
+  - La photo n'est pas gardée : le front la garde à l'écran et la renvoie avec la fiche validée (`POST /api/signalements`).
 - Clôture à la voix (O05) :
   - `nature` : la note signale un problème (`probleme`) ou une réparation (`reparation`). Donnée par le même appel à Ministral que la fiche. `""` si `assistee: false`.
   - `cloture_possible` : pour une réparation, la fiche **ouverte** la plus proche du même secteur, sinon `null`. Exemple : `{ "id": "sig_f7cf9565295b", "texte": "Ce message règle-t-il le problème de Sami de 10h15 ?" }`. Un autre jour : « … de Léna du 04/12 à 23h10 ? ».
@@ -67,16 +76,23 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
   - `secteur` est un `id` de `GET /api/secteurs`, ou `""`. `gravite` vaut `haute`, `moyenne`, `basse` ou `""`.
   - `heure` : l'heure dite dans la note, sinon l'heure du serveur (Europe/Paris, ISO 8601).
   - `assistee: false` : l'IA locale (Ollama) ne répond pas. La fiche revient quand même : `description` = la transcription, `heure` = l'heure du serveur, `auteur` rempli, les autres champs vides, à remplir par l'agent.
-- Erreurs : `AUDIO_ILLISIBLE` (400, fichier vide, illisible ou trop lourd), `TRANSCRIPTION_VIDE` (400, aucune parole ou texte vide), `CHAMP_MANQUANT` (400, `auteur` absent), `REQUETE_INVALIDE` (400), `MODELE_INDISPONIBLE` (503, Whisper absent)
-- Statut : réel en local (O03)
+- Erreurs : `AUDIO_ILLISIBLE` (400, fichier vide, illisible ou trop lourd), `PHOTO_ILLISIBLE` (400, photo vide, illisible, d'un autre format ou de plus de 10 Mo ; rien n'est envoyé au modèle), `TRANSCRIPTION_VIDE` (400, aucune parole ou texte vide), `CHAMP_MANQUANT` (400, `auteur` absent), `REQUETE_INVALIDE` (400), `MODELE_INDISPONIBLE` (503, Whisper absent)
+- Statut : réel en local (O03, photo O11)
 
 ### `POST /api/signalements`
 - Entrée : la fiche validée ou corrigée par l'agent (format Fiche, sans `id` ; un `id` envoyé est ignoré). Les valeurs envoyées sont celles enregistrées.
+  - sans photo : JSON, la fiche.
+  - avec photo (O11) : `multipart/form-data`, champ `fiche` (la fiche en JSON, texte) et champ `photo` (le même fichier qu'au brouillon). La photo est rangée avec la fiche ; `fiche.photo_url` y renvoie.
 - Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
 - `heure` : ISO 8601 ; sans fuseau, elle est lue en Europe/Paris.
 - Sortie (201) : `{ "fiche": <Fiche avec id> }`, `id` de la forme `sig_3f9a1c2b7d4e`.
-- Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible ou gravité hors liste), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, l'agent réessaie)
-- Statut : réel en local (O03)
+- Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible, gravité hors liste, champ `fiche` absent ou pas du JSON), `PHOTO_ILLISIBLE` (400, comme au brouillon), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, ni fiche ni photo, l'agent réessaie)
+- Statut : réel en local (O03, photo O11)
+
+### `GET /api/signalements/<id>/photo`
+- Sortie (200) : l'image, `content-type` `image/jpeg` ou `image/png`. C'est l'adresse de `fiche.photo_url` : à mettre telle quelle dans `<img src>`.
+- Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ; aussi en mode fausses données)
+- Statut : réel en local (O11)
 
 ### `PATCH /api/signalements/<id>`
 - Résoudre : `{ "statut": "resolu", "par": "Quentin", "note": "Capteur de fin de course remplacé." }`. Le serveur ajoute l'heure (`resolution.le`).
@@ -196,3 +212,4 @@ Un problème signalé 3 fois devient une fiche de formation proposée au référ
 - v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
 - v1.6 · sam. 13h45 · Oscar (O05) : boucle réelle, routes `GET /api/formation/propositions`, `POST …/<id>/valider` et `POST …/<id>/rejeter` sorties de « Plus tard » (type Proposition, erreurs `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE`) ; clôture à la voix : champs `nature` et `cloture_possible` de `POST /api/signalements/transcrire` ; Source « Retour terrain » (`url: null`) citée par Formation et, à défaut d'expert, par le pont. Relais Next.js de ces routes pas encore écrit (tâche à part)
 - v1.7 · sam. 13h45 · Oscar (O09) : relais Next.js et client typé des 3 routes des propositions (`getProposals`, `validateProposal`, `rejectProposal`) ; types `Proposition`, `Decision`, `Nature`, `CloturePossible` et champs `nature`, `cloture_possible` dans `@/lib/api` ; codes `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE` côté client. Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. ». Pas de changement de format
+- v1.8 · sam. 14h30 · Oscar (O11) : photo jointe au signalement. Champ `photo` (multipart) de `POST /api/signalements/transcrire`, note écrite possible en multipart (`texte`) ; champs `lu_sur_photo` et `texte_photo` du brouillon ; `POST /api/signalements` en multipart (`fiche` + `photo`) ; champ `photo_url` de la fiche ; route `GET /api/signalements/<id>/photo` ; erreurs `PHOTO_ILLISIBLE` et `PHOTO_ABSENTE`. Fonctions `transcribeText(…, photo?)`, `transcribeAudio(…, photo?)`, `createReport(fiche, photo?)`

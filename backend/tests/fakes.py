@@ -58,10 +58,19 @@ class FakeChat:
         self.error = error
         self.calls: list[tuple[str, str]] = []
         self.schemas: list[dict | None] = []
+        self.images: list[list[bytes] | None] = []
 
-    def chat(self, system: str, user: str, *, json_schema: dict | None = None) -> str:
+    def chat(
+        self,
+        system: str,
+        user: str,
+        *,
+        json_schema: dict | None = None,
+        images: list[bytes] | None = None,
+    ) -> str:
         self.calls.append((system, user))
         self.schemas.append(json_schema)
+        self.images.append(images)
         if self.error is not None:
             raise self.error
         return self.answer
@@ -153,3 +162,42 @@ MICHEL_PDF_PAGES = [
         "Réponse : on contrôle la pression du circuit de freinage avant chaque départ.",
     ],
 ]
+
+
+# --- Photos (O11) -------------------------------------------------------------
+
+
+def make_png(width: int = 4, height: int = 3) -> bytes:
+    """A real, tiny RGB PNG: no binary file in Git."""
+
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    rows = b"".join(b"\x00" + b"\x80\x80\x80" * width for _ in range(height))
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+# Start of a JPEG (SOI + JFIF header), padded: enough for the server's check.
+FAKE_JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" + b"\x00" * 200 + b"\xff\xd9"
+# Start of an iPhone HEIC file: ISO box "ftyp", brand "heic".
+FAKE_HEIC = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic" + b"\x00" * 64
+
+
+class FakeHeicConverter:
+    """Stands in for macOS sips: records the call, writes a JPEG."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[Path, Path]] = []
+
+    def __call__(self, source: Path, destination: Path) -> Path:
+        self.calls.append((source, destination))
+        destination.write_bytes(FAKE_JPEG)
+        return destination
+
+
+def no_shrink(source: Path, destination: Path, max_side: int) -> None:
+    """Tests never call sips: the model reads the photo as sent."""
