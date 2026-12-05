@@ -228,6 +228,22 @@ def test_the_expert_comes_first_in_the_bridge(client, ingested):
     assert bridge["texte"].startswith("Procédure habituelle : ")
 
 
+def test_a_field_card_bridges_only_a_report_of_its_part(client):
+    # O18: Léo's badge printer sat at 0.472 from the validated door card
+    # (threshold 0.47). Same words, another part: no bridge from that card.
+    validate_with_a_solution(client)
+    report(client, DOORS[3], secteur=BUREAUX, organe="Imprimante", auteur="Léo",
+           materiel="Imprimante des badges", heure="2026-12-05T11:45:00+01:00")
+    report(client, DOORS[3], secteur=BUREAUX, organe="PORTE", auteur="Nadia",
+           materiel="Porte du hall", heure="2026-12-05T11:50:00+01:00")
+
+    brief = client.get("/brief", params={"secteur": BUREAUX, "depuis": "2026-12-05T07:00:00+01:00"}).json()
+
+    bridges = {item["fiche"]["auteur"]: item["pont"] for item in brief["problemes"]}
+    assert bridges["Léo"] is None
+    assert bridges["Nadia"]["source"]["auteur"] == "Retour terrain"
+
+
 def test_a_card_without_solution_gives_no_bridge(client):
     three_doors(client)
     [proposal] = proposals(client)
