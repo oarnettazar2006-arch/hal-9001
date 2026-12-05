@@ -196,7 +196,23 @@
 .tiroir[open] {
   animation: tiroir 240ms var(--ease-hal);
 }
+/* Fenêtre centrée : elle apparaît en fondu, avec une légère montée. */
+@keyframes fenetre {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.fenetre[open] {
+  animation: fenetre 200ms var(--ease-hal);
+}
+dialog[open]::backdrop {
+  animation: fondu 200ms var(--ease-hal);
+}
 @media (prefers-reduced-motion: reduce) {
+  .fenetre[open] {
+    animation: fondu 150ms var(--ease-hal);
+  }
   .tiroir[open] {
     animation: fondu 150ms var(--ease-hal);
   }

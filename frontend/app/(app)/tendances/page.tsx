@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Bilan de la semaine · Écho" };
  */
 export default function PageBilan() {
   return (
-    <div className="fondu flex flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <header>
         <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.01em] text-balance">
           Bilan de la semaine

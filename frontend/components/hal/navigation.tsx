@@ -56,6 +56,9 @@ export function Dock() {
   const chemin = usePathname();
   const { setEmplacementBarre, ecoute } = useCoque();
   const dock = useRef<HTMLDivElement>(null);
+  const indexActif = ONGLETS.findIndex(
+    ({ href }) => chemin === href || chemin.startsWith(`${href}/`),
+  );
 
   // Les écrans gardent la place du dock, même quand il grandit (photo, erreur, dictée).
   useEffect(() => {
@@ -87,7 +90,16 @@ export function Dock() {
         inert={ecoute}
       >
         <div>
-          <ul className="grid grid-cols-3 gap-1 pb-2">
+          <ul className="relative grid grid-cols-3 gap-1 pb-2">
+            {/* Pastille de l'onglet actif : elle glisse d'un onglet à l'autre. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-0 left-0 h-11 w-[calc((100%-8px)/3)] rounded-full bg-ink transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
+              style={{
+                transform: `translateX(calc(${Math.max(indexActif, 0)} * (100% + 4px)))`,
+                opacity: indexActif < 0 ? 0 : 1,
+              }}
+            />
             {ONGLETS.map(({ href, libelle }) => {
               const actif = chemin === href || chemin.startsWith(`${href}/`);
               return (
@@ -96,9 +108,9 @@ export function Dock() {
                     href={href}
                     aria-current={actif ? "page" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-150 ease-hal",
+                      "relative flex min-h-11 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal",
                       actif
-                        ? "bg-ink text-surface"
+                        ? "text-surface"
                         : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
                     )}
                   >

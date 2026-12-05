@@ -91,7 +91,7 @@ function FeuilleService({
         // Un appui sur le fond ferme la fenêtre.
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      className="m-auto w-[min(92vw,440px)] rounded-xl border border-line bg-surface p-0 text-ink"
+      className="fenetre m-auto w-[min(92vw,440px)] rounded-xl border border-line bg-surface p-0 text-ink"
     >
       <form
         onSubmit={enregistrer}

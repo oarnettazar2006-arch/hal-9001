@@ -152,7 +152,7 @@ export function Releve({ secteur }: { secteur: string }) {
     brief && brief.problemes.length === 0 && brief.resolus.length === 0;
 
   return (
-    <div className="fondu flex flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <header>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-[15px] text-muted-foreground">
