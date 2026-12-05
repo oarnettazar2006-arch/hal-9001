@@ -15,6 +15,7 @@ import {
   MessageAgent,
   Note,
   Puce,
+  jourCourt,
 } from "@/components/hal/fil";
 import { ListeSources, TexteCite } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,6 @@ import {
   type Precision,
   type ReponseFormation,
 } from "@/lib/formation/demander";
-import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
 
 /** Lecteurs de la démo : chaque bouton ouvre la scène de son compte (mode rejoué, docs/API.md O16). */
@@ -433,8 +433,10 @@ function Boucle() {
       ))}
       {validee ? (
         <Fait>
-          Validée par {validee.par} à{" "}
-          <span className="font-mono">{heureCourte(validee.le)}</span>. Elle est
+          {/* Date seule, sans l'heure (décision d'Oscar, 23h16) : en rejoué, l'heure
+              de validation enregistrée ne suit pas l'histoire de la démo. */}
+          Validée par {validee.par}, le{" "}
+          <span className="font-mono">{jourCourt(validee.le)}</span>. Elle est
           maintenant citée dans Formation.
         </Fait>
       ) : (

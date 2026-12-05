@@ -295,6 +295,24 @@ dialog[open]::backdrop {
   opacity: 0;
 }
 
+/* Brief imprimable (O28) : une page A4 sobre ; les fonds de gravité et du pont s'impriment. */
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+@media print {
+  /* Sur papier, le fond est la feuille : pas d'aplat gris autour du brief. */
+  html,
+  body {
+    background: transparent;
+  }
+  .feuille,
+  .feuille * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

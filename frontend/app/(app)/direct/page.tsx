@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { Releve } from "@/components/hal/brief-direct";
+import { SECTEUR_RELEVE } from "@/lib/hal/demo";
 
 export const metadata: Metadata = { title: "Relève · Écho" };
 
@@ -23,7 +24,7 @@ async function ReleveSelonVue({
   const { vue } = await searchParams;
   return (
     <Releve
-      secteur="gare-de-lyon-suisse"
+      secteur={SECTEUR_RELEVE}
       vue={vue === "semaine" ? "semaine" : "service"}
     />
   );
