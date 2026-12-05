@@ -66,11 +66,12 @@ Bloquée par : - · Infos manquantes : -
 - [x] Tâches O01 à O06 écrites ici
 - [x] `docs/API.md` v1.1 : adresse du serveur Python, route `POST /api/brief/question`, dossier des vidéos
 
-### O01 · Client de l'API et interrupteur des fausses données · à faire
+### O01 · Client de l'API et interrupteur des fausses données · fini
 Bloquée par : docs/API.md v1.1 · Infos manquantes : -
-- [ ] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/`
-- [ ] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/`
-- [ ] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL`
+- [x] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/` (import `@/lib/api`)
+- [x] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/` (noms dans `docs/API.md` v1.5 ; absente : 503 `MOCK_ABSENT`)
+- [x] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL` (éteint : 503 `BACKEND_INDISPONIBLE`)
+- [x] Preuve de bout en bout par `curl` (note vocale, fiche, résolution, brief) et explication `.vca-tmp/explications/O01.md`
 
 ### O02 · Feature Formation, avec le socle du serveur · fini
 Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00) : les ingérer, puis vérifier le seuil avec `hal-chercher`
@@ -86,12 +87,16 @@ Bloquée par : O02 · Infos manquantes : -
 - [x] `GET /secteurs` : liste fictive (`backend/config/secteurs.json`) ; glossaire métier optionnel
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O03.md`)
 
-### O04 · Feature Brief et pont · à faire
-Bloquée par : O02, O03 · Infos manquantes : -
-- [ ] `GET /brief` : problèmes du secteur triés par gravité, chacun avec sa source
-- [ ] Pont vers la vidéo de Michel au-dessus d'un seuil de similarité, sinon `null`
-- [ ] `POST /brief/question` : question libre sur la journée, réponse citée
-- [ ] Explication écrite pour Oscar
+### O04 · Brief, pont et statut résolu · fini
+Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revérifier le seuil du pont (`HAL_BRIEF_BRIDGE_MAX_DISTANCE`, 0,47)
+- [x] `GET /brief` : problèmes ouverts du secteur depuis `depuis` (défaut : 12 h avant), triés par gravité puis heure, chacun avec sa source
+- [x] Liste `resolus` : fiches réglées sur la période, avec qui, quand et comment, jamais présentées comme un danger actuel
+- [x] Pont vers la vidéo de l'expert au-dessus d'un seuil de similarité, texte à trous sans modèle de langue, sinon `null`
+- [x] `PATCH /signalements/<id>` : résolu (qui, heure du serveur, comment) ou rouvert ; SQLite et vecteurs « terrain » à jour
+- [x] `POST /brief/question` : question libre, réponse citée (fiches du secteur et Formation), « Je ne sais pas. » sans appeler Ministral
+- [x] Secteur fictif `siege-informatique` ; `docs/API.md` v1.4 (écrite comme v1.3, renumérotée après la fusion de O08)
+- [x] Pont aussi vers une interview écrite (O08) : « interview de Michel, page 2 »
+- [x] Tests métier (27 du brief, 105 en tout) ; explication écrite pour Oscar (`.vca-tmp/explications/O04.md`)
 
 ### O05 · Ajouts · à faire
 Bloquée par : O04 · Infos manquantes : -
@@ -110,6 +115,14 @@ Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à i
 - [x] `POST /formation/question` cite un document à la bonne page (`type: "document"`, `url` en `#page=<n>`), vidéos et documents ensemble
 - [x] `docs/API.md` v1.3 : cas document ; tests sans Ollama ni Whisper ; essai réel sur une interview simulée en PDF
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O08.md`)
+
+### O07 · Outils partenaires RTK et CybeDefend · fini
+Bloquée par : - · Infos manquantes : -
+Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK ni à CybeDefend.
+- [x] RTK 1.3.0 installé par le script officiel, sans hook ni télémétrie ; mesure sur `pytest` du backend (97 % d'octets en moins sur la suite verte)
+- [x] Scan CybeDefend opengrep 1.0.0 en local (SARIF, sans `--upload`) : 28 fichiers de `backend/hal` analysés, `backend/tests` ignoré par défaut (40 fichiers en forçant)
+- [x] 1 alerte `python-sql-string-format` (migration O04) corrigée avec un test ; scan relancé : 0 alerte
+- [x] Explication écrite pour Oscar (`.vca-tmp/explications/O07.md`)
 
 ## Giovanni · projet, jury, pitch
 
