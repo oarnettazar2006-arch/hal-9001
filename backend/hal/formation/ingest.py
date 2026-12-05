@@ -25,7 +25,7 @@ from hal.audio import AudioError, extract_audio, media_type
 from hal.config import Settings, get_settings
 from hal.errors import AiUnavailableError
 from hal.formation.chunking import Chunk, chunk_segments
-from hal.formation.documents import DocumentError, chunk_document, is_document, read_document
+from hal.formation.documents import DocumentError, Page, chunk_document, is_document, read_document
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.models import format_minute
 
@@ -164,9 +164,31 @@ def ingest_document(
     characters = sum(len(page.text) for page in pages)
     kind = "PDF, pypdf" if source.suffix.lower() == ".pdf" else "texte"
     log(f"1/4 Texte lu ({kind}) : {len(pages)} page(s), {characters} caractères, en {time.monotonic() - started:.1f} s")
+    return ingest_pages(pages, media, settings=settings, embedder=embedder, store=store, log=log)
 
-    chunks = chunk_document(pages, max_characters=settings.chunk_max_characters, overlap_units=1)
-    log(f"2/4 Morceaux : {len(chunks)} (paragraphes, au plus {settings.chunk_max_characters} caractères)")
+
+def ingest_pages(
+    pages: list[Page],
+    media: MediaInfo,
+    *,
+    settings: Settings,
+    embedder: Embedder,
+    store: FormationStore,
+    log: Log = lambda _message: None,
+    max_characters: int | None = None,
+) -> DocumentIngestResult:
+    """Chunk text already read, then replace its chunks in the base.
+
+    Shared by written interviews and by training cards validated from the
+    field (O05): both are documents of the « formation » collection. A card
+    passes its own length as `max_characters`: one chunk, so the problem and
+    its solutions stay together and take a single place among the results.
+    """
+
+    characters = sum(len(page.text) for page in pages)
+    size = max_characters or settings.chunk_max_characters
+    chunks = chunk_document(pages, max_characters=size, overlap_units=1)
+    log(f"2/4 Morceaux : {len(chunks)} (paragraphes, au plus {size} caractères)")
     for chunk in chunks[:3]:
         place = f"p. {chunk.page}" if chunk.page else "texte"
         log(f"      #{chunk.index} [{place}] {chunk.text[:90]}")

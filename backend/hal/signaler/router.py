@@ -92,8 +92,7 @@ async def transcribe(request: Request) -> DraftResponse:
 
     if not transcription:
         raise ApiError(400, "TRANSCRIPTION_VIDE", "Aucune parole reconnue dans la note.")
-    card, assisted = await run_in_threadpool(service.draft, transcription, author)
-    return DraftResponse(transcription=transcription, fiche=card, assistee=assisted)
+    return await run_in_threadpool(service.draft, transcription, author)
 
 
 @router.post("/signalements", response_model=FicheResponse, status_code=201)

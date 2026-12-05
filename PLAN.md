@@ -98,11 +98,13 @@ Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revéri
 - [x] Pont aussi vers une interview écrite (O08) : « interview de Michel, page 2 »
 - [x] Tests métier (27 du brief, 105 en tout) ; explication écrite pour Oscar (`.vca-tmp/explications/O04.md`)
 
-### O05 · Ajouts · à faire
+### O05 · Ajouts · fini
 Bloquée par : O04 · Infos manquantes : -
-- [ ] `PATCH /signalements/<id>` : statut résolu
-- [ ] Boucle : 3 signalements identiques donnent une fiche proposée au référent
-- [ ] Glossaire métier pour la transcription et le modèle
+- [x] `PATCH /signalements/<id>` : statut résolu (fait par O04, PR #12)
+- [x] Boucle : 3 signalements proches (même secteur, même organe) donnent une fiche proposée au référent ; validée, elle entre dans Formation (« Retour terrain »)
+- [x] Clôture à la voix : une réparation dictée propose « Ce message règle-t-il le problème de … ? » (`cloture_possible`), rien n'est clos sans `PATCH`
+- [x] Glossaire métier pour la transcription et le modèle (Signaler, Formation, question du brief)
+- [ ] Relais Next.js et client typé des routes O05 : refusé à l'agent O05 (hors de sa zone de tâche), à lancer à part
 
 ### O06 · Enregistreur de démo et mise en ligne · à faire
 Bloquée par : O04 · Infos manquantes : URL Vercel

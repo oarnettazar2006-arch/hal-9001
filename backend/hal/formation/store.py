@@ -18,6 +18,9 @@ from hal.formation.chunking import Chunk
 from hal.models import Source, document_url, format_minute, media_url
 
 COLLECTION = "formation"
+# A training card validated from field reports (O05): written by « Retour
+# terrain », not by an expert, and with no file under /media.
+FIELD_FEEDBACK_PREFIX = "ret_"
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,10 @@ class Hit:
     def is_document(self) -> bool:
         return self.media_type == "document"
 
+    @property
+    def is_field_feedback(self) -> bool:
+        return self.media_id.startswith(FIELD_FEEDBACK_PREFIX)
+
     def to_source(self) -> Source:
         if self.is_document:
             # A document has no minute; a PDF opens at the cited page.
@@ -62,7 +69,8 @@ class Hit:
                 date=self.date,
                 minute=None,
                 page=self.page,
-                url=document_url(self.file_name, self.page),
+                # A field feedback card has no file: its text is in GET /formation/propositions.
+                url=document_url(self.file_name, self.page) if self.file_name else None,
             )
         # Audio and video are both timed media: the contract calls them "video".
         return Source(

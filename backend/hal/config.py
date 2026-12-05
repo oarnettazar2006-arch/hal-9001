@@ -71,6 +71,23 @@ class Settings(BaseSettings):
     brief_top_k: int = Field(default=4, gt=0)
     brief_terrain_max_distance: float = Field(default=0.5, gt=0, le=2)
 
+    # Loop (O05): a problem reported loop_min_reports times (distinct
+    # reports, same sector, same part, descriptions under loop_max_distance
+    # from the new one in « terrain ») becomes a proposed training card.
+    # Measured with bge-m3: 4 wordings of the door problem 0.15-0.38 from
+    # each other; brakes, air conditioning, printer 0.43-0.57.
+    loop_min_reports: int = Field(default=3, ge=2)
+    loop_max_distance: float = Field(default=0.4, gt=0, le=2)
+    loop_top_k: int = Field(default=20, gt=0)
+
+    # Closing by voice (O05): a repair note proposes to close the nearest open
+    # report of its sector under closure_max_distance. Nothing is closed
+    # without an explicit PATCH. Measured with bge-m3: door repair to door
+    # reports 0.28-0.39, to brakes 0.48; brakes repair to brakes 0.34, but to
+    # air conditioning 0.37: the nearest report wins, the margin is small.
+    closure_max_distance: float = Field(default=0.42, gt=0, le=2)
+    closure_top_k: int = Field(default=5, gt=0)
+
     # Signaler: fictional sectors and the optional business glossary, both
     # read once at startup from backend/config/.
     sectors_path: Path = BACKEND_DIR / "config" / "secteurs.json"
