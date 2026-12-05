@@ -1,0 +1,37 @@
+{
+  "nom": "signalement-leo",
+  "methode": "POST",
+  "chemin": "/signalements",
+  "requete": {},
+  "envoye": {
+    "materiel": "Imprimante des badges",
+    "organe": "Imprimante",
+    "heure": "2026-12-05T08:40:00+01:00",
+    "lieu": "siège-informatique",
+    "secteur": "siege-informatique",
+    "gravite": "moyenne",
+    "description": "L'imprimante des badges du deuxième étage ne fonctionne plus, empêchant l'impression des badges pour les nouveaux arrivants.",
+    "statut": "ouvert",
+    "auteur": "Léo",
+    "transcription": "Ici Léo, au siège, il est 8h40. L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leurs badges pour rentrer."
+  },
+  "statut": 201,
+  "reponse": {
+    "fiche": {
+      "materiel": "Imprimante des badges",
+      "organe": "Imprimante",
+      "heure": "2026-12-05T08:40:00+01:00",
+      "lieu": "siège-informatique",
+      "secteur": "siege-informatique",
+      "gravite": "moyenne",
+      "description": "L'imprimante des badges du deuxième étage ne fonctionne plus, empêchant l'impression des badges pour les nouveaux arrivants.",
+      "statut": "ouvert",
+      "auteur": "Léo",
+      "transcription": "Ici Léo, au siège, il est 8h40. L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leurs badges pour rentrer.",
+      "id": "sig_48f5a6a40e00",
+      "resolution": null,
+      "photo_url": null
+    }
+  },
+  "note": "Problème de bureau : aucun expert n'en parle, donc pas de pont."
+}

@@ -1,4 +1,4 @@
-// Typed client of the API, one function per route of docs/API.md v1.4.
+// Typed client of the API, one function per route of docs/API.md v1.9.
 // Always calls the Next.js routes under /api/...; they relay to the Python
 // backend, or serve frontend/lib/mocks/ when NEXT_PUBLIC_USE_MOCKS=1.
 import type {
@@ -6,12 +6,20 @@ import type {
   BriefParams,
   BriefQuestionRequest,
   BriefResponse,
+  ConnexionRequest,
+  DemoStateResponse,
   FicheBase,
   FicheResponse,
   FormationQuestionRequest,
   PatchSignalementRequest,
+  PropositionResponse,
+  PropositionsResponse,
+  RejeterPropositionRequest,
   Reponse,
+  StatutProposition,
+  ValiderPropositionRequest,
   SecteursResponse,
+  SessionResponse,
   TranscrireResponse,
   TranscrireTexteRequest,
 } from "./types";
@@ -66,26 +74,55 @@ export function getSectors(): Promise<SecteursResponse> {
   return request<SecteursResponse>("/secteurs");
 }
 
-/** POST /api/signalements/transcrire, written note. Returns a draft card, nothing saved. */
-export function transcribeText(payload: TranscrireTexteRequest): Promise<TranscrireResponse> {
-  return postJson<TranscrireResponse>("/signalements/transcrire", payload);
+function appendPhoto(form: FormData, photo: Blob): void {
+  form.append("photo", photo, photo instanceof File ? photo.name : "photo.jpg");
+}
+
+/**
+ * POST /api/signalements/transcrire, written note. Returns a draft card, nothing saved.
+ * `photo` (O11, optional): JPEG, PNG or HEIC, 10 MB max, read by the local AI in the same call.
+ * Keep the photo on screen: send it again to createReport() after validation.
+ */
+export function transcribeText(payload: TranscrireTexteRequest, photo?: Blob | null): Promise<TranscrireResponse> {
+  if (!photo) return postJson<TranscrireResponse>("/signalements/transcrire", payload);
+  const form = new FormData();
+  form.append("texte", payload.texte);
+  form.append("auteur", payload.auteur);
+  appendPhoto(form, photo);
+  // No content-type header: the browser sets it with the multipart boundary.
+  return request<TranscrireResponse>("/signalements/transcrire", { method: "POST", body: form });
 }
 
 /**
  * POST /api/signalements/transcrire, voice note (multipart, fields `audio` and `auteur`).
  * `audio`: a Blob from MediaRecorder (webm/opus) or a File. 25 MB max.
+ * `photo` (O11, optional): JPEG, PNG or HEIC, 10 MB max.
  */
-export function transcribeAudio(audio: Blob, auteur: string, fileName = "note.webm"): Promise<TranscrireResponse> {
+export function transcribeAudio(
+  audio: Blob,
+  auteur: string,
+  fileName = "note.webm",
+  photo?: Blob | null,
+): Promise<TranscrireResponse> {
   const form = new FormData();
   form.append("audio", audio, audio instanceof File ? audio.name : fileName);
   form.append("auteur", auteur);
+  if (photo) appendPhoto(form, photo);
   // No content-type header: the browser sets it with the multipart boundary.
   return request<TranscrireResponse>("/signalements/transcrire", { method: "POST", body: form });
 }
 
-/** POST /api/signalements: saves the validated card (always "ouvert"). 201. */
-export function createReport(fiche: FicheBase): Promise<FicheResponse> {
-  return postJson<FicheResponse>("/signalements", fiche);
+/**
+ * POST /api/signalements: saves the validated card (always "ouvert"). 201.
+ * With `photo` (O11): multipart, fields `fiche` (JSON) and `photo`. The photo is
+ * stored with the card and `fiche.photo_url` points to it.
+ */
+export function createReport(fiche: FicheBase, photo?: Blob | null): Promise<FicheResponse> {
+  if (!photo) return postJson<FicheResponse>("/signalements", fiche);
+  const form = new FormData();
+  form.append("fiche", JSON.stringify(fiche));
+  appendPhoto(form, photo);
+  return request<FicheResponse>("/signalements", { method: "POST", body: form });
 }
 
 /** PATCH /api/signalements/<id>: generic form, prefer resolveReport / reopenReport. */
@@ -118,4 +155,65 @@ export function askBrief(payload: BriefQuestionRequest): Promise<Reponse> {
 /** POST /api/formation/question: cited answer from the experts' videos and interviews. */
 export function askFormation(payload: FormationQuestionRequest): Promise<Reponse> {
   return postJson<Reponse>("/formation/question", payload);
+}
+
+/**
+ * GET /api/formation/propositions?statut=<statut>: training cards proposed by the loop.
+ * Pending ones first, then the most recent. Without `statut`: all of them.
+ */
+export function getProposals(statut?: StatutProposition): Promise<PropositionsResponse> {
+  const query = statut ? `?${new URLSearchParams({ statut }).toString()}` : "";
+  return request<PropositionsResponse>(`/formation/propositions${query}`);
+}
+
+/**
+ * POST /api/formation/propositions/<id>/valider: the card enters Formation and becomes citable.
+ * `texte`: corrected text, optional. Errors: PROPOSITION_INCONNUE (404), PROPOSITION_TRAITEE (409).
+ */
+export function validateProposal(id: string, par: string, texte?: string): Promise<PropositionResponse> {
+  const payload: ValiderPropositionRequest = texte ? { par, texte } : { par };
+  return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/valider`, payload);
+}
+
+/** GET /api/demo (O12, replay mode): demo steps done by this visitor, read from its cookie. */
+export function getDemoState(): Promise<DemoStateResponse> {
+  return request<DemoStateResponse>("/demo");
+}
+
+/** POST /api/demo/reset (O12): clears the demo cookie, the replay starts again from the beginning. */
+export function resetDemo(): Promise<DemoStateResponse> {
+  return request<DemoStateResponse>("/demo/reset", { method: "POST" });
+}
+
+/** POST /api/formation/propositions/<id>/rejeter: nothing enters Formation. */
+export function rejectProposal(id: string, par?: string): Promise<PropositionResponse> {
+  const payload: RejeterPropositionRequest = par ? { par } : {};
+  return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/rejeter`, payload);
+}
+
+// ---- Sign-in and access levels (O15) ----
+// The session lives in the HttpOnly cookie hal_session: the browser sends it
+// with every /api call, the front never reads it. Formation, the brief bridge
+// and the brief question then answer at the signed-in level (1 without session).
+
+/**
+ * POST /api/auth/connexion. Errors: IDENTIFIANTS_INVALIDES (401, same message for an
+ * unknown account and a wrong password), CHAMP_MANQUANT (400).
+ */
+export function login(identifiant: string, motDePasse: string): Promise<SessionResponse> {
+  const payload: ConnexionRequest = { identifiant, mot_de_passe: motDePasse };
+  return postJson<SessionResponse>("/auth/connexion", payload);
+}
+
+/** POST /api/auth/deconnexion: back to level 1. */
+export function logout(): Promise<SessionResponse> {
+  return request<SessionResponse>("/auth/deconnexion", { method: "POST" });
+}
+
+/**
+ * GET /api/auth/moi: `utilisateur` null without session. Error SESSION_INVALIDE (401):
+ * forged or expired cookie, cleared by the server; show the sign-in screen again.
+ */
+export function getSession(): Promise<SessionResponse> {
+  return request<SessionResponse>("/auth/moi");
 }

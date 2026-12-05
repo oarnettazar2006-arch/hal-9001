@@ -1,0 +1,32 @@
+{
+  "nom": "transcrire-lena",
+  "methode": "POST",
+  "chemin": "/signalements/transcrire",
+  "requete": {},
+  "envoye": {
+    "audio": "lena-porte-63b-synth.m4a",
+    "auteur": "Léna"
+  },
+  "statut": 200,
+  "reponse": {
+    "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça.",
+    "fiche": {
+      "materiel": "Rame 63B",
+      "organe": "Porte",
+      "heure": "2026-12-05T09:04:00+01:00",
+      "lieu": "gare de Lyon, voie 11",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "haute",
+      "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
+      "statut": "ouvert",
+      "auteur": "Léna",
+      "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça."
+    },
+    "assistee": true,
+    "nature": "probleme",
+    "cloture_possible": null,
+    "lu_sur_photo": [],
+    "texte_photo": ""
+  },
+  "note": "9h04 : Léna dicte sa note (voix de synthèse ElevenLabs, Aurélie). Rendue en mode rejoué pour auteur Léna ou inconnu."
+}

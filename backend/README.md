@@ -17,6 +17,11 @@ Contrat des routes : `docs/API.md` (mêmes chemins, sans le préfixe `/api`).
 | Démarrer le serveur (http://127.0.0.1:8000) | `uv run --project backend hal-serve` |
 | Ajouter une vidéo ou un audio à la base Formation | `uv run --project backend hal-ingest <fichier> --auteur Michel --titre "Michel · portes"` |
 | Voir les morceaux proches d'une question et leur distance | `uv run --project backend hal-chercher "Comment réarmer une porte ?"` |
+| Enregistrer la démo pour le mode rejoué (serveur lancé) | `uv run --project backend hal-record --medias <dossier des notes audio>` (scénario : `config/demo-scenario.json`, sortie : `frontend/lib/api/replay/`) |
+| Réenregistrer une seule étape sur la base existante (notes de démo : voix de synthèse pour Léna et Inès, note bruitée `transcrire-lena-gare`, voir `config/demo-scenario.json`) | `uv run --project backend hal-record --only brief-question` (répétable ; les autres fichiers ne bougent pas) |
+| Ajouter un document réservé (niveau 1 par défaut ; 2 technicien et plus ; 3 référent et plus) | `uv run --project backend hal-ingest backend/demo/formation-cybersecurite-interne.md --auteur "Cellule sécurité (simulé)" --titre "Formation cybersécurité interne (simulé)" --niveau 3` |
+| Enregistrer les réponses par niveau (étapes avec `"compte"`, mots de passe hors Git) | `uv run --project backend hal-record --only formation-question-cyber-stagiaire --only formation-question-cyber-referent` (option `--mots-de-passe`, défaut `.vca-tmp/comptes-demo.json`) |
+| Hacher un nouveau mot de passe (saisi sans écho) | `uv run --project backend python -m hal.auth.passwords` |
 | Tests (sans Ollama ni Whisper) | `uv --directory backend run pytest` |
 
 La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources pointent vers `/media/<fichier>#t=<secondes>`.
@@ -26,15 +31,17 @@ La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources p
 `backend/data/` (ignoré par Git) :
 
 - `chroma/` : la base de vecteurs, avec deux collections séparées : `formation` (vidéos des experts) et `terrain` (descriptions des signalements validés).
-- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité, avec leur résolution (qui, quand, comment). Requêtes paramétrées uniquement. Une base créée avant O04 reçoit les colonnes de résolution au démarrage, sans perdre ses fiches.
+- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité, avec leur résolution (qui, quand, comment). Requêtes paramétrées uniquement. Une base créée avant O04 reçoit les colonnes de résolution au démarrage, sans perdre ses fiches. Depuis O05, aussi les propositions de la boucle (tables `propositions` et `proposition_signalements`, créées au démarrage). Une proposition validée entre dans `formation` comme document de « Retour terrain » (identifiant `ret_…`).
 - `transcriptions/` : les transcriptions datées des vidéos, en JSON.
+- `photos/` (O11) : les photos jointes aux fiches validées, une par fiche (`sig_….jpg` ou `.png`). Le nom du fichier est gardé dans la colonne `photo` de `signalements`. Une photo de brouillon n'y entre jamais.
 
 Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
 
 ## Fichiers de configuration (`backend/config/`, dans Git)
 
 - `secteurs.json` : la liste fictive des secteurs, servie par `GET /secteurs`.
-- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper et à Ministral. À compléter par l'équipe. Redémarre le serveur après un changement.
+- `comptes.json` (O15) : les 4 comptes fictifs de démo (stagiaire niveau 1, technicien 2, référent 3, admin qui voit tout), avec le hash scrypt du mot de passe. Les mots de passe en clair ne sont jamais dans Git. Chaque morceau de `formation` porte un `niveau` (1, 2 ou 3) ; la recherche ChromaDB filtre sur ce niveau (`where`). Une base d'avant O15 reçoit `niveau: 1` au démarrage. Session : cookie `hal_session` signé HMAC par `HAL_SESSION_SECRET` (vide : secret au hasard, sessions perdues au redémarrage). Un document de niveau 2 ou 3 n'a pas de fichier public par défaut (`url: null`) : `frontend/public/media/` est lisible par tous.
+- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper (notes vocales, et vidéos ingérées par `hal-ingest` sans `--glossaire`) et aux prompts de Ministral (Signaler, Formation, question du brief). Seulement des termes au sens certain. À compléter par l'équipe. Redémarre le serveur après un changement.
 
 ## Réglages
 
@@ -43,9 +50,14 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_FORMATION_MAX_DISTANCE` (0.42) : au-dessus, pas de source fiable, donc « Je ne sais pas. » sans appeler le modèle.
 - `HAL_FORMATION_CONTEXT_DISTANCE` (0.55) : extraits voisins lus par le modèle quand une source fiable existe.
 - `HAL_BRIEF_BRIDGE_MAX_DISTANCE` (0.47) : au-dessus, une fiche du brief n'a pas de pont vers une vidéo (`pont: null`).
-- `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.5) : fiches du secteur lues pour une question libre du brief.
+- `HAL_BRIEF_TERRAIN_MAX_DISTANCE` (0.58) : fiches du secteur lues pour une question libre du brief. Mesuré sur les vrais fichiers (O06 partie 2) : fiches porte 0,517 à 0,547, question hors sujet 0,651.
 - `HAL_BRIEF_DEFAULT_HOURS` (12) : période du brief quand `depuis` manque.
+- `HAL_LOOP_MIN_REPORTS` (3) et `HAL_LOOP_MAX_DISTANCE` (0.4) : la boucle propose une fiche de formation après 3 fiches proches (même secteur, même organe).
+- `HAL_CLOSURE_MAX_DISTANCE` (0.42) : une réparation dictée propose de clore la fiche ouverte la plus proche sous ce seuil.
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
-- `HAL_WHISPER_MODEL` (small).
+- `HAL_WHISPER_NOTES_MODEL` (small) : Whisper des notes de terrain (`POST /signalements/transcrire`). Mesuré sur le Mac de démo (CPU, int8) : note de Léna dans le bruit d'une gare (19,5 s) en 3,0 s ; avec `large-v3`, 16 à 18 s, plus 10 s au premier chargement. Mêmes mots sur les notes de démo.
+- `HAL_WHISPER_INGEST_MODEL` (large-v3) : Whisper de `hal-ingest` (vidéos et audios des experts), lancé une fois avant la démo. Sur la vraie vidéo de Michel, `small` entend « pépisseur » au lieu de « pupitre » ; `large-v3` transcrit la vidéo des portes en 56 s.
 - `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.
 - `HAL_AUDIO_MAX_BYTES` (25 Mo) : taille maximale d'une note vocale.
+- `HAL_PHOTO_MAX_BYTES` (10 Mo) : taille maximale d'une photo (JPEG, PNG ou HEIC converti par `sips`).
+- `HAL_CHAT_IMAGE_CONTEXT_TOKENS` (8192) : contexte de Ministral quand une photo est jointe.

@@ -23,10 +23,11 @@ PROPOSAL = {
     "secteur": "gare-de-lyon-suisse",
     "gravite": "haute",
     "description": "La porte de l'UM ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.",
+    "nature": "probleme",
 }
 
 VALID_CARD = {
-    **PROPOSAL,
+    **{key: value for key, value in PROPOSAL.items() if key != "nature"},
     "heure": "2026-12-05T09:04:00+01:00",
     "statut": "ouvert",
     "auteur": "Léna",

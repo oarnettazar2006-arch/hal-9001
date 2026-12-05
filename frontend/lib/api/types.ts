@@ -1,4 +1,4 @@
-// TypeScript types of the API contract, docs/API.md v1.4.
+// TypeScript types of the API contract, docs/API.md v1.9.
 // Field names stay in French: they are the JSON keys of the contract.
 
 /** ISO 8601 date with time zone, e.g. "2026-12-05T09:04:00+01:00". */
@@ -18,7 +18,10 @@ export type Source = {
   minute: string | null;
   /** Cited page of a PDF (from 1), null otherwise. */
   page: number | null;
-  /** "/media/<file>#t=<s>" or "/media/<file>#page=<n>", null for a report. */
+  /**
+   * "/media/<file>#t=<s>" or "/media/<file>#page=<n>".
+   * null for a report, and for a validated « Retour terrain » card (no file).
+   */
   url: string | null;
 };
 
@@ -54,7 +57,15 @@ export type Fiche = FicheBase & {
   statut: Statut;
   transcription: string;
   resolution: Resolution | null;
+  /**
+   * O11. "/api/signalements/<id>/photo" when a photo was joined at validation,
+   * else null. Use it as is in <img src>. Optional for older mocks.
+   */
+  photo_url?: string | null;
 };
+
+/** O11. Draft fields read on the photo only (not in the note): the agent confirms them. */
+export type ChampLuSurPhoto = "materiel" | "lieu" | "organe";
 
 /**
  * Draft card returned by POST /api/signalements/transcrire. Nothing is saved.
@@ -84,6 +95,50 @@ export type BriefQuestionRequest = { secteur: string; depuis?: IsoDateTime; ques
 
 export type FormationQuestionRequest = { question: string };
 
+/** Body of POST /api/formation/propositions/<id>/valider. Without `texte`: the proposed text. */
+export type ValiderPropositionRequest = { par: string; texte?: string };
+
+/** Body of POST /api/formation/propositions/<id>/rejeter. */
+export type RejeterPropositionRequest = { par?: string };
+
+// ---- Voice closing (O05) ----
+
+/** What a dictated note is about. */
+export type Nature = "probleme" | "reparation";
+
+/** Open report a dictated repair may close. Nothing is closed until the front sends the PATCH. */
+export type CloturePossible = {
+  id: string;
+  /** "Ce message règle-t-il le problème de Sami de 10h15 ?" */
+  texte: string;
+};
+
+// ---- Loop from the field to Formation (O05) ----
+
+export type StatutProposition = "proposee" | "validee" | "rejetee";
+
+/** Who validated or rejected a proposal, at what server time. */
+export type Decision = { par: string; le: IsoDateTime };
+
+/** Training card proposed to the referent after 3 close reports. */
+export type Proposition = {
+  id: string;
+  statut: StatutProposition;
+  secteur: string;
+  organe: string;
+  /** "Retour terrain · Porte · Rame 63B" */
+  titre: string;
+  /** Fill-in-the-blanks text, no language model. Frozen once decided. */
+  texte: string;
+  nombre: number;
+  creee_le: IsoDateTime;
+  /** Source reports, oldest first, with their `resolution`. */
+  fiches: Fiche[];
+  decision: Decision | null;
+  /** Formation source once validated (type "document", auteur "Retour terrain", url null). */
+  source: Source | null;
+};
+
 // ---- Responses ----
 
 export type SecteursResponse = { secteurs: Secteur[] };
@@ -93,7 +148,19 @@ export type TranscrireResponse = {
   fiche: FicheBrouillon;
   /** false: the local AI (Ollama) did not answer; most fields are empty. */
   assistee: boolean;
+  /** "" when `assistee` is false. */
+  nature: Nature | "";
+  /** For a repair: the closest open report of the same sector, else null. */
+  cloture_possible: CloturePossible | null;
+  /** O11. Fields whose value comes from the photo only, e.g. ["materiel"]. [] without photo. */
+  lu_sur_photo?: ChampLuSurPhoto[];
+  /** O11. Inscriptions the local AI read on the photo ("RAME 63B"), "" otherwise. */
+  texte_photo?: string;
 };
+
+export type PropositionsResponse = { propositions: Proposition[] };
+
+export type PropositionResponse = { proposition: Proposition };
 
 export type FicheResponse = { fiche: Fiche };
 
@@ -129,6 +196,33 @@ export type Reponse = {
   sait: boolean;
 };
 
+// ---- Demo state (O12, replay mode) ----
+
+/** lena: Léna's card validated. resolu: Marc's repair validated or a card resolved. */
+export type EtapeDemo = "lena" | "resolu";
+
+/** GET /api/demo and POST /api/demo/reset. */
+export type DemoStateResponse = { etapes: EtapeDemo[] };
+
+// ---- Sign-in and access levels (O15) ----
+
+/** Level of a Formation chunk: 1 everyone, 2 technician and up, 3 referent and up. */
+export type Niveau = 1 | 2 | 3;
+
+export type Role = "stagiaire" | "technicien" | "referent" | "admin";
+
+/** The signed-in user. `voit_tout`: the admin, who reads every level. */
+export type Utilisateur = { identifiant: string; nom: string; role: Role; niveau: Niveau; voit_tout: boolean };
+
+/** POST /api/auth/connexion body. */
+export type ConnexionRequest = { identifiant: string; mot_de_passe: string };
+
+/**
+ * POST /api/auth/connexion, POST /api/auth/deconnexion, GET /api/auth/moi.
+ * Without session: `{ utilisateur: null, niveau: 1, voit_tout: false }`.
+ */
+export type SessionResponse = { utilisateur: Utilisateur | null; niveau: Niveau; voit_tout: boolean };
+
 // ---- Errors ----
 
 export type ApiErrorCode =
@@ -140,6 +234,13 @@ export type ApiErrorCode =
   | "SECTEUR_INCONNU"
   | "SIGNALEMENT_INCONNU"
   | "QUESTION_VIDE"
+  | "PROPOSITION_INCONNUE"
+  | "PROPOSITION_TRAITEE"
+  | "PHOTO_ILLISIBLE"
+  | "PHOTO_ABSENTE"
+  // Sign-in (O15):
+  | "IDENTIFIANTS_INVALIDES"
+  | "SESSION_INVALIDE"
   // Added by the Next.js relay (frontend/app/api/):
   | "BACKEND_INDISPONIBLE"
   | "MOCK_ABSENT"

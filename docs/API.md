@@ -10,6 +10,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
 - Erreurs communes à toutes les routes : `REQUETE_INVALIDE` (400, corps mal formé ou valeur hors liste) ; `MODELE_INDISPONIBLE` (503, Ollama ou Whisper ne répond pas, à réessayer). `message` est en français, lisible par l'agent.
 - Erreurs ajoutées par le relais Next.js : `BACKEND_INDISPONIBLE` (503, serveur Python éteint ou muet plus de 240 s) ; `MOCK_ABSENT` (503, fausse donnée absente) ; `MOCK_INVALIDE` (500, fausse donnée qui n'est pas du JSON). Sinon, le relais rend tel quel le statut et le corps du serveur Python.
+- En-tête de réponse `x-echo-mode` sur toutes les routes `/api` : `live` (réponse du serveur Python), `replay` (réponse réelle enregistrée d'avance) ou `mock` (fausse donnée écrite à la main). Pour l'indicateur du mode à l'écran. Voir « Modes du relais ».
 - Client typé : `frontend/lib/api/` (import `@/lib/api`). Une fonction par route, qui appelle toujours `/api/...` et lève `ApiError` (`code`, `message`, `status`) en cas d'erreur. Types du contrat dans `frontend/lib/api/types.ts`.
 
 ## Fausses données (mocks)
@@ -20,13 +21,94 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 | Route | Fonction de `@/lib/api` | Fichier attendu | Statut rendu |
 |---|---|---|---|
 | `GET /api/secteurs` | `getSectors()` | `secteurs.json` | 200 |
-| `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur })`, `transcribeAudio(blob, auteur)` | `signalements-transcrire.json` | 200 |
-| `POST /api/signalements` | `createReport(fiche)` | `signalements.json` | 201 |
+| `POST /api/signalements/transcrire` | `transcribeText({ texte, auteur }, photo?)`, `transcribeAudio(blob, auteur, nom?, photo?)` | `signalements-transcrire.json` | 200 |
+| `POST /api/signalements` | `createReport(fiche, photo?)` | `signalements.json` | 201 |
+| `GET /api/signalements/<id>/photo` | aucune : `fiche.photo_url` dans `<img src>` | aucun : une fausse fiche met `photo_url` vers `/media/<fichier>` ; la route rend 404 `PHOTO_ABSENTE` | 200 |
 | `PATCH /api/signalements/<id>` | `resolveReport(id, par, note)`, `reopenReport(id)` | `signalement-patch.json` | 200 |
 | `GET /api/brief` | `getBrief({ secteur, depuis })` | `brief.json` | 200 |
 | `POST /api/brief/question` | `askBrief({ secteur, depuis, question })` | `brief-question.json` | 200 |
 | `POST /api/formation/question` | `askFormation({ question })` | `formation-question.json` | 200 |
+| `GET /api/formation/propositions` | `getProposals(statut?)` | `formation-propositions.json` | 200 |
+| `POST /api/formation/propositions/<id>/valider` | `validateProposal(id, par, texte?)` | `formation-proposition-valider.json` | 200 |
+| `POST /api/formation/propositions/<id>/rejeter` | `rejectProposal(id, par?)` | `formation-proposition-rejeter.json` | 200 |
+| `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (O15) | `login(identifiant, motDePasse)`, `logout()`, `getSession()` | aucun : les comptes de démo sont vérifiés dans Next.js, comme en `replay` | 200 |
 - Heures : ISO 8601 avec fuseau, par exemple `2026-12-05T09:04:00+01:00`.
+- En fausses données, les réponses de Formation et du brief ne suivent pas le niveau connecté : seuls `live`, `replay` et `auto` l'appliquent.
+
+## Modes du relais (O06)
+Variable serveur `ECHO_MODE` (jamais `NEXT_PUBLIC_`), lue à chaque requête. Décision d'Oscar à 13h59 : battle en `replay`, finale en `auto`.
+
+| `ECHO_MODE` | Ce que rend `/api` | `x-echo-mode` |
+|---|---|---|
+| vide ou `live` (défaut) | Le serveur Python, tel quel. Avec `NEXT_PUBLIC_USE_MOCKS=1` : les fausses données de `frontend/lib/mocks/` | `live` (ou `mock`) |
+| `replay` | Les vraies réponses enregistrées dans `frontend/lib/api/replay/`, sans serveur Python. `NEXT_PUBLIC_USE_MOCKS` est ignoré | `replay` |
+| `auto` | Le serveur Python s'il répond à `/health` en 1,5 s et rend sa réponse en moins de 60 s sans 5xx ; sinon `replay` | `live` ou `replay`, requête par requête |
+
+- **Enregistrement** : `uv run --project backend hal-record --medias <dossier>` joue `backend/config/demo-scenario.json` (méthode, route, corps ou note audio, nom) sur le serveur Python lancé. Chaque réponse réelle va dans `frontend/lib/api/replay/<nom>.json` (`statut`, `reponse`, et ce qui a été envoyé). `index.json` relie (méthode, chemin, paramètres et corps normalisés) au fichier. Une étape en échec : rien n'est écrit.
+- **Choix de la réponse rejouée**, dans l'ordre :
+  1. Choix par auteur (O12). `POST /api/signalements/transcrire` (JSON ou multipart, note vocale ou écrite) et `POST /api/signalements` (JSON, ou multipart avec le champ `fiche`) rendent l'enregistrement de la personne nommée dans `auteur`. Accents et majuscules ne comptent pas ; seul le premier mot compte.
+
+     | `auteur` | `transcrire` rend | `signalements` rend |
+     |---|---|---|
+     | Léna | `transcrire-lena` | `signalement-lena` |
+     | Sami | `transcrire-sami` | `signalement-sami` |
+     | Inès | `transcrire-ines` | `signalement-ines` |
+     | Léo | `transcrire-leo` | `signalement-leo` |
+     | Marc | `transcrire-reparation` (`cloture_possible` : le problème de Léna de 9h04) | `signalement-lena` (rien d'enregistré pour Marc) |
+     | autre ou absent | `transcrire-lena` | `signalement-lena` |
+
+     **Le front doit donc toujours envoyer `auteur`**, le prénom choisi à l'écran.
+  2. Même chemin, mêmes paramètres, même corps, après normalisation : minuscules, espaces réduits, `?`, `!`, `.` finaux ignorés.
+  3. Sinon, l'enregistrement de la même route qui partage le plus de champs (`secteur`, `auteur`...). À égalité, l'étape « repli » : `« Je ne sais pas. »` pour une question inconnue (Formation et brief), le brief de 19h00 pour `GET /api/brief`.
+- Jamais de 5xx en `replay`. Route absente du scénario (par exemple `…/rejeter`) ou rien d'enregistré : 404 `REJOUE_ABSENT`.
+- L'en-tête `x-echo-rejoue: <nom>` dit quelle étape a été rendue (pour déboguer).
+- Rien n'est enregistré côté serveur en `replay` : valider ou résoudre rend la réponse enregistrée, la base ne change pas.
+- **Cookie de démo** (O12) : chaque visiteur suit la démo de son côté. Le cookie `hal_demo` (HttpOnly, 24 h, aucune donnée personnelle) retient les étapes faites :
+  - `lena` : fiche de Léna validée (`POST /api/signalements`, `auteur` Léna) ;
+  - `resolu` : réparation de Marc validée (`POST /api/signalements`, `auteur` Marc) ou fiche passée en résolu (`PATCH /api/signalements/<id>`, `statut` `resolu`). Rouvrir (`statut` `ouvert`) retire l'étape.
+  - `GET /api/brief` du secteur gare rend `brief-gare` (Léna dans `problemes`) sans l'étape `resolu`, et `brief-gare-apres` (Léna dans `resolus`) avec. `x-echo-rejoue` dit lequel.
+  - Sans cookie : l'état de départ. Deux visiteurs ne se voient pas.
+  - Le cookie part avec chaque requête `fetch('/api/...')` du même site : rien à faire côté front.
+- **Remise à zéro** (O12) : `POST /api/demo/reset` efface le cookie et rend `{ "etapes": [] }`. Fonction `resetDemo()`. Un bouton « Rejouer la démo » l'appelle, puis recharge le brief.
+- **État** (O12) : `GET /api/demo` rend `{ "etapes": ["lena", "resolu"] }`, lu dans le cookie. Fonction `getDemoState()`. Ces deux routes ne touchent jamais le serveur Python, dans aucun mode.
+- En `auto`, une réponse rejouée suit les mêmes règles (auteur, cookie). Une réponse `live` ignore le cookie.
+- Sur Vercel, `frontend/next.config.ts` inclut `frontend/lib/api/replay/*.json` au déploiement.
+- **Niveau connecté** (O15) : chaque entrée de `index.json` porte le `niveau` du compte qui l'a enregistrée (1 sans compte ; étape du scénario avec `"compte"`). Une réponse n'est rendue qu'à un lecteur de ce niveau ou plus, et, à requête égale, celle du plus haut niveau permis gagne. Exemple : « Que faire si un courriel me demande mon mot de passe ? » rend `formation-question-cyber-stagiaire` (« Je ne sais pas. ») sans connexion, à la stagiaire et au technicien, et `formation-question-cyber-referent` (réponse citée) à la référente et à l'admin.
+
+## Connexion et niveaux d'accès (O15)
+Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 technicien et plus, 3 référent et plus. Un utilisateur ne reçoit jamais un extrait au-dessus de son niveau : ni dans `POST /api/formation/question`, ni dans le `pont` de `GET /api/brief`, ni dans `POST /api/brief/question`, ni dans `sources`. Le filtre se fait dans la recherche ChromaDB elle-même : l'extrait ne quitte pas la base et n'est jamais lu par le modèle. L'admin voit tout. Sans connexion : niveau 1. Les signalements (« terrain ») n'ont pas de niveau.
+
+| Compte de démo (fictif) | `role` | `niveau` | Lit |
+|---|---|---|---|
+| `stagiaire` (Camille) | `stagiaire` | 1 | niveau 1 |
+| `technicien` (Quentin) | `technicien` | 2 | niveaux 1 et 2 |
+| `referent` (Nadia) | `referent` | 3 | niveaux 1 à 3 |
+| `admin` | `admin` | 3, `voit_tout: true` | tout |
+
+- Mots de passe : jamais dans le dépôt ni dans le Tableau. Oscar les donne de vive voix. Hashes scrypt dans `backend/config/comptes.json`.
+- Session : cookie `hal_session`, `HttpOnly`, `SameSite=Lax`, `Path=/`, 12 h, signé HMAC-SHA256 (secret `HAL_SESSION_SECRET`, sinon au hasard au démarrage). Le navigateur l'envoie seul avec chaque `fetch('/api/...')` : le front ne le lit jamais.
+- Un cookie falsifié, modifié ou expiré vaut « pas de session » (niveau 1) sur toutes les routes ; `GET /api/auth/moi` le refuse (401) et l'efface.
+- Base de démo : document fictif « Formation cybersécurité interne (simulé) » au niveau 3, sans fichier public (`url: null`). La même question donne « Je ne sais pas. » à la stagiaire et une réponse citée à la référente.
+
+```json
+// Session : réponse des 3 routes. Sans connexion : { "utilisateur": null, "niveau": 1, "voit_tout": false }
+{ "utilisateur": { "identifiant": "referent", "nom": "Nadia (référente formation)", "role": "referent", "niveau": 3, "voit_tout": false }, "niveau": 3, "voit_tout": false }
+```
+
+### `POST /api/auth/connexion`
+- Entrée : `{ "identifiant": "stagiaire", "mot_de_passe": "..." }`. L'identifiant ignore la casse et les espaces.
+- Sortie (200) : la Session, et l'en-tête `set-cookie: hal_session=...`.
+- Erreurs : `CHAMP_MANQUANT` (400, le message nomme `identifiant` ou `mot_de_passe`), `IDENTIFIANTS_INVALIDES` (401, même message pour un compte inconnu et un mauvais mot de passe : « Identifiant ou mot de passe incorrect. »)
+- Statut : réel en local et en `replay` (O15)
+
+### `POST /api/auth/deconnexion`
+- Sortie (200) : `{ "utilisateur": null, "niveau": 1, "voit_tout": false }`, cookie effacé (`Max-Age=0`). Toujours 200, même sans session.
+- Statut : réel en local et en `replay` (O15)
+
+### `GET /api/auth/moi`
+- Sortie (200) : la Session (`utilisateur: null` sans cookie).
+- Erreurs : `SESSION_INVALIDE` (401, cookie falsifié, modifié ou expiré ; le cookie est effacé : montrer l'écran de connexion)
+- Statut : réel en local et en `replay` (O15)
 
 ## Types communs
 
@@ -38,7 +120,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 { "type": "document", "id": "doc_michel_interview", "titre": "Michel · interview écrite", "auteur": "Michel", "date": null, "minute": null, "page": 2, "url": "/media/michel-interview.pdf#page=2" }
 
 // Fiche de signalement
-{ "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "...", "resolution": null }
+{ "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "...", "resolution": null, "photo_url": "/api/signalements/sig_001/photo" }
 
 // Résolution : champ `resolution` d'une fiche résolue (null tant qu'elle est ouverte)
 { "par": "Quentin", "le": "2026-12-05T19:20:00+01:00", "note": "Capteur de fin de course remplacé." }
@@ -46,30 +128,49 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 - `resolution.le` est l'heure du serveur au moment du `PATCH` (Europe/Paris), jamais une heure envoyée par le front.
 - Une source de type `signalement` a `minute`, `page` et `url` à `null` ; `titre` vaut « auteur, heure » (« Léna, 9h04 »).
+- `photo_url` (O11) : `"/api/signalements/<id>/photo"` si une photo a été jointe à la validation, sinon `null`. Le serveur le remplit ; une valeur envoyée par le front est ignorée. La fiche du brief (`problemes[].fiche`, `resolus[].fiche`) et celles des propositions le portent aussi.
 
 ## Routes
 
 ### `POST /api/signalements/transcrire`
 - Entrée, au choix :
   - note vocale : `multipart/form-data`, champ `audio` (fichier) et champ `auteur`. Formats acceptés : tout ce que lit ffmpeg, dont webm/opus (micro du navigateur), ogg, wav, m4a, mp3. 25 Mo au plus.
-  - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`.
-- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true }`
+  - note écrite : JSON `{ "texte": "...", "auteur": "Léna" }`, ou `multipart/form-data` avec les champs `texte` et `auteur` (forme obligatoire avec une photo).
+  - photo (O11, facultative, multipart seulement) : champ `photo`, avec la note vocale ou écrite. JPEG, PNG ou HEIC (iPhone, converti en JPEG sur le Mac par `sips`). Le type est lu dans le contenu, pas dans le nom. 10 Mo au plus.
+- Sortie : `{ "transcription": "...", "fiche": <Fiche sans id, statut "ouvert">, "assistee": true, "nature": "probleme | reparation", "cloture_possible": null, "lu_sur_photo": [], "texte_photo": "" }`
+- Photo (O11) :
+  - Ministral lit la photo dans le **même appel** que la fiche. Il lit le matériel seulement (numéro de rame, plaque, panneau, organe visible). Il ne décrit jamais une personne. Consigne à l'écran : « Photographiez le matériel, pas les personnes. »
+  - `texte_photo` : les inscriptions lues sur la photo, par exemple `"RAME 63B"`. `""` sans photo ou sans texte lisible.
+  - `lu_sur_photo` : les champs dont la valeur vient **seulement** de la photo, pas de la note : `"materiel"`, `"lieu"`, `"organe"`. Exemple : `["materiel"]`. Le front marque ces champs « lu sur la photo, à confirmer ». `[]` sans photo.
+  - Un numéro (rame, voie) qui n'est ni dans la note ni dans `texte_photo` est refusé : le champ vaut `""`.
+  - La photo n'est pas gardée : le front la garde à l'écran et la renvoie avec la fiche validée (`POST /api/signalements`).
+- Clôture à la voix (O05) :
+  - `nature` : la note signale un problème (`probleme`) ou une réparation (`reparation`). Donnée par le même appel à Ministral que la fiche. `""` si `assistee: false`.
+  - `cloture_possible` : pour une réparation, la fiche **ouverte** du même secteur qui a lancé le problème, sinon `null`. La fiche la plus proche sous le seuil donne le problème. Parmi les fiches sous le seuil, même matériel et même organe, la plus ancienne est proposée (Léna avant Inès, depuis O13). Exemple : `{ "id": "sig_f7cf9565295b", "texte": "Ce message règle-t-il le problème de Sami de 10h15 ?" }`. Un autre jour : « … de Léna du 04/12 à 23h10 ? ».
+  - Rien n'est clos par cette route. Si l'agent répond oui, le front appelle `PATCH /api/signalements/<id>` avec `{ "statut": "resolu", "par": <auteur de la note>, "note": <fiche.description> }`. Le brouillon de réparation n'a pas besoin d'être enregistré.
 - Règles :
   - Rien n'est enregistré : c'est un brouillon, à valider par `POST /api/signalements`.
   - Champs vides permis : un champ que la note ne donne pas vaut `""`, jamais une valeur inventée. Le front les montre à remplir.
   - `secteur` est un `id` de `GET /api/secteurs`, ou `""`. `gravite` vaut `haute`, `moyenne`, `basse` ou `""`.
   - `heure` : l'heure dite dans la note, sinon l'heure du serveur (Europe/Paris, ISO 8601).
   - `assistee: false` : l'IA locale (Ollama) ne répond pas. La fiche revient quand même : `description` = la transcription, `heure` = l'heure du serveur, `auteur` rempli, les autres champs vides, à remplir par l'agent.
-- Erreurs : `AUDIO_ILLISIBLE` (400, fichier vide, illisible ou trop lourd), `TRANSCRIPTION_VIDE` (400, aucune parole ou texte vide), `CHAMP_MANQUANT` (400, `auteur` absent), `REQUETE_INVALIDE` (400), `MODELE_INDISPONIBLE` (503, Whisper absent)
-- Statut : réel en local (O03)
+- Erreurs : `AUDIO_ILLISIBLE` (400, fichier vide, illisible ou trop lourd), `PHOTO_ILLISIBLE` (400, photo vide, illisible, d'un autre format ou de plus de 10 Mo ; rien n'est envoyé au modèle), `TRANSCRIPTION_VIDE` (400, aucune parole ou texte vide), `CHAMP_MANQUANT` (400, `auteur` absent), `REQUETE_INVALIDE` (400), `MODELE_INDISPONIBLE` (503, Whisper absent)
+- Statut : réel en local (O03, photo O11)
 
 ### `POST /api/signalements`
 - Entrée : la fiche validée ou corrigée par l'agent (format Fiche, sans `id` ; un `id` envoyé est ignoré). Les valeurs envoyées sont celles enregistrées.
+  - sans photo : JSON, la fiche.
+  - avec photo (O11) : `multipart/form-data`, champ `fiche` (la fiche en JSON, texte) et champ `photo` (le même fichier qu'au brouillon). La photo est rangée avec la fiche ; `fiche.photo_url` y renvoie.
 - Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
 - `heure` : ISO 8601 ; sans fuseau, elle est lue en Europe/Paris.
 - Sortie (201) : `{ "fiche": <Fiche avec id> }`, `id` de la forme `sig_3f9a1c2b7d4e`.
-- Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible ou gravité hors liste), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, l'agent réessaie)
-- Statut : réel en local (O03)
+- Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible, gravité hors liste, champ `fiche` absent ou pas du JSON), `PHOTO_ILLISIBLE` (400, comme au brouillon), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, ni fiche ni photo, l'agent réessaie)
+- Statut : réel en local (O03, photo O11)
+
+### `GET /api/signalements/<id>/photo`
+- Sortie (200) : l'image, `content-type` `image/jpeg` ou `image/png`. C'est l'adresse de `fiche.photo_url` : à mettre telle quelle dans `<img src>`.
+- Erreurs : `SIGNALEMENT_INCONNU` (404), `PHOTO_ABSENTE` (404, fiche sans photo ; aussi en mode fausses données), `REJOUE_ABSENT` (404, mode `replay` : aucune photo enregistrée)
+- Statut : réel en local (O11)
 
 ### `PATCH /api/signalements/<id>`
 - Résoudre : `{ "statut": "resolu", "par": "Quentin", "note": "Capteur de fin de course remplacé." }`. Le serveur ajoute l'heure (`resolution.le`).
@@ -108,7 +209,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 ```
 - `depuis` (sortie) : la période retenue, toujours remplie, ISO 8601 Europe/Paris.
 - `problemes` : les fiches **ouvertes** du secteur dont l'heure est après `depuis`. Tri : gravité (haute, moyenne, basse), puis la plus récente d'abord. Chacune a sa `source` (qui, quand).
-- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
+- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. L'expert passe d'abord. Sans passage d'expert assez proche, le pont peut citer une fiche « Retour terrain » validée (O05), par ses solutions : « Retour terrain validé : <solutions> (fiche Retour terrain · Porte · Rame 63B). Mais à … », `pont.source.auteur` vaut « Retour terrain » et `url` vaut `null`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
 - Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
 - `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
 - Listes vides : le front affiche « Rien de signalé ».
@@ -134,10 +235,52 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Sources : vidéos et audios des experts (`type: "video"`, `minute`, `url` en `#t=<secondes>`) et interviews écrites (`type: "document"`). Une même réponse peut citer les deux.
 - Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
 - `[n]` dans `reponse` désigne `sources[n-1]`. Deux extraits de la même page d'un document partagent un seul numéro.
-- Statut : réel en local (O02 vidéos, O08 documents)
+- Fiche « Retour terrain » validée (O05) : `type: "document"`, `auteur: "Retour terrain"`, `titre` comme « Retour terrain · Porte · Rame 63B », `page` et `url` à `null` (pas de fichier : son texte est dans `GET /api/formation/propositions`).
+- Niveau (O15) : seuls les extraits au niveau connecté ou en dessous sont cherchés. Un extrait plus haut ne donne ni phrase, ni source : la réponse peut devenir « Je ne sais pas. ». Une source de niveau 2 ou 3 n'a pas de fichier public (`url: null`).
+- Statut : réel en local (O02 vidéos, O08 documents, O05 fiches validées, O15 niveaux)
 
-### Plus tard (si on a le temps)
-- `GET /api/formation/propositions` : fiches proposées au référent (boucle des 3 signalements).
+### Boucle du terrain vers la Formation (O05)
+Un problème signalé 3 fois devient une fiche de formation proposée au référent. Conditions : 3 fiches distinctes, même secteur, même organe, descriptions proches (collection « terrain », distance 0,40 au plus de la nouvelle fiche). Ouvertes ou résolues, toutes comptent. Le test se fait à chaque `POST /api/signalements`, sans modèle de langue. Une 4e fiche proche rejoint la proposition en attente. Une fiche appartient à une seule proposition ; celles d'une proposition validée ou rejetée ne comptent plus.
+
+```json
+// Proposition
+{
+  "id": "prop_375196cd3d1c",
+  "statut": "proposee | validee | rejetee",
+  "secteur": "gare-de-lyon-suisse",
+  "organe": "Porte",
+  "titre": "Retour terrain · Porte · Rame 63B",
+  "texte": "Problème signalé 3 fois : la porte de l'UM ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas (Léna, le 05/12 à 9h04) ; porte de la rame 63B bloquée : elle ne se verrouille pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; encore la porte de la 63B : verrouillage impossible, le réarmement depuis le pupitre ne change rien (Inès, le 05/12 à 11h30).\n\nSolutions notées : capteur de fin de course nettoyé, la porte se verrouille (Quentin, le 05/12 à 13h33).",
+  "nombre": 3,
+  "creee_le": "2026-12-05T13:33:00+01:00",
+  "fiches": [<Fiche avec resolution>, "..."],
+  "decision": null,
+  "source": null
+}
+```
+- `texte` : texte à trous, sans modèle de langue. « Problème signalé <n> fois : <descriptions> (<auteur>, le <jj/mm> à <heure>). Solutions notées : <notes de résolution> (<qui>, le …). » Sans résolution : « Solutions notées : aucune pour l'instant. ». En attente, il suit ses fiches (une résolution ajoutée apparaît) ; une fois décidé, il est figé.
+- `fiches` : les fiches sources, de la plus ancienne à la plus récente, avec leur `resolution`.
+- `decision` : `{ "par": "Nadia", "le": "<heure du serveur>" }` une fois validée ou rejetée.
+- `source` : la Source Formation, une fois validée (`type: "document"`, `auteur: "Retour terrain"`, `url: null`). Sinon `null`.
+
+#### `GET /api/formation/propositions?statut=<statut>`
+- `statut` (optionnel) : `proposee`, `validee` ou `rejetee`. Sans lui : toutes.
+- Sortie : `{ "propositions": [<Proposition>] }`, les `proposee` d'abord, puis la plus récente d'abord.
+- Erreurs : `REQUETE_INVALIDE` (400, statut hors liste)
+- Statut : réel en local (O05)
+
+#### `POST /api/formation/propositions/<id>/valider`
+- Entrée : `{ "par": "Nadia", "texte": "texte corrigé, optionnel" }`. Sans `texte` : le texte proposé.
+- Effet : la fiche entre dans la collection « formation », comme document de « Retour terrain », en un seul morceau. Formation (`POST /api/formation/question`) et le pont du brief peuvent la citer.
+- Sortie : `{ "proposition": <Proposition validee, avec decision et source> }`
+- Erreurs : `PROPOSITION_INCONNUE` (404), `PROPOSITION_TRAITEE` (409, déjà validée ou rejetée), `CHAMP_MANQUANT` (400, `par` vide), `MODELE_INDISPONIBLE` (503, bge-m3 éteint : rien n'est changé, réessayer)
+- Statut : réel en local (O05)
+
+#### `POST /api/formation/propositions/<id>/rejeter`
+- Entrée : `{ "par": "Nadia" }` (optionnel). Rien n'entre dans Formation.
+- Sortie : `{ "proposition": <Proposition rejetee> }`
+- Erreurs : `PROPOSITION_INCONNUE` (404), `PROPOSITION_TRAITEE` (409)
+- Statut : réel en local (O05)
 
 ## Historique
 - v1 · sam. 11h40 · création à l'étape 3, à valider par Oscar
@@ -146,3 +289,10 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - v1.3 · sam. 13h · Oscar (O08) : Source `document` pour les interviews écrites (`.txt`, `.md`, `.pdf`) : `page`, `minute: null`, `url` en `/media/<fichier>#page=<n>` ; vidéos et documents cités dans la même réponse
 - v1.4 · sam. 13h05 · Oscar (O04, écrite comme v1.3 puis renumérotée après la fusion de O08) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté. Le pont peut aussi viser une interview écrite (`source.type: "document"`, « interview de Michel, page 2 »)
 - v1.5 · sam. 13h20 · Oscar (O01) : relais Next.js et client typé `@/lib/api` ; erreurs du relais `BACKEND_INDISPONIBLE`, `MOCK_ABSENT`, `MOCK_INVALIDE` ; partie « Fausses données » avec le nom du fichier attendu pour chaque route (pour J02)
+- v1.6 · sam. 13h45 · Oscar (O05) : boucle réelle, routes `GET /api/formation/propositions`, `POST …/<id>/valider` et `POST …/<id>/rejeter` sorties de « Plus tard » (type Proposition, erreurs `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE`) ; clôture à la voix : champs `nature` et `cloture_possible` de `POST /api/signalements/transcrire` ; Source « Retour terrain » (`url: null`) citée par Formation et, à défaut d'expert, par le pont. Relais Next.js de ces routes pas encore écrit (tâche à part)
+- v1.7 · sam. 13h45 · Oscar (O09) : relais Next.js et client typé des 3 routes des propositions (`getProposals`, `validateProposal`, `rejectProposal`) ; types `Proposition`, `Decision`, `Nature`, `CloturePossible` et champs `nature`, `cloture_possible` dans `@/lib/api` ; codes `PROPOSITION_INCONNUE` et `PROPOSITION_TRAITEE` côté client. Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. ». Pas de changement de format
+- v1.8 · sam. 14h30 · Oscar (O06) : partie « Modes du relais » (`ECHO_MODE` : `live`, `replay`, `auto`) ; en-tête `x-echo-mode` (`live`, `replay`, `mock`) et `x-echo-rejoue` sur toutes les routes ; enregistreur `hal-record` et réponses réelles dans `frontend/lib/api/replay/` ; erreur `REJOUE_ABSENT` (404). Pas de changement de format des routes
+- v1.9 · sam. 14h45 · Oscar (O11, écrite comme v1.8 puis renumérotée après la fusion de O06) : photo jointe au signalement. Champ `photo` (multipart) de `POST /api/signalements/transcrire`, note écrite possible en multipart (`texte`) ; champs `lu_sur_photo` et `texte_photo` du brouillon ; `POST /api/signalements` en multipart (`fiche` + `photo`) ; champ `photo_url` de la fiche ; route `GET /api/signalements/<id>/photo` ; erreurs `PHOTO_ILLISIBLE` et `PHOTO_ABSENTE`. Fonctions `transcribeText(…, photo?)`, `transcribeAudio(…, photo?)`, `createReport(fiche, photo?)`
+- v1.10 · sam. 15h30 · Oscar (O12) : mode rejoué fidèle au parcours. Choix de la réponse par `auteur` (`transcrire` et `signalements`) ; cookie de démo `hal_demo` (brief avant et après la réparation) ; routes `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()`, type `DemoStateResponse`. Pas de changement de format des routes existantes
+- v1.11 · sam. 16h00 · Oscar (O13) : `cloture_possible` propose la plus ancienne fiche ouverte du même problème (même matériel, même organe, sous le seuil). Réponses rejouées de Léna et d'Inès refaites avec leurs voix de synthèse. Pas de changement de format
+- v1.12 · sam. 16h45 · Oscar (O15) : connexion et niveaux d'accès. Routes `POST /api/auth/connexion`, `POST /api/auth/deconnexion`, `GET /api/auth/moi` (fonctions `login`, `logout`, `getSession` ; types `SessionResponse`, `Utilisateur`, `ConnexionRequest`, `Niveau`, `Role`) ; cookie `hal_session` ; erreurs `IDENTIFIANTS_INVALIDES` et `SESSION_INVALIDE`. Formation, pont du brief et question du brief filtrés par niveau. Mode rejoué : réponse enregistrée selon le niveau connecté. Pas de changement de format des routes existantes

@@ -25,9 +25,10 @@ from hal.audio import AudioError, extract_audio, media_type
 from hal.config import Settings, get_settings
 from hal.errors import AiUnavailableError
 from hal.formation.chunking import Chunk, chunk_segments
-from hal.formation.documents import DocumentError, chunk_document, is_document, read_document
+from hal.formation.documents import DocumentError, Page, chunk_document, is_document, read_document
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.models import format_minute
+from hal.signaler.reference import load_glossary, whisper_prompt
 
 Log = Callable[[str], None]
 
@@ -105,7 +106,7 @@ def ingest_media(
         log(f"      [{format_minute(segment.start)} -> {format_minute(segment.end)}] {segment.text}")
     if len(segments) > 6:
         log(f"      ... ({len(segments) - 6} autres)")
-    transcript_path = save_transcript(settings.transcripts_dir, media, segments, settings.whisper_model)
+    transcript_path = save_transcript(settings.transcripts_dir, media, segments, settings.whisper_ingest_model)
 
     chunks = chunk_segments(
         segments,
@@ -164,9 +165,31 @@ def ingest_document(
     characters = sum(len(page.text) for page in pages)
     kind = "PDF, pypdf" if source.suffix.lower() == ".pdf" else "texte"
     log(f"1/4 Texte lu ({kind}) : {len(pages)} page(s), {characters} caractères, en {time.monotonic() - started:.1f} s")
+    return ingest_pages(pages, media, settings=settings, embedder=embedder, store=store, log=log)
 
-    chunks = chunk_document(pages, max_characters=settings.chunk_max_characters, overlap_units=1)
-    log(f"2/4 Morceaux : {len(chunks)} (paragraphes, au plus {settings.chunk_max_characters} caractères)")
+
+def ingest_pages(
+    pages: list[Page],
+    media: MediaInfo,
+    *,
+    settings: Settings,
+    embedder: Embedder,
+    store: FormationStore,
+    log: Log = lambda _message: None,
+    max_characters: int | None = None,
+) -> DocumentIngestResult:
+    """Chunk text already read, then replace its chunks in the base.
+
+    Shared by written interviews and by training cards validated from the
+    field (O05): both are documents of the « formation » collection. A card
+    passes its own length as `max_characters`: one chunk, so the problem and
+    its solutions stay together and take a single place among the results.
+    """
+
+    characters = sum(len(page.text) for page in pages)
+    size = max_characters or settings.chunk_max_characters
+    chunks = chunk_document(pages, max_characters=size, overlap_units=1)
+    log(f"2/4 Morceaux : {len(chunks)} (paragraphes, au plus {size} caractères)")
     for chunk in chunks[:3]:
         place = f"p. {chunk.page}" if chunk.page else "texte"
         log(f"      #{chunk.index} [{place}] {chunk.text[:90]}")
@@ -205,18 +228,35 @@ def main(argv: list[str] | None = None) -> int:
         help="nom du fichier dans frontend/public/media/ (par défaut : le même nom)",
     )
     parser.add_argument("--date", help="date d'enregistrement ou d'écriture ISO 8601, si connue")
-    parser.add_argument("--glossaire", help="mots du métier, pour aider la transcription")
+    parser.add_argument(
+        "--niveau",
+        type=int,
+        choices=(1, 2, 3),
+        default=1,
+        help="niveau d'accès (O15) : 1 tout le monde (défaut), 2 technicien et plus, 3 référent et plus ; l'admin voit tout",
+    )
+    parser.add_argument(
+        "--glossaire",
+        help="mots du métier, pour aider la transcription (par défaut : les termes de backend/config/glossaire.txt)",
+    )
     args = parser.parse_args(argv)
 
     source: Path = args.fichier.expanduser().resolve()
     settings = get_settings()
+    if args.glossaire is None:
+        # Same Whisper prompt as Signaler. Measured on Michel's real door video
+        # (O06 part 2): without it, « pupitre » came out as « pépisseur ».
+        args.glossaire = whisper_prompt(load_glossary(settings.glossary_path))
     media = MediaInfo(
         media_id=args.media_id or default_media_id(source),
-        file_name=args.nom_public or source.name,
+        # O15: a document above level 1 gets no public link by default.
+        # frontend/public/media/ is readable by anyone, whatever their level.
+        file_name=args.nom_public or (source.name if args.niveau == 1 or not is_document(source) else ""),
         title=args.titre or source.stem,
         author=args.auteur,
         media_type=source_type(source),
         date=args.date,
+        niveau=args.niveau,
     )
 
     # Imported here so --help stays fast.
@@ -228,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
         keep_alive=settings.embed_keep_alive,
         timeout=settings.ollama_timeout_seconds,
     )
-    print(f"Ingestion de {source.name} -> {media.media_id} ({media.title}, {media.author})")
+    print(f"Ingestion de {source.name} -> {media.media_id} ({media.title}, {media.author}, niveau {media.niveau})")
     print(f"Base : {settings.chroma_dir}")
 
     if media.media_type == "document":
@@ -245,6 +285,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 1
         anchor = "#page=<n>" if source.suffix.lower() == ".pdf" else ""
+        if not media.file_name:
+            print("Pas de lien public : la source s'affiche sans lien (niveau au-dessus de 1).")
+            return 0
         print(f"Lien d'une source : /media/{media.file_name}{anchor} (copie le fichier dans frontend/public/media/)")
         return 0
 
@@ -256,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
             media,
             settings=settings,
             transcriber=WhisperTranscriber(
-                model_name=settings.whisper_model,
+                model_name=settings.whisper_ingest_model,
                 device=settings.whisper_device,
                 compute_type=settings.whisper_compute_type,
                 language=settings.whisper_language,

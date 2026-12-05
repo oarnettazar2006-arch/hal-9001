@@ -12,6 +12,12 @@ from pydantic import BaseModel, ConfigDict, field_validator
 
 Gravite = Literal["haute", "moyenne", "basse", ""]
 Statut = Literal["ouvert", "resolu"]
+Nature = Literal["probleme", "reparation"]
+# Draft fields whose value comes from the photo only (O11): the agent confirms them.
+PhotoField = Literal["materiel", "lieu", "organe"]
+
+# Front path of a stored photo: the Next.js relay serves it under /api.
+PHOTO_URL = "/api/signalements/{id}/photo"
 
 # Fields the agent must fill before a report is stored. `lieu` may stay
 # empty: the sector already says where the problem is.
@@ -54,10 +60,15 @@ class Resolution(BaseModel):
 
 
 class Fiche(FicheBase):
-    """A stored report, with its id (sig_...). `resolution` is null while open."""
+    """A stored report, with its id (sig_...). `resolution` is null while open.
+
+    `photo_url` is set by the server when a photo was joined at validation
+    (O11), else null. A value sent by the front is ignored (FicheBase).
+    """
 
     id: str
     resolution: Resolution | None = None
+    photo_url: str | None = None
 
 
 class StatusUpdate(BaseModel):
@@ -96,6 +107,26 @@ class Proposal(BaseModel):
     secteur: str
     gravite: Gravite
     description: str
+    # O05, same call: does the note report a problem or a repair?
+    nature: Nature
+
+
+class PhotoProposal(Proposal):
+    """The same proposal when a photo is joined (O11).
+
+    `texte_visible`: the inscriptions the model reads on the equipment, copied
+    as written. The server only accepts a number read on the photo if it is
+    in this text, and flags it so the agent confirms it.
+    """
+
+    texte_visible: str
+
+
+class CloturePossible(BaseModel):
+    """An open report the dictated repair may close. Closing still needs a PATCH."""
+
+    id: str
+    texte: str  # « Ce message règle-t-il le problème de Léna de 9h04 ? »
 
 
 class DraftResponse(BaseModel):
@@ -103,6 +134,13 @@ class DraftResponse(BaseModel):
     fiche: FicheBase
     # False when the local AI did not answer: only the description is filled.
     assistee: bool
+    # "" when the AI did not answer.
+    nature: Nature | Literal[""] = ""
+    cloture_possible: CloturePossible | None = None
+    # O11. Fields read on the photo only (not in the note): to confirm on screen.
+    lu_sur_photo: list[PhotoField] = []
+    # O11. Inscriptions read on the photo, "" without photo or without text.
+    texte_photo: str = ""
 
 
 class FicheResponse(BaseModel):

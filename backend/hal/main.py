@@ -12,14 +12,19 @@ from collections.abc import Callable
 from datetime import datetime
 
 from hal.ai.base import ChatModel, Embedder
+from hal.auth.accounts import AuthService, load_accounts
+from hal.auth.router import router as auth_router
+from hal.auth.sessions import SessionCodec, new_secret
 from hal.brief.router import router as brief_router
 from hal.brief.service import BriefService
 from hal.config import Settings, get_settings
 from hal.errors import install_error_handlers
 from hal.formation.answer import FormationService
+from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
 from hal.signaler.reference import Sector, load_glossary, load_sectors
+from hal.signaler.photo import PhotoStore
 from hal.signaler.router import router as signaler_router
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
@@ -35,6 +40,21 @@ class Services:
     formation: FormationService
     signaler: SignalerService
     brief: BriefService
+    loop: LoopService
+    # Sign-in and access levels (O15). None: built from the settings at startup.
+    auth: AuthService | None = None
+
+
+def build_auth(settings: Settings) -> AuthService:
+    """Demo accounts of config/comptes.json; cookie signed with HAL_SESSION_SECRET or a random secret."""
+
+    raw = settings.session_secret.get_secret_value()
+    secret = raw.encode() if raw else new_secret()
+    return AuthService(
+        load_accounts(settings.accounts_path),
+        SessionCodec(secret, ttl_seconds=int(settings.session_hours * 3600)),
+        secure_cookie=settings.session_secure_cookie,
+    )
 
 
 def make_brief(
@@ -66,6 +86,31 @@ def make_brief(
     )
 
 
+def make_loop(
+    settings: Settings,
+    *,
+    signaler: SignalerService,
+    repository: ReportRepository,
+    index: TerrainIndex,
+    store: FormationStore,
+    embedder: Embedder,
+    clock: Callable[[], datetime] | None = None,
+) -> LoopService:
+    """The loop reads « terrain » after each validated report and writes to « formation »."""
+
+    loop = LoopService(
+        settings=settings,
+        reports=repository,
+        proposals=ProposalRepository(settings.sqlite_path),
+        index=index,
+        store=store,
+        embedder=embedder,
+        clock=clock,
+    )
+    signaler.on_saved = loop.on_report_saved
+    return loop
+
+
 def build_services(settings: Settings) -> Services:
     """Real adapters: Ollama for vectors and answers, ChromaDB on disk."""
 
@@ -87,9 +132,11 @@ def build_services(settings: Settings) -> Services:
         temperature=settings.chat_temperature,
         max_tokens=settings.chat_max_tokens,
         context_tokens=settings.chat_context_tokens,
+        image_context_tokens=settings.chat_image_context_tokens,
         keep_alive=settings.chat_keep_alive,
         timeout=settings.ollama_timeout_seconds,
     )
+    glossary = load_glossary(settings.glossary_path)
     formation = FormationService(
         store=store,
         embedder=embedder,
@@ -97,6 +144,8 @@ def build_services(settings: Settings) -> Services:
         top_k=settings.formation_top_k,
         max_distance=settings.formation_max_distance,
         context_distance=settings.formation_context_distance,
+        # The same glossary for Signaler, Formation and the brief question (O05).
+        glossary=glossary,
     )
     # One SQLite repository and one « terrain » index, shared by Signaler and Brief.
     repository = ReportRepository(settings.sqlite_path)
@@ -106,7 +155,7 @@ def build_services(settings: Settings) -> Services:
         chat=chat,
         # Whisper loads on the first voice note, not at startup.
         transcriber=WhisperTranscriber(
-            model_name=settings.whisper_model,
+            model_name=settings.whisper_notes_model,
             device=settings.whisper_device,
             compute_type=settings.whisper_compute_type,
             language=settings.whisper_language,
@@ -115,8 +164,11 @@ def build_services(settings: Settings) -> Services:
         repository=repository,
         index=index,
         sectors=sectors,
-        glossary=load_glossary(settings.glossary_path),
+        glossary=glossary,
         timezone=settings.timezone,
+        closure_max_distance=settings.closure_max_distance,
+        closure_top_k=settings.closure_top_k,
+        photos=PhotoStore(settings.photos_dir),
     )
     brief = make_brief(
         settings,
@@ -127,15 +179,25 @@ def build_services(settings: Settings) -> Services:
         chat=chat,
         sectors=sectors,
     )
+    loop = make_loop(settings, signaler=signaler, repository=repository, index=index, store=store, embedder=embedder)
     return Services(
-        settings=settings, store=store, embedder=embedder, formation=formation, signaler=signaler, brief=brief
+        settings=settings,
+        store=store,
+        embedder=embedder,
+        formation=formation,
+        signaler=signaler,
+        brief=brief,
+        loop=loop,
     )
 
 
 def create_app(services: Services | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.services = services or build_services(get_settings())
+        current = services or build_services(get_settings())
+        if current.auth is None:
+            current.auth = build_auth(current.settings)
+        app.state.services = current
         yield
 
     app = FastAPI(title="HAL 9001 · serveur local", version=__version__, lifespan=lifespan)
@@ -154,6 +216,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     app.include_router(formation_router)
     app.include_router(signaler_router)
     app.include_router(brief_router)
+    app.include_router(auth_router)
     return app
 
 

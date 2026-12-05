@@ -1,17 +1,40 @@
 // Server-only helpers shared by the route handlers of app/api/.
 // The "_lib" folder is private: Next.js does not turn it into a route.
 //
-// Each route either relays the request to the Python backend (BACKEND_URL)
-// and returns its status and body untouched, or, when
-// NEXT_PUBLIC_USE_MOCKS=1, reads frontend/lib/mocks/<name>.json instead.
+// Three modes, chosen by the server variable ECHO_MODE (O06):
+// - live (default): relay the request to the Python backend (BACKEND_URL)
+//   and return its status and body untouched. With NEXT_PUBLIC_USE_MOCKS=1,
+//   read frontend/lib/mocks/<name>.json instead (hand-written fake data).
+// - replay: answer with the real answers recorded by hal-record
+//   (frontend/lib/api/replay/, see replay.ts). No backend needed.
+// - auto: try the backend (short health check); if it does not answer, or
+//   fails, replay. The switch of the final.
+// Every answer carries x-echo-mode: live | replay (mock for the fake data).
+// Sign-in (O15): the session cookie hal_session goes to the backend, and its
+// Set-Cookie comes back. The demo cookie hal_demo never leaves Next.js.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
+import { replayResponse, type ReplayRequest } from "./replay";
+import { sessionCookieForBackend } from "./session";
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
 
 // Long enough for Whisper + Ministral on a laptop, short enough to fail clearly.
 const BACKEND_TIMEOUT_MS = 240_000;
+// Auto mode: the backend must answer /health this fast, else we replay.
+const AUTO_HEALTH_TIMEOUT_MS = 1_500;
+// Auto mode: one Ministral answer takes 6 to 20 s; past this, we replay.
+const AUTO_BACKEND_TIMEOUT_MS = 60_000;
+// Auto mode: a health check result is reused this long.
+const AUTO_HEALTH_CACHE_MS = 5_000;
+
+export type EchoMode = "live" | "replay" | "auto";
+
+export function echoMode(): EchoMode {
+  const raw = process.env.ECHO_MODE?.trim().toLowerCase();
+  return raw === "replay" || raw === "auto" ? raw : "live";
+}
 
 // Response headers worth passing back to the browser. Hop-by-hop headers
 // (content-length, transfer-encoding, connection) are left to Next.js.
@@ -26,6 +49,9 @@ export const MOCK_FILES = {
   brief: "brief.json",
   briefQuestion: "brief-question.json",
   formationQuestion: "formation-question.json",
+  propositions: "formation-propositions.json",
+  propositionValider: "formation-proposition-valider.json",
+  propositionRejeter: "formation-proposition-rejeter.json",
 } as const;
 
 export type MockName = keyof typeof MOCK_FILES;
@@ -64,7 +90,57 @@ export async function mockResponse(name: MockName, status = 200): Promise<Respon
   }
   return new Response(text, {
     status,
-    headers: { "content-type": "application/json; charset=utf-8" },
+    headers: { "content-type": "application/json; charset=utf-8", "x-echo-mode": "mock" },
+  });
+}
+
+let lastHealth: { at: number; ok: boolean } | null = null;
+
+/** Auto mode: does the backend answer /health quickly? Cached a few seconds. */
+async function backendAlive(): Promise<boolean> {
+  const now = Date.now();
+  if (lastHealth && now - lastHealth.at < AUTO_HEALTH_CACHE_MS) return lastHealth.ok;
+  let ok = false;
+  try {
+    const response = await fetch(`${backendUrl()}/health`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(AUTO_HEALTH_TIMEOUT_MS),
+    });
+    ok = response.ok;
+  } catch {
+    ok = false;
+  }
+  lastHealth = { at: now, ok };
+  return ok;
+}
+
+/** Sends the request to the backend. Throws if it cannot be reached in time. */
+async function forward(request: ReplayRequest, timeoutMs: number): Promise<Response> {
+  const target = `${backendUrl()}${request.backendPath}${request.search}`;
+  const headers = new Headers({ accept: "application/json" });
+  // The multipart boundary lives in this header: forward it unchanged.
+  if (request.contentType) headers.set("content-type", request.contentType);
+  // O15: the session decides the Formation level. Only this cookie is sent.
+  const session = sessionCookieForBackend(request.cookie);
+  if (session) headers.set("cookie", session);
+
+  const upstream = await fetch(target, {
+    method: request.method,
+    headers,
+    body: request.body,
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const responseHeaders = new Headers({ "x-echo-mode": "live" });
+  for (const name of FORWARDED_RESPONSE_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) responseHeaders.set(name, value);
+  }
+  // O15: sign-in and sign-out set or clear hal_session.
+  for (const cookie of upstream.headers.getSetCookie()) responseHeaders.append("set-cookie", cookie);
+  return new Response(await upstream.arrayBuffer(), {
+    status: upstream.status,
+    headers: responseHeaders,
   });
 }
 
@@ -72,62 +148,76 @@ type RelayOptions = {
   /** Backend path, without the /api prefix, e.g. "/formation/question". */
   backendPath: string;
   /** Mock read instead of the backend when NEXT_PUBLIC_USE_MOCKS=1. */
-  mock: MockName;
+  mock?: MockName;
   /** Status of the mock response (201 for a created report). */
   mockStatus?: number;
+  /**
+   * Answer computed in Next.js when the backend is not used (replay mode,
+   * auto without backend, NEXT_PUBLIC_USE_MOCKS=1). Replaces the recording
+   * and the mock. Used by the sign-in routes (O15).
+   */
+  offline?: (request: ReplayRequest) => Promise<Response>;
 };
 
 /**
  * Relays the incoming request to the backend and returns its status and body
  * as they are, `{ error: { code, message } }` included.
- * Backend unreachable: 503 BACKEND_INDISPONIBLE.
+ * Live mode, backend unreachable: 503 BACKEND_INDISPONIBLE.
+ * Replay mode: the recorded answer (never a 5xx). Auto mode: live, else replay.
  */
 export async function relay(request: Request, options: RelayOptions): Promise<Response> {
   // Route handlers must run per request, never at build time.
   await connection();
 
-  if (mocksEnabled()) {
-    return mockResponse(options.mock, options.mockStatus);
+  const mode = echoMode();
+  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  const outgoing: ReplayRequest = {
+    method: request.method,
+    backendPath: options.backendPath,
+    search: new URL(request.url).search,
+    contentType: request.headers.get("content-type"),
+    // Read once: auto mode may need it twice (backend, then replay).
+    body: hasBody ? await request.arrayBuffer() : undefined,
+    // The demo state (replay only) and the session (O15, the only cookie sent to the backend).
+    cookie: request.headers.get("cookie"),
+  };
+  const offline = options.offline ?? replayResponse;
+
+  // The hand-written fake data only apply to the default live mode:
+  // ECHO_MODE=replay or auto wins over NEXT_PUBLIC_USE_MOCKS=1.
+  if (mode === "live" && mocksEnabled()) {
+    if (options.offline) return options.offline(outgoing);
+    if (options.mock) return mockResponse(options.mock, options.mockStatus);
+    return errorResponse(503, "MOCK_ABSENT", `Pas de fausse donnée pour ${options.backendPath}.`);
   }
 
-  const incoming = new URL(request.url);
-  const target = `${backendUrl()}${options.backendPath}${incoming.search}`;
+  if (mode === "replay") return offline(outgoing);
 
-  const headers = new Headers({ accept: "application/json" });
-  const contentType = request.headers.get("content-type");
-  // The multipart boundary lives in this header: forward it unchanged.
-  if (contentType) headers.set("content-type", contentType);
+  if (mode === "auto") {
+    if (!(await backendAlive())) return offline(outgoing);
+    try {
+      const live = await forward(outgoing, AUTO_BACKEND_TIMEOUT_MS);
+      // A backend error (Ollama off, model too slow) must not reach the jury.
+      if (live.status >= 500) return offline(outgoing);
+      return live;
+    } catch {
+      lastHealth = null;
+      return offline(outgoing);
+    }
+  }
 
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.arrayBuffer() : undefined;
-
-  let upstream: Response;
   try {
-    upstream = await fetch(target, {
-      method: request.method,
-      headers,
-      body,
-      cache: "no-store",
-      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
-    });
+    return await forward(outgoing, BACKEND_TIMEOUT_MS);
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
-    return errorResponse(
+    const response = errorResponse(
       503,
       "BACKEND_INDISPONIBLE",
       timedOut
         ? `Le serveur Python n'a pas répondu en ${BACKEND_TIMEOUT_MS / 1000} s. Réessaie.`
         : "Le serveur Python ne répond pas. Lance-le : uv run --project backend hal-serve",
     );
+    response.headers.set("x-echo-mode", "live");
+    return response;
   }
-
-  const responseHeaders = new Headers();
-  for (const name of FORWARDED_RESPONSE_HEADERS) {
-    const value = upstream.headers.get(name);
-    if (value) responseHeaders.set(name, value);
-  }
-  return new Response(await upstream.arrayBuffer(), {
-    status: upstream.status,
-    headers: responseHeaders,
-  });
 }

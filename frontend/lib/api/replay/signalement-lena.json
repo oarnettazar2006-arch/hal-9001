@@ -1,0 +1,37 @@
+{
+  "nom": "signalement-lena",
+  "methode": "POST",
+  "chemin": "/signalements",
+  "requete": {},
+  "envoye": {
+    "materiel": "Rame 63B",
+    "organe": "Porte",
+    "heure": "2026-12-05T09:04:00+01:00",
+    "lieu": "gare de Lyon, voie 11",
+    "secteur": "gare-de-lyon-suisse",
+    "gravite": "haute",
+    "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
+    "statut": "ouvert",
+    "auteur": "Léna",
+    "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça."
+  },
+  "statut": 201,
+  "reponse": {
+    "fiche": {
+      "materiel": "Rame 63B",
+      "organe": "Porte",
+      "heure": "2026-12-05T09:04:00+01:00",
+      "lieu": "gare de Lyon, voie 11",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "haute",
+      "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
+      "statut": "ouvert",
+      "auteur": "Léna",
+      "transcription": "Ici Léna, il est 9h04. Je suis gare de Lyon, voie 11, sur la rame 63B, un train pour la Suisse. La porte de la deuxième voiture ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas. C'est urgent, le train ne peut pas partir comme ça.",
+      "id": "sig_ca80d05b1110",
+      "resolution": null,
+      "photo_url": null
+    }
+  },
+  "note": "Léna valide la fiche proposée, telle quelle."
+}

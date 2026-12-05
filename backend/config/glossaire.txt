@@ -1,10 +1,22 @@
 # Glossaire métier, lu au démarrage par le serveur (fichier optionnel).
-# Donné à Whisper (initial_prompt) et au prompt de Ministral, pour qu'ils
-# reconnaissent le jargon. Un terme par ligne. « terme : définition » est permis.
+# Donné à Whisper (initial_prompt) et aux prompts de Ministral : Signaler,
+# Formation et question du brief. Un terme par ligne. « terme : définition »
+# est permis (Whisper ne reçoit que le terme).
 # Les lignes qui commencent par # sont ignorées.
-# À compléter par l'équipe : seuls les mots du scénario de démo sont là.
+# Seulement des termes au sens certain. Redémarre le serveur après un changement.
+# À compléter par l'équipe : sigles et termes internes de l'opérateur fictif.
 rame
 porte
 pupitre
 réarmement
 verrouillage
+gare de Lyon
+UM : unité multiple, deux rames ou plus attelées et conduites depuis une seule cabine
+voie
+capteur de fin de course
+conduite générale : conduite d'air comprimé qui commande les freins du train
+réarmer
+voyant vert
+vantail
+raccord
+essai de frein

@@ -1,0 +1,46 @@
+{
+  "nom": "brief-siege",
+  "methode": "GET",
+  "chemin": "/brief",
+  "requete": {
+    "secteur": "siege-informatique",
+    "depuis": "2026-12-05T06:00:00+01:00"
+  },
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "secteur": "siege-informatique",
+    "depuis": "2026-12-05T06:00:00+01:00",
+    "problemes": [
+      {
+        "fiche": {
+          "materiel": "Imprimante des badges",
+          "organe": "Imprimante",
+          "heure": "2026-12-05T08:40:00+01:00",
+          "lieu": "siège-informatique",
+          "secteur": "siege-informatique",
+          "gravite": "moyenne",
+          "description": "L'imprimante des badges du deuxième étage ne fonctionne plus, empêchant l'impression des badges pour les nouveaux arrivants.",
+          "statut": "ouvert",
+          "auteur": "Léo",
+          "transcription": "Ici Léo, au siège, il est 8h40. L'imprimante des badges du deuxième étage n'imprime plus. Les nouveaux arrivants n'ont pas leurs badges pour rentrer.",
+          "id": "sig_48f5a6a40e00",
+          "resolution": null,
+          "photo_url": null
+        },
+        "source": {
+          "type": "signalement",
+          "id": "sig_48f5a6a40e00",
+          "titre": "Léo, 8h40",
+          "auteur": "Léo",
+          "date": "2026-12-05T08:40:00+01:00",
+          "minute": null,
+          "page": null,
+          "url": null
+        },
+        "pont": null
+      }
+    ],
+    "resolus": []
+  }
+}

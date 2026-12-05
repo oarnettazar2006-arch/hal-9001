@@ -55,11 +55,48 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 - [x] États : chargement, erreur avec « Réessayer », pont absent (carte seule), brief vide, problèmes réglés
 - [x] Branché sur `getBrief` et `getSectors` (`@/lib/api`) ; fausses données par `NEXT_PUBLIC_USE_MOCKS=1`
 
-### J06 · Journal : le fil du poste et la dictée · fini
-Bloquée par : J04, J05 · Infos manquantes : route qui liste les notes du jour (les notes de ce matin sont simulées)
-- [x] Modèle 2 « Fil d'abord », choisi par Josué : notes du jour en cartes, micro flottant
-- [x] Dictée en feuille du bas : micro jusqu'à 20 s (`transcribeAudio`), « Écrire plutôt » (`transcribeText`), micro bloqué : saisie écrite
-- [x] Fiche proposée : transcription mot à mot, champs à compléter, gravité à choisir, « Corriger », « Valider » (`createReport`), « Noté »
+### J07 · Fausses données de la boucle (O09) · fini
+Bloquée par : O09 · Infos manquantes : -
+- [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
+
+### J06 · Journal : noter à la voix ou au texte · à faire
+Bloquée par : J02, J04 · Infos manquantes : -
+- [ ] Gros bouton « Noter », écoute de 20 s, transcription mot à mot, repli au clavier
+- [ ] Fiche proposée, « Valider » ou « Corriger », confirmation « Noté »
+- [ ] Cas de démo : Léna, 9h04, rame 63B, porte
+
+### J08 · Formation : questions et réponses structurées · fini
+Bloquée par : - · Infos manquantes : métier de la démo (questions provisoires) ; champs `etapes`, `precision`, `occasion` du contrat (prompt de zone prêt, pas envoyé)
+- [x] Champ de question, 5 questions fréquentes cliquables (`frontend/lib/mocks/formation-demo.json`, un seul fichier)
+- [x] Réponse structurée : phrase, étapes numérotées, encadré « Source » (senior, date ou occasion, vidéo ou page)
+- [x] Question de précision à options (2 au plus), puis la réponse ; marche aussi avec la réponse actuelle sans étapes
+- [x] États : vide, chargement, erreur avec « Réessayer », champ vide, « Je ne sais pas. » ; vérifiée à 375 et 1280 px
+
+### J09 · Pages impeccables · à faire
+Bloquée par : J05, J06, J08 · Infos manquantes : -
+- [ ] États vide, chargement et erreur sur chaque écran
+- [ ] Textes relus selon la voix de `DESIGN.md`
+- [ ] Vérifiées à 375 et 1280 px, cibles de 48 px, focus visible
+
+### J10 · Transitions et détails · à faire
+Bloquée par : J09 · Infos manquantes : -
+- [ ] Animations de la partie « Motion » de `DESIGN.md`, rien au-delà de 400 ms
+- [ ] Fondu seul si les animations sont réduites
+
+### J11 · Vraies données de démo · à faire
+Bloquée par : J10 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/`
+- [ ] Parcours complet : Léna 9h04, Quentin 19h00, Michel 12:34
+- [ ] Données de test retirées
+
+### J12 · Tests du parcours, puis mise en ligne · à faire
+Bloquée par : J11 · Infos manquantes : -
+- [ ] Parcours joué trois fois de suite sans accroc en local
+- [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
+
+### J13 · Direct : Mon service (créneau de l'agent) · à faire
+Bloquée par : J05 · Infos manquantes : filtre `jusqu_a` du brief (prompt de zone prêt, pas envoyé)
+- [ ] Icône « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer »
+- [ ] Brief depuis la fin du service précédent, direct limité au créneau ; défaut 19:00 à 07:00, gardé en sessionStorage
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
@@ -118,16 +155,76 @@ Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revéri
 - [x] Pont aussi vers une interview écrite (O08) : « interview de Michel, page 2 »
 - [x] Tests métier (27 du brief, 105 en tout) ; explication écrite pour Oscar (`.vca-tmp/explications/O04.md`)
 
-### O05 · Ajouts · à faire
+### O05 · Ajouts · fini
 Bloquée par : O04 · Infos manquantes : -
-- [ ] `PATCH /signalements/<id>` : statut résolu
-- [ ] Boucle : 3 signalements identiques donnent une fiche proposée au référent
-- [ ] Glossaire métier pour la transcription et le modèle
+- [x] `PATCH /signalements/<id>` : statut résolu (fait par O04, PR #12)
+- [x] Boucle : 3 signalements proches (même secteur, même organe) donnent une fiche proposée au référent ; validée, elle entre dans Formation (« Retour terrain »)
+- [x] Clôture à la voix : une réparation dictée propose « Ce message règle-t-il le problème de … ? » (`cloture_possible`), rien n'est clos sans `PATCH`
+- [x] Glossaire métier pour la transcription et le modèle (Signaler, Formation, question du brief)
+- [x] Relais Next.js et client typé des routes O05 : fait par O09
 
-### O06 · Enregistreur de démo et mise en ligne · à faire
-Bloquée par : O04 · Infos manquantes : URL Vercel
-- [ ] Script qui joue le scénario de `docs/DEMO.md` et sauvegarde les vraies réponses pour Vercel
+### O09 · Relais front des routes O05 et règle de citation · fini
+Bloquée par : O05 · Infos manquantes : -
+- [x] 3 routes `/api/formation/propositions` (liste, `valider`, `rejeter`) sur le modèle de O01, avec leurs fausses données attendues
+- [x] Types et fonctions dans `@/lib/api` : `getProposals`, `validateProposal`, `rejectProposal`, `nature` et `cloture_possible` du brouillon
+- [x] Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. » (prompt et garde, 3 tests)
+- [x] Preuve de bout en bout par Next.js, base à part, 1 appel Ministral ; `docs/API.md` v1.7 ; explication `.vca-tmp/explications/O09.md`
+
+### O06 · Enregistreur de démo et mise en ligne · parties 1 et 2 fini, mise en ligne à faire
+Bloquée par : O04, fichiers de démo de Giovanni (15h00) · Infos manquantes : URL Vercel
+Format décidé à 13h59 : battle en option B (mode « rejoué »), finale en option C (mode direct, O10). Tableau, commentaire 7438383305.
+Partie 1 · mécanique du mode « rejoué » · fini
+- [x] `hal-record` joue `backend/config/demo-scenario.json` sur le backend lancé et écrit les vraies réponses dans `frontend/lib/api/replay/` (index et un fichier par étape)
+- [x] Relais à 3 modes (`ECHO_MODE` : `live`, `replay`, `auto`), en-tête `x-echo-mode`, jamais de 5xx en `replay`, fichiers inclus au déploiement Vercel
+- [x] Scénario initial sur les médias de test, base à part, 5 appels Ministral ; preuve par `curl` en `replay` et `auto`, backend arrêté ; `docs/API.md` v1.8 ; explication `.vca-tmp/explications/O06.md`
+Partie 2 · sur les vrais fichiers de Giovanni · fini
+- [x] `hal-record` relancé sur les vrais fichiers : 2 vidéos et l'interview de Michel, 5 vraies notes (Whisper `large-v3`, glossaire) ; médias dans `frontend/public/media/`
+- [x] Seuils du pont, de la boucle et de la clôture revérifiés sur les vrais contenus ; seuil de la question libre du brief passé à 0,58 ; « Je ne sais pas. » seulement si aucune phrase n'est citée ; explication `.vca-tmp/explications/O06-partie2.md`
+- [x] Question libre du brief réenregistrée seule (`hal-record --only`, choix C d'Oscar) : elle cite les 3 fiches porte ; 9 appels Ministral sur 10 pour toute la partie 2
+- [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
+
+### O15 · Connexion et niveaux d'accès · fini
+Bloquée par : O02, O06, O12 · Infos manquantes : -
+Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.
+- [x] 4 comptes fictifs (stagiaire 1, technicien 2, référent 3, admin) dans `backend/config/comptes.json`, hashes scrypt ; mots de passe hors Git
+- [x] `POST /auth/connexion`, `POST /auth/deconnexion`, `GET /auth/moi` ; cookie `hal_session` signé HMAC, `HttpOnly`, `SameSite=Lax`
+- [x] `niveau` sur chaque morceau Formation (`hal-ingest --niveau`, « Retour terrain » au niveau 1) ; filtre `where` dans ChromaDB pour Formation, pont et question du brief
+- [x] Document simulé « Formation cybersécurité interne » au niveau 3 : « Je ne sais pas. » à la stagiaire, réponse citée à la référente
+- [x] Relais `frontend/app/api/auth/`, `login()`, `logout()`, `getSession()` ; mode rejoué : connexion sans Python, réponse du niveau connecté
+- [x] Tests (stagiaire, admin, mauvais mot de passe, cookie falsifié, déconnexion) ; `docs/API.md` v1.12 ; explication `.vca-tmp/explications/O15.md`
+
+### O13 · Voix de synthèse et Whisper large-v3 · fini
+Bloquée par : O06, O12 · Infos manquantes : -
+Décisions d'Oscar : 15h14 (large-v3), puis 15h18 (deux réglages). Clôture A validée par le Chef. 8 appels Ministral, autorisés.
+- [x] Whisper en deux réglages : notes de terrain `small` (note de 19,5 s en 3,0 s), ingestion `large-v3` (16 à 18 s sur la même note) ; README et tests
+- [x] Scénario : Léna et Inès en voix de synthèse ElevenLabs (à annoncer au jury) ; étape « difficile tenu » `transcrire-lena-gare`, transcrite, jamais validée, hors index
+- [x] Clôture : la plus ancienne fiche ouverte du même problème (Léna avant Inès) ; `docs/API.md` v1.11
+- [x] Base refaite, `hal-record --only` ; note bruitée avec « rame 63B », « 9h04 », « réarmement », « pupitre » ; preuve en mode rejoué par `curl`
+
+### O12 · Mode rejoué fidèle au parcours · fini
+Bloquée par : O06 · Infos manquantes : -
+Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministral.
+- [x] `transcrire` et `signalements` rendent l'enregistrement de la personne nommée dans `auteur` (Léna, Sami, Inès, Léo, Marc ; inconnu : Léna), en JSON comme en multipart
+- [x] Cookie de démo `hal_demo` (étapes `lena`, `resolu`) : brief de la gare avant ou après la réparation, par visiteur, sans serveur Python ni base
+- [x] `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()` ; `live` et `auto` inchangés
+- [x] Preuve par `curl`, backend arrêté ; `docs/API.md` v1.10 ; explication `.vca-tmp/explications/O12.md`
+
+### O10 · Mode direct pour la finale · à faire
+Bloquée par : O06 · Infos manquantes : outil de tunnel à adresse fixe (oui d'Oscar pour l'installer)
+- [ ] Tunnel à adresse fixe du site Vercel vers le serveur Python du Mac d'Oscar
+- [ ] Clé secrète entre le relais `/api` et le serveur Python ; rien d'autre ne passe
+- [ ] Bascule automatique sur le mode « rejoué » si le Mac ne répond pas
+- [ ] Essai complet samedi soir
+
+### O11 · Photo jointe au signalement · fini
+Bloquée par : O06 · Infos manquantes : photo de démo de la porte de la 63B (Giovanni)
+Décision d'Oscar à 14h08. Ministral (`ministral-3:14b`) lit les images en local : rien ne sort du Mac.
+- [x] Niveau 1 (côté serveur) : photo jointe à la note (multipart), rangée avec la fiche (`backend/data/photos/`), servie par `GET /api/signalements/<id>/photo`, `photo_url` dans la fiche et le brief. Affichage : bouton photo de Josué
+- [x] Niveau 2 : Ministral lit la photo dans le même appel que la fiche (numéro de rame, organe) ; numéro hors note et hors photo refusé ; `lu_sur_photo` à confirmer ; essai réel « Rame 63B » lu sur une photo simulée
+- [ ] Niveau 3 (si le temps) : une phrase décrivant la photo sert aussi à chercher le pont (pas fait)
+- [x] Matériel seulement : consigne dans le prompt, aucune description des personnes ; `docs/API.md` v1.9. Consigne à l'écran : Josué
+- [x] Relecture CodeRabbit de la PR #25 : 4 remarques corrigées (organe avec numéro contrôlé, provenance sans numéro marquée, photo illisible refusée par `sips`, pas de fichier à moitié écrit)
 
 ### O08 · Formation : interviews écrites et PDF · fini
 Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à ingérer avec `hal-ingest`)

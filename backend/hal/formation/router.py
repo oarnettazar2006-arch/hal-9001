@@ -1,4 +1,4 @@
-"""Route POST /formation/question (docs/API.md)."""
+"""Routes POST /formation/question and the proposals of the loop (docs/API.md)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,9 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
+from hal.auth.accounts import max_level
 from hal.errors import ApiError
+from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
 from hal.models import Answer
 
 router = APIRouter(prefix="/formation", tags=["formation"])
@@ -23,4 +25,36 @@ async def ask(body: QuestionIn, request: Request) -> Answer:
         raise ApiError(400, "QUESTION_VIDE", "La question est vide.")
     service = request.app.state.services.formation
     # Embeddings and the model are blocking calls: keep the event loop free.
-    return await run_in_threadpool(service.answer, question)
+    # O15: only the chunks at or below the reader's level (session cookie).
+    return await run_in_threadpool(lambda: service.answer(question, max_level=max_level(request)))
+
+
+# The loop (O05): proposals made from field reports, for the training referent.
+
+
+def _loop(request: Request) -> LoopService:
+    return request.app.state.services.loop
+
+
+@router.get("/propositions", response_model=PropositionsResponse)
+async def proposals(request: Request, statut: str | None = None) -> PropositionsResponse:
+    """Pending proposals first, then the decided ones, each with its reports."""
+
+    items = await run_in_threadpool(_loop(request).list, statut)
+    return PropositionsResponse(propositions=items)
+
+
+@router.post("/propositions/{proposal_id}/valider", response_model=PropositionResponse)
+async def validate(proposal_id: str, body: ValidationIn, request: Request) -> PropositionResponse:
+    """The referent validates (text corrected if sent): the card enters Formation."""
+
+    item = await run_in_threadpool(_loop(request).validate, proposal_id, body)
+    return PropositionResponse(proposition=item)
+
+
+@router.post("/propositions/{proposal_id}/rejeter", response_model=PropositionResponse)
+async def reject(proposal_id: str, request: Request, body: RejectionIn | None = None) -> PropositionResponse:
+    """The referent sets the proposal aside: nothing enters Formation."""
+
+    item = await run_in_threadpool(_loop(request).reject, proposal_id, body or RejectionIn())
+    return PropositionResponse(proposition=item)

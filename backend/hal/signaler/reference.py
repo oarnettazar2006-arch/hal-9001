@@ -48,3 +48,10 @@ def whisper_prompt(terms: list[str]) -> str | None:
     if not words:
         return None
     return "Vocabulaire de maintenance ferroviaire : " + ", ".join(words) + "."
+
+
+def glossary_block(terms: list[str]) -> str:
+    """The glossary for a Ministral prompt (Signaler, Formation, brief question)."""
+
+    lines = "\n".join(f"- {term}" for term in terms)
+    return f"GLOSSAIRE DU MÉTIER (pour comprendre le jargon, jamais une source à citer) :\n{lines}"

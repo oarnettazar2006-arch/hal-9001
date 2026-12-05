@@ -1,0 +1,32 @@
+{
+  "nom": "transcrire-sami",
+  "methode": "POST",
+  "chemin": "/signalements/transcrire",
+  "requete": {},
+  "envoye": {
+    "audio": "lena-porte-63b.m4a",
+    "auteur": "Sami"
+  },
+  "statut": 200,
+  "reponse": {
+    "transcription": "Ici Samy, il est 10h15, gare de Lyon, voie 9, rame 71A. Pour la Suisse, une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+    "fiche": {
+      "materiel": "Rame 71A",
+      "organe": "Porte",
+      "heure": "2026-12-05T10:15:00+01:00",
+      "lieu": "Gare de Lyon, voie 9",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "moyenne",
+      "description": "La porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre.",
+      "statut": "ouvert",
+      "auteur": "Sami",
+      "transcription": "Ici Samy, il est 10h15, gare de Lyon, voie 9, rame 71A. Pour la Suisse, une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre."
+    },
+    "assistee": true,
+    "nature": "probleme",
+    "cloture_possible": null,
+    "lu_sur_photo": [],
+    "texte_photo": ""
+  },
+  "note": "10h15 : la note de Sami (vraie note ; fichier nommé lena-porte-63b.m4a, noms inversés)."
+}

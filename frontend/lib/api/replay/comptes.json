@@ -1,0 +1,33 @@
+{
+  "_note": "Copie de backend/config/comptes.json écrite par hal-record (O15) : connexion du mode rejoué, sans serveur Python. Hashes scrypt seulement.",
+  "comptes": [
+    {
+      "identifiant": "stagiaire",
+      "nom": "Camille (stagiaire)",
+      "role": "stagiaire",
+      "niveau": 1,
+      "hash": "scrypt$16384$8$1$3SAzeTb2IN+Ed37wbMpB+A==$b/AYXHTZXNP4eSO4h6g7xA7wmqjr9RSwhLUzx98dWTw="
+    },
+    {
+      "identifiant": "technicien",
+      "nom": "Quentin (technicien)",
+      "role": "technicien",
+      "niveau": 2,
+      "hash": "scrypt$16384$8$1$5iilwJolkQ1bKbus591BtQ==$fuR47cAdBMbQGMCG/hbgwLPBNyRT88X81FQT0FRZk1U="
+    },
+    {
+      "identifiant": "referent",
+      "nom": "Nadia (référente formation)",
+      "role": "referent",
+      "niveau": 3,
+      "hash": "scrypt$16384$8$1$CsQBK7ARzM4t6moB3p2x4w==$qA0M/TyIWGY/uIMcPflK/SVNPqEdjFTqfT6yXoq2rmg="
+    },
+    {
+      "identifiant": "admin",
+      "nom": "Administration HAL",
+      "role": "admin",
+      "niveau": 3,
+      "hash": "scrypt$16384$8$1$XJED88ICLL+fVp66zEehqw==$gyWKikDshlkgYdyRfpSi/sC1KazqDlamug/pm7/anKI="
+    }
+  ]
+}
