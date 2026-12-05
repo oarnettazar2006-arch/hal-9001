@@ -99,3 +99,57 @@ LENA_SEGMENTS = [
     Segment(0.0, 7.5, "Bonjour, c'est Léna, il est 9h04, je suis gare de Lyon voie 11 sur la rame 63B."),
     Segment(7.5, 15.0, "La porte de l'UM ne se verrouille plus, le réarmement depuis le pupitre ne suffit pas."),
 ]
+
+
+def make_pdf(pages: list[list[str]]) -> bytes:
+    """A tiny real PDF with one text line per string: no binary file in Git.
+
+    Latin-1 text (accents included) in Helvetica, WinAnsi encoding. An empty
+    string leaves a blank line.
+    """
+
+    def escape(line: str) -> bytes:
+        raw = line.encode("latin-1")
+        return raw.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
+
+    objects: list[bytes] = []
+    page_ids = [4 + 2 * n for n in range(len(pages))]
+    objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
+    kids = b" ".join(b"%d 0 R" % pid for pid in page_ids)
+    objects.append(b"<< /Type /Pages /Kids [%s] /Count %d >>" % (kids, len(pages)))
+    objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
+    for page_id, lines in zip(page_ids, pages, strict=True):
+        text = b" T* ".join(b"(" + escape(line) + b") Tj" for line in lines)
+        stream = b"BT /F1 11 Tf 14 TL 50 800 Td " + text + b" ET"
+        objects.append(
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+            b"/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>" % (page_id + 1)
+        )
+        objects.append(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
+
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+    return bytes(out)
+
+
+# Michel's simulated written interview (fictional expert): doors on page 1,
+# brakes on page 2, so a citation must land on the right page.
+MICHEL_PDF_PAGES = [
+    [
+        "Interview écrite simulée de Michel, expert fictif.",
+        "",
+        "Question : une porte ne se verrouille plus, que faire ?",
+        "Réponse : on réarme la porte depuis le pupitre du conducteur.",
+    ],
+    [
+        "Question : que vérifier sur les freins avant le départ ?",
+        "Réponse : on contrôle la pression du circuit de freinage avant chaque départ.",
+    ],
+]

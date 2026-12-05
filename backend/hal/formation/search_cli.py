@@ -55,10 +55,11 @@ def main(argv: list[str] | None = None) -> int:
             verdict = "contexte"
         else:
             verdict = "rejeté"
-        print(
-            f"{hit.distance:.3f} {verdict:8} {hit.media_id} {format_minute(hit.start)}-{format_minute(hit.end)} "
-            f"{hit.text[:80]}"
-        )
+        if hit.is_document:
+            place = f"p. {hit.page}" if hit.page else "texte"
+        else:
+            place = f"{format_minute(hit.start)}-{format_minute(hit.end)}"
+        print(f"{hit.distance:.3f} {verdict:8} {hit.media_id} {place} {hit.text[:80]}")
     return 0
 
 

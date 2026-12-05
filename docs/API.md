@@ -18,6 +18,9 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 // Source : d'où vient une information
 { "type": "signalement | video | document", "id": "sig_001", "titre": "Léna, 9h04", "auteur": "Léna", "date": "2026-12-05T09:04:00+01:00", "minute": "12:34", "page": null, "url": "/media/michel-portes.mp4#t=754" }
 
+// Source d'un document (interview écrite en PDF) : pas de minute, une page
+{ "type": "document", "id": "doc_michel_interview", "titre": "Michel · interview écrite", "auteur": "Michel", "date": null, "minute": null, "page": 2, "url": "/media/michel-interview.pdf#page=2" }
+
 // Fiche de signalement
 { "id": "sig_001", "materiel": "Rame 63B", "organe": "Porte", "heure": "2026-12-05T09:04:00+01:00", "lieu": "Gare de Lyon, voie 11", "secteur": "gare-de-lyon-suisse", "gravite": "haute | moyenne | basse", "description": "La porte ne se verrouille plus. Le réarmement depuis le pupitre ne suffit pas.", "statut": "ouvert | resolu", "auteur": "Léna", "transcription": "...", "resolution": null }
 
@@ -89,7 +92,7 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 ```
 - `depuis` (sortie) : la période retenue, toujours remplie, ISO 8601 Europe/Paris.
 - `problemes` : les fiches **ouvertes** du secteur dont l'heure est après `depuis`. Tri : gravité (haute, moyenne, basse), puis la plus récente d'abord. Chacune a sa `source` (qui, quand).
-- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
+- `pont` : texte à trous, sans modèle de langue. « Procédure habituelle : <phrase de l'expert> (vidéo de <auteur>, <minute>). Mais à <heure>, <auteur> a signalé que <description>. » Les mots de l'expert et ceux de l'agent sont repris tels quels. Si la phrase vient d'une interview écrite : « (interview de <auteur>, page <n>) », ou « (interview de <auteur>) » sans page, et `pont.source.type` vaut `document`. `pont.source` ouvre la vidéo à la minute. `pont` vaut `null` sous le seuil de similarité, ou si l'IA locale est éteinte. Le brief revient toujours, même sans Ministral.
 - Heure du pont : « à 9h04 » le jour même, « hier à 23h10 » la veille, « le 03/12 à 9h04 » avant.
 - `resolus` : les fiches du secteur **résolues pendant la période** (heure de résolution après `depuis`), même signalées avant. La plus récente résolution d'abord. Pas de `pont` : un problème résolu n'est jamais présenté comme un danger actuel (décision d'Oscar). `texte` est prêt à afficher.
 - Listes vides : le front affiche « Rien de signalé ».
@@ -112,7 +115,10 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - Entrée : `{ "question": "Comment débloquer une porte qui ne se verrouille plus ?" }`
 - Sortie : `{ "reponse": "...", "sources": [<Source>], "sait": true }`. Sans source fiable : `{ "reponse": "Je ne sais pas.", "sources": [], "sait": false }`
 - Erreurs : `QUESTION_VIDE`
-- Statut : simulé puis réel en local
+- Sources : vidéos et audios des experts (`type: "video"`, `minute`, `url` en `#t=<secondes>`) et interviews écrites (`type: "document"`). Une même réponse peut citer les deux.
+- Cas document : `minute` vaut `null`. Pour un PDF, `page` est la page citée (à partir de 1) et `url` vaut `/media/<fichier>#page=<n>` : le lecteur PDF du navigateur ouvre cette page. Pour un `.txt` ou un `.md`, `page` vaut `null` et `url` vaut `/media/<fichier>`.
+- `[n]` dans `reponse` désigne `sources[n-1]`. Deux extraits de la même page d'un document partagent un seul numéro.
+- Statut : réel en local (O02 vidéos, O08 documents)
 
 ### Plus tard (si on a le temps)
 - `GET /api/formation/propositions` : fiches proposées au référent (boucle des 3 signalements).
@@ -121,4 +127,5 @@ Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 - v1 · sam. 11h40 · création à l'étape 3, à valider par Oscar
 - v1.1 · sam. 11h50 · validée par Oscar : adresse du serveur Python (`BACKEND_URL`), route `POST /api/brief/question`, dossier `frontend/public/media/`
 - v1.2 · sam. 12h40 · Oscar (O03) : erreurs communes `MODELE_INDISPONIBLE` (503) et `REQUETE_INVALIDE` (400) ; Signaler réel : formats audio acceptés, champs vides permis dans le brouillon, nouveau champ `assistee`, champs obligatoires et code 201 de `POST /api/signalements`, erreur `SECTEUR_INCONNU` ; `GET /api/secteurs` lu dans `backend/config/secteurs.json`
-- v1.3 · sam. 12h55 · Oscar (O04) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté
+- v1.3 · sam. 13h · Oscar (O08) : Source `document` pour les interviews écrites (`.txt`, `.md`, `.pdf`) : `page`, `minute: null`, `url` en `/media/<fichier>#page=<n>` ; vidéos et documents cités dans la même réponse
+- v1.4 · sam. 13h05 · Oscar (O04, écrite comme v1.3 puis renumérotée après la fusion de O08) : brief réel. `GET /api/brief` rend `problemes` (ouverts, avec `source` et `pont`) et la nouvelle liste `resolus` ; défaut de `depuis` : 12 h avant ; erreur `REQUETE_INVALIDE`. Nouveau champ `resolution` de la fiche. `PATCH /api/signalements/<id>` sorti de « Plus tard » (`par` et `note` obligatoires, erreurs `SIGNALEMENT_INCONNU` et `CHAMP_MANQUANT`). Une nouvelle fiche est toujours `ouvert`. `POST /api/brief/question` réel, erreur `MODELE_INDISPONIBLE`. Secteur fictif `siege-informatique` ajouté. Le pont peut aussi viser une interview écrite (`source.type: "document"`, « interview de Michel, page 2 »)

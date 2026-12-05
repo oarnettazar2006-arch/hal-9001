@@ -14,7 +14,8 @@ from fakes import FakeChat
 from hal.config import Settings
 from hal.brief.service import _blocks, _sentences
 from hal.errors import AiUnavailableError
-from hal.formation.store import Hit
+from hal.formation.ingest import ingest_document
+from hal.formation.store import Hit, MediaInfo
 from hal.signaler.store import ReportRepository
 
 SUISSE = "gare-de-lyon-suisse"
@@ -314,6 +315,26 @@ def test_sentence_cut_between_two_chunks_comes_back_whole():
         (0, "Quand la porte bloque, on appuie sur le bouton de réarmement trois secondes."),
         (11, "Puis on vérifie le voyant."),
     ]
+
+
+def test_bridge_to_a_written_interview(client, tmp_path, settings, store, embedder):
+    path = tmp_path / "michel-interview.txt"
+    path.write_text(
+        "Climatisation : on relance le disjoncteur du groupe.\n\n"
+        "Quand une porte ne se verrouille plus, on réarme la porte depuis le pupitre du conducteur.",
+        encoding="utf-8",
+    )
+    media = MediaInfo(media_id="doc_michel_interview", file_name=path.name, title="Michel · interview écrite",
+                      author="Michel", media_type="document")
+    ingest_document(path, media, settings=settings, embedder=embedder, store=store)
+    report(client)
+
+    pont = brief(client)["problemes"][0]["pont"]
+
+    assert pont["source"]["type"] == "document"
+    assert pont["source"]["minute"] is None
+    assert pont["source"]["url"] == "/media/michel-interview.txt"
+    assert "(interview de Michel). Mais à 9h04, Léna a signalé que" in pont["texte"]
 
 
 def test_off_topic_report_has_no_bridge(client, ingested):

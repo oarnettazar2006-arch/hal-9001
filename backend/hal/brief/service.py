@@ -113,7 +113,7 @@ def _blocks(hits: list[Hit]) -> list[_Block]:
 
     blocks: list[_Block] = []
     previous: Hit | None = None
-    for hit in sorted(hits, key=lambda h: (h.media_id, h.start)):
+    for hit in sorted(hits, key=lambda h: (h.media_id, h.page or 0, h.start, h.chunk_id)):
         text = hit.text.strip()
         shared = _overlap(blocks[-1].text, text) if blocks and previous and previous.media_id == hit.media_id else 0
         if shared:
@@ -124,6 +124,14 @@ def _blocks(hits: list[Hit]) -> list[_Block]:
             blocks.append(_Block(text=text, starts=[(0, hit)]))
         previous = hit
     return blocks
+
+
+def _where(hit: Hit, source: Source) -> str:
+    """« vidéo de Michel, 12:34 », « interview de Michel, page 2 » or « interview de Michel »."""
+
+    if hit.is_document:
+        return f"interview de {hit.author}, page {source.page}" if source.page else f"interview de {hit.author}"
+    return f"vidéo de {hit.author}, {source.minute}"
 
 
 def _sentences(block: _Block) -> list[tuple[Hit, str]]:
@@ -259,7 +267,7 @@ class BriefService:
 
         source = best.to_source()
         texte = (
-            f"Procédure habituelle : {_clause(procedure)} (vidéo de {best.author}, {source.minute}). "
+            f"Procédure habituelle : {_clause(procedure)} ({_where(best, source)}). "
             f"Mais {when(self._local(fiche.heure), now)}, {fiche.auteur} a signalé que {_clause(fiche.description)}."
         )
         return Pont(texte=texte, source=source)
@@ -334,7 +342,8 @@ class BriefService:
     @staticmethod
     def _video_line(number: int, hit: Hit) -> str:
         source = hit.to_source()
-        return f"[{number}] Vidéo {hit.title} ({hit.author}), à {source.minute} :\n« {hit.text} »"
+        kind = "Interview écrite" if hit.is_document else "Vidéo"
+        return f"[{number}] {kind} {hit.title} ({_where(hit, source)}) :\n« {hit.text} »"
 
     def answer(self, sector: str | None, question: str) -> Answer:
         sector_id = self.check_sector(sector)

@@ -1,4 +1,7 @@
-"""Ingestion: video or audio -> dated transcript -> chunks -> bge-m3 vectors -> ChromaDB.
+"""Ingestion into the Formation base, in the same "formation" collection.
+
+- video or audio -> dated transcript -> chunks -> bge-m3 vectors -> ChromaDB;
+- written interview (.txt, .md, .pdf) -> text by page -> chunks -> vectors -> ChromaDB.
 
 Command line (from the repository root):
     uv run --project backend hal-ingest <file> --auteur Michel --titre "Michel · portes"
@@ -22,6 +25,7 @@ from hal.audio import AudioError, extract_audio, media_type
 from hal.config import Settings, get_settings
 from hal.errors import AiUnavailableError
 from hal.formation.chunking import Chunk, chunk_segments
+from hal.formation.documents import DocumentError, chunk_document, is_document, read_document
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.models import format_minute
 
@@ -44,8 +48,14 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", folded.lower()).strip("_") or "media"
 
 
+def source_type(path: Path) -> str:
+    """Kind of source: document (written interview), video or audio."""
+
+    return "document" if is_document(path) else media_type(path)
+
+
 def default_media_id(path: Path) -> str:
-    prefix = "vid" if media_type(path) == "video" else "aud"
+    prefix = {"video": "vid", "audio": "aud", "document": "doc"}[source_type(path)]
     return f"{prefix}_{slugify(path.stem)}"
 
 
@@ -127,20 +137,74 @@ def ingest_media(
     )
 
 
+@dataclass(frozen=True)
+class DocumentIngestResult:
+    media: MediaInfo
+    pages: int
+    characters: int
+    chunks: list[Chunk]
+    dimension: int
+    stored: int
+    total_in_base: int
+
+
+def ingest_document(
+    source: Path,
+    media: MediaInfo,
+    *,
+    settings: Settings,
+    embedder: Embedder,
+    store: FormationStore,
+    log: Log = lambda _message: None,
+) -> DocumentIngestResult:
+    """Read a written interview, then replace its chunks in the base (4 steps)."""
+
+    started = time.monotonic()
+    pages = read_document(source)
+    characters = sum(len(page.text) for page in pages)
+    kind = "PDF, pypdf" if source.suffix.lower() == ".pdf" else "texte"
+    log(f"1/4 Texte lu ({kind}) : {len(pages)} page(s), {characters} caractères, en {time.monotonic() - started:.1f} s")
+
+    chunks = chunk_document(pages, max_characters=settings.chunk_max_characters, overlap_units=1)
+    log(f"2/4 Morceaux : {len(chunks)} (paragraphes, au plus {settings.chunk_max_characters} caractères)")
+    for chunk in chunks[:3]:
+        place = f"p. {chunk.page}" if chunk.page else "texte"
+        log(f"      #{chunk.index} [{place}] {chunk.text[:90]}")
+
+    started = time.monotonic()
+    vectors = embedder.embed([chunk.text for chunk in chunks]) if chunks else []
+    dimension = len(vectors[0]) if vectors else 0
+    log(f"3/4 Vecteurs : {len(vectors)} x {dimension} ({settings.embed_model}) en {time.monotonic() - started:.1f} s")
+
+    stored = store.replace_media(media, chunks, vectors)
+    total = store.count()
+    log(f"4/4 ChromaDB : {stored} morceaux rangés pour {media.media_id}, {total} au total dans la base")
+
+    return DocumentIngestResult(
+        media=media,
+        pages=len(pages),
+        characters=characters,
+        chunks=chunks,
+        dimension=dimension,
+        stored=stored,
+        total_in_base=total,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="hal-ingest",
-        description="Ajoute une vidéo ou un audio d'expert à la base Formation.",
+        description="Ajoute une vidéo, un audio ou une interview écrite (.txt, .md, .pdf) à la base Formation.",
     )
-    parser.add_argument("fichier", type=Path, help="vidéo ou audio à ingérer")
-    parser.add_argument("--auteur", required=True, help="qui parle, par exemple Michel")
+    parser.add_argument("fichier", type=Path, help="vidéo, audio ou document à ingérer")
+    parser.add_argument("--auteur", required=True, help="qui parle ou qui répond, par exemple Michel")
     parser.add_argument("--titre", help="titre affiché dans les sources (par défaut : nom du fichier)")
-    parser.add_argument("--id", dest="media_id", help="identifiant (par défaut : vid_<nom du fichier>)")
+    parser.add_argument("--id", dest="media_id", help="identifiant (par défaut : vid_, aud_ ou doc_<nom du fichier>)")
     parser.add_argument(
         "--nom-public",
         help="nom du fichier dans frontend/public/media/ (par défaut : le même nom)",
     )
-    parser.add_argument("--date", help="date d'enregistrement ISO 8601, si connue")
+    parser.add_argument("--date", help="date d'enregistrement ou d'écriture ISO 8601, si connue")
     parser.add_argument("--glossaire", help="mots du métier, pour aider la transcription")
     args = parser.parse_args(argv)
 
@@ -151,16 +215,41 @@ def main(argv: list[str] | None = None) -> int:
         file_name=args.nom_public or source.name,
         title=args.titre or source.stem,
         author=args.auteur,
-        media_type=media_type(source),
+        media_type=source_type(source),
         date=args.date,
     )
 
     # Imported here so --help stays fast.
     from hal.ai.ollama import OllamaEmbedder
-    from hal.ai.whisper import WhisperTranscriber
 
+    embedder = OllamaEmbedder(
+        url=settings.ollama_url,
+        model=settings.embed_model,
+        keep_alive=settings.embed_keep_alive,
+        timeout=settings.ollama_timeout_seconds,
+    )
     print(f"Ingestion de {source.name} -> {media.media_id} ({media.title}, {media.author})")
     print(f"Base : {settings.chroma_dir}")
+
+    if media.media_type == "document":
+        try:
+            ingest_document(
+                source,
+                media,
+                settings=settings,
+                embedder=embedder,
+                store=FormationStore(open_client(settings.chroma_dir)),
+                log=print,
+            )
+        except (DocumentError, AiUnavailableError) as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 1
+        anchor = "#page=<n>" if source.suffix.lower() == ".pdf" else ""
+        print(f"Lien d'une source : /media/{media.file_name}{anchor} (copie le fichier dans frontend/public/media/)")
+        return 0
+
+    from hal.ai.whisper import WhisperTranscriber
+
     try:
         result = ingest_media(
             source,
@@ -172,12 +261,7 @@ def main(argv: list[str] | None = None) -> int:
                 compute_type=settings.whisper_compute_type,
                 language=settings.whisper_language,
             ),
-            embedder=OllamaEmbedder(
-                url=settings.ollama_url,
-                model=settings.embed_model,
-                keep_alive=settings.embed_keep_alive,
-                timeout=settings.ollama_timeout_seconds,
-            ),
+            embedder=embedder,
             store=FormationStore(open_client(settings.chroma_dir)),
             glossary=args.glossaire,
             log=print,
