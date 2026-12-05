@@ -4,27 +4,32 @@
   "chemin": "/signalements/transcrire",
   "requete": {},
   "envoye": {
-    "texte": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
+    "audio": "reparation-porte-63b.m4a",
     "auteur": "Marc"
   },
   "statut": 200,
   "reponse": {
-    "transcription": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
+    "transcription": "Ici Marc. Il est 14h10. Gare de Lyon. Voie 11 sur la rame 63B. J'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé.",
     "fiche": {
       "materiel": "Rame 63B",
       "organe": "Capteur",
       "heure": "2026-12-05T14:10:00+01:00",
-      "lieu": "voie 11",
-      "secteur": "",
+      "lieu": "Gare de Lyon · voie 11",
+      "secteur": "gare-de-lyon-suisse",
       "gravite": "",
       "description": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau.",
       "statut": "ouvert",
       "auteur": "Marc",
-      "transcription": "Ici Marc, il est 14h10, gare de Lyon, voie 11. Sur la rame 63B, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé."
+      "transcription": "Ici Marc. Il est 14h10. Gare de Lyon. Voie 11 sur la rame 63B. J'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. Elle se verrouille de nouveau. C'est réparé."
     },
     "assistee": true,
     "nature": "reparation",
-    "cloture_possible": null
+    "cloture_possible": {
+      "id": "sig_10c6bf8762cd",
+      "texte": "Ce message règle-t-il le problème de Léna de 9h04 ?"
+    },
+    "lu_sur_photo": [],
+    "texte_photo": ""
   },
-  "note": "Réparation dictée : cloture_possible propose de clore une fiche porte ouverte."
+  "note": "14h10 : Marc dicte sa réparation (vraie note). cloture_possible propose de clore la fiche de Léna."
 }

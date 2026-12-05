@@ -8,8 +8,19 @@
   },
   "statut": 200,
   "reponse": {
-    "reponse": "Je ne sais pas.",
-    "sources": [],
-    "sait": false
+    "reponse": "Quand une voiture ne refroidit plus, on vérifie d’abord le disjoncteur du groupe de climatisation dans l’armoire électrique, car il a souvent sauté à cause de la chaleur [1]. On le relance puis on attend dix minutes pour confirmer que la voiture refroidit à nouveau [1].",
+    "sources": [
+      {
+        "type": "document",
+        "id": "doc_michel_interview",
+        "titre": "Michel · interview écrite",
+        "auteur": "Michel",
+        "date": null,
+        "minute": null,
+        "page": 2,
+        "url": "/media/michel-interview.pdf#page=2"
+      }
+    ],
+    "sait": true
   }
 }

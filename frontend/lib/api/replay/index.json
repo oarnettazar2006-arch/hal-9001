@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "enregistre_le": "2026-12-05T14:23:14+01:00",
+  "enregistre_le": "2026-12-05T14:50:23+01:00",
   "backend": "http://127.0.0.1:8010",
   "scenario": "demo-scenario.json",
   "entrees": [
@@ -42,13 +42,13 @@
         "materiel": "rame 63b",
         "organe": "porte",
         "heure": "2026-12-05t09:04:00+01:00",
-        "lieu": "gare de lyon, voie 11",
+        "lieu": "gare de lyon voie 11",
         "secteur": "gare-de-lyon-suisse",
-        "gravite": "moyenne",
-        "description": "la porte côté homme ne se verrouille pas. le réarmement effectué depuis le pupitre n'a pas résolu le problème",
+        "gravite": "haute",
+        "description": "la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre",
         "statut": "ouvert",
         "auteur": "léna",
-        "transcription": "une autre vocale simulée pour tester au 0-3. léna est une personne fictive. il est 9h04, je suis gare de lyon, voie 11, sur la rame 63b, en train pour la suisse. la porte de l'homme ne se verrouille plus. j'ai fait le réarmement depuis le pupitre, ça ne suffit pas"
+        "transcription": "ici léna, il est 9h04, je suis à gare de lyon voie 11 sur la rame 63b, un train pour la suisse, la porte de la deuxième voiture ne se verrouille plus, j'ai fait le réarmement depuis le pupitre, ça ne suffit pas, c'est urgent, le train ne peut pas partir comme ça"
       },
       "champs": null,
       "audio": false,
@@ -68,10 +68,11 @@
         "heure": "2026-12-05t10:15:00+01:00",
         "lieu": "gare de lyon, voie 9",
         "secteur": "gare-de-lyon-suisse",
-        "gravite": "haute",
-        "description": "une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre",
+        "gravite": "moyenne",
+        "description": "la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre",
+        "statut": "ouvert",
         "auteur": "sami",
-        "transcription": "ici sami, il est 10h15, gare de lyon, voie 9, rame 71a pour la suisse. une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre"
+        "transcription": "ici samy, il est 10h15, gare de lyon, voie 9, rame 71a. pour la suisse, une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre"
       },
       "champs": null,
       "audio": false,
@@ -89,12 +90,13 @@
         "materiel": "rame 63b",
         "organe": "porte",
         "heure": "2026-12-05t11:30:00+01:00",
-        "lieu": "gare de lyon, voie 11",
+        "lieu": "voie 11",
         "secteur": "gare-de-lyon-suisse",
         "gravite": "haute",
-        "description": "la porte de la deuxième voiture refuse encore de se verrouiller. le réarmement ne marche pas",
+        "description": "la porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas",
+        "statut": "ouvert",
         "auteur": "inès",
-        "transcription": "ici inès, il est 11h30, gare de lyon, voie 11. sur la rame 63b, la porte de la deuxième voiture refuse encore de se verrouiller. le réarmement ne marche pas"
+        "transcription": "ici inès, il est 11h30, gare de lyon, voie 11, sur la rame 63b, la porte de la 10ème voiture refuse encore de se verrouiller. le réarmement ne marche pas"
       },
       "champs": null,
       "audio": false,
@@ -112,12 +114,13 @@
         "materiel": "imprimante des badges",
         "organe": "imprimante",
         "heure": "2026-12-05t08:40:00+01:00",
-        "lieu": "siège, deuxième étage",
+        "lieu": "siège-informatique",
         "secteur": "siege-informatique",
         "gravite": "moyenne",
-        "description": "l'imprimante des badges du deuxième étage n'imprime plus. les nouveaux arrivants n'ont pas leur badge pour entrer",
+        "description": "l'imprimante des badges du deuxième étage ne fonctionne plus, empêchant l'impression des badges pour les nouveaux arrivants",
+        "statut": "ouvert",
         "auteur": "léo",
-        "transcription": "ici léo, au siège, il est 8h40. l'imprimante des badges du deuxième étage n'imprime plus. les nouveaux arrivants n'ont pas leur badge pour entrer"
+        "transcription": "ici léo, au siège, il est 8h40. l'imprimante des badges du deuxième étage n'imprime plus. les nouveaux arrivants n'ont pas leurs badges pour rentrer"
       },
       "champs": null,
       "audio": false,
@@ -192,25 +195,9 @@
       "statut": 200
     },
     {
-      "nom": "transcrire-reparation",
-      "methode": "POST",
-      "chemin": "/signalements/transcrire",
-      "route": "/signalements/transcrire",
-      "requete": {},
-      "corps": {
-        "texte": "ici marc, il est 14h10, gare de lyon, voie 11. sur la rame 63b, j'ai nettoyé le capteur de fin de course de la porte de la deuxième voiture. elle se verrouille de nouveau. c'est réparé",
-        "auteur": "marc"
-      },
-      "champs": null,
-      "audio": false,
-      "repli": false,
-      "fichier": "transcrire-reparation.json",
-      "statut": 200
-    },
-    {
       "nom": "signalement-resolu",
       "methode": "PATCH",
-      "chemin": "/signalements/sig_3a447e8aaf0b",
+      "chemin": "/signalements/sig_10c6bf8762cd",
       "route": "/signalements/[id]",
       "requete": {},
       "corps": {
@@ -242,7 +229,7 @@
     {
       "nom": "proposition-valider",
       "methode": "POST",
-      "chemin": "/formation/propositions/prop_60deaee54d60/valider",
+      "chemin": "/formation/propositions/prop_320f8cc408ed/valider",
       "route": "/formation/propositions/[id]/valider",
       "requete": {},
       "corps": {

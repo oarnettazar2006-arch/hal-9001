@@ -111,7 +111,8 @@ def test_cite_renumbers_sources_in_order_of_use_and_drops_unknown_markers():
     answer = cite("Première idée [2]. Seconde idée [3] [1]. Hors liste [7].", hits)
 
     assert answer.sait is True
-    assert answer.reponse == "Première idée [1]. Seconde idée [2][3]. Hors liste."
+    # « Hors liste [7] » cites no real excerpt: the sentence goes, the rest stays.
+    assert answer.reponse == "Première idée [1]. Seconde idée [2][3]."
     assert [s.id for s in answer.sources] == ["b", "c", "a"]
     assert answer.sources[0].minute == "12:34"
     assert answer.sources[0].url == "/media/b.mp4#t=754"
@@ -213,3 +214,65 @@ def test_cite_drops_an_uncited_i_do_not_know_sentence_but_keeps_the_rest():
     assert answer.reponse == "On nettoie le capteur [1]. On réarme [2]."
     # Still unknown when the whole answer is « Je ne sais pas. ».
     assert cite("Je ne sais pas.", hits).sait is False
+
+
+# O06 part 2: on the test media, the air-conditioning question found its source
+# (page 2 of the interview, distance 0.364) and still came back « Je ne sais
+# pas. ». A found source must keep its cited sentences; only uncited ones go.
+
+CLIM = "Que faire quand la climatisation d'une voiture ne refroidit plus ?"
+
+
+def page(number):
+    return Hit(
+        chunk_id=f"doc_michel_interview:{number}",
+        text="extrait",
+        distance=0.35,
+        media_id="doc_michel_interview",
+        file_name="michel-interview.pdf",
+        title="Michel · interview écrite",
+        author="Michel",
+        start=0,
+        end=0,
+        date=None,
+        media_type="document",
+        page=number,
+    )
+
+
+def test_air_conditioning_answer_keeps_its_cited_sentences(chat):
+    chat.answer = (
+        "Je ne sais pas tout sur la climatisation. "
+        "On regarde d'abord le disjoncteur du groupe de climatisation dans l'armoire électrique [1]. "
+        "C'est souvent la chaleur en été. "
+        "On le relance, puis on attend dix minutes [1]."
+    )
+
+    answer = service_with([page(2)], chat).answer(CLIM)
+
+    assert answer.sait is True
+    assert answer.reponse == (
+        "On regarde d'abord le disjoncteur du groupe de climatisation dans l'armoire électrique [1]. "
+        "On le relance, puis on attend dix minutes [1]."
+    )
+    assert [(s.type, s.page, s.url) for s in answer.sources] == [
+        ("document", 2, "/media/michel-interview.pdf#page=2")
+    ]
+
+
+def test_grouped_or_trailing_markers_still_count_as_citations():
+    hits = [page(1), page(2)]
+
+    # Two pages, two sources.
+    assert cite("On relance le disjoncteur [1, 2].", hits).reponse == "On relance le disjoncteur [1][2]."
+    assert cite("On relance le disjoncteur. [2] On attend dix minutes. [2]", hits).reponse == (
+        "On relance le disjoncteur [1]. On attend dix minutes [1]."
+    )
+
+
+def test_no_cited_sentence_left_is_still_i_do_not_know():
+    hits = [page(2)]
+
+    assert cite("On relance le disjoncteur. On attend.", hits).sait is False
+    assert cite("Je ne sais pas. Peut-être le disjoncteur.", hits).reponse == "Je ne sais pas."
+    assert cite("Hors liste [5].", hits).sait is False

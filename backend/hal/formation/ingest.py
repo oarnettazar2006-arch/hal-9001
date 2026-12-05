@@ -28,6 +28,7 @@ from hal.formation.chunking import Chunk, chunk_segments
 from hal.formation.documents import DocumentError, Page, chunk_document, is_document, read_document
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.models import format_minute
+from hal.signaler.reference import load_glossary, whisper_prompt
 
 Log = Callable[[str], None]
 
@@ -227,11 +228,18 @@ def main(argv: list[str] | None = None) -> int:
         help="nom du fichier dans frontend/public/media/ (par défaut : le même nom)",
     )
     parser.add_argument("--date", help="date d'enregistrement ou d'écriture ISO 8601, si connue")
-    parser.add_argument("--glossaire", help="mots du métier, pour aider la transcription")
+    parser.add_argument(
+        "--glossaire",
+        help="mots du métier, pour aider la transcription (par défaut : les termes de backend/config/glossaire.txt)",
+    )
     args = parser.parse_args(argv)
 
     source: Path = args.fichier.expanduser().resolve()
     settings = get_settings()
+    if args.glossaire is None:
+        # Same Whisper prompt as Signaler. Measured on Michel's real door video
+        # (O06 part 2): without it, « pupitre » came out as « pépisseur ».
+        args.glossaire = whisper_prompt(load_glossary(settings.glossary_path))
     media = MediaInfo(
         media_id=args.media_id or default_media_id(source),
         file_name=args.nom_public or source.name,

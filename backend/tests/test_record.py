@@ -119,11 +119,24 @@ def test_the_shipped_scenario_follows_the_demo():
     names = [step.nom for step in steps]
 
     assert len(names) == len(set(names))
-    # At most 6 Ministral calls for a full recording (task O06).
-    assert sum(step.ministral for step in steps) <= 6
-    # One voice note, the fallback of transcrire.
-    audio = [step for step in steps if step.audio]
-    assert len(audio) == 1 and audio[0].repli
+    # At most 10 Ministral calls for a full recording (task O06, part 2).
+    assert sum(step.ministral for step in steps) <= 10
+    # The 5 real voice notes of Giovanni (part 2). Léna's is the fallback of
+    # transcrire; the others are written to their file but never replayed
+    # (the relay answers any voice note with Léna's).
+    audio = {step.nom: step for step in steps if step.audio}
+    assert sorted(step.audio for step in audio.values()) == [
+        "ines-porte-63b.m4a",
+        "lena-porte-63b.m4a",
+        "leo-badges.m4a",
+        "reparation-porte-63b.m4a",
+        "sami-porte-71a.m4a",
+    ]
+    assert [nom for nom, step in audio.items() if step.repli] == ["transcrire-lena"]
+    assert all(not step.indexer for nom, step in audio.items() if nom != "transcrire-lena")
+    # Marc's yes closes the report offered by cloture_possible.
+    closing = next(step for step in steps if step.methode == "PATCH")
+    assert closing.route == "/signalements/{transcrire-reparation.cloture_possible.id}"
     # Léna, Sami, Inès (the loop) and Léo are reported.
     reports = [step.nom for step in steps if step.methode == "POST" and step.route == "/signalements"]
     assert reports == ["signalement-lena", "signalement-sami", "signalement-ines", "signalement-leo"]

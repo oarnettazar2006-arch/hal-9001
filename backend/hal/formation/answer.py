@@ -31,8 +31,32 @@ Règles :
 _CITATION = re.compile(r"\[(\d+)\]")
 _SPACED_CITATION = re.compile(r"\s*\[(\d+)\]")
 _UNKNOWN_START = re.compile(r"^\W*je ne sais pas\b", flags=re.IGNORECASE)
-# A trailing « Je ne sais pas… » sentence with no citation, after a cited answer.
-_UNCITED_UNKNOWN = re.compile(r"(?<=[.!?])\s+je ne sais pas\b[^.!?\[]*[.!?]*(?=\s|$)", flags=re.IGNORECASE)
+# « [1, 2] » or « [1,2] » -> « [1][2] ».
+_GROUPED_CITATION = re.compile(r"\[\s*(\d+(?:\s*[,;]\s*\d+)+)\s*\]")
+# « chaleur. [1] » -> « chaleur [1]. » : the marker belongs to the sentence before it.
+_CITATION_AFTER_STOP = re.compile(r"([.!?]+)((?:\s*\[\d+\])+)")
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def keep_cited_sentences(text: str, valid: int) -> str:
+    """« Aucune phrase sans citation » : keep only the sentences that cite a real excerpt.
+
+    A sentence without a marker pointing to one of the `valid` excerpts is
+    removed, alone: the cited sentences around it stay. So is a sentence that
+    opens with « Je ne sais pas » (a hedge, even with a marker). Returns "" when
+    no sentence is left.
+    """
+
+    text = _GROUPED_CITATION.sub(lambda m: "".join(f"[{n}]" for n in re.split(r"\s*[,;]\s*", m.group(1))), text)
+    text = _CITATION_AFTER_STOP.sub(r"\2\1", text)
+    kept = []
+    for sentence in _SENTENCE_END.split(text):
+        sentence = sentence.strip()
+        if not sentence or _UNKNOWN_START.match(sentence):
+            continue
+        if any(1 <= int(n) <= valid for n in _CITATION.findall(sentence)):
+            kept.append(sentence)
+    return " ".join(kept)
 
 
 def where(hit: Hit) -> str:
@@ -57,16 +81,17 @@ def build_user_message(question: str, hits: list[Hit], glossary: Sequence[str] =
 def cite(answer: str, hits: Sequence[Citable]) -> Answer:
     """Keep only sources the model really cited, renumbered in order of first use.
 
-    `[1]` in the returned text always means `sources[0]`. An answer that says it
-    does not know, or that cites no real excerpt, becomes « Je ne sais pas. ».
+    `[1]` in the returned text always means `sources[0]`. Sentences that cite
+    no real excerpt are removed one by one (O06 part 2: a found source must not
+    turn into « Je ne sais pas. » because of one uncited sentence). Only an
+    answer with no cited sentence left becomes « Je ne sais pas. ».
     """
 
     # Plain text for the front: no Markdown emphasis, one paragraph.
     text = re.sub(r"\s+", " ", answer.replace("**", "").replace("__", "")).strip()
-    if not text or _UNKNOWN_START.match(text):
+    text = keep_cited_sentences(text, len(hits))
+    if not text:
         return Answer.unknown()
-    # « Aucune phrase sans citation » : a cited answer never ends with « Je ne sais pas. ».
-    text = _UNCITED_UNKNOWN.sub("", text).strip()
 
     order: list[int] = []
     for match in _CITATION.finditer(text):

@@ -7,12 +7,13 @@
     "materiel": "Rame 63B",
     "organe": "Porte",
     "heure": "2026-12-05T11:30:00+01:00",
-    "lieu": "Gare de Lyon, voie 11",
+    "lieu": "voie 11",
     "secteur": "gare-de-lyon-suisse",
     "gravite": "haute",
-    "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+    "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
+    "statut": "ouvert",
     "auteur": "Inès",
-    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
+    "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas."
   },
   "statut": 201,
   "reponse": {
@@ -20,15 +21,16 @@
       "materiel": "Rame 63B",
       "organe": "Porte",
       "heure": "2026-12-05T11:30:00+01:00",
-      "lieu": "Gare de Lyon, voie 11",
+      "lieu": "voie 11",
       "secteur": "gare-de-lyon-suisse",
       "gravite": "haute",
-      "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+      "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
       "statut": "ouvert",
       "auteur": "Inès",
-      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
-      "id": "sig_3a0b643e515e",
-      "resolution": null
+      "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+      "id": "sig_74aaaeacebfa",
+      "resolution": null,
+      "photo_url": null
     }
   },
   "note": "3e signalement du même problème : la boucle propose une fiche de formation."

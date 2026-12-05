@@ -8,32 +8,33 @@
   "reponse": {
     "propositions": [
       {
-        "id": "prop_60deaee54d60",
+        "id": "prop_320f8cc408ed",
         "statut": "validee",
         "secteur": "gare-de-lyon-suisse",
         "organe": "Porte",
         "titre": "Retour terrain · Porte",
-        "texte": "Problème signalé 3 fois : la porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème (Léna, le 05/12 à 9h04) ; une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau (Marc, le 05/12 à 14h24).",
+        "texte": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas (Inès, le 05/12 à 11h30).\n\nSolutions notées : nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau (Marc, le 05/12 à 14h54).",
         "nombre": 3,
-        "creee_le": "2026-12-05T14:23:00+01:00",
+        "creee_le": "2026-12-05T14:53:00+01:00",
         "fiches": [
           {
             "materiel": "Rame 63B",
             "organe": "Porte",
             "heure": "2026-12-05T09:04:00+01:00",
-            "lieu": "gare de Lyon, voie 11",
+            "lieu": "gare de Lyon voie 11",
             "secteur": "gare-de-lyon-suisse",
-            "gravite": "moyenne",
-            "description": "La porte côté homme ne se verrouille pas. Le réarmement effectué depuis le pupitre n'a pas résolu le problème.",
+            "gravite": "haute",
+            "description": "La porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre.",
             "statut": "resolu",
             "auteur": "Léna",
-            "transcription": "Une autre vocale simulée pour tester au 0-3. Léna est une personne fictive. Il est 9h04, je suis gare de Lyon, voie 11, sur la rame 63B, en train pour la Suisse. La porte de l'homme ne se verrouille plus. J'ai fait le réarmement depuis le pupitre, ça ne suffit pas.",
-            "id": "sig_3a447e8aaf0b",
+            "transcription": "Ici Léna, il est 9h04, je suis à gare de Lyon voie 11 sur la rame 63B, un train pour la Suisse, la porte de la deuxième voiture ne se verrouille plus, j'ai fait le réarmement depuis le pupitre, ça ne suffit pas, c'est urgent, le train ne peut pas partir comme ça.",
+            "id": "sig_10c6bf8762cd",
             "resolution": {
               "par": "Marc",
-              "le": "2026-12-05T14:24:00+01:00",
+              "le": "2026-12-05T14:54:00+01:00",
               "note": "Nettoyage du capteur de fin de course de la porte de la deuxième voiture. Problème résolu, porte se verrouille à nouveau."
-            }
+            },
+            "photo_url": null
           },
           {
             "materiel": "Rame 71A",
@@ -41,39 +42,41 @@
             "heure": "2026-12-05T10:15:00+01:00",
             "lieu": "Gare de Lyon, voie 9",
             "secteur": "gare-de-lyon-suisse",
-            "gravite": "haute",
-            "description": "Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+            "gravite": "moyenne",
+            "description": "La porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre.",
             "statut": "ouvert",
             "auteur": "Sami",
-            "transcription": "Ici Sami, il est 10h15, gare de Lyon, voie 9, rame 71A pour la Suisse. Une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
-            "id": "sig_a2cf5c304958",
-            "resolution": null
+            "transcription": "Ici Samy, il est 10h15, gare de Lyon, voie 9, rame 71A. Pour la Suisse, une porte ne se ferme pas correctement, le verrouillage ne se fait pas, même après réarmement au pupitre.",
+            "id": "sig_342534c30836",
+            "resolution": null,
+            "photo_url": null
           },
           {
             "materiel": "Rame 63B",
             "organe": "Porte",
             "heure": "2026-12-05T11:30:00+01:00",
-            "lieu": "Gare de Lyon, voie 11",
+            "lieu": "voie 11",
             "secteur": "gare-de-lyon-suisse",
             "gravite": "haute",
-            "description": "La porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+            "description": "La porte de la 10ème voiture ne se verrouille pas et le réarmement ne fonctionne pas.",
             "statut": "ouvert",
             "auteur": "Inès",
-            "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11. Sur la rame 63B, la porte de la deuxième voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
-            "id": "sig_3a0b643e515e",
-            "resolution": null
+            "transcription": "Ici Inès, il est 11h30, gare de Lyon, voie 11, sur la rame 63B, la porte de la 10ème voiture refuse encore de se verrouiller. Le réarmement ne marche pas.",
+            "id": "sig_74aaaeacebfa",
+            "resolution": null,
+            "photo_url": null
           }
         ],
         "decision": {
           "par": "Nadia",
-          "le": "2026-12-05T14:24:00+01:00"
+          "le": "2026-12-05T14:54:00+01:00"
         },
         "source": {
           "type": "document",
-          "id": "ret_60deaee54d60",
+          "id": "ret_320f8cc408ed",
           "titre": "Retour terrain · Porte",
           "auteur": "Retour terrain",
-          "date": "2026-12-05T14:24:00+01:00",
+          "date": "2026-12-05T14:54:00+01:00",
           "minute": null,
           "page": null,
           "url": null
