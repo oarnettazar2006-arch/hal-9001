@@ -73,11 +73,12 @@ Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00) : les in
 - [x] `POST /formation/question` : réponse citée avec la minute, ou « Je ne sais pas. »
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O02.md`)
 
-### O03 · Feature Signaler · à faire
+### O03 · Feature Signaler · fini
 Bloquée par : O02 · Infos manquantes : -
-- [ ] `POST /signalements/transcrire` : note vocale ou texte, transcription, fiche proposée
-- [ ] `POST /signalements` : fiche validée, enregistrée (SQLite) et mise en vecteurs
-- [ ] Explication écrite pour Oscar
+- [x] `POST /signalements/transcrire` : note vocale ou texte, transcription, fiche proposée
+- [x] `POST /signalements` : fiche validée, enregistrée (SQLite) et mise en vecteurs
+- [x] `GET /secteurs` : liste fictive (`backend/config/secteurs.json`) ; glossaire métier optionnel
+- [x] Explication écrite pour Oscar (`.vca-tmp/explications/O03.md`)
 
 ### O04 · Feature Brief et pont · à faire
 Bloquée par : O02, O03 · Infos manquantes : -

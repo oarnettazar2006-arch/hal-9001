@@ -58,6 +58,14 @@ class Settings(BaseSettings):
     formation_max_distance: float = Field(default=0.42, gt=0, le=2)
     formation_context_distance: float = Field(default=0.55, gt=0, le=2)
 
+    # Signaler: fictional sectors and the optional business glossary, both
+    # read once at startup from backend/config/.
+    sectors_path: Path = BACKEND_DIR / "config" / "secteurs.json"
+    glossary_path: Path = BACKEND_DIR / "config" / "glossaire.txt"
+    timezone: str = "Europe/Paris"
+    # A browser voice note is a few hundred kB; refuse anything absurd.
+    audio_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
+
     @property
     def chroma_dir(self) -> Path:
         return self.data_dir / "chroma"
@@ -65,6 +73,10 @@ class Settings(BaseSettings):
     @property
     def transcripts_dir(self) -> Path:
         return self.data_dir / "transcriptions"
+
+    @property
+    def sqlite_path(self) -> Path:
+        return self.data_dir / "hal.sqlite3"
 
 
 @lru_cache

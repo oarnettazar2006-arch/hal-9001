@@ -1,0 +1,8 @@
+{
+  "_note": "Secteurs fictifs de la démo (opérateur ferroviaire fictif). À compléter par l'équipe.",
+  "secteurs": [
+    { "id": "gare-de-lyon-suisse", "nom": "Gare de Lyon · trains vers la Suisse" },
+    { "id": "gare-de-lyon-sud-est", "nom": "Gare de Lyon · trains vers le Sud-Est" },
+    { "id": "technicentre-villeneuve", "nom": "Technicentre de Villeneuve · ateliers" }
+  ]
+}

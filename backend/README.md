@@ -23,7 +23,18 @@ La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources p
 
 ## Où vivent les données
 
-`backend/data/` (ignoré par Git) : `chroma/` pour la base de vecteurs, `transcriptions/` pour les transcriptions datées en JSON.
+`backend/data/` (ignoré par Git) :
+
+- `chroma/` : la base de vecteurs, avec deux collections séparées : `formation` (vidéos des experts) et `terrain` (descriptions des signalements validés).
+- `hal.sqlite3` : les signalements validés (table `signalements`), source de vérité. Requêtes paramétrées uniquement.
+- `transcriptions/` : les transcriptions datées des vidéos, en JSON.
+
+Les brouillons de `POST /signalements/transcrire` ne sont jamais enregistrés.
+
+## Fichiers de configuration (`backend/config/`, dans Git)
+
+- `secteurs.json` : la liste fictive des secteurs, servie par `GET /secteurs`.
+- `glossaire.txt` (optionnel) : un terme du métier par ligne, donné à Whisper et à Ministral. À compléter par l'équipe. Redémarre le serveur après un changement.
 
 ## Réglages
 
@@ -33,3 +44,5 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 - `HAL_FORMATION_CONTEXT_DISTANCE` (0.55) : extraits voisins lus par le modèle quand une source fiable existe.
 - `HAL_CHAT_KEEP_ALIVE` (30s) : Ministral quitte la mémoire 30 s après sa réponse.
 - `HAL_WHISPER_MODEL` (small).
+- `HAL_TIMEZONE` (Europe/Paris) : fuseau de l'heure d'un signalement.
+- `HAL_AUDIO_MAX_BYTES` (25 Mo) : taille maximale d'une note vocale.
