@@ -1,176 +1,217 @@
 ---
 version: alpha
-name: HAL 9001
-description: "Nuit et champagne : calme, sûr, humain. Un outil de terrain sobre, inspiré d'Apple, sans look IA."
+name: Écho
+description: "Un seul verre : le dock. Tout le reste est plat et opaque, en gris teintés clairs. La couleur vive sert à deux choses : la gravité haute et le pont vers l'expert."
 colors:
-  primary: "#E9C9A1"
-  primary-hover: "#F2DCC0"
-  on-primary: "#1B2A4E"
-  surface: "#1B2A4E"
-  surface-raised: "#24365F"
-  on-surface: "#F3F1EC"
-  muted: "#AEB6C8"
-  outline: "#7586AA"
-  danger: "#FF7B6E"
-  warning: "#F2A65A"
-  success: "#7FD1A1"
+  mist: "oklch(93% 0.01 200)"
+  surface: "oklch(97.5% 0.006 200)"
+  sunk: "oklch(95% 0.008 200)"
+  line: "oklch(86% 0.012 200)"
+  line-strong: "oklch(62% 0.016 205)"
+  ink: "oklch(22% 0.015 220)"
+  ink-soft: "oklch(32% 0.018 220)"
+  muted: "oklch(45% 0.02 220)"
+  teal: "oklch(50% 0.08 190)"
+  teal-text: "oklch(42% 0.07 190)"
+  teal-bg: "oklch(94% 0.03 190)"
+  teal-line: "oklch(62% 0.06 190)"
+  teal-edge: "oklch(80% 0.04 190)"
+  teal-ink: "oklch(30% 0.04 190)"
+  haute: "oklch(55% 0.19 28)"
+  haute-text: "oklch(45% 0.17 28)"
+  haute-bg: "oklch(94% 0.035 28)"
+  moyenne-text: "oklch(45% 0.1 60)"
+  moyenne-bg: "oklch(94% 0.04 70)"
+  cadre: "oklch(89% 0.01 200)"
+  glass: "oklch(97.5% 0.006 200 / 0.62)"
+  glass-edge: "oklch(100% 0 0 / 0.55)"
+  glass-bar: "oklch(100% 0 0 / 0.55)"
 typography:
+  title:
+    fontFamily: "Instrument Sans"
+    fontSize: 28px
+    fontWeight: 700
+    lineHeight: 1.15
   heading:
-    fontFamily: "Geist"
-    fontSize: 24px
-    fontWeight: 600
-    lineHeight: 1.3
+    fontFamily: "Instrument Sans"
+    fontSize: 20px
+    fontWeight: 700
+    lineHeight: 1.25
   body:
-    fontFamily: "Geist"
+    fontFamily: "Instrument Sans"
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.55
   small:
-    fontFamily: "Geist"
+    fontFamily: "Instrument Sans"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.4
   mono:
-    fontFamily: "Geist Mono"
+    fontFamily: "Fragment Mono"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.4
 rounded:
-  sm: 4px
+  sm: 8px
   md: 12px
-  lg: 16px
+  lg: 14px
+  xl: 18px
+  2xl: 28px
   full: 9999px
 spacing:
   xs: 4px
   sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 32px
-  2xl: 48px
+  md: 12px
+  lg: 16px
+  xl: 20px
+  2xl: 28px
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 16px
+    rounded: "{rounded.full}"
+    padding: 20px
     height: 48px
   button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.on-primary}"
+    backgroundColor: "{colors.ink-soft}"
+    textColor: "{colors.surface}"
+  button-outline:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    height: 48px
   input:
-    backgroundColor: "{colors.surface-raised}"
-    textColor: "{colors.on-surface}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: 16px
     height: 48px
   card:
-    backgroundColor: "{colors.surface-raised}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.lg}"
-    padding: 24px
-  text-muted:
     backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: 16px
+  card-sunk:
+    backgroundColor: "{colors.sunk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: 16px
+  text-muted:
+    backgroundColor: "{colors.mist}"
     textColor: "{colors.muted}"
     typography: "{typography.small}"
-  source-tag:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.muted}"
-    typography: "{typography.mono}"
-    rounded: "{rounded.sm}"
   message-error:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.danger}"
-    typography: "{typography.small}"
+    textColor: "{colors.haute-text}"
+    typography: "{typography.body}"
 ---
 
 ## Overview
-Direction « Nuit et champagne » : calme, sûr, humain. Produit proche : l'app Dictaphone d'Apple. Densité aérée.
+Direction « Un seul verre » (vitrine V2-4 d'Oscar), choisie par Bonvin le 05.12.2026 à 19h13. Elle remplace le thème noir du matin.
+Zone front reprise par Oscar le 05.12.2026 à 21h05 (Tableau). Tâche O26 : le site reprend le rendu de V2-4, valeurs exactes (`:root`, recette du verre, `.e-prob`, `.e-msg--echo`, `.chip`, `.tab`). Référence : `.vca-tmp/vitrines/V2-4/`.
+Une seule surface en verre : le dock, en bas. Tout le reste est plat et opaque. Calme, sûr, humain.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
-Mobile d'abord : l'agent signale debout, d'une main, sans aucune compétence technique. Une action par écran, un gros bouton.
-Choisi par Josué le 05.12.2026 à 11h56 (configurateur et duel de polices).
+Mobile d'abord : l'agent parle debout, d'une main. L'app tutoie l'agent.
+Nom à l'écran : Écho. Logo : trois ronds qui s'effacent, puis le mot « écho » vectorisé, en encre.
 
 ## Structure de l'app
-Figée par Josué le 05.12.2026 à 12h57 : la structure ne bouge plus, seul le contenu des pages évolue.
-Même interface pour tous les rôles. Quatre onglets fixes en bas de l'écran (en haut sur ordinateur) : Journal, Direct, Formation, Tendances.
-Onglet actif en `on-surface` sur fond `surface-raised`, les autres en `muted`. Cible de 48 × 48 px. Changement d'onglet par fondu de 150 ms.
-Ordre de construction : Journal et Direct avant 18h00 (parcours de démo), puis Formation, puis Tendances en bonus.
+Onglets du dock, noms et ordre de V2-4 (O26) : Informer (`/journal`, le signalement), Formation (`/formation`), Relève (`/direct`). Pas de quatrième onglet. Les adresses ne changent pas : les liens de scène des battles restent valides.
+Relève a deux vues, choisies par deux puces sous le titre : Service (le brief) et Semaine (`/direct?vue=semaine`). Semaine : un titre qui conclut (le problème qui revient), une barre par organe (ouverts en rouge, réglés en gris), le bloc des questions titré par le nombre de questions sans réponse, avec « Demander un enregistrement » par thème. Aucun chiffre deux fois sur un écran. `/tendances` renvoie à la vue Semaine.
+Informer : deux puces « Notes de démo, sans micro » (Léna, 9h04 ; Marc, 14h10) jouent la démo sans micro sur scène.
+Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de démo par leurs scènes, questions d'exemple), puis la carte de la boucle.
+Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
+En-tête : le logo à gauche ; qui tient l'écran et où, à droite. Ce texte ouvre le panneau du compte (compte, comptes de démo, connexion) : pas d'icône de plus.
+Bandeau « Données simulées » : pleine largeur, en haut de chaque écran, jamais masqué. Il défile avec la page (V2-4) : il ne couvre jamais le haut d'une fiche ni la colonne des sources.
+Fenêtres (source sur téléphone, « Mon service ») : `<dialog>` natif, au-dessus du dock ; Échap ferme et rend le focus.
+Sources : sur ordinateur (1100 px et plus), une colonne « Source ouverte » de 380 px à droite de la réponse. Sans choix, elle montre la vidéo de l'expert citée par l'écran. Sans aucune source, pas de colonne vide : le fil prend la largeur (880 px au plus). En dessous de 1100 px, une fenêtre par-dessus l'écran, seulement sur demande. Informer n'a pas de colonne.
+Vidéos de l'expert : visibles (O26 remplace le réglage `VIDEOS_VISIBLES` du 05.12 à 20h24). Vignette et lecteur : un cadre neutre (`cadre`) et un bouton lecture, jamais une image tirée de la vidéo. Un appui lance la vidéo, son coupé, à la minute citée.
 
 ## Colors
-Thème unique sombre : bleu nuit en fond, texte crème, champagne pour l'action.
-Sens : le bleu nuit dit confiance et sécurité ; le champagne dit chaleur humaine, le savoir qui passe d'une personne à l'autre.
-- `primary` (#E9C9A1) : action principale (Signaler, Valider), liens, anneau de focus. Contraste 9:1 sur le fond.
-- `primary-hover` (#F2DCC0) : survol et appui, un ton plus clair.
-- `on-primary` (#1B2A4E) : texte bleu nuit sur le champagne, 9:1.
-- `surface` (#1B2A4E) : fond de page. `surface-raised` (#24365F) : cartes et champs, posés sur le fond.
-- `on-surface` (#F3F1EC) : texte crème, jamais blanc pur. 12,5:1.
-- `muted` (#AEB6C8) : texte secondaire, heures, sources. 6,9:1.
-- `outline` (#7586AA) : bordures de champs et séparateurs. 3,9:1.
-- Gravité dans le brief : `danger` = grave, `warning` = à surveiller, `muted` = info. `success` = résolu.
-- Le champagne est proche du texte crème : le bouton principal se distingue par sa surface pleine et sa taille, jamais par la seule couleur. Pas de texte courant en champagne.
-- `warning` et `primary` sont deux tons chauds : une gravité s'affiche toujours avec son mot (« Grave », « À surveiller »), en badge, jamais en bouton plein.
+Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blanc pur ni de noir pur.
+- `mist` : fond de page. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
+- `line` : bordure de carte, 1 px (décor). `line-strong` : bordure de bouton et de champ, à 3:1 au moins sur `surface`.
+- Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
+- `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire.
+- La couleur vive a deux emplois, et deux seulement :
+  - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
+  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation, le point d'attente. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
+- `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
+- Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
+- Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et « Réglé » : neutres.
+- Une gravité s'affiche toujours avec son mot (« Gravité haute »), jamais par la seule couleur.
 
 ## Typography
-Geist pour tout (choisie au duel de polices), Geist Mono pour les sources et les horaires (« Léna · 9h04 », « 12:34 »). Déjà chargées dans le squelette.
-Trois tailles : titre 24 px, texte 16 px, petit texte 14 px. Deux graisses : 400 et 600.
-Grand chiffre d'heure du brief : 32 px, graisse 600, seule exception.
-Interligne 1,5 pour le texte. Texte des champs à 16 px au moins.
+Instrument Sans pour le texte. Fragment Mono pour les données seulement : heure, minute de vidéo, minuteur, niveau, compteur.
+Tailles : titre d'écran de 26 à 36 px selon la largeur (V2-4 : `clamp(26px, 7vw, 36px)`, interlettrage -0,02 em), titre de partie et de fenêtre 20 px, titre de carte 19 px, texte et réponses 16 px, puces 15 px, note 14 px, libellé discret 13 px (le plus petit). « Je ne sais pas. » : 26 px.
+Graisses : 400 pour le texte, 500 pour les puces et les valeurs d'une fiche, 600 pour les boutons, les onglets et les libellés forts, 700 pour les titres.
+Le mono ne porte jamais une phrase : seulement le chiffre (« Ouverte à » en Instrument Sans, « 00:10 » en mono).
+Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: pretty` sur les paragraphes, `balance` sur les titres.
 
 ## Layout
-- Espaces en multiples de 8 px ; 4 px seulement pour les petits détails.
-- Marge latérale : 16 px sur téléphone, 32 px sur ordinateur.
-- Colonne unique de 680 px au plus, centrée sur ordinateur.
-- Bouton « Signaler » : grand rond champagne de 120 px, centré, micro et libellé dessous (geste du Dictaphone).
-- Alignement à gauche. Testé à 375 px et à 1280 px.
+- Marge latérale : 16 px sur téléphone, 32 px à partir de 1100 px.
+- Informer : une colonne de 800 px au plus. Relève et Formation : contenu, plus la colonne de sources de 380 px.
+- Un élément atteint au clavier reste au-dessus du dock (`scroll-padding-bottom`). Un mot très long passe à la ligne dans sa carte.
+- Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px. Un message qui arrive est amené au-dessus du dock.
+- Espaces : 4, 8, 12, 16, 20, 28 px. Carte : 16 px de marge intérieure, 12 à 14 px entre deux cartes.
+- Alignement à gauche. Vérifié à 375 px et à 1280 px.
 
 ## Elevation & Depth
-La hiérarchie vient des espaces et du bleu plus clair des cartes.
-Cartes : `surface-raised` sur `surface`, sans bordure ni ombre.
-Une seule ombre, pour ce qui flotte (lecteur vidéo, feuille du bas) : `0 8px 24px rgba(0,0,0,0.35)`.
+Le dock est le seul élément en verre et le seul qui porte une ombre : fond `glass`, flou de 20 px, reflet en haut, ombre douce.
+Si l'appareil demande moins de transparence, ou ne sait pas flouter, le dock devient `surface` plein.
+Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte réglée : `sunk`, même bordure, texte `muted` (V2-4 : `.e-prob--regle`).
 
 ## Shapes
-- `sm` 4 px : badges de gravité, étiquettes de source.
-- `md` 12 px : boutons, champs.
-- `lg` 16 px : cartes, feuille du bas, lecteur vidéo.
-- `full` : bouton micro, avatars.
+- `sm` 8 px : numéro de citation, vignette. `md` 12 px : champs, bouton de source, bloc du pont.
+- `lg` 14 px : cartes. `xl` 18 px : bulle de l'agent, fenêtre de source. `2xl` 28 px : dock.
+- `full` : boutons, onglets, puces, pastilles, barre de chat.
 
 ## Motion & Micro-interaction
-- Survol et focus : 150 ms. Panneaux et feuille du bas : 250 ms. Rien au-delà de 400 ms.
-- Courbe : `cubic-bezier(0.2, 0, 0, 1)`.
-- Animer seulement `opacity` et `transform`.
-- Dictée : le bouton micro respire doucement (échelle 1 à 1,04) pendant l'écoute. La transcription apparaît mot à mot, sans curseur clignotant.
-- Pont : la carte de la procédure de Michel glisse sous le problème de Léna (250 ms). C'est le seul effet appuyé de l'app.
-- `@media (prefers-reduced-motion: reduce)` : fondu seulement.
+- Survol et focus : 150 ms. Changement d'écran : fondu de 150 ms, en opacité seule.
+- Entrée d'un message du fil : 300 ms, il monte de 6 px.
+- Dictée : les onglets se replient et la barre grandit à 72 px ; l'onde suit le niveau du micro ; le minuteur compte jusqu'à 0:20.
+- Attente : un point sarcelle qui bat.
+- Courbe : `cubic-bezier(0.2, 0.8, 0.2, 1)`. Animer seulement `opacity` et `transform` (et la grille des onglets du dock).
+- `prefers-reduced-motion: reduce` : plus d'animation.
 
 ## Voice & Content Strategy
-Ton : direct, factuel, terrain. Phrases courtes, verbe d'action sur les boutons (« Signaler », « Valider », « Ouvrir la vidéo »).
-Chaque ligne du brief cite sa source : personne et heure, ou vidéo et minute.
-Sans source fiable : « Je ne sais pas. » Rien d'autre.
+Ton : direct, factuel, terrain. L'app tutoie (« Dicte vingt secondes », « Vérifie la connexion, puis réessaie »).
+Verbe d'action sur les boutons (« Valider », « Corriger », « Écouter », « Réessayer »).
+Chaque réponse cite sa source : personne et heure, vidéo et minute, document et page. Un numéro de citation ouvre la source.
+Sans source fiable : « Je ne sais pas. » Puis une note courte, rien d'autre.
 Message d'erreur : ce qui ne va pas, puis comment le corriger. Pas d'emoji, pas de tiret cadratin, pas de flèche « → ».
 Jamais « IA », « magique », « intelligent » dans l'interface. On montre le résultat, pas la machine.
+Une seule exception, voulue : le badge de calcul (O25) dit « aucune IA externe ». Jamais « rien ne sort du site ».
+Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dans une carte comme dans une phrase (composant `Heures`). Une minute de vidéo reste « 00:10 ».
 
 ## Components
-États de chaque élément cliquable :
-- Survol : `primary-hover` sur les boutons principaux.
-- Focus clavier : anneau visible de 2 px en `primary`, décalé de 2 px.
-- Désactivé : opacité 50 %, pas de clic.
-- Erreur : bordure `danger` sur le champ, message `message-error` sous le champ, lié par `aria-describedby`.
-- Chargement : bouton désactivé avec un indicateur, libellé gardé.
-Tailles : boutons et champs de 48 px de haut ; cible tactile de 48 × 48 px au minimum (gants, quai).
-Un seul bouton principal par écran. Chaque champ a un libellé visible.
-Bandeau « Données simulées » : fine bande `surface-raised`, texte `muted`, en haut de chaque écran, texte 14 px, jamais masquée.
-Carte de problème : gravité (mot + couleur), titre, lieu, puis `source-tag` en bas.
+- Dock : onglets (48 px de haut, l'actif en `ink`), puis la barre de chat de l'écran courant (champ, appareil photo et micro sur Informer, envoi). Le contenu défile dessous : on le voit flou à travers le verre.
+- Bouton principal : pilule `ink`, texte `surface`, 48 px. Bouton secondaire : pilule `surface`, bordure `line-strong`.
+- Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
+- Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
+- Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied.
+- Pont vers la procédure : bloc `teal-bg` sans bordure (V2-4 : `.e-pont`), libellé, texte en `teal-ink`, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
+- Bouton de source : titre, détail en mono. Seule la vidéo porte une vignette neutre (sarcelle, bord `teal-edge`). Pas d'icône répétée sous chaque problème.
+- Extrait (O25) : les mots exacts du passage cité, entre guillemets, sous chaque source de la réponse. Les sources passent alors en colonne.
+- Badge de calcul (O25), sous la réponse : « Calculé sur notre machine · modèles · durée · aucune IA externe ». Modèles et durée en mono.
+- Numéro de citation : 24 px, collé à la ponctuation qui le suit.
+- États de chaque élément cliquable : survol (`sunk` ou `ink-soft`), focus clavier (anneau `ink` de 2 px, décalé de 2 px), désactivé (opacité 50 %), chargement (libellé gardé).
+- Erreur : texte `haute-text`, `role="alert"`, puis « Réessayer ».
+- Cible tactile : 44 × 44 px au moins. Chaque champ a un libellé, visible ou lu.
+- Erreurs de plafond du serveur (`NOTE_TROP_LONGUE`, `PHOTO_TROP_GRANDE`) : son message, affiché tel quel dans la barre d'Informer.
+- Bandeau de mode : « Données simulées », « Réponses enregistrées » ou « En direct », selon l'en-tête `x-echo-mode` de l'API. Remise à zéro de la démo : le lien de scène `/api/demo/scene/depart`.
 
 ## Do's and Don'ts
 - Faire : contraste 4,5:1 pour le texte, 3:1 pour les icônes, bordures et focus.
 - Faire : états vide, chargement et erreur sur chaque liste et chaque formulaire.
-- Faire : une source visible sur chaque ligne générée.
-- Ne pas faire : petites capitales au-dessus des titres, cartes toutes identiques, dégradés décoratifs.
-- Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur.
-- Ne pas faire : texte gris ou de couleur sur le champagne ; sur lui, bleu nuit seulement.
-- Ne pas faire : étincelles, halos violets, bulles de chat façon assistant. Aucun « look IA ».
+- Faire : une source visible sur chaque réponse.
+- Ne pas faire : un second élément en verre. Le dock est le seul.
+- Ne pas faire : une ombre sur une carte, un dégradé, une couleur vive hors gravité haute et pont.
+- Ne pas faire : petites capitales au-dessus des titres, cartes dans des cartes, cartes toutes identiques.
+- Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur, blanc pur.
+- Ne pas faire : étincelles, halos violets, avatar de robot. Aucun « look IA ».
+- Ne pas faire : Fragment Mono pour du texte courant ou des libellés.
 - Ne pas faire : logo, nom ou couleurs d'une vraie entreprise.
-- Ne pas faire : texte de moins de 16 px dans les champs.
-- Ne pas faire : variante claire. L'app a un seul thème, sombre.
-- Ne pas faire : blanc pur ou fond blanc.
+- Ne pas faire : thème sombre. L'app a un seul thème, clair.

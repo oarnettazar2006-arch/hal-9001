@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 
-import { EcranVide } from "@/components/hal/ecran-vide";
+import { JournalFil } from "@/components/hal/journal-fil";
 
-export const metadata: Metadata = { title: "Journal · HAL 9001" };
+export const metadata: Metadata = { title: "Informer · Écho" };
 
+// Le prénom du compte connecté part avec chaque note. Sans compte : Léna, l'agente de la démo.
+// En mode rejoué, ce prénom choisit l'enregistrement (docs/API.md, « Modes du relais »).
 export default function PageJournal() {
-  return <EcranVide titre="Journal" message="Rien noté aujourd'hui." />;
+  return (
+    <JournalFil auteurParDefaut="Léna" secteurParDefaut="gare-de-lyon-suisse" />
+  );
 }

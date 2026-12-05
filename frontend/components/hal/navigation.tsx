@@ -1,49 +1,129 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, NotebookPen, Radio, TrendingUp } from "lucide-react";
 
+import { useCoque, type Contexte } from "@/components/hal/coque";
+import { MotEcho, Symbole } from "@/components/hal/logo";
+import { MenuCompte } from "@/components/hal/menu-compte";
 import { cn } from "@/lib/utils";
 
+// Noms et ordre de la vitrine V2-4. Les adresses gardent les noms d'origine :
+// les liens de scène des battles ne changent pas.
 const ONGLETS = [
-  { href: "/journal", libelle: "Journal", Icone: NotebookPen },
-  { href: "/direct", libelle: "Direct", Icone: Radio },
-  { href: "/formation", libelle: "Formation", Icone: GraduationCap },
-  { href: "/tendances", libelle: "Tendances", Icone: TrendingUp },
+  { href: "/journal", libelle: "Informer" },
+  { href: "/formation", libelle: "Formation" },
+  { href: "/direct", libelle: "Relève" },
 ] as const;
 
-/** Quatre onglets fixes : en bas sur téléphone, en haut sur ordinateur. */
-export function Navigation() {
+const SECTEUR = "Gare de Lyon, trains vers la Suisse";
+
+// Avant que l'écran ne donne son contexte : celui de la démo.
+const CONTEXTES: Record<string, Contexte> = {
+  "/journal": { qui: "Léna", ou: SECTEUR },
+  "/formation": { qui: "Sans compte", ou: "Niveau 1" },
+  "/direct": { qui: "Quentin, technicien", ou: SECTEUR },
+};
+
+/** En-tête : le logo à gauche ; qui tient l'écran et où, à droite (un appui ouvre le compte). */
+export function EnTete() {
   const chemin = usePathname();
+  const { contexte } = useCoque();
+  const { qui, ou } = contexte ??
+    CONTEXTES[chemin] ?? { qui: "Écho", ou: SECTEUR };
 
   return (
-    <nav
-      aria-label="Onglets"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-outline/40 bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:border-b md:pb-0"
+    <header className="mx-auto flex w-full max-w-[1304px] items-center gap-3 px-4 py-3.5 min-[1100px]:px-8 min-[1100px]:py-4">
+      <Link
+        href="/journal"
+        aria-label="Écho, accueil"
+        className="flex min-h-11 items-center gap-2 rounded-sm text-ink"
+      >
+        <Symbole />
+        <MotEcho />
+      </Link>
+      <MenuCompte qui={qui} ou={ou} />
+    </header>
+  );
+}
+
+/**
+ * Le dock : le seul verre de l'app. Il porte les trois onglets et la barre de chat
+ * de l'écran courant. Le contenu défile dessous : on le voit flou à travers.
+ * Pendant la dictée, les onglets se replient et la barre grandit.
+ */
+export function Dock() {
+  const chemin = usePathname();
+  const { setEmplacementBarre, ecoute } = useCoque();
+  const dock = useRef<HTMLDivElement>(null);
+  const indexActif = ONGLETS.findIndex(
+    ({ href }) => chemin === href || chemin.startsWith(`${href}/`),
+  );
+
+  // Les écrans gardent la place du dock, même quand il grandit (photo, erreur, dictée).
+  useEffect(() => {
+    const el = dock.current;
+    if (!el) return;
+    const mesurer = () =>
+      document.documentElement.style.setProperty(
+        "--dock",
+        `${el.offsetHeight + 12}px`,
+      );
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(el);
+    return () => {
+      observateur.disconnect();
+      document.documentElement.style.removeProperty("--dock");
+    };
+  }, []);
+
+  return (
+    <div
+      ref={dock}
+      className="verre-dock fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[768px] rounded-2xl p-2"
     >
-      <ul className="mx-auto grid max-w-[680px] grid-cols-4 gap-1 px-2 py-1 md:gap-2 md:px-8 md:py-2">
-        {ONGLETS.map(({ href, libelle, Icone }) => {
-          const actif = chemin === href || chemin.startsWith(`${href}/`);
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={actif ? "page" : undefined}
-                className={cn(
-                  "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-sm transition-colors duration-150 ease-hal md:flex-row md:gap-2",
-                  actif
-                    ? "bg-surface-raised font-semibold text-on-surface"
-                    : "text-muted-foreground hover:text-on-surface",
-                )}
-              >
-                <Icone className="size-5 shrink-0" aria-hidden />
-                <span>{libelle}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      <nav
+        aria-label="Onglets"
+        className="dock-onglets"
+        data-plie={ecoute}
+        inert={ecoute}
+      >
+        <div>
+          <ul className="relative grid grid-cols-3 gap-1 pb-2">
+            {/* Pastille de l'onglet actif : elle glisse d'un onglet à l'autre. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-0 left-0 h-12 w-[calc((100%-8px)/3)] rounded-full bg-ink transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
+              style={{
+                transform: `translateX(calc(${Math.max(indexActif, 0)} * (100% + 4px)))`,
+                opacity: indexActif < 0 ? 0 : 1,
+              }}
+            />
+            {ONGLETS.map(({ href, libelle }) => {
+              const actif = chemin === href || chemin.startsWith(`${href}/`);
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={actif ? "page" : undefined}
+                    className={cn(
+                      "relative flex min-h-12 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal",
+                      actif
+                        ? "text-surface"
+                        : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
+                    )}
+                  >
+                    {libelle}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+      <div ref={setEmplacementBarre} />
+    </div>
   );
 }

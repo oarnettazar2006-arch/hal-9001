@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Formation } from "@/components/hal/formation";
 
-export const metadata: Metadata = { title: "Formation · HAL 9001" };
+export const metadata: Metadata = { title: "Formation · Écho" };
 
 export default function PageFormation() {
   return <Formation />;

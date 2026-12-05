@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { EcranVide } from "@/components/hal/ecran-vide";
-
-export const metadata: Metadata = { title: "Tendances · HAL 9001" };
-
-export default function PageTendances() {
-  return (
-    <EcranVide
-      titre="Tendances"
-      message="Aucun problème récurrent cette semaine."
-    />
-  );
+/** Ancienne adresse du bilan : la semaine vit maintenant dans la Relève. */
+export default function PageBilan() {
+  redirect("/direct?vue=semaine");
 }

@@ -1,75 +1,28 @@
 import type { Metadata } from "next";
-import { Mic } from "lucide-react";
 
 import { BandeauSimule } from "@/components/hal/bandeau-simule";
-import { BadgeGravite, EtiquetteSource } from "@/components/hal/etiquettes";
+import { Compteur, PastilleGravite } from "@/components/hal/fil";
+import { MotEcho, Symbole } from "@/components/hal/logo";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-export const metadata: Metadata = { title: "Référence de design · HAL 9001" };
+export const metadata: Metadata = { title: "Référence de design · Écho" };
 
 const COULEURS = [
-  {
-    nom: "primary",
-    valeur: "#E9C9A1",
-    role: "Action principale, focus",
-    classe: "bg-primary",
-  },
-  {
-    nom: "primary-hover",
-    valeur: "#F2DCC0",
-    role: "Survol et appui",
-    classe: "bg-primary-hover",
-  },
-  {
-    nom: "surface",
-    valeur: "#1B2A4E",
-    role: "Fond de page",
-    classe: "bg-surface ring-1 ring-inset ring-outline",
-  },
-  {
-    nom: "surface-raised",
-    valeur: "#24365F",
-    role: "Cartes et champs",
-    classe: "bg-surface-raised ring-1 ring-inset ring-outline",
-  },
-  {
-    nom: "on-surface",
-    valeur: "#F3F1EC",
-    role: "Texte",
-    classe: "bg-on-surface",
-  },
-  {
-    nom: "muted",
-    valeur: "#AEB6C8",
-    role: "Texte secondaire",
-    classe: "bg-muted-foreground",
-  },
-  { nom: "outline", valeur: "#7586AA", role: "Bordures", classe: "bg-outline" },
-  {
-    nom: "danger",
-    valeur: "#FF7B6E",
-    role: "Grave, erreur",
-    classe: "bg-danger",
-  },
-  {
-    nom: "warning",
-    valeur: "#F2A65A",
-    role: "À surveiller",
-    classe: "bg-warning",
-  },
-  { nom: "success", valeur: "#7FD1A1", role: "Résolu", classe: "bg-success" },
+  { nom: "mist", role: "Fond de page", classe: "bg-mist" },
+  { nom: "surface", role: "Cartes et champs", classe: "bg-surface" },
+  { nom: "sunk", role: "En creux : réglé, repos", classe: "bg-sunk" },
+  { nom: "line", role: "Bordure fine", classe: "bg-line" },
+  { nom: "line-strong", role: "Bordure de bouton", classe: "bg-line-strong" },
+  { nom: "ink", role: "Texte et action principale", classe: "bg-ink" },
+  { nom: "teal", role: "Pont vers l'expert", classe: "bg-teal" },
+  { nom: "teal-bg", role: "Fond du pont, citation", classe: "bg-teal-bg" },
+  { nom: "haute", role: "Gravité haute, erreur", classe: "bg-haute" },
+  { nom: "haute-bg", role: "Fond d'une alerte", classe: "bg-haute-bg" },
+  { nom: "moyenne-bg", role: "Gravité moyenne", classe: "bg-moyenne-bg" },
 ];
 
-const ESPACES = [
-  { nom: "xs", px: 4 },
-  { nom: "sm", px: 8 },
-  { nom: "md", px: 16 },
-  { nom: "lg", px: 24 },
-  { nom: "xl", px: 32 },
-  { nom: "2xl", px: 48 },
-];
+const ESPACES = [4, 8, 12, 16, 20, 28];
 
 function Section({
   titre,
@@ -80,7 +33,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-2xl font-semibold leading-tight">{titre}</h2>
+      <h2 className="text-xl font-bold">{titre}</h2>
       {children}
     </section>
   );
@@ -92,11 +45,16 @@ export default function PageDesign() {
       <BandeauSimule />
       <main className="mx-auto flex w-full max-w-[680px] flex-col gap-12 px-4 py-8 md:px-8">
         <header className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold leading-tight">
+          <div className="flex items-center gap-2.5">
+            <Symbole className="size-7" />
+            <MotEcho className="h-5 w-auto" />
+          </div>
+          <h1 className="mt-4 text-[28px] leading-[1.15] font-bold tracking-[-0.01em]">
             Référence de design
           </h1>
           <p className="text-muted-foreground">
-            Nuit et champagne. Source : DESIGN.md. Thème unique, sombre.
+            Un seul verre : le dock. Le reste est plat et opaque. Source :
+            DESIGN.md.
           </p>
         </header>
 
@@ -105,16 +63,16 @@ export default function PageDesign() {
             {COULEURS.map((c) => (
               <li
                 key={c.nom}
-                className="flex items-center gap-4 rounded-lg bg-surface-raised p-2 pr-4"
+                className="flex items-center gap-4 rounded-lg border border-line bg-surface p-2 pr-4"
               >
                 <span
-                  className={`size-12 shrink-0 rounded-md ${c.classe}`}
+                  className={`size-12 shrink-0 rounded-md border border-line ${c.classe}`}
                   aria-hidden
                 />
                 <span className="flex flex-col">
-                  <span className="font-semibold">{c.nom}</span>
-                  <span className="font-mono text-sm text-muted-foreground">
-                    {c.valeur} · {c.role}
+                  <span className="font-mono text-sm">{c.nom}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {c.role}
                   </span>
                 </span>
               </li>
@@ -123,39 +81,30 @@ export default function PageDesign() {
         </Section>
 
         <Section titre="Typographie">
-          <div className="flex flex-col gap-4 rounded-lg bg-surface-raised p-6">
-            <p className="text-[32px] font-semibold leading-tight font-mono">
-              07:42
+          <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+            <p className="text-[28px] leading-[1.15] font-bold tracking-[-0.01em]">
+              Titre d&apos;écran, Instrument Sans 28 px, 700
             </p>
-            <p className="text-2xl font-semibold leading-tight">
-              Titre · Geist 24 px, 600
-            </p>
-            <p>
-              Texte · Geist 16 px, 400. Phrases courtes, verbe d&apos;action.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Petit texte · Geist 14 px, 400
-            </p>
+            <p className="text-xl font-bold">Titre de partie, 20 px, 700</p>
+            <p>Texte, 16 px, 400. Phrases courtes, verbe d&apos;action.</p>
+            <p className="text-sm text-muted-foreground">Note, 14 px, 400</p>
             <p className="font-mono text-sm text-muted-foreground">
-              Source · Geist Mono 14 px · Léna · 9h04
+              Heure et source, Fragment Mono 14 px : 9h04, 00:07
             </p>
           </div>
         </Section>
 
         <Section titre="Espaces">
           <ul className="flex flex-col gap-2">
-            {ESPACES.map((e) => (
-              <li key={e.nom} className="flex items-center gap-4">
-                <span className="w-12 font-mono text-sm text-muted-foreground">
-                  {e.nom}
-                </span>
+            {ESPACES.map((px) => (
+              <li key={px} className="flex items-center gap-4">
                 <span
-                  className="h-4 rounded-sm bg-primary"
-                  style={{ width: e.px }}
+                  className="h-4 rounded-sm bg-ink"
+                  style={{ width: px }}
                   aria-hidden
                 />
                 <span className="font-mono text-sm text-muted-foreground">
-                  {e.px} px
+                  {px} px
                 </span>
               </li>
             ))}
@@ -163,32 +112,23 @@ export default function PageDesign() {
         </Section>
 
         <Section titre="Boutons">
-          <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Button>Valider</Button>
             <Button disabled>Valider</Button>
-            <Button variant="ghost">Ouvrir la vidéo</Button>
-          </div>
-          <div className="flex flex-col items-center gap-2 py-4">
-            <button
-              type="button"
-              aria-label="Signaler"
-              className="flex size-[120px] items-center justify-center rounded-full bg-primary text-on-primary transition-colors duration-150 ease-hal hover:bg-primary-hover"
-            >
-              <Mic className="size-10" aria-hidden />
-            </button>
-            <span className="font-semibold">Signaler</span>
+            <Button variant="outline">Corriger</Button>
+            <Button variant="ghost">Annuler</Button>
           </div>
         </Section>
 
         <Section titre="Champs">
           <div className="flex flex-col gap-2">
-            <label htmlFor="champ-lieu" className="font-semibold">
+            <label htmlFor="champ-lieu" className="text-sm font-semibold">
               Lieu
             </label>
-            <Input id="champ-lieu" placeholder="Quai 3, aiguillage nord" />
+            <Input id="champ-lieu" placeholder="Voie 11, quai" />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="champ-erreur" className="font-semibold">
+            <label htmlFor="champ-erreur" className="text-sm font-semibold">
               Secteur
             </label>
             <Input
@@ -197,42 +137,33 @@ export default function PageDesign() {
               aria-describedby="champ-erreur-msg"
               defaultValue=""
             />
-            <p id="champ-erreur-msg" className="text-sm text-danger">
-              Le secteur manque. Choisissez un secteur dans la liste.
+            <p id="champ-erreur-msg" className="text-sm text-haute-text">
+              Le secteur manque. Choisis un secteur dans la liste.
             </p>
           </div>
         </Section>
 
-        <Section titre="Étiquettes">
+        <Section titre="Pastilles">
           <div className="flex flex-wrap items-center gap-2">
-            <BadgeGravite gravite="grave" />
-            <BadgeGravite gravite="a_surveiller" />
-            <BadgeGravite gravite="info" />
-            <BadgeGravite gravite="resolu" />
-            <EtiquetteSource>Léna · 9h04</EtiquetteSource>
-            <EtiquetteSource>Vidéo de Michel · 3:12</EtiquetteSource>
+            <PastilleGravite gravite="haute" />
+            <PastilleGravite gravite="moyenne" />
+            <PastilleGravite gravite="basse" />
+            <PastilleGravite gravite="regle" />
+            <Compteur>3</Compteur>
           </div>
         </Section>
 
-        <Section titre="Carte de problème">
-          <Card>
-            <CardContent className="flex flex-col gap-2">
-              <div>
-                <BadgeGravite gravite="grave" />
-              </div>
-              <p className="font-semibold leading-snug">
-                Aiguillage bloqué en position droite
-              </p>
-              <p className="text-muted-foreground">Quai 3, secteur nord</p>
-              <div className="pt-2">
-                <EtiquetteSource>Léna · 9h04</EtiquetteSource>
-              </div>
-            </CardContent>
-          </Card>
-          <div className="rounded-lg bg-surface-raised p-6 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-            <p className="font-semibold">Élément flottant</p>
+        <Section titre="Cartes">
+          <div className="rounded-lg border border-line bg-surface p-4">
+            <p className="font-semibold">Carte plate</p>
             <p className="text-sm text-muted-foreground">
-              Seule ombre de l&apos;app : lecteur vidéo, feuille du bas.
+              Une bordure fine, aucune ombre. Rayon 14 px.
+            </p>
+          </div>
+          <div className="rounded-lg bg-sunk p-4">
+            <p className="font-semibold">Carte en creux</p>
+            <p className="text-sm text-muted-foreground">
+              Ce qui est réglé ou au repos.
             </p>
           </div>
         </Section>

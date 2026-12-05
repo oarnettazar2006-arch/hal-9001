@@ -1,0 +1,32 @@
+{
+  "notes": [
+    {
+      "id": "sig_7e1b0c5a2f93",
+      "materiel": "Rame 41A",
+      "organe": "Toilettes",
+      "heure": "2026-12-05T08:15:00+01:00",
+      "lieu": "Gare de Lyon, voie 9",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "basse",
+      "description": "Chasse d'eau lente, voiture 2.",
+      "statut": "ouvert",
+      "auteur": "Léna",
+      "transcription": "Rame 41A, voiture 2, la chasse d'eau est lente.",
+      "resolution": null
+    },
+    {
+      "id": "sig_4d92a6e81b07",
+      "materiel": "Voie 4",
+      "organe": "Aiguillage",
+      "heure": "2026-12-05T07:40:00+01:00",
+      "lieu": "Gare de Lyon, voie 4",
+      "secteur": "gare-de-lyon-suisse",
+      "gravite": "basse",
+      "description": "Graissage fait, rien à signaler.",
+      "statut": "ouvert",
+      "auteur": "Léna",
+      "transcription": "Graissage fait voie 4, rien à signaler.",
+      "resolution": null
+    }
+  ]
+}
