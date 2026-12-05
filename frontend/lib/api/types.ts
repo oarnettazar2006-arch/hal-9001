@@ -368,6 +368,9 @@ export type ApiErrorCode =
   | "REQUETE_INVALIDE"
   | "MODELE_INDISPONIBLE"
   | "AUDIO_ILLISIBLE"
+  // Voice note or photo above its cap (O24):
+  | "NOTE_TROP_LONGUE"
+  | "PHOTO_TROP_GRANDE"
   | "TRANSCRIPTION_VIDE"
   | "CHAMP_MANQUANT"
   | "SECTEUR_INCONNU"
