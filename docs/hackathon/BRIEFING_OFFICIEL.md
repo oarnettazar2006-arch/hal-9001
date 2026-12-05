@@ -4,7 +4,7 @@
 
 **Équipe : HAL 9001 · Produit : Écho · Arène 4 : Company Brain**
 
-> Point de départ pour les agents : distinguer les consignes des organisateurs des propositions internes ci-dessous. Les photos disponibles font foi sur leur contenu ; les éléments issus de l'oral sont identifiés. Les autres détails proviennent de la synthèse de la conversation du briefing, faute d'accès à toutes les photos.
+> Point de départ pour les agents : distinguer les consignes des organisateurs des propositions internes ci-dessous. Les photos des slides font foi sur leur contenu ; les éléments issus de l'oral sont identifiés. Les autres détails proviennent de la synthèse de la conversation du briefing.
 
 ## À retenir
 
@@ -27,7 +27,7 @@
 | Design et expérience utilisateur | 5 |
 | **Total** | **25** |
 
-Chaque juré note les cinq critères ; la note du projet est la moyenne des notes des jurés. En cas d'égalité : **MVP**, puis **démonstration**, puis **voix du président du jury**. La slide démo associe explicitement MVP, démonstration et design/UX à ce qui est montré : trois critères de 5 points, soit 15/25 ; cela ne garantit pas les points. [Slide 14](photos/IMG_9928.jpg)
+Chaque critère est noté de 1 à 5, avec le même poids, en battle comme en finale. La note du projet est la moyenne des notes des jurés. En cas d'égalité : **MVP**, puis **démonstration**, puis **voix du président du jury**. [Slide 9](photos/IMG_9924.jpg) La slide démo associe explicitement MVP, démonstration et design/UX à ce qui est montré : trois critères de 5 points, soit 15/25 ; cela ne garantit pas les points. [Slide 14](photos/IMG_9928.jpg)
 
 Le briefing oral mentionne un audit de code facultatif et des conseils de qualité. Le nom de l'outil reste incertain. Selon l'oral, une présentation était annoncée samedi à 17h00 et une disponibilité vers 20h00–21h00. Ces horaires et les conditions d'un éventuel bonus restent à confirmer. L'absence d'audit n'est pas présentée comme une pénalité. Le [contexte existant](../../HACKATHON.md) mentionne un bonus « Ship Clean » de valeur non affichée : ne pas inventer de points.
 
@@ -57,16 +57,16 @@ La finale commence **à 15h30 dans l'auditorium** : 5 min de présentation et d�
 
 ### Huit parties du pitch
 
-Les trois premières servent à la battle et à la finale. Les cinq suivantes complètent la finale. Les intitulés ci-dessous suivent la structure demandée par les organisateurs ; les attentes des slides manquantes reprennent la synthèse de la conversation et restent à vérifier sur les originaux.
+Les trois premières servent à la battle et à la finale. Les cinq suivantes complètent la finale. La [slide 11](photos/IMG_9925.jpg) présente les huit parties et les durées.
 
 1. **Problème** : rendre le besoin clair. Utiliser un chiffre bien sourcé, un récit ou une question au public pour le rendre concret. [Slide 12](photos/IMG_9926.jpg)
-2. **Solution** : formuler la proposition de valeur, le persona et les bénéfices. Expliquer pour qui la solution résout quel problème.
+2. **Solution** : formuler la proposition de valeur, le persona et les bénéfices. Expliquer pour qui la solution résout quel problème. [Slide 13](photos/IMG_9927.jpg)
 3. **Démo live** : prouver la réponse au problème, montrer les fonctions clés et la fluidité du parcours ; expliquer les choix techniques utiles à la compréhension. [Slide 14](photos/IMG_9928.jpg)
-4. **Marché / pourquoi maintenant** : présenter la taille ou l'opportunité, les clients et la raison du bon moment. Sourcer les chiffres.
-5. **Positionnement** : expliquer les alternatives, la concurrence, la différenciation et l'innovation.
-6. **Business model / go-to-market** : préciser qui paie, comment le produit gagne de l'argent, le prix envisagé et les premiers canaux d'acquisition.
+4. **Marché / pourquoi maintenant** : montrer qu'un marché existe et expliquer pourquoi maintenant, notamment par l'évolution du marché, la réglementation ou les usages. Sourcer les chiffres. [Slide 15](photos/IMG_9929.jpg)
+5. **Positionnement** : expliquer les alternatives, la concurrence, la différenciation et l'innovation. [Slide 16](photos/IMG_9930.jpg)
+6. **Business model / go-to-market** : préciser comment le produit gagne de l'argent et à qui vendre en premier. [Slide 17](photos/IMG_9931.jpg)
 7. **Équipe** : montrer les photos, les rôles et le lien entre les parcours de l'équipe et le projet. [Slide 18](photos/IMG_9932.jpg)
-8. **Closing** : conclure par une phrase mémorable, le potentiel du projet et un appel à l'action.
+8. **Closing** : conclure par un appel à l'action et un élément montrant le potentiel du projet. [Slide 19](photos/IMG_9933.jpg)
 
 ### Conseils de scène des organisateurs
 
@@ -144,7 +144,7 @@ Préparer des réponses courtes avec un responsable par sujet. S'appuyer sur [QU
 
 ## Photos des slides
 
-Dix originaux sont disponibles dans cette copie. Les sept autres n'ont pas été retrouvés : **IMG_9924, IMG_9925, IMG_9927, IMG_9929, IMG_9930, IMG_9931 et IMG_9933**. Ne pas créer de liens vers des fichiers absents. Ajouter les originaux et leurs légendes après récupération.
+Les 17 photos fournies sont accessibles ci-dessous. Les sept fichiers HEIC ajoutés ultérieurement ont été convertis en JPEG pour une consultation directe.
 
 | Photo | Slide photographiée |
 |---|---|
@@ -153,8 +153,15 @@ Dix originaux sont disponibles dans cette copie. Les sept autres n'ont pas été
 | [IMG_9921.jpg](photos/IMG_9921.jpg) | 6 · Repêchage et dix finalistes |
 | [IMG_9922.jpg](photos/IMG_9922.jpg) | 7 · Dépôt sur la page équipe à 15h00 |
 | [IMG_9923.jpg](photos/IMG_9923.jpg) | 8 · Finale à 15h30, durée et prix |
+| [IMG_9924.jpg](photos/IMG_9924.jpg) | 9 · Grille sur 25 et départage |
+| [IMG_9925.jpg](photos/IMG_9925.jpg) | 11 · Huit parties et formats battle et finale |
 | [IMG_9926.jpg](photos/IMG_9926.jpg) | 12 · Partie 1 : problème |
+| [IMG_9927.jpg](photos/IMG_9927.jpg) | 13 · Partie 2 : solution |
 | [IMG_9928.jpg](photos/IMG_9928.jpg) | 14 · Partie 3 : démo live |
+| [IMG_9929.jpg](photos/IMG_9929.jpg) | 15 · Partie 4 : marché et pourquoi maintenant |
+| [IMG_9930.jpg](photos/IMG_9930.jpg) | 16 · Partie 5 : positionnement |
+| [IMG_9931.jpg](photos/IMG_9931.jpg) | 17 · Partie 6 : business model et go-to-market |
 | [IMG_9932.jpg](photos/IMG_9932.jpg) | 18 · Partie 7 : équipe |
+| [IMG_9933.jpg](photos/IMG_9933.jpg) | 19 · Partie 8 : closing |
 | [IMG_9934.jpg](photos/IMG_9934.jpg) | 20 · Conseils sur scène |
 | [IMG_9935.jpg](photos/IMG_9935.jpg) | 20 · Autre photo des conseils sur scène |
