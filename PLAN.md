@@ -122,6 +122,10 @@ Bloquée par : - · Infos manquantes : -
 - [x] `HACKATHON.md` : direction de design, noms des onglets, gabarits vides retirés
 - [x] `PLAN.md` : statuts de J06, J09 à J12 et J17
 
+### J23 · Image d'aperçu du lien · fini
+Bloquée par : - · Infos manquantes : -
+- [x] `frontend/app/opengraph-image.png` (1200 × 630, logo et phrase à retenir) et son texte de remplacement ; reprise annoncée dans le Tableau
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
