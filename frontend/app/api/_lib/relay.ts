@@ -73,6 +73,10 @@ export const MOCK_FILES = {
   demande: "formation-demande.json",
   demandes: "formation-demandes.json",
   fil: "fil.json",
+  // O32: sources of Formation, level 3.
+  sources: "formation-sources.json",
+  sourcePatch: "formation-source-patch.json",
+  sourceDepot: "formation-source-depot.json",
 } as const;
 
 export type MockName = keyof typeof MOCK_FILES;
@@ -208,6 +212,9 @@ async function forward(request: ReplayRequest, timeoutMs: number): Promise<{ res
   return { response, failed: notFromBackend(upstream) };
 }
 
+/** Lists read live after a lost write confirmation (?verification=direct). O32: the sources too. */
+const VERIFIED_COLLECTIONS = new Set(["/fil", "/formation/propositions", "/formation/sources"]);
+
 type RelayOptions = {
   /** Backend path, without the /api prefix, e.g. "/formation/question". */
   backendPath: string;
@@ -252,7 +259,7 @@ export async function relay(request: Request, options: RelayOptions): Promise<Re
   const url = new URL(request.url);
   const collection = options.backendPath;
   const explicitVerification = url.searchParams.get("verification") === "direct";
-  const verify = request.method === "GET" && (collection === "/fil" || collection === "/formation/propositions")
+  const verify = request.method === "GET" && VERIFIED_COLLECTIONS.has(collection)
     && (explicitVerification || cookieValue(outgoing.cookie, VERIFY_COOKIE) === "1");
   if (verify) {
     url.searchParams.delete("verification");

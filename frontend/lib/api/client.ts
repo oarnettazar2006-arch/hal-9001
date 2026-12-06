@@ -12,6 +12,8 @@ import type {
   DemandeEnregistrementRequest,
   DemandesResponse,
   DemoStateResponse,
+  DepotSourceRequest,
+  DepotSourceResponse,
   FicheBase,
   FilParams,
   FilResponse,
@@ -20,6 +22,7 @@ import type {
   FicheResponse,
   FormationQuestionRequest,
   PatchSignalementRequest,
+  PatchSourceRequest,
   PropositionResponse,
   PropositionsResponse,
   RejeterPropositionRequest,
@@ -28,6 +31,8 @@ import type {
   ValiderPropositionRequest,
   SecteursResponse,
   SessionResponse,
+  SourceResponse,
+  SourcesResponse,
   TranscrireResponse,
   TranscrireTexteRequest,
 } from "./types";
@@ -283,6 +288,45 @@ export function resetDemo(): Promise<DemoStateResponse> {
 export function rejectProposal(id: string, par?: string): Promise<PropositionResponse> {
   const payload: RejeterPropositionRequest = par ? { par } : {};
   return postJson<PropositionResponse>(`/formation/propositions/${encodeURIComponent(id)}/rejeter`, payload);
+}
+
+// ---- Sources of Formation (O32), level 3 only ----
+// Errors: CONNEXION_REQUISE (401), ACCES_REFUSE (403, below level 3), SOURCE_INCONNUE (404).
+
+/** GET /api/formation/sources: every source with its status, the ones to review first. */
+export function getSources(): Promise<SourcesResponse> {
+  return request<SourcesResponse>("/formation/sources");
+}
+
+/**
+ * PATCH /api/formation/sources/<media_id>: en_vigueur, a_revoir or retiree, with an optional
+ * reason and review date (AAAA-MM-JJ). Back « en_vigueur » without a date: reviewed today,
+ * next review in 12 months. A withdrawn source is never cited again.
+ */
+export function updateSource(mediaId: string, payload: PatchSourceRequest): Promise<SourceResponse> {
+  return postJson<SourceResponse>(`/formation/sources/${encodeURIComponent(mediaId)}`, payload, "PATCH");
+}
+
+/** Largest written source accepted (4 MiB): Vercel cuts a request at 4.5 MB. */
+export const SOURCE_MAX_OCTETS = 4 * 1024 * 1024;
+
+/**
+ * POST /api/formation/sources: upload a written source (PDF, .txt or .md, 4 Mo at most),
+ * indexed at once. With `remplace`, that source becomes « remplacee » and is never cited again.
+ * Errors: FORMAT_REFUSE (415, video, audio or other format), FICHIER_TROP_LOURD (413),
+ * DOCUMENT_ILLISIBLE (400, e.g. a scanned PDF without text), MODELE_INDISPONIBLE (503: nothing changed).
+ */
+export function depositSource(payload: DepotSourceRequest): Promise<DepotSourceResponse> {
+  const form = new FormData();
+  const name = payload.nomFichier ?? (payload.fichier instanceof File ? payload.fichier.name : "source.txt");
+  form.append("fichier", payload.fichier, name);
+  form.append("titre", payload.titre);
+  form.append("auteur", payload.auteur);
+  if (payload.date) form.append("date", payload.date);
+  if (payload.niveau) form.append("niveau", String(payload.niveau));
+  if (payload.revoir_le) form.append("revoir_le", payload.revoir_le);
+  if (payload.remplace) form.append("remplace", payload.remplace);
+  return request<DepotSourceResponse>("/formation/sources", { method: "POST", body: form });
 }
 
 // ---- Sign-in and access levels (O15) ----
