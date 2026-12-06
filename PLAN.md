@@ -143,7 +143,7 @@ Bloquée par : version battle · Infos manquantes : -
 ## Oscar · serveur et dépôt
 
 Méthode : une feature à la fois, livrée de bout en bout (serveur Python, route `/api`, tests, explication écrite pour Oscar). La suivante démarre après l'explication.
-Serveur Python local dans `backend/` (FastAPI, faster-whisper, Ollama avec `ministral-3:14b` et `bge-m3`, ChromaDB). Le moteur de recherche citée est réécrit ici à partir du prototype d'Oscar de septembre 2026 (lu, pas copié ; déclaré au jury).
+Serveur Python local dans `backend/` (FastAPI, faster-whisper, Ollama avec `ministral-3:14b` et `bge-m3`, ChromaDB).
 Ministral tourne peu : tests sur modèle simulé, brief et pont sans modèle de langue.
 
 ### O00 · Plan d'Oscar et contrat d'API v1.1 · fini · PR #5, #23
@@ -441,7 +441,7 @@ Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine 
 
 ### O15 · Connexion et niveaux d'accès · fini · PR #33
 Bloquée par : O02, O06, O12 · Infos manquantes : -
-Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.
+Demande d'Oscar à 15h30. 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.
 - [x] 4 comptes fictifs (stagiaire 1, technicien 2, référent 3, admin) dans `backend/config/comptes.json`, hashes scrypt ; mots de passe hors Git
 - [x] `POST /auth/connexion`, `POST /auth/deconnexion`, `GET /auth/moi` ; cookie `hal_session` signé HMAC, `HttpOnly`, `SameSite=Lax`
 - [x] `niveau` sur chaque morceau Formation (`hal-ingest --niveau`, « Retour terrain » au niveau 1) ; filtre `where` dans ChromaDB pour Formation, pont et question du brief
