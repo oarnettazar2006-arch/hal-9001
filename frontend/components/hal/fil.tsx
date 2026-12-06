@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Check, Mic } from "lucide-react";
 
 import { duree } from "@/components/hal/barre";
-import type { Calcul, Gravite } from "@/lib/api";
+import type { BriefProbleme, Calcul, Gravite } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -329,6 +329,33 @@ export function titreFiche(materiel: string, organe: string) {
 /** Le lieu tel que dicté, avec une majuscule : « gare de Lyon » et « Gare de Lyon » s'écrivent pareil (J21). */
 export function lieuAffiche(lieu: string) {
   return lieu.charAt(0).toUpperCase() + lieu.slice(1);
+}
+
+/**
+ * Le lieu sur une carte de la Relève : la gare est déjà dans le titre de la page,
+ * la carte garde la voie. « gare de Lyon, voie 11 » et « voie 11 » s'écrivent pareil (J21).
+ */
+export function lieuCourt(lieu: string) {
+  return lieuAffiche(lieu.replace(/^.*?,\s*(?=voie\b)/i, ""));
+}
+
+const RANG_GRAVITE: Record<Gravite, number> = {
+  haute: 0,
+  moyenne: 1,
+  basse: 2,
+};
+
+/**
+ * Ordre des problèmes : la gravité d'abord, puis le premier signalement en tête.
+ * Le brief se lit comme la journée : Léna à 9h04 avant Inès à 11h30 (J21).
+ */
+export function ordreRecit(problemes: BriefProbleme[]) {
+  return [...problemes].sort(
+    (a, b) =>
+      (RANG_GRAVITE[a.fiche.gravite] ?? 3) -
+        (RANG_GRAVITE[b.fiche.gravite] ?? 3) ||
+      Date.parse(a.fiche.heure) - Date.parse(b.fiche.heure),
+  );
 }
 
 /** « 05/12 » à partir d'une date ISO, en heure de Paris. */

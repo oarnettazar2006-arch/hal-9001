@@ -184,11 +184,13 @@ export function Formation() {
     <div className="flex flex-col gap-4">
       <header>
         <h1 className="mb-1 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
-          La mémoire des anciens
+          Le savoir des experts
         </h1>
+        {/* Accroche choisie par Josué (J21). */}
         <p className="max-w-[68ch] text-pretty text-muted-foreground">
-          Chaque réponse cite sa source, la vidéo à la minute près. Sans source
-          fiable, Écho dit « Je ne sais pas. ».
+          Écho garde le savoir des experts et le transmet à l&apos;équipe
+          suivante. Chaque réponse cite sa source, la vidéo à la minute près.
+          Sans source fiable, Écho dit « Je ne sais pas. ».
         </p>
       </header>
 

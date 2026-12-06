@@ -19,7 +19,8 @@ import {
   PastilleGravite,
   Puce,
   jourCourt,
-  lieuAffiche,
+  lieuCourt,
+  ordreRecit,
   titreFiche,
 } from "@/components/hal/fil";
 import { Semaine } from "@/components/hal/semaine";
@@ -161,15 +162,15 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   }, [brief]);
   const ficheDe = (id: string) => fiches.get(id);
 
+  // La gravité d'abord, puis le premier signalement en tête : Léna avant Inès (J21).
+  const problemes = useMemo(() => ordreRecit(brief?.problemes ?? []), [brief]);
+
   // Sur ordinateur, la colonne montre d'emblée la vidéo de l'expert reliée au brief.
-  const premierPont = brief?.problemes.find((p) => p.pont)?.pont ?? null;
+  const premierPont = problemes.find((p) => p.pont)?.pont ?? null;
   useSourceDefaut(premierPont ? { source: premierPont.source } : null);
 
   // Un pont déjà montré plus haut (même vidéo, même minute) tient en une ligne.
-  const pontsCourts = useMemo(
-    () => pontsRepetes(brief?.problemes ?? []),
-    [brief],
-  );
+  const pontsCourts = useMemo(() => pontsRepetes(problemes), [problemes]);
 
   const occupe = tours.some((t) => t.etat === "envoi");
 
@@ -385,7 +386,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 </h2>
                 {brief.problemes.length > 0 ? (
                   <div className="flex flex-col gap-3">
-                    {brief.problemes.map((p) => (
+                    {problemes.map((p) => (
                       <CarteProbleme
                         key={p.source.id}
                         probleme={p}
@@ -696,7 +697,7 @@ function CarteProbleme({
         {fiche.lieu && <span className="sr-only">, </span>}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {lieuAffiche(fiche.lieu)}
+            {lieuCourt(fiche.lieu)}
           </span>
         )}
       </h3>
@@ -721,7 +722,8 @@ function CarteProbleme({
         <div className="mt-3 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
             <Link2 className="size-4" aria-hidden />
-            Pont vers la procédure
+            {/* Le même libellé que le brief imprimé (J21). */}
+            Pont vers {pont.source.auteur ?? "l'expert"}
           </p>
           <p className="mb-2.5 text-pretty text-(--teal-ink)">
             <Heures texte={pont.texte} />
@@ -952,7 +954,7 @@ function TourReleve({
                 Je ne sais pas.
               </p>
               <Note className="mt-2">
-                Aucune fiche du secteur ne parle de ça : Écho ne répond pas.
+                Aucune fiche ne répond à cette question : Écho ne répond pas.
               </Note>
             </>
           )}

@@ -9,7 +9,8 @@ import {
   Heures,
   PastilleGravite,
   jourCourt,
-  lieuAffiche,
+  lieuCourt,
+  ordreRecit,
   titreFiche,
 } from "@/components/hal/fil";
 import { MotEcho, Symbole } from "@/components/hal/logo";
@@ -21,7 +22,6 @@ import {
   type BriefProbleme,
   type BriefResolu,
   type BriefResponse,
-  type Gravite,
   type Source,
 } from "@/lib/api";
 import { QUI_RELEVE, SECTEUR_RELEVE } from "@/lib/hal/demo";
@@ -38,8 +38,6 @@ type Etat =
   | { etat: "connexion" }
   | { etat: "erreur" }
   | { etat: "pret"; brief: BriefResponse; nomSecteur: string };
-
-const RANG: Record<Gravite, number> = { haute: 0, moyenne: 1, basse: 2 };
 
 /** Une source citée sur la page : son numéro vient de l'ordre d'apparition. */
 function cleSource(s: Source) {
@@ -120,13 +118,8 @@ export function BriefImprimable() {
   }, [essai, plage]);
 
   const brief = etat.etat === "pret" ? etat.brief : null;
-  const problemes = useMemo(
-    () =>
-      [...(brief?.problemes ?? [])].sort(
-        (a, b) => (RANG[a.fiche.gravite] ?? 3) - (RANG[b.fiche.gravite] ?? 3),
-      ),
-    [brief],
-  );
+  // Le même ordre que la Relève : la gravité, puis le premier signalement (J21).
+  const problemes = useMemo(() => ordreRecit(brief?.problemes ?? []), [brief]);
   const resolus = useMemo(() => brief?.resolus ?? [], [brief]);
   const sources = useMemo(
     () => sourcesCitees(problemes, resolus),
@@ -361,7 +354,7 @@ function Probleme({
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {lieuAffiche(fiche.lieu)}
+            {lieuCourt(fiche.lieu)}
           </span>
         )}
       </h3>
@@ -407,7 +400,7 @@ function Regle({
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {lieuAffiche(fiche.lieu)}
+            {lieuCourt(fiche.lieu)}
           </span>
         )}
       </h3>
