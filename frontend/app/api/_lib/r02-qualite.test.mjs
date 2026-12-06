@@ -4,16 +4,13 @@
 // (3) Object keys are sorted with an explicit comparator, in the exact order of a bare sort().
 // (10) Trailing characters are trimmed by a loop, same result as the former regexes.
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { registerTsHooks, testSecret } from "./test-hooks.mjs";
 
-process.chdir(fileURLToPath(new URL("../../..", import.meta.url)));
+// No file is read here (pickEntry gets its entries): no chdir needed.
 process.env.HAL_SESSION_SECRET = testSecret();
-
 const hooks = registerTsHooks();
-const replay = await import("./replay.ts");
-const trim = await import("./trim-end.ts");
+const [replay, trim] = await Promise.all([import("./replay.ts"), import("./trim-end.ts")]);
 hooks.deregister();
 
 const entry = (nom, corps, extra = {}) => ({
