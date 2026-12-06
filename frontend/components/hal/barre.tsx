@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { ArrowUp, Camera, Mic, X } from "lucide-react";
 
 import { useCoque } from "@/components/hal/coque";
-import { SigneOnglet } from "@/components/hal/navigation";
 import { cn } from "@/lib/utils";
 
 /** Durée d'une note vocale : 20 secondes au plus. */
@@ -133,8 +132,6 @@ function Barre({
         />
       ) : (
         <div className="flex h-14 items-center gap-1.5 rounded-full bg-(--glass-bar) pr-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
-          {/* Le signe de l'onglet, en gris : on voit à quel écran on écrit (J21). */}
-          <SigneOnglet className="-ml-0.5 size-[18px] shrink-0 text-muted-foreground" />
           <label htmlFor={id} className="sr-only">
             {libelle}
           </label>
