@@ -213,6 +213,15 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [x] Mise en ligne (version battle), faite dim. 06.12 à 09h45 par le Chef sur demande d'Oscar : https://echo-hal-9001.vercel.app, `main` `d62aee4`, `ECHO_MODE=replay`, secret de session tiré le jour même ; liens des 4 tours et scène `depot` joués à 1280 et 390 px, 0 erreur console, 0 réponse 5xx ; deck en ligne : https://echo-deck-hal-9001.vercel.app (O39)
 
+### T01 · Mode direct de la battle 2 et notes libres de tout métier · en cours
+Bloquée par : - · Infos manquantes : -
+Décision d'Oscar à 09h55 : « écrire n'importe quoi dans Informer et ça me met une fiche ». Site à part `echo-direct-hal-9001`, la production `echo-hal-9001` ne change pas. PR sans fusion : le Chef fusionne.
+- [x] Mode direct lancé (serveur, tunnel, veille coupée) ; projet Vercel à part, Next.js, Node 24, `ECHO_MODE=auto` ; scènes rejouées, Formation en direct, 0 réponse 5xx sur 59
+- [x] Cause : la consigne de Ministral visait la maintenance ferroviaire. Hors ferroviaire, `materiel` restait vide (5 notes sur 5) et la validation rendait 400 `CHAMP_MANQUANT`
+- [x] Correctif simple : consigne pour tout métier, logiciels compris, mêmes règles contre l'invention ; `materiel` ou `organe` jamais nommé : « Non précisé », corrigeable ; majuscule initiale. Rejoué non modifié
+- [x] Preuves : 11 notes réelles avant et après (6 industries, Slack, VPN, imprimante, presse, note de Léna), 494 tests ; explication `.vca-tmp/explications/T01.md`
+- [ ] Après la fusion : dépôt principal à jour, `mode-direct.sh` relancé, site direct redéployé, connexion technicien et note « Slack ne marche pas » testées
+
 ### O38 · Plein écran de la vidéo de Michel : on la voit en entier · en cours
 Bloquée par : - · Infos manquantes : -
 Front repris par Oscar. Demande d'Oscar à 09h01 : « ça zoome trop ». Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne.

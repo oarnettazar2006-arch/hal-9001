@@ -16,7 +16,7 @@ from fakes import FAKE_HEIC, FAKE_JPEG, FakeChat, make_png
 from hal.ai.ollama import OllamaChat
 from hal.errors import AiUnavailableError, ApiError
 from hal.signaler import photo as photo_module
-from hal.signaler.models import Fiche
+from hal.signaler.models import NOT_GIVEN, Fiche
 from hal.signaler.photo import prepare, sniff
 from hal.signaler.quarantine import quarantine_unlinked_photos
 from hal.signaler.store import ReportRepository
@@ -142,7 +142,7 @@ def test_invented_number_is_refused(client, chat):
 
     body = draft(client).json()
 
-    assert body["fiche"]["materiel"] == ""
+    assert body["fiche"]["materiel"] == NOT_GIVEN
     assert body["fiche"]["lieu"] == ""
     assert body["lu_sur_photo"] == []
 
@@ -161,7 +161,7 @@ def test_part_with_an_invented_number_is_refused(client, chat):
 
     body = draft(client).json()
 
-    assert body["fiche"]["organe"] == ""
+    assert body["fiche"]["organe"] == NOT_GIVEN
     assert body["lu_sur_photo"] == ["materiel"]
 
 
@@ -351,7 +351,7 @@ def test_startup_preserves_an_older_writers_photo_before_its_insert(request, rep
 
 def test_incomplete_card_with_a_photo_stores_nothing(client, settings, signaler, monkeypatch):
     monkeypatch.setattr(signaler, "prepare_photo", lambda data: pytest.fail("decoded an invalid card's photo"))
-    response = save(client, card={**CARD, "materiel": ""})
+    response = save(client, card={**CARD, "gravite": ""})
 
     assert (response.status_code, response.json()["error"]["code"]) == (400, "CHAMP_MANQUANT")
     assert stored_photos(settings) == []
