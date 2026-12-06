@@ -232,6 +232,13 @@ Décision d'Oscar, 06.12 à 07h13 : « pour l'onglet relève enlève la vidéo, 
 - [x] Le pont garde son texte ; la citation vidéo devient « Vidéo de Michel, 00:10 · voir dans Formation », lien vers `/formation` (Formation ne lit pas d'adresse de source). Fiches et photos du terrain, et Formation, inchangées
 - [x] Battle 1 rejouée (9 liens, 1280 et 390 px, build de production, avant contre après) : seul écart, la vidéo absente de la Relève ; 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O34.md`
 
+### O36 · Nouvelle vidéo de Michel sur les portes (version de Giovanni) · fini
+Bloquée par : - · Infos manquantes : -
+Demande d'Oscar, 06.12 à 08h39 : remplacer la vidéo de Michel par la « Version finale » de Giovanni (mail de 08h37), générée avec Higgsfield, voix et synchro des lèvres de Giovanni, 51 s.
+- [x] `frontend/public/media/michel-portes.mp4` remplacé : format portrait 720 × 1280, celui du cadre du lecteur (300/530), donc plus de recadrage ; recompressé de 23,5 à 7,4 Mo (H.264, démarrage rapide)
+- [x] Minutage vérifié par Whisper (`small`) sur les deux vidéos : à 00:10, « La porte ne se verrouille plus » ; à 00:36, « En hiver, ce capteur peut aussi givrer » ; la phrase citée à 00:40 arrive 3 s plus tard (00:43). Index et rejoué inchangés : même texte, même ordre
+- [ ] Usage de l'IA pour cette vidéo à dire dans le README (zone de Josué) : prompt de zone
+
 ### R02 · Roadmap Regis (audit d'entraînement, 4,7/100) · fini · PR #62
 Bloquée par : R01, O30, J19 (PR #54 à #57) · Infos manquantes : -
 Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, aucun crédit ; seuils, pont, boucle et réponses rejouées inchangés.
