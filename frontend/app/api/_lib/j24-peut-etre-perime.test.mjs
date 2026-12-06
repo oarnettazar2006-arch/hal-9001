@@ -1,6 +1,6 @@
-// J23 · « Peut-être périmé »: only the air conditioning answer carries the alert,
+// J24 · « Peut-être périmé »: only the air conditioning answer carries the alert,
 // and the field note it points to exists in the Journal with the same words.
-// Run from the repository root: node --test frontend/app/api/_lib/j23-peut-etre-perime.test.mjs
+// Run from the repository root: node --test frontend/app/api/_lib/j24-peut-etre-perime.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";

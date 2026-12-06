@@ -122,7 +122,11 @@ Bloquée par : - · Infos manquantes : -
 - [x] `HACKATHON.md` : direction de design, noms des onglets, gabarits vides retirés
 - [x] `PLAN.md` : statuts de J06, J09 à J12 et J17
 
-### J23 · « Peut-être périmé » sous une réponse de Formation · en cours (PR préparée, décision d'Oscar)
+### J23 · Image d'aperçu du lien · fini
+Bloquée par : - · Infos manquantes : -
+- [x] `frontend/app/opengraph-image.png` (1200 × 630, logo et phrase à retenir) et son texte de remplacement ; reprise annoncée dans le Tableau
+
+### J24 · « Peut-être périmé » sous une réponse de Formation · en cours (PR préparée, décision d'Oscar)
 Bloquée par : - · Infos manquantes : -
 - [x] Champ facultatif `peut_etre_perime` (contrat, modèle Python, types), absent du JSON sans alerte
 - [x] Démo : note de Marc (clim, 62B) dans le Journal et l'historique ; rejoué et fausse donnée de la question clim

@@ -1,4 +1,4 @@
-"""J23: the optional `peut_etre_perime` field of a Formation answer.
+"""J24: the optional `peut_etre_perime` field of a Formation answer.
 
 No detection runs on the server yet: the field defaults to None and any answer
 built without it stays valid. Only the demo replay sets it (docs/API.md).

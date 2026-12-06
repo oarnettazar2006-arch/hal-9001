@@ -55,7 +55,7 @@ const QUESTIONS =
         "Comment débloquer une porte qui ne se verrouille plus ?",
         "Que faire si un courriel me demande mon mot de passe ?",
         "Comment remplacer un pantographe ?",
-        // J23 : la réponse enregistrée porte « Peut-être périmé » (note de Marc).
+        // J24 : la réponse enregistrée porte « Peut-être périmé » (note de Marc).
         "Que faire quand la climatisation d'une voiture ne refroidit plus ?",
       ];
 
@@ -389,7 +389,7 @@ function TourFormation({
 }
 
 /**
- * J23 : une note du terrain plus récente contredit l'expert cité.
+ * J24 : une note du terrain plus récente contredit l'expert cité.
  * Bleu discret, jamais rouge : le rouge reste la gravité haute. La note s'ouvre comme une source.
  */
 function PeutEtrePerime({ alerte }: { alerte: PeutEtrePerimeType }) {
