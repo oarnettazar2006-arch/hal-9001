@@ -409,8 +409,15 @@ function PeutEtrePerime({ alerte }: { alerte: PeutEtrePerimeType }) {
         )}
         .
       </p>
-      <p className="mt-1 max-w-[62ch] text-pretty">« {constat} »</p>
-      <BoutonSource source={source} className="mt-2.5" />
+      <p className="mt-1 max-w-[62ch] text-pretty">
+        {"« "}
+        {constat}
+        {" »"}
+      </p>
+      {/* Même largeur que les boutons de source de la réponse (ListeSources). */}
+      <div className="mt-2.5 max-w-[360px]">
+        <BoutonSource source={source} />
+      </div>
     </aside>
   );
 }

@@ -346,7 +346,7 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
             )}
             {/* J23 : la note citée par « Peut-être périmé », mot pour mot. */}
             {source.extrait && (
-              <p className="mt-1.5 text-pretty">« {source.extrait} »</p>
+              <p className="mt-1.5 text-pretty">« {source.extrait} »</p>
             )}
           </div>
         )}

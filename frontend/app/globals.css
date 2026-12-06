@@ -31,7 +31,6 @@
   --color-moyenne-bg: var(--moyenne-bg);
   --color-perime-text: var(--perime-text);
   --color-perime-bg: var(--perime-bg);
-  --color-perime-line: var(--perime-line);
 
   /* Anciens noms, gardés pour les composants shadcn/ui */
   --color-surface-raised: var(--surface);
@@ -109,7 +108,6 @@
   /* J23 : « Peut-être périmé ». Bleu discret, jamais rouge (le rouge = gravité haute). */
   --perime-text: oklch(45% 0.12 255);
   --perime-bg: oklch(95.5% 0.02 255);
-  --perime-line: oklch(82% 0.05 255);
 
   /* Le seul verre de l'app : le dock. Recette exacte de la vitrine V2-4. */
   --glass: oklch(97.5% 0.006 200 / 0.62);
