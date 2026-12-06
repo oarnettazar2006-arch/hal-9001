@@ -343,7 +343,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
             <div className="rounded-lg border border-line bg-surface p-3.5">
               <p className="text-pretty">{brief.metriques.texte}</p>
               {brief.metriques.alerte && (
-                <p className="mt-2.5 flex gap-2 rounded-[10px] bg-haute-bg px-3 py-2.5 font-semibold text-pretty text-haute-text">
+                // Rouge calmé (J21) : l'icône seule est rouge, le texte reste en encre, sans aplat rose.
+                <p className="mt-2.5 flex gap-2 border-t border-line pt-2.5 font-semibold text-pretty">
                   <TriangleAlert
                     className="mt-0.5 size-5 shrink-0 text-haute"
                     aria-hidden

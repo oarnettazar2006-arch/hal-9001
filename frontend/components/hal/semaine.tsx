@@ -304,7 +304,9 @@ function Questions({ questions: q }: { questions: QuestionsMetriques }) {
                   className="mt-2 h-11 px-4 text-[15px]"
                   disabled={enCours !== null}
                   aria-describedby={
-                    erreur?.cle === t.cle ? `erreur-demande-${t.cle}` : undefined
+                    erreur?.cle === t.cle
+                      ? `erreur-demande-${t.cle}`
+                      : undefined
                   }
                   onClick={() => demander(t.cle)}
                 >
@@ -334,14 +336,14 @@ function Questions({ questions: q }: { questions: QuestionsMetriques }) {
   );
 }
 
-/** Une barre en deux parts : ouverts en rouge, réglés en gris. Le mot accompagne la couleur. */
+/** Une barre en deux parts : ouverts en encre, réglés en gris. Le rouge reste à la gravité haute (J21). */
 function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
   return (
     <li>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-semibold">{organe.libelle}</span>
         <span className="text-sm text-muted-foreground">
-          <span className="font-semibold text-haute-text">
+          <span className="font-semibold text-ink">
             {organe.ouverts} {organe.ouverts > 1 ? "ouverts" : "ouvert"}
           </span>
           {organe.regles > 0 &&
@@ -354,7 +356,7 @@ function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
         style={{ width: `${(organe.nombre / max) * 100}%` }}
       >
         <span
-          className="rounded-full bg-haute"
+          className="rounded-full bg-ink"
           style={{ flexGrow: organe.ouverts }}
         />
         {organe.regles > 0 && (

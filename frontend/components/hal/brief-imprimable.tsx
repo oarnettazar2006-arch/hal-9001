@@ -241,7 +241,8 @@ export function BriefImprimable() {
               <div className="mt-5 rounded-md bg-sunk px-3.5 py-3">
                 <p className="text-pretty">{brief.metriques.texte}</p>
                 {brief.metriques.alerte && (
-                  <p className="mt-2 rounded-[10px] bg-haute-bg px-3 py-2 font-semibold text-pretty text-haute-text">
+                  // Rouge calmé (J21) : un filet rouge, comme le filet bleu du pont ; le texte reste en encre.
+                  <p className="mt-2 border-l-[3px] border-haute pl-2.5 font-semibold text-pretty">
                     {brief.metriques.alerte}
                   </p>
                 )}
