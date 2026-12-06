@@ -160,7 +160,8 @@ export function MessageAgent({
   photo?: string | null;
 }) {
   return (
-    <div className="entree max-w-[88%] self-end [overflow-wrap:anywhere] rounded-[18px_18px_6px_18px] bg-ink-soft px-3.5 py-3 text-surface">
+    // La bulle prend l'ardoise des boutons et du micro : une seule couleur pour tout plein (J21, version B de Josué).
+    <div className="entree max-w-[88%] self-end [overflow-wrap:anywhere] rounded-[18px_18px_6px_18px] bg-teal-text px-3.5 py-3 text-surface">
       {etiquette && (
         <p className="mb-1 text-[13px] font-semibold text-surface/80">
           {etiquette}

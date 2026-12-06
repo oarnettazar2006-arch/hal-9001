@@ -14,7 +14,7 @@ const COULEURS = [
   { nom: "sunk", role: "En creux : réglé, repos", classe: "bg-sunk" },
   { nom: "line", role: "Bordure fine", classe: "bg-line" },
   { nom: "line-strong", role: "Bordure de bouton", classe: "bg-line-strong" },
-  { nom: "ink", role: "Texte, bulle", classe: "bg-ink" },
+  { nom: "ink", role: "Texte", classe: "bg-ink" },
   {
     nom: "teal",
     role: "Ardoise #3D5157 : logo, filet du pont",
