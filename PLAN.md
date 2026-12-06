@@ -113,6 +113,10 @@ Bloquée par : - · Infos manquantes : -
 - [x] Sarcelle : pont, vidéo, citation, attente, clôture, boucle, rien d'autre
 - [x] Comparaison complète avec V2-4 et le site : titres, tailles (rien sous 13 px), dock, barre, colonne de sources, bandeau, en-tête, pastilles, fiche, ton, textes de chantier interdits
 
+### J19 · Plafond des questions dans DESIGN.md (prompt de zone d'Oscar, O30) · fini
+Bloquée par : O29 · Infos manquantes : -
+- [x] Ligne `QUESTION_TROP_LONGUE` après celle de `NOTE_TROP_LONGUE`
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)

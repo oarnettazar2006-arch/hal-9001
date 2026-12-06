@@ -222,6 +222,7 @@ Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dan
 - Erreur : texte `haute-text`, `role="alert"`, puis « Réessayer ».
 - Cible tactile : 44 × 44 px au moins. Chaque champ a un libellé, visible ou lu.
 - Erreurs de plafond du serveur (`NOTE_TROP_LONGUE`, `PHOTO_TROP_GRANDE`) : son message, affiché tel quel dans la barre d'Informer.
+- Question trop longue (`QUESTION_TROP_LONGUE`, plus de 500 caractères, O29) : `MESSAGE_QUESTION_TROP_LONGUE` du client, affiché tel quel, avant tout envoi, dans Formation et dans la question du brief de Relève.
 - Bandeau de mode : « Données simulées », « Réponses enregistrées » ou « En direct », selon l'en-tête `x-echo-mode` de l'API. Remise à zéro de la démo : le lien de scène `/api/demo/scene/depart`.
 
 ## Do's and Don'ts
