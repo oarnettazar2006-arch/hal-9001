@@ -17,6 +17,7 @@ import {
   Note,
   PastilleGravite,
   Puce,
+  auMoins,
   lieuAffiche,
   lieuCourt,
   titreFiche,
@@ -39,7 +40,10 @@ import {
   type Secteur,
   type TranscrireResponse,
 } from "@/lib/api";
-import { nomAffiche } from "@/lib/hal/demo";
+import { SECTEUR_RELEVE, nomAffiche } from "@/lib/hal/demo";
+
+/** Le nom du secteur de la démo, tel que getSectors le donne. */
+const NOM_SECTEUR_DEMO = "Gare de Lyon · trains vers la Suisse";
 import { NOTES_DEMO, type NoteDemo } from "@/lib/hal/notes-demo";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
@@ -141,8 +145,11 @@ export function JournalFil({
   const [erreur, setErreur] = useState<string | null>(null);
   const compteur = useRef(0);
 
+  // Avant la réponse de getSectors, le nom de la gare de la démo, jamais l'identifiant
+  // (« gare-de-lyon-suisse ») (J21).
   const nomSecteur = (id: string) =>
-    secteurs.find((s) => s.id === id)?.nom ?? id;
+    secteurs.find((s) => s.id === id)?.nom ??
+    (id === SECTEUR_RELEVE ? NOM_SECTEUR_DEMO : id);
   useContexte(qui, nomSecteur(secteurParDefaut).replace(" · ", ", "));
 
   useEffect(() => {
@@ -227,12 +234,14 @@ export function JournalFil({
       },
     ]);
     try {
-      const reponse = audio
-        ? await transcribeAudio(audio, qui, "note.webm", jointe?.fichier)
-        : await transcribeText(
-            { texte: ecrit ?? "", auteur: qui },
-            jointe?.fichier,
-          );
+      const reponse = await auMoins(
+        audio
+          ? transcribeAudio(audio, qui, "note.webm", jointe?.fichier)
+          : transcribeText(
+              { texte: ecrit ?? "", auteur: qui },
+              jointe?.fichier,
+            ),
+      );
       recevoir(cle, reponse, ecrit);
     } catch (e) {
       // Rien n'est perdu : le texte et la photo reviennent dans la barre.

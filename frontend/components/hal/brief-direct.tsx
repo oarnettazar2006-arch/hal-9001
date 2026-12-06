@@ -20,6 +20,7 @@ import {
   Puce,
   jourCourt,
   alerteCourte,
+  auMoins,
   lieuCourt,
   ordreRecit,
   titreFiche,
@@ -224,13 +225,15 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       // reçoit « Je ne sais pas. », comme en rejoué (O30).
       const inconnue =
         simule && tour.question.trim().toLowerCase() !== EXEMPLE.toLowerCase();
-      const reponse = inconnue
-        ? (questionInconnue as Reponse)
-        : await askBrief({
-            secteur,
-            depuis: plage.finPrecedent,
-            question: tour.question,
-          });
+      const reponse = await auMoins(
+        inconnue
+          ? Promise.resolve(questionInconnue as Reponse)
+          : askBrief({
+              secteur,
+              depuis: plage.finPrecedent,
+              question: tour.question,
+            }),
+      );
       modifier(tour.cle, { etat: "reponse", reponse });
     } catch {
       modifier(tour.cle, { etat: "erreur" });

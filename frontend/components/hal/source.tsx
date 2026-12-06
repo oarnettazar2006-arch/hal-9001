@@ -70,7 +70,7 @@ export function BoutonSource({
       type="button"
       onClick={() => ouvrirSource({ source, fiche, texte })}
       className={cn(
-        "grid min-h-12 w-full grid-rows-[auto_auto] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition-colors duration-150 ease-hal hover:bg-sunk",
+        "grid min-h-12 w-full grid-rows-[auto_auto] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition duration-150 ease-hal hover:bg-sunk active:scale-[0.97] motion-reduce:active:scale-100",
         expert
           ? "grid-cols-[auto_1fr] border-(--teal-edge) text-ink"
           : "grid-cols-1 border-line",
@@ -120,7 +120,7 @@ export function TexteCite({
               onClick={() =>
                 ouvrirSource({ source, fiche: ficheDe?.(source.id) })
               }
-              className="relative mx-0.5 inline-grid h-6 min-w-6 place-items-center rounded-[7px] bg-teal-bg px-1.5 align-[2px] font-mono text-[13px] leading-none text-teal-text transition-colors duration-150 ease-hal before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] hover:bg-teal-text hover:text-surface"
+              className="relative mx-0.5 inline-grid h-6 min-w-6 place-items-center rounded-[7px] bg-teal-bg px-1.5 align-[2px] font-mono text-[13px] leading-none text-teal-text transition duration-150 ease-hal active:scale-[0.97] motion-reduce:active:scale-100 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] hover:bg-teal-text hover:text-surface"
             >
               {n}
             </button>
@@ -210,7 +210,8 @@ function Video({ source, lancer }: { source: Source; lancer: boolean }) {
               e.currentTarget.currentTime = debut;
           }}
           onError={() => setErreur(true)}
-          className={cn(cadre, "bg-ink object-cover")}
+          // Fond `cadre`, comme la vignette : pas de flash noir au lancement (J21).
+          className={cn(cadre, "bg-(--cadre) object-cover")}
         />
       ) : (
         <button

@@ -9,6 +9,7 @@ import {
   BadgeCalcul,
   CarteEcho,
   Chiffres,
+  auMoins,
   Compteur,
   EnAttente,
   Fait,
@@ -147,7 +148,7 @@ export function Formation() {
 
   async function chercher(tour: Tour) {
     try {
-      const reponse = await demander(tour.question, tour.precisions);
+      const reponse = await auMoins(demander(tour.question, tour.precisions));
       modifier(tour.cle, { etat: "reponse", reponse });
     } catch (e) {
       modifier(tour.cle, { etat: "erreur", erreur: messageErreur(e) });
