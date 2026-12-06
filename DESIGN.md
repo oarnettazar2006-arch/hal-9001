@@ -138,14 +138,15 @@ Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de d�
 Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
 En-tête : le logo à gauche (symbole de 34 px, mot « écho » de 22 px de haut, fichiers SVG, jamais le mot tapé en texte) ; qui tient l'écran (600, `ink`) et où (13 px, `muted`), à droite. Ce texte ouvre le panneau du compte (compte, comptes de démo, connexion) : pas d'icône de plus. Le même nom de compte partout : en-tête, panneau, écrans.
 Bandeau « Données simulées » : pleine largeur, en haut de chaque écran, jamais masqué, même par le panneau du compte. 13 px, `muted` (le mot fort en `ink`), fond `surface`, filet `line` en bas, marges 8 et 16 px. Il défile avec la page (V2-4) : il ne couvre jamais le haut d'une fiche ni la colonne des sources.
+Horaires de service : ils changent rarement, ils se règlent dans le panneau du compte (« Mon service »), pas dans la Relève (J21).
 Fenêtres (source sur téléphone, « Mon service ») : `<dialog>` natif, au-dessus du dock, 440 px au plus, rayon 18 px, voile d'encre à 45 % ; Échap ferme et rend le focus.
 Semaine, le titre qui conclut (mail d'Oscar, 20h14) : le fait et le lieu (« Voie 11 : 7 portes en 7 jours, sur 6 rames différentes. »), un sous-titre qui dit quoi vérifier, puis le bouton de la vidéo de Michel juste dessous. Barres sans numéros de rang. Détail seulement pour un organe avec un problème ouvert ; un organe tout réglé tient sur une ligne grise. Chaque chiffre de Semaine se calcule sur les mêmes fiches que Service.
-Sources : sur ordinateur (1100 px et plus), une colonne « Source ouverte » de 380 px à droite de la réponse. Sans choix, elle montre la vidéo de l'expert citée par l'écran. Sans aucune source, pas de colonne vide : le fil prend la largeur (880 px au plus). En dessous de 1100 px, une fenêtre par-dessus l'écran, seulement sur demande. Informer n'a pas de colonne.
+Sources : sur ordinateur (1100 px et plus), une colonne « Source ouverte » de 380 px à droite de la réponse. Sans choix, elle montre la vidéo de l'expert citée par l'écran. Sans aucune source, la colonne garde sa place (bord en pointillé `line-strong`) et dit « La source s'ouvre ici » : Formation et Relève partent ainsi du même bord gauche, la page ne saute pas d'un onglet à l'autre (J21). En dessous de 1100 px, une fenêtre par-dessus l'écran, seulement sur demande. Informer n'a pas de colonne.
 Vidéos de l'expert : visibles (O26 remplace le réglage `VIDEOS_VISIBLES` du 05.12 à 20h24). Vignette et lecteur : un cadre neutre (`cadre`) et un bouton lecture, jamais une image tirée de la vidéo. Un appui lance la vidéo, son coupé, à la minute citée.
 
 ## Colors
 Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blanc pur ni de noir pur.
-- `mist` : fond de page. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
+- `mist` : fond de page, avec un marbre très léger aux veines bleu clair (#548cff à 7 %, version 2 choisie par Josué, J21) sur un calque fixe ; rien à l'impression. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
 - `line` : bordure de carte, 1 px (décor). `line-strong` : bordure de bouton et de champ, à 3:1 au moins sur `surface`.
 - Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
 - `ink` : texte, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
@@ -169,7 +170,7 @@ Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: p
 
 ## Layout
 - Marge latérale : 16 px sur téléphone, 32 px à partir de 1100 px.
-- Informer : une colonne de 880 px au plus, comme Formation sans source ; le dock s'arrête aux mêmes bords sur PC. Relève et Formation : contenu, plus la colonne de sources de 380 px.
+- Informer : une colonne de 880 px au plus, centrée ; le dock s'arrête aux mêmes bords sur PC. Relève et Formation : contenu, plus la colonne de sources de 380 px, toujours là sur ordinateur.
 - Un élément atteint au clavier reste au-dessus du dock (`scroll-padding-bottom`). Un mot très long passe à la ligne dans sa carte.
 - Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px (36 px à partir de 1100 px). Un message qui arrive est amené au-dessus du dock.
 - À partir de 1100 px : contenu de 1240 px au plus (1304 px avec les marges), grille `1fr` + 380 px, 32 px entre les deux. La colonne de sources est collante (20 px du haut), 18 px de marge intérieure, et ne passe jamais sous le dock : sa hauteur s'arrête au-dessus du dock, plus 28 px.
@@ -200,22 +201,24 @@ Ton : direct, factuel, terrain. L'app tutoie (« Dicte vingt secondes », « Vé
 Aucun texte de chantier à l'écran : ni « provisoire », ni « test », ni balise, ni jargon d'API. Un même nom s'écrit partout pareil (personnes, rames, lieux).
 Verbe d'action sur les boutons (« Valider », « Corriger », « Écouter », « Réessayer »).
 Chaque réponse cite sa source : personne et heure, vidéo et minute, document et page. Un numéro de citation ouvre la source.
-Sans source fiable : « Je ne sais pas. » Puis une note courte, rien d'autre.
+Accroche (choisie par Josué, J21) : « Écho garde le savoir des experts et le transmet à l'équipe suivante. » En tête de Formation et dans la description du site.
+Sans source fiable : « Je ne sais pas. » Puis une note courte, rien d'autre. Relève : « Aucune fiche ne répond à cette question : Écho ne répond pas. » (J21), vraie pour toute question.
 Message d'erreur : ce qui ne va pas, puis comment le corriger. Pas d'emoji, pas de tiret cadratin, pas de flèche « → ».
 Jamais « IA », « magique », « intelligent » dans l'interface. On montre le résultat, pas la machine.
 Une seule exception, voulue : le badge de calcul (O25) dit « aucune IA externe ». Jamais « rien ne sort du site ».
 Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dans une carte comme dans une phrase (composant `Heures`). Une minute de vidéo reste « 00:10 ».
 
 ## Components
-- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `teal-text`, texte `surface` ; dès 1100 px, onglets et barre tiennent sur une seule ligne, choix de Josué le 06.12.2026 à 03h12 : les onglets à gauche, chacun à la taille de son texte, l'actif en pilule pâle `teal-bg`, texte `teal-text` ; la barre prend le reste ; pendant la dictée, les onglets se replient en largeur), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal-text`). Le contenu défile dessous : on le voit flou à travers le verre.
+- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule pâle `teal-bg`, texte `teal-text`, partout : le micro reste le seul rond plein (J21) ; dès 1100 px, onglets et barre tiennent sur une seule ligne, choix de Josué le 06.12.2026 à 03h12 : les onglets à gauche, chacun à la taille de son texte, 56 px de haut comme la barre ; la barre prend le reste ; pendant la dictée, les onglets se replient en largeur), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal-text`). Le contenu défile dessous : on le voit flou à travers le verre.
 - Bouton principal : pilule `teal-text`, texte `surface`, 48 px, 600 ; dès 1100 px, 44 px et 15 px, comme les onglets et les puces : jamais de « pavé ». Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
 - Pastille de gravité : pilule, 13 px, 600, icône et mot ; haute en `haute-text` sur `haute-bg`, moyenne en `moyenne-text` sur `moyenne-bg`, basse en `ink` sur `sunk`.
 - Compteur : pastille `teal-text` de 26 px (à zéro : `sunk`, bord `line`, chiffre `muted`), chiffre mono 13 px en `surface`.
 - Fiche proposée (Informer) : bloc `sunk`, rayon 12 px, titre 20 px, puis les champs en deux colonnes sous un filet `line` (libellé 13 px `muted`, valeur 500).
 - Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
 - Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
-- Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied.
-- Pont vers la procédure : bloc `sunk`, filet gauche de 3 px en `teal` (V2-4 : `.e-pont`), petit libellé en `teal-text`, texte en encre, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
+- Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied. Ordre : la gravité d'abord, puis l'heure du signalement (Léna à 9h04 avant Inès à 11h30). Le lieu garde la voie seule (« Voie 11 ») : la gare est dans le titre de la page (J21).
+- Carte de la boucle (Formation) : la solution notée d'abord, en gras ; les signalements qui y ont mené dessous, en `muted` (J21).
+- Pont vers l'expert : bloc `sunk`, filet gauche de 3 px en `teal` (V2-4 : `.e-pont`), petit libellé « Pont vers Michel » (le nom de l'expert) en `teal-text`, texte en encre, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
 - Bouton de source : 48 px au moins, rayon 12 px, titre 15 px 600 en Instrument Sans, détail court (date, minute, page) en mono 13 px. Titre sans mention de chantier (« provisoire », « test »). Seule la vidéo porte une vignette neutre et un bord `teal-edge` ; son titre reste en encre, son détail en gris. Dès 1100 px, le bouton « Ouvrir le document » fait 44 px, comme le bouton principal. Pas d'icône répétée sous chaque problème.
 - Extrait (O25) : les mots exacts du passage cité, entre guillemets, sous chaque source de la réponse. Les sources passent alors en colonne.
 - Badge de calcul (O25), sous la réponse : « Calculé sur notre machine · modèles · durée · aucune IA externe ». Modèles et durée en mono.

@@ -117,6 +117,14 @@ Bloquée par : - · Infos manquantes : -
 Bloquée par : O29 · Infos manquantes : -
 - [x] Ligne `QUESTION_TROP_LONGUE` après celle de `NOTE_TROP_LONGUE`
 
+### J21 · Bleu de marque et retouches validées par Josué · en cours
+Bloquée par : - · Infos manquantes : -
+- [x] Famille bleue, logo, zoom à 90 % dès 1100 px, dock sur une ligne, boutons de 44 px, rouge calmé, Relève allégée
+- [x] Photo proposée dans la fiche, « Mon service » dans le panneau du compte, accroche, phrase sous « Je ne sais pas »
+- [x] Léna en premier, lieux écrits pareil, « Pont vers Michel », boucle avec la solution d'abord
+- [x] Onglets à la hauteur du champ, marbre très léger, même bord gauche pour Formation et Relève ; vérifié à 1280 et 375 px
+- [ ] Fusion sur le oui de Josué, avant le gel de 07h00
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
