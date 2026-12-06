@@ -314,19 +314,34 @@ export function PanneauSources({
           >
             <Champ libelle="Fichier (PDF, .txt ou .md, 4 Mo au plus)">
               {(id) => (
-                <Input
-                  id={id}
-                  ref={fichierRef}
-                  type="file"
-                  accept=".pdf,.txt,.md"
-                  className="h-auto min-h-12 py-2.5"
-                  onChange={(e) => {
-                    setFichier(e.target.files?.[0] ?? null);
-                    setEtape("saisie");
-                    setErreur(null);
-                    setFait(null);
-                  }}
-                />
+                <div className="flex items-center gap-3">
+                  {/* Le champ natif reste dans la page, masqué : le bouton du kit l'ouvre. */}
+                  <input
+                    id={id}
+                    ref={fichierRef}
+                    type="file"
+                    accept=".pdf,.txt,.md"
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={(e) => {
+                      setFichier(e.target.files?.[0] ?? null);
+                      setEtape("saisie");
+                      setErreur(null);
+                      setFait(null);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="shrink-0"
+                    onClick={() => fichierRef.current?.click()}
+                  >
+                    Choisir un fichier
+                  </Button>
+                  <span className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                    {fichier ? fichier.name : "Aucun fichier"}
+                  </span>
+                </div>
               )}
             </Champ>
             <Champ libelle="Titre">
