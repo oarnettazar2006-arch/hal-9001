@@ -146,33 +146,33 @@ Méthode : une feature à la fois, livrée de bout en bout (serveur Python, rout
 Serveur Python local dans `backend/` (FastAPI, faster-whisper, Ollama avec `ministral-3:14b` et `bge-m3`, ChromaDB). Le moteur de recherche citée est réécrit ici à partir du prototype d'Oscar de septembre 2026 (lu, pas copié ; déclaré au jury).
 Ministral tourne peu : tests sur modèle simulé, brief et pont sans modèle de langue.
 
-### O00 · Plan d'Oscar et contrat d'API v1.1 · fini
+### O00 · Plan d'Oscar et contrat d'API v1.1 · fini · PR #5, #23
 Bloquée par : - · Infos manquantes : -
 - [x] Tâches O01 à O06 écrites ici
 - [x] `docs/API.md` v1.1 : adresse du serveur Python, route `POST /api/brief/question`, dossier des vidéos
 
-### O01 · Client de l'API et interrupteur des fausses données · fini
+### O01 · Client de l'API et interrupteur des fausses données · fini · PR #14
 Bloquée par : docs/API.md v1.1 · Infos manquantes : -
 - [x] Une fonction par route de `docs/API.md`, dans `frontend/lib/api/` (import `@/lib/api`)
 - [x] `NEXT_PUBLIC_USE_MOCKS=1` renvoie les fausses données de `frontend/lib/mocks/` (noms dans `docs/API.md` v1.5 ; absente : 503 `MOCK_ABSENT`)
 - [x] Routes `frontend/app/api/` qui relaient vers `BACKEND_URL` (éteint : 503 `BACKEND_INDISPONIBLE`)
 - [x] Preuve de bout en bout par `curl` (note vocale, fiche, résolution, brief) et explication `.vca-tmp/explications/O01.md`
 
-### O02 · Feature Formation, avec le socle du serveur · fini
+### O02 · Feature Formation, avec le socle du serveur · fini · PR #7
 Bloquée par : - · Infos manquantes : vraies vidéos de Michel (14h00) : les ingérer, puis vérifier le seuil avec `hal-chercher`
 - [x] Socle `backend/` : uv, Python 3.12, FastAPI, route de santé, réglages, tests (34, adaptateurs simulés), job CI `backend`
 - [x] Ingestion : vidéo, audio, transcription datée, morceaux, vecteurs `bge-m3`, ChromaDB (testée sur une vidéo simulée)
 - [x] `POST /formation/question` : réponse citée avec la minute, ou « Je ne sais pas. »
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O02.md`)
 
-### O03 · Feature Signaler · fini
+### O03 · Feature Signaler · fini · PR #9
 Bloquée par : O02 · Infos manquantes : -
 - [x] `POST /signalements/transcrire` : note vocale ou texte, transcription, fiche proposée
 - [x] `POST /signalements` : fiche validée, enregistrée (SQLite) et mise en vecteurs
 - [x] `GET /secteurs` : liste fictive (`backend/config/secteurs.json`) ; glossaire métier optionnel
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O03.md`)
 
-### O04 · Brief, pont et statut résolu · fini
+### O04 · Brief, pont et statut résolu · fini · PR #12
 Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revérifier le seuil du pont (`HAL_BRIEF_BRIDGE_MAX_DISTANCE`, 0,47)
 - [x] `GET /brief` : problèmes ouverts du secteur depuis `depuis` (défaut : 12 h avant), triés par gravité puis heure, chacun avec sa source
 - [x] Liste `resolus` : fiches réglées sur la période, avec qui, quand et comment, jamais présentées comme un danger actuel
@@ -183,7 +183,7 @@ Bloquée par : O02, O03 · Infos manquantes : vraies vidéos de Michel : revéri
 - [x] Pont aussi vers une interview écrite (O08) : « interview de Michel, page 2 »
 - [x] Tests métier (27 du brief, 105 en tout) ; explication écrite pour Oscar (`.vca-tmp/explications/O04.md`)
 
-### O05 · Ajouts · fini
+### O05 · Ajouts · fini · PR #19
 Bloquée par : O04 · Infos manquantes : -
 - [x] `PATCH /signalements/<id>` : statut résolu (fait par O04, PR #12)
 - [x] Boucle : 3 signalements proches (même secteur, même organe) donnent une fiche proposée au référent ; validée, elle entre dans Formation (« Retour terrain »)
@@ -191,14 +191,14 @@ Bloquée par : O04 · Infos manquantes : -
 - [x] Glossaire métier pour la transcription et le modèle (Signaler, Formation, question du brief)
 - [x] Relais Next.js et client typé des routes O05 : fait par O09
 
-### O09 · Relais front des routes O05 et règle de citation · fini
+### O09 · Relais front des routes O05 et règle de citation · fini · PR #21
 Bloquée par : O05 · Infos manquantes : -
 - [x] 3 routes `/api/formation/propositions` (liste, `valider`, `rejeter`) sur le modèle de O01, avec leurs fausses données attendues
 - [x] Types et fonctions dans `@/lib/api` : `getProposals`, `validateProposal`, `rejectProposal`, `nature` et `cloture_possible` du brouillon
 - [x] Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. » (prompt et garde, 3 tests)
 - [x] Preuve de bout en bout par Next.js, base à part, 1 appel Ministral ; `docs/API.md` v1.7 ; explication `.vca-tmp/explications/O09.md`
 
-### O06 · Enregistreur de démo et mise en ligne · parties 1 et 2 fini, mise en ligne à faire
+### O06 · Enregistreur de démo et mise en ligne · parties 1 et 2 fini, sous-titres et mise en ligne à faire · PR #24, #27, #28
 Bloquée par : O04, fichiers de démo de Giovanni (15h00) · Infos manquantes : URL Vercel
 Format décidé à 13h59 : battle en option B (mode « rejoué »), finale en option C (mode direct, O10). Tableau, commentaire 7438383305.
 Partie 1 · mécanique du mode « rejoué » · fini
@@ -212,7 +212,16 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
-### O30 · Corrections du front relevées par Josué, nettoyage avant Regis · fini
+### O31 · Dépôt prêt pour l'envoi au jury, côté zone d'Oscar · fini · PR #63
+Bloquée par : R01, O30 · Infos manquantes : -
+Documentation seulement, aucun code changé, aucun crédit, aucun déploiement, aucun mail. Relu à 06h30 le dim. 06.12 sur `main` (3542e4e).
+- [x] `backend/README.md` : ce que fait le serveur, architecture, IA 100 % locale et ce qui sort de la machine (rejoué, direct, tunnel), lancement en une commande, tests (427 pytest, 32 tests node), audits, limites honnêtes
+- [x] `docs/API.md` v1.23 relu contre le code (17 routes Python, 21 routes du relais) ; deux codes d'erreur ajoutés (`VERIFICATION_DIRECT_INDISPONIBLE`, `REPONSE_ILLISIBLE`)
+- [x] Partie d'Oscar de ce fichier : numéro de PR sur chaque tâche O et R ; statuts d'O10 et d'O11 corrigés (cases non cochées dites). Aucune tâche F dans ce plan. R02 (PR #62, brouillon) : pas touchée
+- [x] Preuves : gitleaks 8.28.0 `--network none`, 0 secret dans l'arbre et dans 218 commits ; aucun fichier temporaire suivi (`.vca-tmp/`, `.env*` ignorés) ; `uv --directory backend run pytest` 427 verts ; `node scripts/verifier.mjs` vert
+- [x] Relecture des autres zones : écarts postés au Tableau en prompts de zone (README racine absent, `PROJET.md`, `docs/DEMO.md`, `QUESTIONS-JURY.md`, `HACKATHON.md`) ; message « Dépôt prêt pour l'envoi » au Tableau ; explication `.vca-tmp/explications/O31.md`
+
+### O30 · Corrections du front relevées par Josué, nettoyage avant Regis · fini · PR #56
 Bloquée par : R01 (PR #54) · Infos manquantes : -
 Relecture de Josué de 00h07 (vérificateur, 6/10) ; ses points 1, 2 et 4 venaient des fausses données. Zone front reprise par Oscar. Aucune bibliothèque, aucun crédit ; pont, boucle et réponses rejouées inchangés.
 - [x] Fausses données alignées sur le rejoué : vidéo de Michel à 00:10 avec l'extrait, plus de « (vidéo provisoire) » ni de fiche « Rame 41A, porte <B> & quai 2 » ; question inconnue : « Je ne sais pas. » (Formation et Relève)
@@ -222,7 +231,7 @@ Relecture de Josué de 00h07 (vérificateur, 6/10) ; ses points 1, 2 et 4 venaie
 - [x] R01 option B : `.gitleaksignore` (6 empreintes), gitleaks `--network none` sur 147 commits : 6 alertes sans, 0 avec ; option H : `components/ui/card.tsx` supprimé (0 import, oui d'Oscar)
 - [x] `DESIGN.md`, repris par Josué à 00h30 : ligne `QUESTION_TROP_LONGUE` demandée par prompt de zone (Tableau, 00h50, choix A du Chef) ; navigateur, build de production : rejoué 31 sur 31 (dont 20 liens de scène de la battle 1), fausses données 9 sur 9 ; explication `.vca-tmp/explications/O30.md`
 
-### R01 · Pré-audit qualité Regis · fini
+### R01 · Pré-audit qualité Regis · fini · PR #53, #54
 Bloquée par : O29 (PR #52) · Infos manquantes : -
 Atelier « Vibe code, ship clean » (Diag n'Grow, 05.12 17h00). Outils déterministes en local ; rien envoyé à Regis ; gitleaks en `--network none`. Aucun crédit.
 - [x] Pré-audit sur `37244f6` : npm audit, pip-audit, osv-scanner, gitleaks (historique et arbre), jscpd, ruff, radon, Bandit, ESLint, knip, vulture
@@ -231,7 +240,7 @@ Atelier « Vibe code, ship clean » (Diag n'Grow, 05.12 17h00). Outils détermin
 - [x] Oui d'Oscar (00h01) : 6 fichiers morts supprimés, 0 référence ; Tailwind 4.3.5 écarté (sélecteurs des écrans réécrits) ; `docs/API.md` v1.22 datée sam. 23h55
 - [x] Faux positifs (chromadb embarqué, gitleaks d'historique, Bandit, B008, SIM118, knip) et options A à H chiffrées ; mode d'emploi `.vca-tmp/explications/R01.md` du worktree R01, script `.vca-tmp/r01/mesurer.sh`
 
-### O29 · Troisième audit de sécurité avec CybeDefend · fini
+### O29 · Troisième audit de sécurité avec CybeDefend · fini · PR #52
 Bloquée par : O17, PR #42, O23 à O28 · Infos manquantes : -
 Demande d'Oscar à 23h25, pour le bonus Ship Clean. Rien envoyé à CybeDefend (aucun compte, aucun `--upload`, `--network none`). Aucune bibliothèque, aucun crédit.
 - [x] Scan opengrep 1.0.0 (même image, même digest, script d'O17) sur `backend/` et `frontend/` : 0 alerte avant (347423d, 121 fichiers lus), 0 après (020b3b1, 128) ; témoin piégé exprès : 5 alertes sur 5
@@ -239,7 +248,7 @@ Demande d'Oscar à 23h25, pour le bonus Ship Clean. Rien envoyé à CybeDefend (
 - [x] Corrigé (oui d'Oscar à 23h46) : heure hors des années 2000 à 2100 (500 devenu 400, ou heure du serveur pour le `PATCH`) ; scène mal encodée (500 devenu 404) ; « Entrer en démo » envoyé par un autre site (403 `ORIGINE_REFUSEE`) ; question de plus de 500 caractères (`QUESTION_TROP_LONGUE`, message dans la barre du dock de Formation et de Relève)
 - [x] Tests `test_securite_o29.py` (13) et `o29-securite.test.mjs` (12), qui échouaient avant ; `docs/API.md` v1.22 (dont `resolution.le` depuis O27) ; explication `.vca-tmp/explications/O29.md`
 
-### O28 · Front : « Entrer en démo », « Voir mon brief », « C'est réglé » · fini
+### O28 · Front : « Entrer en démo », « Voir mon brief », « C'est réglé » · fini · PR #51
 Bloquée par : O27 (`loginDemo`, heure de Marc) · Infos manquantes : -
 Décision d'Oscar à 22h35. Zone front reprise par Oscar. Aucune bibliothèque, aucun appel à une IA, aucun crédit.
 - [x] « Entrer en démo » sur l'écran de connexion de Relève et dans le menu du compte : sans mot de passe, `loginDemo()` (`POST /api/auth/demo`, session limitée au rejoué) ; aucun compte précis, une personne par feature
@@ -250,7 +259,7 @@ Décision d'Oscar à 22h35. Zone front reprise par Oscar. Aucune bibliothèque, 
 - [x] Décision d'Oscar à 23h16 : plus d'heure de validation pour « Retour terrain · Porte » (« Validée par Nadia, le 05/12 ») ; aucune heure de validation ni de source à l'écran de Formation, vérifié à 390 et 1280 px
 - [x] Prompt de zone pour Giovanni : « brief lu à voix haute » dans `PROJET.md` et `docs/DEMO.md` (Tableau)
 
-### O20 · Répétition générale et tunnel en battle 1 · fini
+### O20 · Répétition générale et tunnel en battle 1 · fini · PR #49
 Bloquée par : O26, PR #42 · Infos manquantes : choix d'Oscar entre les options du verdict (Tableau)
 Build de production (`next start`), profils de navigateur neufs (Playwright). Aucun crédit, aucun déploiement. Tunnel ngrok ouvert de 21h58 à 22h10.
 - [x] Direct local (backend, Ollama) : parcours de la battle 1, 11 étapes sur 11, 53 s ; Ministral 17 s (Léna), 11 s (Marc), 18 s (Formation)
@@ -258,7 +267,7 @@ Build de production (`next start`), profils de navigateur neufs (Playwright). Au
 - [x] `auto` par le tunnel : connecté, 11 sur 11, 50,6 s ; serveur arrêté en plein parcours, 6 étapes rejouées ; sans connexion, 401 `CONNEXION_REQUISE` et 7 liens de scène sur 10 bloqués
 - [x] Verdict « tunnel en battle 1 : non en l'état », options chiffrées dans le Tableau ; `docs/API.md` v1.20 (mise en ligne après la PR #42) ; explication `.vca-tmp/explications/O20.md` (worktree O20), captures `.vca-tmp/captures-o20/`
 
-### O27 · Heure de réparation, direct partiel B, connexion démo · fini
+### O27 · Heure de réparation, direct partiel B, connexion démo · fini · PR #50
 Bloquée par : O20 (PR #49, option B décidée par Oscar) · Infos manquantes : -
 Côté serveur et relais seulement ; le front (boutons « Entrer en démo », « Voir mon brief », « C'est réglé ») est fait par O28. 0 appel Ministral, bge-m3 seul, aucun crédit, aucun tunnel.
 - [x] Heure de Marc : champ facultatif `heure` du `PATCH /signalements/<id>` (heure dite dans la note si entre la fiche et maintenant, sinon heure du serveur) ; « Réglé à 14h10 par Marc » au lieu de 15h54 ; tests `test_o27.py`
@@ -266,7 +275,7 @@ Côté serveur et relais seulement ; le front (boutons « Entrer en démo », «
 - [x] Option B en `auto` : 401 `CONNEXION_REQUISE` sans session rejoué (`x-echo-repli: connexion`), Formation en direct sans connexion ; session rejouée jamais envoyée au serveur Python, même en `live`
 - [x] `POST /api/auth/demo` et `loginDemo()` : session sans compte (`demo: true`), une personne par fonction ; tests du relais `frontend/app/api/_lib/o27-acces-demo.test.mjs` (0 requête vers Python en `auto` et `live`) ; `docs/API.md` v1.21
 
-### O26 · Front d'Écho fidèle à la vitrine V2-4 · fini
+### O26 · Front d'Écho fidèle à la vitrine V2-4 · fini · PR #48
 Bloquée par : J17 (PR #43), O25 · Infos manquantes : -
 Zone front reprise par Oscar à 21h05 (Tableau). Part de la tête de la PR #43 de Josué, qu'elle remplace. Aucune bibliothèque, 0 appel Ministral, aucun crédit.
 - [x] Rendu de V2-4 : un seul verre (le dock, recette exacte), cartes plates, jetons, polices, logo E1 ; onglets Informer, Formation, Relève (routes inchangées) ; sources en colonne, vidéo de Michel par défaut ; vignettes et lecteur à cadre neutre, lecture à la minute citée
@@ -274,7 +283,7 @@ Zone front reprise par Oscar à 21h05 (Tableau). Part de la tête de la PR #43 d
 - [x] Codes `NOTE_TROP_LONGUE` et `PHOTO_TROP_GRANDE`, connexion de la PR #42, bandeau ; O25 : badge `calcul`, `extrait` sous chaque source ; restes de la PR #43 corrigés ; `DESIGN.md` à jour
 - [x] Lint et build OK, aucun débordement à 390 px ; captures côte à côte dans `.vca-tmp/captures-o26/` ; explication `.vca-tmp/explications/O26.md`
 
-### O25 · Savoir à enregistrer, calcul local, extrait cité · fini
+### O25 · Savoir à enregistrer, calcul local, extrait cité · fini · PR #47
 Bloquée par : O23 · Infos manquantes : -
 Thème « IA frugale, éthique, souveraine ». 9 appels Ministral (+1 jeté) sur une copie de `demo-data-o14`. Aucune bibliothèque.
 - [x] `calcul` sur Formation, question du brief et `transcrire` : `local`, `ia_externe: false`, modèles vraiment appelés (adaptateurs mesurés), `duree_ms`, `mesure` ; « Je ne sais pas. » sans Ministral : `bge-m3` seul
@@ -282,7 +291,7 @@ Thème « IA frugale, éthique, souveraine ». 9 appels Ministral (+1 jeté) sur
 - [x] `POST` et `GET /formation/demandes` (201, 200 si déjà demandé, `THEME_INCONNU`, compte exigé en direct) ; relais, `requestRecording`, `getRecordingRequests`, types, fausses données ; rejoué par cookie `hal_demandes`
 - [x] Réenregistré : demandes (5 thèmes), réponses au même sens ; 8 fichiers gardés anciens (sens, citations ou texte dégradé, ou comptes requis), listés dans la PR ; `docs/API.md` v1.19 ; explication `.vca-tmp/explications/O25.md`
 
-### O24 · Plafonds des notes vocales et des photos, alertes Bandit · fini
+### O24 · Plafonds des notes vocales et des photos, alertes Bandit · fini · PR #45
 Bloquée par : O11, O17 · Infos manquantes : -
 D'après le mail de Giovanni de 20h27, pour le bonus Ship Clean. Aucune bibliothèque nouvelle, 0 appel Ministral.
 - [x] Note vocale : 120 s au plus (`HAL_AUDIO_NOTE_MAX_SECONDS`), ffmpeg coupé à 121 s (`-t`), durée mesurée sur le son décodé ; erreur `NOTE_TROP_LONGUE` ; Formation sans limite
@@ -290,7 +299,7 @@ D'après le mail de Giovanni de 20h27, pour le bonus Ship Clean. Aucune biblioth
 - [x] Tests `test_plafonds_o24.py` : plafonds abaissés, sous la limite et juste au-dessus, audio WAV et MP3, PNG, JPEG, HEIC
 - [x] Bandit local avant et après : MD5 des tests en `usedforsecurity=False`, `/tmp` remplacé par `tmp_path`, chemin complet de ffmpeg ; `docs/API.md` v1.18 ; explication `.vca-tmp/explications/O24.md`
 
-### O16 · Scènes de démo · fini
+### O16 · Scènes de démo · fini · PR #38
 Bloquée par : O12, O14, O15 · Infos manquantes : -
 Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par tour. 2 appels Ministral sur 3 permis. Aucune bibliothèque, aucun écran.
 - [x] `GET /api/demo/scene/<nom>?vers=` : `depart`, `apres-lena`, `apres-marc`, `boucle`, `stagiaire`, `referent` ; cookies `hal_demo` et `hal_session`, puis 303 relative ; `vers` limité au site
@@ -299,7 +308,7 @@ Décision d'Oscar à 16h06 : 3 à 4 battles devant le même jury, un angle par t
 - [x] Preuve curl, backend arrêté, `replay` : 6 scènes, 2e visiteur au départ, validation qui pose `boucle`, garde-fous ; `auto` vérifié
 - [x] `docs/API.md` v1.14 ; explication `.vca-tmp/explications/O16.md`
 
-### O17 · Nouvel audit de sécurité · fini
+### O17 · Nouvel audit de sécurité · fini · PR #39
 Bloquée par : O07, O11, O14, O15, O16 · Infos manquantes : -
 Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend ni à RTK. Aucune bibliothèque nouvelle.
 - [x] Scan CybeDefend opengrep 1.0.0 (même script et même image qu'O07, `--network none`) : 0 alerte avant (120a24a), 0 après (cec6a88) ; 43 fichiers Python lus, 63 en forçant les tests
@@ -308,7 +317,7 @@ Décision d'Oscar à 16h06, pour le bonus Ship Clean. Rien envoyé à CybeDefend
 - [x] Signalé, non corrigé (choix d'Oscar) : scène `referent` connectée sans mot de passe, à couper par `HAL_DEMO_SCENES=0` hors battles ; pas de limite d'essais ; `HAL_SESSION_SECURE_COOKIE=1` sur Vercel
 - [x] RTK sur 273 tests : 1 867 → 28 octets (98,50 %) ; explication `.vca-tmp/explications/O17.md`
 
-### O23 · Compteur des questions posées · fini
+### O23 · Compteur des questions posées · fini · PR #44, #46
 Bloquée par : O14 · Infos manquantes : -
 Demande de Josué pour la vue « Semaine » de Relève : un vrai compteur à la place du bloc « Questions les plus posées » inventé. 0 appel Ministral.
 - [x] Chaque question de `POST /formation/question` et `POST /brief/question` gardée dans SQLite (`questions_posees`) : texte, thème, heure, route, secteur, niveau, `sait` ; aucun nom ni compte
@@ -317,7 +326,7 @@ Demande de Josué pour la vue « Semaine » de Relève : un vrai compteur à la 
 - [x] `metriques-gare` et `-apres` réenregistrés sur une copie de `demo-data-o14` ; `docs/API.md` v1.17, types, fausse donnée `metriques.json`
 - [x] Cohérence (oui d'Oscar 20h37) : clim (disjoncteur) et frein de parking 62B passent à `sait=true` ; 5 sans réponse ; rejoués refaits à 20h36
 
-### O19 · Durcissement avant la mise en ligne · fini
+### O19 · Durcissement avant la mise en ligne · fini · PR #40
 Bloquée par : O15, O16, O17 · Infos manquantes : -
 Décision d'Oscar à 16h57 sur les constats 3, 5 et 6 d'O17. Aucune bibliothèque nouvelle, 0 appel Ministral.
 - [x] Scènes de démo gardées en `replay` et `auto` ; coupées par `HAL_DEMO_SCENES=0` (404 `SCENES_INDISPONIBLES`), preuve `curl`
@@ -325,7 +334,7 @@ Décision d'Oscar à 16h57 sur les constats 3, 5 et 6 d'O17. Aucune bibliothèqu
 - [x] Cookie `hal_session` `Secure` en HTTPS (`x-forwarded-proto`), Python et relais ; `HAL_SESSION_SECURE_COOKIE=1` force, `0` coupe ; HTTP local inchangé ; tests `test_secure_cookie_o19.py`
 - [x] `docs/API.md` v1.15, partie « Mise en ligne (Vercel) » : variables de dim. 08h00 et ce qu'on coupe après la finale ; `frontend/.env.example` à jour
 
-### O18 · Marge du pont · fini
+### O18 · Marge du pont · fini · PR #37
 Bloquée par : O04, O13, O14 · Infos manquantes : -
 Signalé par O13 à 15h30 (Léo à 0,471 pour un seuil de 0,47), décision d'Oscar à 16h06. 0 appel Ministral, aucun réenregistrement.
 - [x] Distances mesurées sur une copie de `demo-data-o14` : Léna 0,352, Sami 0,313, Inès 0,337 ; Léo 0,519 ; « Slack ne fonctionne pas » 0,581 ; 22 fiches d'historique
@@ -333,7 +342,7 @@ Signalé par O13 à 15h30 (Léo à 0,471 pour un seuil de 0,47), décision d'Osc
 - [x] Règle : une fiche « Retour terrain » sert de pont seulement à un signalement du même organe ; seuil `HAL_BRIEF_BRIDGE_MAX_DISTANCE` 0,47 → 0,42 (marge 0,068 et 0,099 sur la démo)
 - [x] `test_thresholds.py` mis à jour, test de la règle dans `test_loop.py` ; ponts identiques aux enregistrements ; explication `O18.md`
 
-### O14 · Métriques des signalements · fini
+### O14 · Métriques des signalements · fini · PR #35
 Bloquée par : O04, O12 · Infos manquantes : -
 Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine »). Choix du Chef : 5 portes voie 11 dans l'historique, + Léna et Inès = 7. 0 appel Ministral.
 - [x] `GET /metriques` : comptes SQL constants par organe, matériel et lieu, ouverts et réglés, période précédente, problèmes qui reviennent, temps moyen de résolution ; 7 jours par défaut, Europe/Paris
@@ -342,7 +351,7 @@ Demande d'Oscar à 15h30 (« 7 problèmes de porte sur la voie 11 cette semaine 
 - [x] `hal-historique` : 22 fiches simulées par `POST /signalements`, avant 6h ; 5 portes de pannes différentes, au-dessus du seuil de la boucle (bge-m3, 0,418 au plus près) ; `hal-record --only` accepte une étape nouvelle
 - [x] Base de démo refaite (celle d'O13 effacée avec son worktree) ; briefs et métriques réenregistrés ; `docs/API.md` v1.13
 
-### O15 · Connexion et niveaux d'accès · fini
+### O15 · Connexion et niveaux d'accès · fini · PR #33
 Bloquée par : O02, O06, O12 · Infos manquantes : -
 Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3 appels Ministral sur 4 permis. Aucune bibliothèque nouvelle.
 - [x] 4 comptes fictifs (stagiaire 1, technicien 2, référent 3, admin) dans `backend/config/comptes.json`, hashes scrypt ; mots de passe hors Git
@@ -352,7 +361,7 @@ Demande d'Oscar à 15h30, comme son prototype de septembre (relu, pas copié). 3
 - [x] Relais `frontend/app/api/auth/`, `login()`, `logout()`, `getSession()` ; mode rejoué : connexion sans Python, réponse du niveau connecté
 - [x] Tests (stagiaire, admin, mauvais mot de passe, cookie falsifié, déconnexion) ; `docs/API.md` v1.12 ; explication `.vca-tmp/explications/O15.md`
 
-### O13 · Voix de synthèse et Whisper large-v3 · fini
+### O13 · Voix de synthèse et Whisper large-v3 · fini · PR #30
 Bloquée par : O06, O12 · Infos manquantes : -
 Décisions d'Oscar : 15h14 (large-v3), puis 15h18 (deux réglages). Clôture A validée par le Chef. 8 appels Ministral, autorisés.
 - [x] Whisper en deux réglages : notes de terrain `small` (note de 19,5 s en 3,0 s), ingestion `large-v3` (16 à 18 s sur la même note) ; README et tests
@@ -360,7 +369,7 @@ Décisions d'Oscar : 15h14 (large-v3), puis 15h18 (deux réglages). Clôture A v
 - [x] Clôture : la plus ancienne fiche ouverte du même problème (Léna avant Inès) ; `docs/API.md` v1.11
 - [x] Base refaite, `hal-record --only` ; note bruitée avec « rame 63B », « 9h04 », « réarmement », « pupitre » ; preuve en mode rejoué par `curl`
 
-### O12 · Mode rejoué fidèle au parcours · fini
+### O12 · Mode rejoué fidèle au parcours · fini · PR #29
 Bloquée par : O06 · Infos manquantes : -
 Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministral.
 - [x] `transcrire` et `signalements` rendent l'enregistrement de la personne nommée dans `auteur` (Léna, Sami, Inès, Léo, Marc ; inconnu : Léna), en JSON comme en multipart
@@ -368,7 +377,7 @@ Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministra
 - [x] `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()` ; `live` et `auto` inchangés
 - [x] Preuve par `curl`, backend arrêté ; `docs/API.md` v1.10 ; explication `.vca-tmp/explications/O12.md`
 
-### O10 · Mode direct pour la finale · fini
+### O10 · Mode direct pour la finale · fini sauf l'essai avec Vercel · PR #41
 Bloquée par : O06 · Infos manquantes : - · Décision d'Oscar (Tableau 7440712663, partie 3) : tunnel et moment du téléphone gardés. ngrok gratuit, aucun crédit.
 - [x] Tunnel ngrok à domaine fixe `emphatic-tank-barman.ngrok-free.dev` vers le port 8000 ; commande unique `backend/bin/mode-direct.sh` (base neuve en scène « depart » par `hal-demo-reset`, Whisper et Ministral chargés, `caffeinate`, Ctrl-C par PID)
 - [x] Clé secrète `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, 401 `RELAIS_REFUSE`, `/health` réduit) ; clé hors Git dans `.vca-tmp/relay-secret`
@@ -376,7 +385,7 @@ Bloquée par : O06 · Infos manquantes : - · Décision d'Oscar (Tableau 7440712
 - [x] Fil en direct `GET /api/fil` (`getFeed`, `FilResponse`, réponse rejouée `fil`) pour le grand écran de Josué ; `docs/API.md` v1.16 ; explication `.vca-tmp/explications/O10.md` (worktree O10)
 - [ ] Essai complet avec le site Vercel, dim. après 08h00 (check-list du jour J dans l'explication)
 
-### O11 · Photo jointe au signalement · fini
+### O11 · Photo jointe au signalement · fini, niveau 3 non fait · PR #25, #26
 Bloquée par : O06 · Infos manquantes : photo de démo de la porte de la 63B (Giovanni)
 Décision d'Oscar à 14h08. Ministral (`ministral-3:14b`) lit les images en local : rien ne sort du Mac.
 - [x] Niveau 1 (côté serveur) : photo jointe à la note (multipart), rangée avec la fiche (`backend/data/photos/`), servie par `GET /api/signalements/<id>/photo`, `photo_url` dans la fiche et le brief. Affichage : bouton photo de Josué
@@ -385,14 +394,14 @@ Décision d'Oscar à 14h08. Ministral (`ministral-3:14b`) lit les images en loca
 - [x] Matériel seulement : consigne dans le prompt, aucune description des personnes ; `docs/API.md` v1.9. Consigne à l'écran : Josué
 - [x] Relecture CodeRabbit de la PR #25 : 4 remarques corrigées (organe avec numéro contrôlé, provenance sans numéro marquée, photo illisible refusée par `sips`, pas de fichier à moitié écrit)
 
-### O08 · Formation : interviews écrites et PDF · fini
+### O08 · Formation : interviews écrites et PDF · fini · PR #11
 Bloquée par : O02 · Infos manquantes : vraie interview écrite de Michel (à ingérer avec `hal-ingest`)
 - [x] `hal-ingest` lit aussi `.txt`, `.md` et `.pdf` (`pypdf`), morceaux par paragraphes, même collection « formation »
 - [x] `POST /formation/question` cite un document à la bonne page (`type: "document"`, `url` en `#page=<n>`), vidéos et documents ensemble
 - [x] `docs/API.md` v1.3 : cas document ; tests sans Ollama ni Whisper ; essai réel sur une interview simulée en PDF
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O08.md`)
 
-### O07 · Outils partenaires RTK et CybeDefend · fini
+### O07 · Outils partenaires RTK et CybeDefend · fini · PR #13
 Bloquée par : - · Infos manquantes : -
 Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK ni à CybeDefend.
 - [x] RTK 1.3.0 installé par le script officiel, sans hook ni télémétrie ; mesure sur `pytest` du backend (97 % d'octets en moins sur la suite verte)
