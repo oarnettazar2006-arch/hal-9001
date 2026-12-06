@@ -51,6 +51,33 @@
         "sources": [],
         "sait": false
       }
+    },
+    {
+      "id": "cyber-revoir",
+      "cachee": true,
+      "libelle": "Quel est le délai de changement du mot de passe ?",
+      "reponse": {
+        "reponse": "Le mot de passe se change tous les 90 jours [1].",
+        "sources": [
+          {
+            "type": "document",
+            "id": "doc_cyber_interne",
+            "titre": "Formation cybersécurité interne (simulé)",
+            "auteur": "Direction des systèmes d'information",
+            "date": "2025-11-12",
+            "minute": null,
+            "page": 2,
+            "url": null,
+            "statut": "a_revoir",
+            "avertissement": "À revoir : le délai a changé depuis la rédaction.",
+            "remplace": {
+              "media_id": "doc_cyber_2024",
+              "titre": "Charte mots de passe 2024"
+            }
+          }
+        ],
+        "sait": true
+      }
     }
   ]
 }

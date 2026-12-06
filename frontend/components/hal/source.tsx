@@ -13,6 +13,7 @@ import {
   titreFiche,
 } from "@/components/hal/fil";
 import type { Fiche, Source } from "@/lib/api";
+import type { SourceCitee } from "@/lib/formation/sources";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +68,8 @@ export function BoutonSource({
 }: SourceOuverte & { className?: string }) {
   const { ouvrirSource } = useCoque();
   const expert = source.type === "video";
+  const suivi = source as SourceCitee;
+  const aRevoir = suivi.statut === "a_revoir";
 
   // Seule la vidéo porte une vignette : pas d'icône répétée sous chaque problème.
   return (
@@ -87,12 +90,33 @@ export function BoutonSource({
       </span>
       <span
         className={cn(
-          "self-start font-mono text-xs",
+          "flex items-center gap-2 self-start font-mono text-xs",
           expert ? "text-teal-text" : "text-muted-foreground",
         )}
       >
         {detail(source)}
+        {aRevoir && (
+          // O33 : seule couleur vive de la carte, car c'est une alerte (jeton « moyenne »).
+          <span className="rounded-full bg-moyenne-bg px-2 py-0.5 font-sans text-[13px] leading-tight font-semibold text-moyenne-text">
+            À revoir
+          </span>
+        )}
       </span>
+      {(aRevoir || suivi.remplace) && (
+        <span
+          className={cn(
+            "mt-0.5 flex flex-col text-[13px] leading-snug font-normal text-muted-foreground",
+            expert ? "col-start-2" : "col-span-full",
+          )}
+        >
+          {aRevoir && suivi.avertissement && (
+            <span className="text-pretty text-moyenne-text">
+              {suivi.avertissement}
+            </span>
+          )}
+          {suivi.remplace && <span>Remplace : {suivi.remplace.titre}</span>}
+        </span>
+      )}
     </button>
   );
 }

@@ -1,0 +1,42 @@
+{
+  "_note": "O33, écrit par Oscar : fausses données de GET /api/formation/sources (niveau 3), au format du contrat d'O32. Lues par frontend/lib/formation/sources.ts avec NEXT_PUBLIC_USE_MOCKS=1. Documents fictifs.",
+  "sources": [
+    {
+      "media_id": "doc_cyber_interne",
+      "titre": "Formation cybersécurité interne (simulé)",
+      "auteur": "Direction des systèmes d'information",
+      "type": "document",
+      "date": "2025-11-12",
+      "niveau": 3,
+      "statut": "a_revoir",
+      "revoir_le": "2026-11-12",
+      "motif": "Le mot de passe change tous les 90 jours depuis octobre.",
+      "remplace_par": null
+    },
+    {
+      "media_id": "vid_michel_portes",
+      "titre": "Michel · portes",
+      "auteur": "Michel",
+      "type": "video",
+      "date": "2026-02-03",
+      "niveau": 1,
+      "statut": "en_vigueur",
+      "revoir_le": "2027-02-03",
+      "motif": null,
+      "remplace_par": null
+    },
+    {
+      "media_id": "doc_pantographe",
+      "titre": "Guide pantographe (simulé)",
+      "auteur": "Atelier de Villeneuve",
+      "type": "document",
+      "date": "2026-03-20",
+      "niveau": 2,
+      "statut": "en_vigueur",
+      "revoir_le": "2027-03-20",
+      "motif": null,
+      "remplace_par": null
+    }
+  ],
+  "a_revoir": 1
+}
