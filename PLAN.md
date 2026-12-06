@@ -198,8 +198,9 @@ Bloquée par : O05 · Infos manquantes : -
 - [x] Formation : aucune phrase sans citation, une réponse citée ne finit plus par « Je ne sais pas. » (prompt et garde, 3 tests)
 - [x] Preuve de bout en bout par Next.js, base à part, 1 appel Ministral ; `docs/API.md` v1.7 ; explication `.vca-tmp/explications/O09.md`
 
-### O06 · Enregistreur de démo et mise en ligne · parties 1 et 2 fini, sous-titres et mise en ligne à faire · PR #24, #27, #28
+### O06 · Enregistreur de démo et mise en ligne · à faire · PR #24, #27, #28
 Bloquée par : O04, fichiers de démo de Giovanni (15h00) · Infos manquantes : URL Vercel
+Fait : parties 1 et 2. Reste : sous-titres du clip et mise en ligne de dim. 08h00 (cases ouvertes plus bas).
 Format décidé à 13h59 : battle en option B (mode « rejoué »), finale en option C (mode direct, O10). Tableau, commentaire 7438383305.
 Partie 1 · mécanique du mode « rejoué » · fini
 - [x] `hal-record` joue `backend/config/demo-scenario.json` sur le backend lancé et écrit les vraies réponses dans `frontend/lib/api/replay/` (index et un fichier par étape)
@@ -225,8 +226,9 @@ Bloquée par : R01, O30 · Infos manquantes : -
 Documentation seulement, aucun code changé, aucun crédit, aucun déploiement, aucun mail. Relu à 06h30 le dim. 06.12 sur `main` (3542e4e).
 - [x] `backend/README.md` : ce que fait le serveur, architecture, IA 100 % locale et ce qui sort de la machine (rejoué, direct, tunnel), lancement en une commande, tests (440 pytest, 42 tests node), audits, limites honnêtes
 - [x] `docs/API.md` v1.23 relu contre le code (17 routes Python, 21 routes du relais) ; deux codes d'erreur ajoutés (`VERIFICATION_DIRECT_INDISPONIBLE`, `REPONSE_ILLISIBLE`)
-- [x] Partie d'Oscar de ce fichier : numéro de PR sur chaque tâche O et R ; statuts d'O10 et d'O11 corrigés (cases non cochées dites). Aucune tâche F dans ce plan. R02 (PR #62) fusionnée pendant la tâche : statut mis à "fini", contenu repris tel quel
+- [x] Partie d'Oscar de ce fichier : numéro de PR sur chaque tâche O et R ; statuts d'O06, O10 et O11 ramenés à « à faire » ou « fini », avec ce qui reste dit dans le bloc. Aucune tâche F dans ce plan. R02 (PR #62) fusionnée pendant la tâche : statut mis à "fini", contenu repris tel quel
 - [x] Preuves : gitleaks 8.28.0 `--network none`, 0 secret dans l'arbre et dans 223 commits ; aucun fichier temporaire suivi (`.vca-tmp/`, `.env*` ignorés) ; `uv --directory backend run pytest` 427 verts ; `node scripts/verifier.mjs` vert
+- [x] Relecture CodeRabbit de la PR #63 : 6 remarques réelles corrigées dans la PR #65 (seuil de distance, champ `calcul`, consigne photo, marqueurs simulés, bascule du rejoué, statuts du plan, `REPONSE_ILLISIBLE`)
 - [x] Relecture des autres zones : écarts postés au Tableau en prompts de zone (README racine absent, `PROJET.md`, `docs/DEMO.md`, `QUESTIONS-JURY.md`, `HACKATHON.md`) ; message « Dépôt prêt pour l'envoi » au Tableau ; explication `.vca-tmp/explications/O31.md`
 
 ### O30 · Corrections du front relevées par Josué, nettoyage avant Regis · fini · PR #56
@@ -385,17 +387,19 @@ Aucun nouvel enregistrement : tous les instantanés existaient. 0 appel Ministra
 - [x] `POST /api/demo/reset` et `GET /api/demo`, fonctions `resetDemo()` et `getDemoState()` ; `live` et `auto` inchangés
 - [x] Preuve par `curl`, backend arrêté ; `docs/API.md` v1.10 ; explication `.vca-tmp/explications/O12.md`
 
-### O10 · Mode direct pour la finale · fini sauf l'essai avec Vercel · PR #41
+### O10 · Mode direct pour la finale · à faire · PR #41
 Bloquée par : O06 · Infos manquantes : - · Décision d'Oscar (Tableau 7440712663, partie 3) : tunnel et moment du téléphone gardés. ngrok gratuit, aucun crédit.
+Fait : tout le mode direct. Reste : l'essai complet avec le site Vercel (dernière case), possible seulement après la mise en ligne de dim. 08h00.
 - [x] Tunnel ngrok à domaine fixe `emphatic-tank-barman.ngrok-free.dev` vers le port 8000 ; commande unique `backend/bin/mode-direct.sh` (base neuve en scène « depart » par `hal-demo-reset`, Whisper et Ministral chargés, `caffeinate`, Ctrl-C par PID)
 - [x] Clé secrète `HAL_RELAY_KEY` (en-tête `x-hal-relay-key`, 401 `RELAIS_REFUSE`, `/health` réduit) ; clé hors Git dans `.vca-tmp/relay-secret`
 - [x] Bascule `auto` sur tunnel coupé, clé refusée, erreur ngrok ou 5xx ; preuve par `curl` depuis le domaine (401, 200, `live`, puis `replay`), 0 génération Ministral
 - [x] Fil en direct `GET /api/fil` (`getFeed`, `FilResponse`, réponse rejouée `fil`) pour le grand écran de Josué ; `docs/API.md` v1.16 ; explication `.vca-tmp/explications/O10.md` (worktree O10)
 - [ ] Essai complet avec le site Vercel, dim. après 08h00 (check-list du jour J dans l'explication)
 
-### O11 · Photo jointe au signalement · fini, niveau 3 non fait · PR #25, #26
+### O11 · Photo jointe au signalement · fini · PR #25, #26
 Bloquée par : O06 · Infos manquantes : photo de démo de la porte de la 63B (Giovanni)
 Décision d'Oscar à 14h08. Ministral (`ministral-3:14b`) lit les images en local : rien ne sort du Mac.
+Niveau 3 (case ouverte, « si le temps ») : non fait ; niveaux 1 et 2 livrés.
 - [x] Niveau 1 (côté serveur) : photo jointe à la note (multipart), rangée avec la fiche (`backend/data/photos/`), servie par `GET /api/signalements/<id>/photo`, `photo_url` dans la fiche et le brief. Affichage : bouton photo de Josué
 - [x] Niveau 2 : Ministral lit la photo dans le même appel que la fiche (numéro de rame, organe) ; numéro hors note et hors photo refusé ; `lu_sur_photo` à confirmer ; essai réel « Rame 63B » lu sur une photo simulée
 - [ ] Niveau 3 (si le temps) : une phrase décrivant la photo sert aussi à chercher le pont (pas fait)
