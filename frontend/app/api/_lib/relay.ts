@@ -32,6 +32,7 @@ import { connection } from "next/server";
 import { readRelayBody } from "./request-body";
 import { replayResponse, type ReplayRequest } from "./replay";
 import { cookieValue, hasReplaySession, readToken, requestIsHttps, SESSION_COOKIE, sessionCookieForBackend } from "./session";
+import { trimEndChars } from "./trim-end";
 import { changesFieldData, unknownWriteError, verificationCookie, verificationPath, VERIFY_COOKIE } from "../../../lib/api/write-outcome";
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
@@ -82,7 +83,7 @@ export function errorResponse(status: number, code: string, message: string): Re
 
 function backendUrl(): string {
   const raw = process.env.BACKEND_URL?.trim() || DEFAULT_BACKEND_URL;
-  return raw.replace(/\/+$/, "");
+  return trimEndChars(raw, "/");
 }
 
 /** O10: headers of every call to the backend (shared key, no ngrok warning page). */

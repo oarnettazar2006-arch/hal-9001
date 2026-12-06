@@ -16,6 +16,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { demandesReplay } from "./demandes";
 import { PUBLIC_LEVEL, readerLevel } from "./session";
+import { trimEndChars } from "./trim-end";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -201,7 +202,7 @@ const ID_SEGMENT = /^(sig|prop)_[A-Za-z0-9]+$/;
 export function normalize(value: unknown): Json {
   if (typeof value === "string") {
     const text = value.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
-    return text.replace(/[ ?!.]+$/, "");
+    return trimEndChars(text, " ?!.");
   }
   if (Array.isArray(value)) return value.map(normalize);
   if (value !== null && typeof value === "object") {
