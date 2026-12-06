@@ -4,7 +4,7 @@ v1 écrite à l'étape 3 de `vca-lancement`, depuis l'idée. Relue et tenue par 
 Le changer : demande d'abord à l'équipe, puis annonce-le dans le Tableau.
 
 ## Base
-- En local : `http://localhost:3000/api` · en ligne (dès dim. 08h00) : `<url>/api`
+- En local : `http://localhost:3000/api` · en ligne : `https://echo-hal-9001.vercel.app/api` (projet Vercel `echo-hal-9001`, mis en ligne dim. 06.12 à 09h45, `main` `d62aee4`, mode `replay`). Vercel n'est pas relié à GitHub : chaque nouvelle version se déploie à la main (`vercel deploy --prod` depuis une copie propre de `frontend/`, sans `.env.local`). Deck des battles : `https://echo-deck-hal-9001.vercel.app`
 - Les routes Next.js de `frontend/app/api/` relaient vers le serveur Python local (`backend/`, FastAPI). Adresse du serveur Python : `http://127.0.0.1:8000`, lue côté serveur dans la variable `BACKEND_URL` (jamais `NEXT_PUBLIC_`). Le serveur Python expose les mêmes chemins sans le préfixe `/api` (par exemple `POST /formation/question`).
 - Vidéos et documents de démo : `frontend/public/media/` (servis en `/media/...`, en local comme sur Vercel). Accord de Josué demandé dans le Tableau.
 - Format : JSON. Erreur : `{ "error": { "code": "...", "message": "..." } }`
@@ -214,7 +214,7 @@ Une seule mise en ligne, dim. 08h00, par Oscar. Variables à poser dans Vercel (
 **Check-list du jour J** (dim. 08h00, battles en `replay`)
 1. Poser les variables du tableau : `ECHO_MODE=replay`, `HAL_SESSION_SECRET` tiré le jour même, ni `BACKEND_URL` ni `HAL_RELAY_KEY`. Déployer.
 2. En fenêtre privée, à 1280 et 390 px, ouvrir les liens des 4 tours. Attendu : `x-echo-mode: replay`, aucun 5xx, aucun écran de connexion.
-3. Liens des 4 tours, adresses d'écran de V2-4 (`<site>` = l'adresse Vercel), dans le même onglet :
+3. Liens des 4 tours, adresses d'écran de V2-4 (`<site>` = `https://echo-hal-9001.vercel.app`), dans le même onglet :
    - Tour 1 : `<site>/api/demo/scene/depart?vers=/direct`, puis `<site>/api/demo/scene/depart?vers=/journal` (bouton « Léna, 9h04 »).
    - Tour 2 : `<site>/api/demo/scene/apres-marc?vers=/direct?vue=semaine` (remplace `?vers=/tendances`, qui marche encore par une redirection de plus), puis `<site>/api/demo/scene/apres-marc?vers=/formation`. Secours : `<site>/api/demo/scene/boucle?vers=/formation`.
    - Tour 3 : `<site>/api/demo/scene/stagiaire?vers=/formation`, puis `<site>/api/demo/scene/referent?vers=/formation`.
