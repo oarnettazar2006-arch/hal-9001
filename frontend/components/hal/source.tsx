@@ -281,7 +281,11 @@ function Video({ source, lancer }: { source: Source; lancer: boolean }) {
               e.currentTarget.currentTime = debut;
           }}
           onError={() => setErreur(true)}
-          className={cn(cadre, "bg-ink object-cover")}
+          className={cn(
+            cadre,
+            // O38 : en plein écran la vidéo portrait reste entière (bandes noires), pas recadrée.
+            "bg-ink object-cover [&:-webkit-full-screen]:max-h-none [&:-webkit-full-screen]:max-w-none [&:-webkit-full-screen]:object-contain [&:fullscreen]:max-h-none [&:fullscreen]:max-w-none [&:fullscreen]:object-contain",
+          )}
         />
       ) : (
         <button
