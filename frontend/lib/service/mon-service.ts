@@ -59,9 +59,14 @@ export function enregistrerService(service: MonService) {
   ecouteurs.forEach((rappel) => rappel());
 }
 
+/** "2026-12-06": the date in Paris at this moment. */
+function jourParis(ms: number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms));
+}
+
 function jourCourant(): string {
   if (JOUR_DEMO) return JOUR_DEMO;
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  return jourParis(Date.now());
 }
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
@@ -83,13 +88,39 @@ export type Creneau = {
   deNuit: boolean;
 };
 
-export function creneau(service: MonService): Creneau {
-  const jour = jourCourant();
+function creneauDuJour(service: MonService, jour: string): Creneau {
   const debut = Date.parse(`${jour}T${service.arrivee}:00+01:00`);
   let fin = Date.parse(`${jour}T${service.depart}:00+01:00`);
   const deNuit = fin <= debut;
   if (deNuit) fin += JOUR_MS;
   return { debut: iso(debut), fin: iso(fin), finPrecedent: iso(fin - JOUR_MS), deNuit };
+}
+
+/** The shift of the demo day (JOUR_DEMO): the day the replayed answers and the mocks were recorded. */
+export function creneau(service: MonService): Creneau {
+  return creneauDuJour(service, jourCourant());
+}
+
+/**
+ * T03, live answers: the shift of the real date, the one whose window (end of the
+ * previous shift, departure) holds `maintenant`. These windows follow each other
+ * day after day, so a note just validated in Informer always falls inside.
+ */
+export function creneauEnDirect(service: MonService, maintenant = Date.now()): Creneau {
+  for (const decalage of [0, -1, 1]) {
+    const c = creneauDuJour(service, jourParis(maintenant + decalage * JOUR_MS));
+    if (maintenant >= Date.parse(c.finPrecedent) && maintenant <= Date.parse(c.fin)) return c;
+  }
+  return creneauDuJour(service, jourParis(maintenant));
+}
+
+/**
+ * The shift to show for an answer of this mode (T03): live follows the real date,
+ * replay and mocks keep the demo day. Before T03, a live note of 6 December fell
+ * after the departure of the 5 December shift and never reached the Relève.
+ */
+export function creneauSelonMode(service: MonService, mode: string | null): Creneau {
+  return mode === "live" ? creneauEnDirect(service) : creneau(service);
 }
 
 function dans(heure: string, c: Creneau) {

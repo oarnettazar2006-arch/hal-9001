@@ -1,0 +1,6 @@
+{
+  "_note": "Démo libre (T03, mode-direct.sh --vierge) : un seul secteur, nom neutre. Même id que la Relève de Quentin (SECTEUR_RELEVE du front) : toute note validée y arrive, quel que soit le métier.",
+  "secteurs": [
+    { "id": "gare-de-lyon-suisse", "nom": "Démo libre · tous métiers" }
+  ]
+}

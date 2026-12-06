@@ -230,6 +230,17 @@ Décision d'Oscar à 10h07 (front repris, gel levé pour lui seul) : démo libre
 - [x] `metadataBase` dans `frontend/app/layout.tsx` (audit A01 du Chef) : l'aperçu du lien ne vise plus localhost
 - [x] Tests : `test_t02_technicien.py` (4) et `t02-connexion-technicien.test.mjs` (4), mot de passe lu dans `T02_MDP_TECHNICIEN`, jamais dans un fichier ; rejoué : connexion, saisie, arrivée sur `/journal` avec « Quentin », 1280 px et iframe de 390 px, 7 liens de scène de la battle 1, 0 erreur console, 0 réponse 5xx ; pytest 493 verts, 63 tests node verts, lint et build verts ; explication `.vca-tmp/explications/T02.md`, captures `.vca-tmp/captures-t02/`
 
+### T03 · Démo libre en direct cohérente : ce qu'Oscar tape arrive dans le brief de Quentin · fini
+Bloquée par : - · Infos manquantes : -
+Constat d'Oscar à 10h44 (ordinateur de Josué) : « je tape n'importe quoi dans Informer, le brief de Quentin ne se met pas à jour, et il y a encore des trucs de rails ». Front repris par Oscar. Aucune bibliothèque, aucun crédit. PR sans fusion : le Chef fusionne.
+- [x] Cause 1 : la Relève filtrait toujours sur le créneau du 05.12 (`JOUR_DEMO`). Une fiche du 06.12 tombait après le départ (06.12 7h00) : jamais affichée. Correctif : en direct (`x-echo-mode: live`), créneau du jour réel ; rejoué et fausses données inchangés (même requête). Même règle pour le brief imprimable
+- [x] Cause 2 : Ministral prenait « gare de Lyon » dans le glossaire comme lieu d'une note sans lieu. Un lieu dont un mot n'est pas dans la note est vidé
+- [x] Cause 3 : les chiffres de la semaine excluaient la minute en cours (« aucun signalement » au-dessus de 3 fiches). Minute en cours comptée, comme les questions ; « Non précisé » compte dans « autres »
+- [x] `mode-direct.sh --vierge` : aucune fiche, question ni proposition, un seul secteur au nom neutre (« Démo libre, tous métiers »), Formation de Michel gardée ; défaut inchangé. En direct avec un vrai compte : notes de démo cachées, bandeau sans « ferroviaire »
+- [x] Preuve en local (serveur Python du worktree sur base jetable, `next start` en `auto`, vrai Ministral) : connexion `technicien`, 3 notes validées (Slack 22 s, presse 7 s, porte 8 s), Relève : 3 fiches, pont seulement sous la porte, aucun mot ferroviaire non tapé, 0 erreur console, 1280 et 390 px ; rejoué : scènes `depart` et `apres-marc` identiques
+- [x] Tests : pytest 515 verts, 70 tests node verts, lint et build verts ; explication `.vca-tmp/explications/T03.md`, captures `.vca-tmp/captures-t03/`
+- [ ] Après la fusion : le Chef relance `mode-direct.sh --vierge` et redéploie le site direct
+
 ### O38 · Plein écran de la vidéo de Michel : on la voit en entier · en cours
 Bloquée par : - · Infos manquantes : -
 Front repris par Oscar. Demande d'Oscar à 09h01 : « ça zoome trop ». Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne.

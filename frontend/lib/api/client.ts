@@ -69,7 +69,15 @@ function uncertainWrite(status: number, path: string): ApiError {
   return new ApiError(status, code, message);
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** Where an answer comes from: the `x-echo-mode` header of the relay (docs/API.md, « Modes du relais »). */
+export type ModeEcho = "live" | "replay" | "mock";
+
+function readMode(response: Response): ModeEcho | null {
+  const mode = response.headers.get("x-echo-mode");
+  return mode === "live" || mode === "replay" || mode === "mock" ? mode : null;
+}
+
+async function request<T>(path: string, init?: RequestInit, onMode?: (mode: ModeEcho | null) => void): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, { cache: "no-store", ...init });
@@ -77,6 +85,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (changesFieldData(init?.method, path)) throw uncertainWrite(0, path);
     throw new ApiError(0, "RESEAU_INDISPONIBLE", "Impossible de joindre le serveur. Vérifie ta connexion.");
   }
+  onMode?.(readMode(response));
   let body: unknown = null;
   try {
     body = await response.json();
@@ -113,6 +122,18 @@ function postJson<T>(path: string, payload: unknown, method = "POST"): Promise<T
 /** GET /api/secteurs */
 export function getSectors(): Promise<SecteursResponse> {
   return request<SecteursResponse>("/secteurs");
+}
+
+/**
+ * GET /api/secteurs, with the mode of this very answer (T03): in `auto`, a live list
+ * means the Python server of the free demo answers.
+ */
+export async function getSectorsWithMode(): Promise<{ secteurs: SecteursResponse; mode: ModeEcho | null }> {
+  let mode: ModeEcho | null = null;
+  const secteurs = await request<SecteursResponse>("/secteurs", undefined, (m) => {
+    mode = m;
+  });
+  return { secteurs, mode };
 }
 
 function appendPhoto(form: FormData, photo: Blob): void {
@@ -188,9 +209,25 @@ export function reopenReport(id: string): Promise<FicheResponse> {
 
 /** GET /api/brief?secteur=<id>&depuis=<heure>. Without `depuis`: last 12 hours. */
 export function getBrief({ secteur, depuis }: BriefParams): Promise<BriefResponse> {
+  return request<BriefResponse>(briefPath({ secteur, depuis }));
+}
+
+function briefPath({ secteur, depuis }: BriefParams): string {
   const params = new URLSearchParams({ secteur });
   if (depuis) params.set("depuis", depuis);
-  return request<BriefResponse>(`/brief?${params.toString()}`);
+  return `/brief?${params.toString()}`;
+}
+
+/**
+ * GET /api/brief, with the mode of this very answer (T03). In `auto`, each request
+ * picks live or replay: a live brief is dated today, a replayed one the demo day.
+ */
+export async function getBriefWithMode(params: BriefParams): Promise<{ brief: BriefResponse; mode: ModeEcho | null }> {
+  let mode: ModeEcho | null = null;
+  const brief = await request<BriefResponse>(briefPath(params), undefined, (m) => {
+    mode = m;
+  });
+  return { brief, mode };
 }
 
 /**
