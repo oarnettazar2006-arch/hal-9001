@@ -498,6 +498,10 @@ Bloquée par : idée choisie · Infos manquantes : -
 - [x] Distinguer les réponses enregistrées rejouées sur Vercel du calcul en direct sur le Mac d'Oscar.
 - [x] Indiquer que les voix des notes de Léna et d'Inès sont synthétiques.
 
+### G05 · Documentation de soutenance · fini
+- [x] Parcours de la Relève vers Formation aligné sur la PR #69.
+- [x] Questions du jury et guide technique avec les preuves backend et RTK.
+
 ## À répartir (hors code)
 
 Deck, vidéo de secours, grill : répartis sur place. Celui qui en prend une la déplace dans sa partie.
