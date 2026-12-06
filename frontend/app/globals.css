@@ -197,9 +197,10 @@
   .max-w-\[768px\] {
     max-width: calc(768px / 0.9);
   }
-  /* Le dock tient sur une ligne (onglets, puis barre) : il s'élargit. */
+  /* Le dock tient sur une ligne (onglets, puis barre) : il s'élargit
+     jusqu'aux bords de la colonne d'Informer et de Formation (880 px, moins les marges). */
   .verre-dock {
-    max-width: 980px;
+    max-width: calc(880px / 0.9 - 64px);
   }
   .h-dvh {
     height: calc(100dvh / 0.9);

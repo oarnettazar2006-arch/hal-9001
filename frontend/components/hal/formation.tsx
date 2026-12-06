@@ -243,7 +243,7 @@ export function Formation() {
                     )}
                   >
                     {l.libelle}
-                    <span className="ml-1.5 font-mono text-xs opacity-80">
+                    <span className="ml-1.5 font-mono text-[13px] opacity-80">
                       N{l.niveau}
                     </span>
                   </a>
@@ -327,7 +327,7 @@ function TourFormation({
 
       {tour.etat === "reponse" && reponse && (
         <CarteEcho>
-          <p className="mb-2 font-mono text-xs text-muted-foreground">
+          <p className="mb-2 font-mono text-[13px] text-muted-foreground">
             {tour.lecteur}
           </p>
           {precision ? (

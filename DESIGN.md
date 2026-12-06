@@ -131,7 +131,7 @@ Nom à l'écran : Écho. Logo : trois ronds qui s'effacent, puis le mot « écho
 
 ## Structure de l'app
 Onglets du dock, noms et ordre de V2-4 (O26) : Informer (`/journal`, le signalement), Formation (`/formation`), Relève (`/direct`). Pas de quatrième onglet. Les adresses ne changent pas : les liens de scène des battles restent valides.
-Relève a deux vues, choisies par deux puces sous le titre : Service (le brief) et Semaine (`/direct?vue=semaine`). Semaine : un titre qui conclut (le problème qui revient), une barre par organe (ouverts en rouge, réglés en gris), le bloc des questions titré par le nombre de questions sans réponse, avec « Demander un enregistrement » par thème. Aucun chiffre deux fois sur un écran. `/tendances` renvoie à la vue Semaine.
+Relève a deux vues, choisies par deux puces sous le titre : Service (le brief) et Semaine (`/direct?vue=semaine`). Semaine : un titre qui conclut (le problème qui revient), une barre par organe (ouverts en encre, réglés en gris), le bloc des questions titré par le nombre de questions sans réponse, avec « Demander un enregistrement » par thème. Aucun chiffre deux fois sur un écran. `/tendances` renvoie à la vue Semaine.
 Semaine, le temps : le dernier signalement en phrase (« dernier : aujourd'hui 11h30 ») et le délai moyen en phrase (« Réglé en 7 h en moyenne »). Pas de comparaison avec la semaine d'avant sans historique : la note « Première semaine de données ». En pied, une note grise dit comment les chiffres sont calculés (sur les fiches du secteur, sans modèle de langue) et à quelle heure. Pas de jargon d'API à l'écran.
 Informer : deux puces « Notes de démo, sans micro » (Léna, 9h04 ; Marc, 14h10) jouent la démo sans micro sur scène.
 Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de démo par leurs scènes, questions d'exemple), puis la carte de la boucle.
@@ -153,7 +153,7 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - Répartition 70/20/10 : `mist` et les gris (70 %), `ink` (20 %), la couleur vive (10 % au plus).
 - La couleur vive a trois emplois, et trois seulement :
   - bleu de marque (choisi par Josué le 06.12.2026 à 02h47, famille ton sur ton autour de #548cff) : accent `teal` #548cff pour le symbole du logo et le filet du pont ; profond `teal-text` #2f3fae pour tout plein : élément choisi (onglet, vue, niveau, puce), action principale (bouton plein, envoi, micro) et compteur, texte blanc dessus, survol `teal-hover` ; pâle `teal-bg` #e1e9ff pour la pastille de citation. Les noms `teal` restent dans le code. Le texte reste en encre ;
-  - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
+  - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur. Rouge calmé (J21) : la pastille de gravité, l'icône d'alerte, un filet ou un message d'erreur ; jamais d'aplat rose sous un texte, jamais de barre rouge, le texte d'une alerte reste en encre ;
   - repères bleus (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert (fond `sunk`, filet gauche de 3 px en `teal`, texte en encre), le bord de la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe, un chiffre ou un texte courant n'est jamais bleu. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` vaut l'encre.
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
 - Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
@@ -169,11 +169,11 @@ Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: p
 
 ## Layout
 - Marge latérale : 16 px sur téléphone, 32 px à partir de 1100 px.
-- Informer : une colonne de 800 px au plus. Relève et Formation : contenu, plus la colonne de sources de 380 px.
+- Informer : une colonne de 880 px au plus, comme Formation sans source ; le dock s'arrête aux mêmes bords sur PC. Relève et Formation : contenu, plus la colonne de sources de 380 px.
 - Un élément atteint au clavier reste au-dessus du dock (`scroll-padding-bottom`). Un mot très long passe à la ligne dans sa carte.
 - Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px (36 px à partir de 1100 px). Un message qui arrive est amené au-dessus du dock.
 - À partir de 1100 px : contenu de 1240 px au plus (1304 px avec les marges), grille `1fr` + 380 px, 32 px entre les deux. La colonne de sources est collante (20 px du haut), 18 px de marge intérieure, et ne passe jamais sous le dock : sa hauteur s'arrête au-dessus du dock, plus 28 px.
-- Dock : flottant, 12 px des bords et du bas (plus la zone sûre du téléphone), 768 px au plus (980 px dès 1100 px, sur une ligne), centré, 8 px de marge intérieure.
+- Dock : flottant, 12 px des bords et du bas (plus la zone sûre du téléphone), 768 px au plus (dès 1100 px, sur une ligne, aux bords de la colonne de 880 px), centré, 8 px de marge intérieure.
 - Espaces : 4, 8, 12, 16, 20, 28 px. Carte : 16 px de marge intérieure, 12 à 14 px entre deux cartes.
 - Alignement à gauche. Vérifié à 375 px et à 1280 px.
 
@@ -210,7 +210,7 @@ Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dan
 - Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `teal-text`, texte `surface` ; dès 1100 px, onglets et barre tiennent sur une seule ligne, choix de Josué le 06.12.2026 à 03h12 : les onglets à gauche, chacun à la taille de son texte, l'actif en pilule pâle `teal-bg`, texte `teal-text` ; la barre prend le reste ; pendant la dictée, les onglets se replient en largeur), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal-text`). Le contenu défile dessous : on le voit flou à travers le verre.
 - Bouton principal : pilule `teal-text`, texte `surface`, 48 px, 600 ; dès 1100 px, 44 px et 15 px, comme les onglets et les puces : jamais de « pavé ». Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
 - Pastille de gravité : pilule, 13 px, 600, icône et mot ; haute en `haute-text` sur `haute-bg`, moyenne en `moyenne-text` sur `moyenne-bg`, basse en `ink` sur `sunk`.
-- Compteur : pastille `teal-text` de 26 px, chiffre mono 13 px en `surface`.
+- Compteur : pastille `teal-text` de 26 px (à zéro : `sunk`, bord `line`, chiffre `muted`), chiffre mono 13 px en `surface`.
 - Fiche proposée (Informer) : bloc `sunk`, rayon 12 px, titre 20 px, puis les champs en deux colonnes sous un filet `line` (libellé 13 px `muted`, valeur 500).
 - Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
 - Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.

@@ -86,7 +86,7 @@ export function BoutonSource({
         <Heures texte={source.titre} />
       </span>
       {/* Texte en encre et en gris : seul le bord bleu signale la vidéo de l'expert (J21, 10 %). */}
-      <span className="self-start font-mono text-xs text-muted-foreground">
+      <span className="self-start font-mono text-[13px] text-muted-foreground">
         {detail(source)}
       </span>
     </button>
@@ -273,7 +273,7 @@ function Video({ source }: { source: Source }) {
               style={{ left: `${part}%` }}
             />
           </div>
-          <p className="mt-1 flex justify-between font-mono text-xs text-muted-foreground">
+          <p className="mt-1 flex justify-between font-mono text-[13px] text-muted-foreground">
             <span>{source.minute ?? "00:00"}</span>
             <span>{duree(total)}</span>
           </p>

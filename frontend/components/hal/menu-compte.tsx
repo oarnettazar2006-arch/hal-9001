@@ -135,7 +135,7 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
       <div className="flex h-full flex-col gap-6 overflow-y-auto p-5 *:shrink-0">
         <div className="flex items-start justify-between gap-4">
           <h2 id="titre-compte" className="text-xl leading-tight font-bold">
-            Paramètres
+            Compte
           </h2>
           <button
             type="button"
@@ -147,7 +147,10 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
           </button>
         </div>
 
-        <section aria-label="Qui tient l'écran" className="rounded-lg bg-sunk p-4">
+        <section
+          aria-label="Qui tient l'écran"
+          className="rounded-lg bg-sunk p-4"
+        >
           <p className="text-[13px] font-semibold text-muted-foreground">
             {utilisateur ? "Compte connecté" : "Qui tient l'écran"}
           </p>

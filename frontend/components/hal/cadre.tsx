@@ -6,7 +6,7 @@ import { useCoque } from "@/components/hal/coque";
 import { PanneauSource } from "@/components/hal/source";
 import { cn } from "@/lib/utils";
 
-// Informer n'ouvre aucune source : une seule colonne, alignée sur le dock.
+// Informer n'ouvre aucune source : une seule colonne, de la largeur de Formation et du dock (J21).
 const SANS_SOURCES = ["/journal"];
 
 /**
@@ -28,9 +28,7 @@ export function Cadre({ children }: { children: React.ReactNode }) {
         "mx-auto w-full flex-1 px-4 pt-1 pb-[calc(var(--dock)+28px)] min-[1100px]:px-8 min-[1100px]:pt-2 min-[1100px]:pb-[calc(var(--dock)+36px)]",
         colonne
           ? "max-w-[1304px] items-start gap-8 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_380px]"
-          : avecSources
-            ? "max-w-[880px]"
-            : "max-w-[800px]",
+          : "max-w-[880px]",
       )}
     >
       <main id="contenu" className="min-w-0">

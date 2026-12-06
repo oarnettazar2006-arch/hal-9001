@@ -154,7 +154,10 @@ function FeuilleService({
           </p>
         )}
 
-        <Button type="submit" className="w-full">
+        <Button
+          type="submit"
+          className="w-full min-[1100px]:w-auto min-[1100px]:self-start"
+        >
           Enregistrer
         </Button>
       </form>

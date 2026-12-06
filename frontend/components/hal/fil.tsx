@@ -246,10 +246,17 @@ export function PastilleGravite({
   );
 }
 
-/** Compteur à côté d'un titre. */
+/** Compteur à côté d'un titre. À zéro, il reste gris : rien à signaler, pas de bleu (J21). */
 export function Compteur({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-grid h-[26px] min-w-[26px] place-items-center rounded-full bg-teal-text px-[7px] font-mono text-[13px] leading-none text-surface">
+    <span
+      className={cn(
+        "inline-grid h-[26px] min-w-[26px] place-items-center rounded-full px-[7px] font-mono text-[13px] leading-none",
+        children === 0
+          ? "border border-line bg-sunk text-muted-foreground"
+          : "bg-teal-text text-surface",
+      )}
+    >
       {children}
     </span>
   );
