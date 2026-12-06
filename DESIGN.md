@@ -207,7 +207,7 @@ Une seule exception, voulue : le badge de calcul (O25) dit « aucune IA externe 
 Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dans une carte comme dans une phrase (composant `Heures`). Une minute de vidéo reste « 00:10 ».
 
 ## Components
-- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `teal-text`, texte `surface`), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal-text`). Le contenu défile dessous : on le voit flou à travers le verre.
+- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `teal-text`, texte `surface` ; dès 1100 px, chaque onglet prend la taille de son texte, centré, et l'actif passe en pilule pâle `teal-bg`, texte `teal-text`), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal-text`). Le contenu défile dessous : on le voit flou à travers le verre.
 - Bouton principal : pilule `ink`, texte `surface`, 48 px, 600. Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
 - Pastille de gravité : pilule, 13 px, 600, icône et mot ; haute en `haute-text` sur `haute-bg`, moyenne en `moyenne-text` sur `moyenne-bg`, basse en `ink` sur `sunk`.
 - Compteur : pastille `ink` de 26 px, chiffre mono 13 px en `surface`.

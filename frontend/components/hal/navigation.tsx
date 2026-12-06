@@ -91,11 +91,13 @@ export function Dock() {
         inert={ecoute}
       >
         <div>
-          <ul className="relative grid grid-cols-3 gap-1 pb-2">
-            {/* Pastille de l'onglet actif : elle glisse d'un onglet à l'autre. */}
+          {/* Sur ordinateur (dès 1100 px), les onglets prennent la taille de leur texte
+              et l'actif passe en pilule pâle, ton sur ton : le micro reste le seul plein. */}
+          <ul className="relative grid grid-cols-3 gap-1 pb-2 min-[1100px]:flex min-[1100px]:justify-center">
+            {/* Pastille de l'onglet actif sur téléphone : elle glisse d'un onglet à l'autre. */}
             <span
               aria-hidden
-              className="pointer-events-none absolute top-0 left-0 h-12 w-[calc((100%-8px)/3)] rounded-full bg-teal-text transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
+              className="pointer-events-none absolute top-0 left-0 h-12 w-[calc((100%-8px)/3)] rounded-full bg-teal-text transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none min-[1100px]:hidden"
               style={{
                 transform: `translateX(calc(${Math.max(indexActif, 0)} * (100% + 4px)))`,
                 opacity: indexActif < 0 ? 0 : 1,
@@ -109,9 +111,9 @@ export function Dock() {
                     href={href}
                     aria-current={actif ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-12 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal",
+                      "relative flex min-h-12 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal min-[1100px]:min-h-11 min-[1100px]:px-5",
                       actif
-                        ? "text-surface"
+                        ? "text-surface min-[1100px]:bg-teal-bg min-[1100px]:text-teal-text"
                         : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
                     )}
                   >
