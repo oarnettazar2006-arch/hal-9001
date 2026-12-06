@@ -10,7 +10,7 @@ v0 écrite à l'étape 3 de `vca-lancement`, depuis l'idée (partie 13 du commen
 | 3 | technique | Pourquoi une IA locale ? | Nous maîtrisons la machine qui fait tourner le modèle. En mode direct, Vercel et le tunnel relaient les requêtes vers le Mac de l'équipe. | |
 | 4 | faisabilité | Les agents de terrain vont-ils l'utiliser ? | Une note vocale évite de saisir toute la fiche à la main. Le temps gagné et l'adoption restent à mesurer avec des agents en relève. | |
 | 5 | alternatives | Quelle différence avec un RAG classique ? | Le pont relie la mémoire des experts au terrain du jour. La boucle met la formation à jour depuis le terrain. | |
-| 6 | déjà essayé | Ce code existait déjà ? | Le moteur de RAG vient d'un prototype d'Oscar de septembre, réécrit ici. La relève, le brief, le pont et la boucle sont écrits ce week-end. | |
+| 6 | déjà essayé | Ce code existait déjà ? | Non : tout le code de ce dépôt est écrit pendant le week-end. | Oscar |
 | 7 | réel ou simulé | Qu'est-ce qui est réel dans la démo ? | La battle rejoue des réponses produites à l'avance sur notre Mac, avec le bandeau « données simulées ». Les personnes et les incidents sont fictifs. Les voix de Léna et d'Inès sont synthétiques et la vidéo de Michel sur les portes a été générée avec Higgsfield. | |
 | 8 | chiffres | Combien de savoir se perd vraiment ? | La perte de savoir reste à mesurer en conditions réelles. Les chiffres affichés décrivent le scénario de démonstration. | |
 | 9 | risques | Et si le direct se coupe ? | En mode auto, les lectures basculent vers les réponses enregistrées. Une écriture interrompue déclenche un message invitant à vérifier son résultat. | |
