@@ -28,12 +28,10 @@ import { cn } from "@/lib/utils";
 export function useSources(actif: boolean) {
   const [donnees, setDonnees] = useState<SourcesResponse | null>(null);
 
+  // Un échec du rechargement garde la dernière liste : le panneau reste ouvert, le brouillon aussi.
+  // L'appelant (le panneau) dit l'échec à l'utilisateur.
   async function recharger() {
-    try {
-      setDonnees(await listerSources());
-    } catch {
-      setDonnees(null);
-    }
+    setDonnees(await listerSources());
   }
 
   useEffect(() => {
@@ -122,6 +120,7 @@ export function PanneauSources({
 }) {
   const fenetre = useRef<HTMLDialogElement>(null);
   const fichierRef = useRef<HTMLInputElement>(null);
+  const titreRef = useRef<HTMLInputElement>(null);
   const [fichier, setFichier] = useState<File | null>(null);
   const [champs, setChamps] = useState(VIDE);
   const [options, setOptions] = useState(false);
@@ -153,6 +152,15 @@ export function PanneauSources({
     setFait(null);
   }
 
+  /** Recharge la liste après une écriture réussie ; un échec garde la liste et le dit. */
+  async function rafraichir() {
+    try {
+      await onChange();
+    } catch {
+      setErreur("C'est enregistré, mais la liste n'a pas pu être rechargée. Ferme puis rouvre les sources.");
+    }
+  }
+
   async function agir(s: SourceFormation, statut: "en_vigueur" | "retiree") {
     setEnCours(true);
     setErreur(null);
@@ -160,12 +168,13 @@ export function PanneauSources({
     try {
       await changerStatut(s.media_id, statut);
       setARetirer(null);
-      await onChange();
     } catch (e) {
       setErreur(messageDepot(e));
-    } finally {
       setEnCours(false);
+      return;
     }
+    await rafraichir();
+    setEnCours(false);
   }
 
   function preparerRemplacement(s: SourceFormation) {
@@ -179,7 +188,7 @@ export function PanneauSources({
       auteur: c.auteur || s.auteur,
     }));
     setOptions(true);
-    document.getElementById("depot-titre")?.focus();
+    titreRef.current?.focus();
   }
 
   function verifier() {
@@ -215,13 +224,14 @@ export function PanneauSources({
       setChamps(VIDE);
       setOptions(false);
       setEtape("saisie");
-      await onChange();
     } catch (e) {
       setErreur(messageDepot(e));
       setEtape("saisie");
-    } finally {
       setEnCours(false);
+      return;
     }
+    await rafraichir();
+    setEnCours(false);
   }
 
   return (
@@ -307,13 +317,14 @@ export function PanneauSources({
             Déposer
           </h3>
           <form
-            className="flex flex-col gap-3"
             onSubmit={(e) => {
               e.preventDefault();
               if (etape === "saisie") verifier();
               else void publier();
             }}
           >
+            {/* Pendant la publication, aucun champ ne change : la fin du dépôt ne peut pas effacer une saisie plus récente. */}
+            <fieldset disabled={enCours} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
             <Champ libelle="Fichier (PDF, .txt ou .md, 4 Mo au plus)">
               {(id) => (
                 <div className="flex items-center gap-3">
@@ -347,9 +358,10 @@ export function PanneauSources({
               )}
             </Champ>
             <Champ libelle="Titre">
-              {() => (
+              {(id) => (
                 <Input
-                  id="depot-titre"
+                  id={id}
+                  ref={titreRef}
                   value={champs.titre}
                   onChange={(e) => maj({ titre: e.target.value })}
                 />
@@ -467,6 +479,7 @@ export function PanneauSources({
                 </>
               )}
             </div>
+            </fieldset>
           </form>
         </section>
       </div>
