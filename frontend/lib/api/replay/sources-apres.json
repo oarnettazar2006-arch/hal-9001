@@ -1,0 +1,104 @@
+{
+  "nom": "sources-apres",
+  "methode": "GET",
+  "chemin": "/formation/sources",
+  "requete": {},
+  "envoye": null,
+  "statut": 200,
+  "reponse": {
+    "sources": [
+      {
+        "media_id": "doc_formation_cybersecurite_interne",
+        "titre": "Formation cybersécurité interne (simulé)",
+        "auteur": "Cellule sécurité (simulé)",
+        "type": "document",
+        "date": null,
+        "niveau": 3,
+        "statut": "en_vigueur",
+        "revoir_le": null,
+        "motif": null,
+        "remplace_par": null,
+        "remplace": null,
+        "avertissement": null
+      },
+      {
+        "media_id": "vid_michel_freins",
+        "titre": "Michel · freins",
+        "auteur": "Michel",
+        "type": "video",
+        "date": null,
+        "niveau": 1,
+        "statut": "en_vigueur",
+        "revoir_le": null,
+        "motif": null,
+        "remplace_par": null,
+        "remplace": null,
+        "avertissement": null
+      },
+      {
+        "media_id": "doc_michel_interview",
+        "titre": "Michel · interview écrite",
+        "auteur": "Michel",
+        "type": "document",
+        "date": null,
+        "niveau": 1,
+        "statut": "en_vigueur",
+        "revoir_le": null,
+        "motif": null,
+        "remplace_par": null,
+        "remplace": null,
+        "avertissement": null
+      },
+      {
+        "media_id": "doc_2e2cf757b863",
+        "titre": "Procédure porte, version 2 (document fictif)",
+        "auteur": "Nadia (référente formation)",
+        "type": "document",
+        "date": "2026-12-06",
+        "niveau": 1,
+        "statut": "en_vigueur",
+        "revoir_le": "2027-12-06",
+        "motif": null,
+        "remplace_par": null,
+        "remplace": {
+          "media_id": "vid_michel_portes",
+          "titre": "Michel · portes"
+        },
+        "avertissement": null
+      },
+      {
+        "media_id": "ret_6aa6a21362d1",
+        "titre": "Retour terrain · Porte",
+        "auteur": "Retour terrain",
+        "type": "document",
+        "date": "2026-12-06T07:36:00+01:00",
+        "niveau": 1,
+        "statut": "en_vigueur",
+        "revoir_le": null,
+        "motif": null,
+        "remplace_par": null,
+        "remplace": null,
+        "avertissement": null
+      },
+      {
+        "media_id": "vid_michel_portes",
+        "titre": "Michel · portes",
+        "auteur": "Michel",
+        "type": "video",
+        "date": null,
+        "niveau": 1,
+        "statut": "remplacee",
+        "revoir_le": null,
+        "motif": null,
+        "remplace_par": {
+          "media_id": "doc_2e2cf757b863",
+          "titre": "Procédure porte, version 2 (document fictif)"
+        },
+        "remplace": null,
+        "avertissement": "Remplacée par « Procédure porte, version 2 (document fictif) »."
+      }
+    ],
+    "a_revoir": 0
+  },
+  "note": "O32 : sources après le dépôt (vidéo de Michel remplacée). Rendu à l'étape depot du cookie de démo."
+}

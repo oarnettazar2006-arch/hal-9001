@@ -1,0 +1,31 @@
+{
+  "nom": "source-patch",
+  "methode": "PATCH",
+  "chemin": "/formation/sources/doc_2e2cf757b863",
+  "requete": {},
+  "envoye": {
+    "statut": "en_vigueur",
+    "revoir_le": "2027-06-06"
+  },
+  "statut": 200,
+  "reponse": {
+    "source": {
+      "media_id": "doc_2e2cf757b863",
+      "titre": "Procédure porte, version 2 (document fictif)",
+      "auteur": "Nadia (référente formation)",
+      "type": "document",
+      "date": "2026-12-06",
+      "niveau": 1,
+      "statut": "en_vigueur",
+      "revoir_le": "2027-06-06",
+      "motif": null,
+      "remplace_par": null,
+      "remplace": {
+        "media_id": "vid_michel_portes",
+        "titre": "Michel · portes"
+      },
+      "avertissement": null
+    }
+  },
+  "note": "O32 : Nadia avance la prochaine revue de la version 2 à 6 mois. Joué en dernier : ne change aucune réponse enregistrée avant."
+}

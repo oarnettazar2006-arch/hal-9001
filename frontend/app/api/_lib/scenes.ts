@@ -53,6 +53,15 @@ export const SCENES: Scene[] = [
     compte: "stagiaire",
     page: "/formation",
   },
+  {
+    // O32: Michel's door video « à revoir » after the loop; Nadia uploads
+    // « Procédure porte, version 2 », which replaces it; the door question then cites it.
+    nom: "depot",
+    titre: "Référente (niveau 3) : vidéo de Michel à revoir, dépôt de la version 2",
+    etapes: [...ALL_STEPS, "revoir"],
+    compte: "referent",
+    page: "/formation",
+  },
 ];
 
 export function scenesEnabled(): boolean {

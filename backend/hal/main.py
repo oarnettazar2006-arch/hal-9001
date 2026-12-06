@@ -29,6 +29,7 @@ from hal.formation.answer import FormationService
 from hal.formation.demandes import RecordingRequests
 from hal.formation.loop import LoopService, ProposalRepository
 from hal.formation.router import router as formation_router
+from hal.formation.sources import SourcesService
 from hal.formation.store import FormationStore, open_client
 from hal.metriques.questions import QuestionLog
 from hal.metriques.router import router as metriques_router
@@ -60,6 +61,18 @@ class Services:
     auth: AuthService | None = None
     # Recording requests (O25). None: built on the settings' SQLite at startup.
     demandes: RecordingRequests | None = None
+    # Sources of Formation and their review (O32). None: built on the store at startup.
+    sources: SourcesService | None = None
+
+
+def attach_sources(services: Services) -> SourcesService:
+    """O32: the sources service, and the loop flags the bridge's expert source on validation."""
+
+    if services.sources is None:
+        services.sources = SourcesService(store=services.store, settings=services.settings, embedder=services.embedder)
+    services.loop.bridge_sources = services.brief.bridge_sources
+    services.loop.flag_for_review = services.sources.flag_for_review
+    return services.sources
 
 
 def make_metrics(
@@ -247,6 +260,7 @@ def create_app(services: Services | None = None) -> FastAPI:
             current.auth = build_auth(current.settings)
         if current.demandes is None:
             current.demandes = RecordingRequests(current.settings.sqlite_path, timezone=current.settings.timezone)
+        attach_sources(current)
         app.state.services = current
         settings = current.settings
         app.state.feed = FeedService(
