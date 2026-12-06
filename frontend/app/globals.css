@@ -197,6 +197,10 @@
   .max-w-\[768px\] {
     max-width: calc(768px / 0.9);
   }
+  /* Le dock tient sur une ligne (onglets, puis barre) : il s'élargit. */
+  .verre-dock {
+    max-width: 980px;
+  }
   .h-dvh {
     height: calc(100dvh / 0.9);
   }
@@ -327,6 +331,22 @@ dialog[open]::backdrop {
 .dock-onglets[data-plie="true"] {
   grid-template-rows: 0fr;
   opacity: 0;
+}
+/* Sur ordinateur, les onglets sont à gauche de la barre : ils se replient en largeur. */
+@media (min-width: 1100px) {
+  .dock-onglets {
+    grid-template-columns: 1fr;
+    transition:
+      grid-template-rows 250ms var(--ease-hal),
+      grid-template-columns 250ms var(--ease-hal),
+      opacity 200ms var(--ease-hal);
+  }
+  .dock-onglets > div {
+    min-width: 0;
+  }
+  .dock-onglets[data-plie="true"] {
+    grid-template-columns: 0fr;
+  }
 }
 
 /* Brief imprimable (O28) : une page A4 sobre ; les fonds de gravité et du pont s'impriment. */

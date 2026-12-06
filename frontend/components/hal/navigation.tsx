@@ -82,18 +82,19 @@ export function Dock() {
   return (
     <div
       ref={dock}
-      className="verre-dock fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[768px] rounded-2xl p-2"
+      className="verre-dock fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[768px] rounded-2xl p-2 min-[1100px]:flex min-[1100px]:items-end"
     >
+      {/* Sur ordinateur (dès 1100 px), une seule ligne : les onglets à gauche, la barre prend le reste. */}
       <nav
         aria-label="Onglets"
-        className="dock-onglets"
+        className="dock-onglets min-[1100px]:mb-1.5 min-[1100px]:shrink-0"
         data-plie={ecoute}
         inert={ecoute}
       >
         <div>
-          {/* Sur ordinateur (dès 1100 px), les onglets prennent la taille de leur texte
+          {/* Sur ordinateur, les onglets prennent la taille de leur texte
               et l'actif passe en pilule pâle, ton sur ton : le micro reste le seul plein. */}
-          <ul className="relative grid grid-cols-3 gap-1 pb-2 min-[1100px]:flex min-[1100px]:justify-center">
+          <ul className="relative grid grid-cols-3 gap-1 pb-2 min-[1100px]:flex min-[1100px]:pr-2 min-[1100px]:pb-0">
             {/* Pastille de l'onglet actif sur téléphone : elle glisse d'un onglet à l'autre. */}
             <span
               aria-hidden
@@ -125,7 +126,10 @@ export function Dock() {
           </ul>
         </div>
       </nav>
-      <div ref={setEmplacementBarre} />
+      <div
+        ref={setEmplacementBarre}
+        className="min-[1100px]:min-w-0 min-[1100px]:flex-1"
+      />
     </div>
   );
 }
