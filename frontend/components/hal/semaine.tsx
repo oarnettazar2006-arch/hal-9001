@@ -10,7 +10,7 @@ import {
   Note,
   jourCourt,
 } from "@/components/hal/fil";
-import { BoutonSource } from "@/components/hal/source";
+import { BoutonSourceReleve as BoutonSource } from "@/components/hal/source-releve";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,

@@ -245,7 +245,8 @@ function Ecoute({
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    (async () => {
+    // Ne rejette jamais : tout le corps est dans le try.
+    void (async () => {
       try {
         flux = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!actif) return flux.getTracks().forEach((p) => p.stop());
@@ -332,7 +333,8 @@ function Ecoute({
       actif = false;
       cancelAnimationFrame(image);
       clearInterval(horloge);
-      contexte?.close();
+      // Déjà fermé : rien à faire.
+      contexte?.close().catch(() => undefined);
       if (enregistreur.current?.state === "recording") {
         annule.current = true;
         enregistreur.current.stop();
@@ -380,11 +382,11 @@ function Ecoute({
       >
         {duree(ms)}
       </span>
-      <canvas
-        ref={toile}
-        aria-hidden
-        className="h-9 min-w-10 flex-1 text-ink"
-      />
+      {/* L'onde est décorative : masquée aux lecteurs d'écran par son enveloppe
+          (aria-hidden sur un canvas compte comme sur un élément focalisable). */}
+      <span aria-hidden className="block h-9 min-w-10 flex-1">
+        <canvas ref={toile} className="block size-full text-ink" />
+      </span>
       <button
         type="button"
         aria-label="Envoyer la note vocale"

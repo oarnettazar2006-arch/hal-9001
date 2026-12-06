@@ -47,6 +47,15 @@ def duration(minutes: float) -> str:
     return f"{mins} min"
 
 
+def still_open(ouverts: int) -> str:
+    """« , 2 encore ouverts » ; « , 1 encore ouvert » ; "" when none (R02: was a nested conditional)."""
+
+    if not ouverts:
+        return ""
+    plural = "s" if ouverts > 1 else ""
+    return f", {ouverts} encore ouvert{plural}"
+
+
 def _utc(moment: datetime) -> str:
     return moment.astimezone(UTC).replace(microsecond=0).isoformat()
 
@@ -160,7 +169,7 @@ class MetricsService:
         for row in rows:
             organe = label(row["organe_cle"] or "") or "Non précisé"
             lieu = label(row["lieu_cle"] or "") or NO_PLACE
-            still = f", {row['ouverts']} encore ouvert{'s' if row['ouverts'] > 1 else ''}" if row["ouverts"] else ""
+            still = still_open(row["ouverts"])
             items.append(
                 Recurrent(
                     organe=organe,

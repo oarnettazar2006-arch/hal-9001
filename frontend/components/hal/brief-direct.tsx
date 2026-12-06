@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, ChevronDown, Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
-import { useContexte, useSourceDefaut } from "@/components/hal/coque";
+import { useContexte } from "@/components/hal/coque";
 import { EntrerEnDemo } from "@/components/hal/entrer-demo";
 import {
   BadgeCalcul,
@@ -26,7 +26,11 @@ import {
   titreFiche,
 } from "@/components/hal/fil";
 import { Semaine } from "@/components/hal/semaine";
-import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
+import {
+  BoutonSourceReleve as BoutonSource,
+  ListeSourcesReleve as ListeSources,
+  TexteCiteReleve as TexteCite,
+} from "@/components/hal/source-releve";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -169,9 +173,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   // La gravité d'abord, puis le premier signalement en tête : Léna avant Inès (J21).
   const problemes = useMemo(() => ordreRecit(brief?.problemes ?? []), [brief]);
 
-  // Sur ordinateur, la colonne montre d'emblée la vidéo de l'expert reliée au brief.
-  const premierPont = problemes.find((p) => p.pont)?.pont ?? null;
-  useSourceDefaut(premierPont ? { source: premierPont.source } : null);
+  // O34 : la Relève n'ouvre plus la colonne sur la vidéo de l'expert. Le pont la cite en texte.
 
   // Un pont déjà montré plus haut (même vidéo, même minute) tient en une ligne.
   const pontsCourts = useMemo(() => pontsRepetes(problemes), [problemes]);
@@ -264,7 +266,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
     };
     setTours((ts) => [...ts, tour]);
     setSaisie("");
-    chercher(tour);
+    // Ne rejette jamais : chercher() passe le tour en erreur.
+    void chercher(tour);
   }
 
   const rien =
@@ -508,7 +511,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                   occupe={occupe}
                   onReessayer={() => {
                     modifier(t.cle, { etat: "envoi" });
-                    chercher(t);
+                    void chercher(t);
                   }}
                 />
               ))}
@@ -593,7 +596,8 @@ function BoutonBrief({
   useEffect(() => {
     if (!rejoue) return;
     let actif = true;
-    pdfDuBrief().then((p) => actif && setPdf(p));
+    // Ne rejette jamais : pdfDuBrief() rend le PDF « avant » en cas d'échec.
+    void pdfDuBrief().then((p) => actif && setPdf(p));
     return () => {
       actif = false;
     };

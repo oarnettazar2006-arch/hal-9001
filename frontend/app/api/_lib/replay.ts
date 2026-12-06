@@ -16,6 +16,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { demandesReplay } from "./demandes";
 import { PUBLIC_LEVEL, readerLevel } from "./session";
+import { trimEndChars } from "./trim-end";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -201,7 +202,7 @@ const ID_SEGMENT = /^(sig|prop)_[A-Za-z0-9]+$/;
 export function normalize(value: unknown): Json {
   if (typeof value === "string") {
     const text = value.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
-    return text.replace(/[ ?!.]+$/, "");
+    return trimEndChars(text, " ?!.");
   }
   if (Array.isArray(value)) return value.map(normalize);
   if (value !== null && typeof value === "object") {
@@ -213,12 +214,20 @@ export function normalize(value: unknown): Json {
   return null;
 }
 
+/**
+ * UTF-16 code unit order: the order of a sort() without comparator, written out (R02).
+ * Not localeCompare: it would reorder keys ("B" < "a" here, as before).
+ */
+export function compareCodeUnits(a: string, b: string): number {
+  return Number(a > b) - Number(a < b);
+}
+
 /** Stable text of a JSON value: object keys sorted. */
-function canonical(value: Json | undefined): string {
+export function canonical(value: Json | undefined): string {
   if (value === undefined) return "null";
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   if (value !== null && typeof value === "object") {
-    const keys = Object.keys(value).sort();
+    const keys = Object.keys(value).sort(compareCodeUnits);
     return `{${keys.map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`;
   }
   return JSON.stringify(value);
@@ -254,9 +263,16 @@ function parseBody(request: ReplayRequest): { audio: boolean; body: Json } {
   }
 }
 
-function fields(query: Record<string, string>, body: Json | null): Record<string, Json> {
-  const merged: Record<string, Json> = { ...query };
-  if (body !== null && typeof body === "object" && !Array.isArray(body)) Object.assign(merged, body);
+/**
+ * Query fields, then body fields (a body field wins over the query field of the same name).
+ * R02: a Map, not Object.assign on an object: a request key such as "__proto__" or
+ * "toString" stays a plain key and never reaches an object prototype.
+ */
+export function fields(query: Record<string, string>, body: Json | null): Map<string, Json> {
+  const merged = new Map<string, Json>(Object.entries(query));
+  if (body !== null && typeof body === "object" && !Array.isArray(body)) {
+    for (const [key, value] of Object.entries(body)) merged.set(key, value);
+  }
   return merged;
 }
 
@@ -298,8 +314,8 @@ export function pickEntry(entries: IndexEntry[], request: ReplayRequest, level: 
   for (const entry of candidates) {
     const recorded = fields(entry.requete, normalize(entry.corps ?? entry.champs));
     let score = entry.chemin === request.backendPath ? 1 : 0;
-    for (const [key, value] of Object.entries(wanted)) {
-      if (key in recorded && canonical(normalize(recorded[key])) === canonical(value)) score += 1;
+    for (const [key, value] of wanted) {
+      if (recorded.has(key) && canonical(normalize(recorded.get(key))) === canonical(value)) score += 1;
     }
     if (score > bestScore || (score === bestScore && entry.repli && !best?.repli)) {
       best = entry;

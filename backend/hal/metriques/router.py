@@ -15,7 +15,7 @@ def _service(request: Request) -> MetricsService:
     return request.app.state.services.metrics
 
 
-@router.get("", response_model=MetriquesResponse)
+@router.get("")
 async def metriques(
     request: Request, secteur: str | None = None, depuis: str | None = None, jusqua: str | None = None
 ) -> MetriquesResponse:

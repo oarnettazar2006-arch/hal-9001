@@ -36,7 +36,7 @@ from hal.metriques.service import MetricsService
 from hal.metriques.store import MetricsRepository
 from hal.relay_guard import has_valid_key, install_relay_guard
 from hal.request_size import RequestSizeLimit
-from hal.signaler.reference import Sector, load_glossary, load_sectors
+from hal.signaler.reference import Reference, Sector, load_glossary, load_sectors
 from hal.signaler.photo import PhotoStore
 from hal.signaler.photo import prepare as prepare_photo
 from hal.signaler.router import router as signaler_router
@@ -206,8 +206,7 @@ def build_services(settings: Settings) -> Services:
         embedder=embedder,
         repository=repository,
         index=index,
-        sectors=sectors,
-        glossary=glossary,
+        reference=Reference(sectors=sectors, glossary=glossary),
         timezone=settings.timezone,
         closure_max_distance=settings.closure_max_distance,
         closure_top_k=settings.closure_top_k,
