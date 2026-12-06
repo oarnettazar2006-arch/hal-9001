@@ -111,6 +111,15 @@ def test_route_pattern_hides_generated_ids():
     assert route_pattern("/brief/question") == "/brief/question"
 
 
+def test_route_pattern_ids_stay_ascii_like_the_relay():
+    # S01: \w with re.ASCII, same set as the old [A-Za-z0-9_] and as \w in replay.ts.
+    assert route_pattern("/formation/sources/doc_3f9a1c2b7d4e") == "/formation/sources/[id]"
+    assert route_pattern("/formation/sources/vid_michel_portes") == "/formation/sources/[id]"
+    assert route_pattern("/formation/sources/doc_é") == "/formation/sources/doc_é"
+    assert route_pattern("/formation/sources/doc_٣") == "/formation/sources/doc_٣"
+    assert route_pattern("/formation/sources/doc_") == "/formation/sources/doc_"
+
+
 # --- Scenario ----------------------------------------------------------------
 
 
