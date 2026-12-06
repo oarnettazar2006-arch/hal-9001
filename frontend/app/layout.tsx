@@ -14,6 +14,7 @@ const fragmentMono = Fragment_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://echo-hal-9001.vercel.app"),
   title: "Écho",
   description:
     "Écho transmet à chaque agent de terrain le savoir des anciens et la journée des collègues.",
