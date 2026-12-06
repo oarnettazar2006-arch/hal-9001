@@ -28,6 +28,7 @@ from hal.fil import router as fil_router
 from hal.formation.answer import FormationService
 from hal.formation.demandes import RecordingRequests
 from hal.formation.loop import LoopService, ProposalRepository
+from hal.formation.perime import StaleChecker
 from hal.formation.router import router as formation_router
 from hal.formation.store import FormationStore, open_client
 from hal.metriques.questions import QuestionLog
@@ -60,6 +61,8 @@ class Services:
     auth: AuthService | None = None
     # Recording requests (O25). None: built on the settings' SQLite at startup.
     demandes: RecordingRequests | None = None
+    # J23, version B: « Peut-être périmé » by the local model. None: off (default).
+    stale: StaleChecker | None = None
 
 
 def make_metrics(
@@ -228,6 +231,19 @@ def build_services(settings: Settings) -> Services:
         metrics=metrics,
     )
     loop = make_loop(settings, signaler=signaler, repository=repository, index=index, store=store, embedder=embedder)
+    stale = (
+        StaleChecker(
+            repository=repository,
+            index=index,
+            embedder=embedder,
+            chat=chat,
+            timezone=settings.timezone,
+            top_k=settings.formation_perime_top_k,
+            max_distance=settings.formation_perime_max_distance,
+        )
+        if settings.formation_perime
+        else None
+    )
     return Services(
         settings=settings,
         store=store,
@@ -237,6 +253,7 @@ def build_services(settings: Settings) -> Services:
         brief=brief,
         loop=loop,
         metrics=metrics,
+        stale=stale,
     )
 
 

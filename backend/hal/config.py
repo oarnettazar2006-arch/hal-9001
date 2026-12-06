@@ -70,6 +70,14 @@ class Settings(BaseSettings):
     formation_top_k: int = Field(default=4, gt=0)
     formation_max_distance: float = Field(default=0.42, gt=0, le=2)
     formation_context_distance: float = Field(default=0.55, gt=0, le=2)
+    # J23, version B: « Peut-être périmé » computed by the local model, off by
+    # default (HAL_FORMATION_PERIME=1). After a cited answer, the resolved field
+    # notes whose description is under formation_perime_max_distance from the
+    # question go to one Ministral call in JSON (about 10 s more). 0.58: the
+    # same reach as a free question of the brief (brief_terrain_max_distance).
+    formation_perime: bool = False
+    formation_perime_top_k: int = Field(default=4, gt=0)
+    formation_perime_max_distance: float = Field(default=0.58, gt=0, le=2)
 
     # Brief (O04). Without `depuis`, the brief covers the last 12 hours: one
     # shift. The bridge needs the best Formation chunk under

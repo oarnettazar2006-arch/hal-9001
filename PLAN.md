@@ -129,7 +129,7 @@ Bloquée par : - · Infos manquantes : -
 - [x] Encadré bleu sous la réponse, question clim en exemple, bleu dans `DESIGN.md`
 - [x] Tests (back et relais), lint, build, 6 scènes, captures 1280 et 375 px
 - [ ] Fusion par Oscar avant le gel de 07h00, sinon gardée pour la finale
-- Hors périmètre : détection automatique (Chroma + Ministral juge), en feuille de route
+- Version B (branche à part) : détection par Ministral derrière `HAL_FORMATION_PERIME`, éteinte par défaut, non mesurée sur le Mac de démo
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
