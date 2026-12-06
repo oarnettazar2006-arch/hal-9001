@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
-import { useContexte, useSourceDefaut } from "@/components/hal/coque";
+import { useContexte } from "@/components/hal/coque";
 import { EntrerEnDemo } from "@/components/hal/entrer-demo";
 import {
   BadgeCalcul,
@@ -24,10 +24,10 @@ import {
 import { BoutonMonService } from "@/components/hal/mon-service";
 import { Semaine } from "@/components/hal/semaine";
 import {
-  BoutonSource,
-  ListeSources,
-  TexteCite,
-} from "@/components/hal/source";
+  BoutonSourceReleve as BoutonSource,
+  ListeSourcesReleve as ListeSources,
+  TexteCiteReleve as TexteCite,
+} from "@/components/hal/source-releve";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -163,9 +163,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   }, [brief]);
   const ficheDe = (id: string) => fiches.get(id);
 
-  // Sur ordinateur, la colonne montre d'emblée la vidéo de l'expert reliée au brief.
-  const premierPont = brief?.problemes.find((p) => p.pont)?.pont ?? null;
-  useSourceDefaut(premierPont ? { source: premierPont.source } : null);
+  // O34 : la Relève n'ouvre plus la colonne sur la vidéo de l'expert. Le pont la cite en texte.
 
   const occupe = tours.some((t) => t.etat === "envoi");
 
