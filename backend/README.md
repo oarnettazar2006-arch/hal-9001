@@ -31,7 +31,6 @@ backend/hal/
 ```
 
 Stockage : ChromaDB (vecteurs, deux collections `formation` et `terrain`) et SQLite (source de vérité). Modèles : `bge-m3` (embeddings), `ministral-3:14b` (réponses et lecture de photo), Whisper `small` (notes de terrain) et `large-v3` (vidéos des experts, une fois avant la démo).
-Le moteur de recherche citée est réécrit ici à partir d'un prototype d'Oscar de septembre 2026 (lu, pas copié) ; ce choix est annoncé au jury.
 
 ## Où l'IA tourne, et ce qui sort de la machine
 
@@ -146,4 +145,3 @@ Garde-fous du code : requêtes SQL paramétrées seulement ; mots de passe hach�
 - **Alertes `chromadb`** : pip-audit (5) et osv-scanner (4) les signalent sur la bibliothèque. R01 les classe en faux positifs (ChromaDB est embarqué dans le processus du serveur, pas exposé en réseau) ; elles restent listées, non corrigées.
 - **Machine** : prévu pour un Mac (HEIC converti par `sips`, `caffeinate` du mode direct). FFmpeg, Ollama et les modèles (plusieurs Go) sont à installer ; la première réponse de Ministral charge le modèle.
 - **Périmètre** : un opérateur, un secteur de démo, pas de multi-entreprise, pas d'application native. Sources chiffrées sur l'impact : aucune dans le code ; le serveur n'invente aucun chiffre (les comptes viennent de SQL).
-- Le moteur de recherche citée vient du prototype d'Oscar de septembre 2026, réécrit ici et déclaré.
