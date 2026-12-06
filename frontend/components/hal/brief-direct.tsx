@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Link2, TriangleAlert } from "lucide-react";
+import { ChevronDown, Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte, useSourceDefaut } from "@/components/hal/coque";
@@ -99,6 +99,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const [annonce, setAnnonce] = useState("");
   // Fiches passées en réglé sur cet écran : la vue Semaine les compte (données simulées).
   const [reglees, setReglees] = useState<Fiche[]>([]);
+  // Les réglés sont repliés : on les ouvre quand une fiche vient d'y passer.
+  const [regleOuvert, setRegleOuvert] = useState(false);
   const titreRegle = useRef<HTMLHeadingElement>(null);
   const compteur = useRef(0);
 
@@ -163,6 +165,12 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const premierPont = brief?.problemes.find((p) => p.pont)?.pont ?? null;
   useSourceDefaut(premierPont ? { source: premierPont.source } : null);
 
+  // Un pont déjà montré plus haut (même vidéo, même minute) tient en une ligne.
+  const pontsCourts = useMemo(
+    () => pontsRepetes(brief?.problemes ?? []),
+    [brief],
+  );
+
   const occupe = tours.some((t) => t.etat === "envoi");
 
   // En rejoué, seule la fiche dont la réparation est enregistrée peut passer en réglé :
@@ -200,6 +208,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       `${titreFiche(fiche.materiel, fiche.organe)} passe dans « Réglé ».`,
     );
     // La carte quitte la liste : le focus va au titre de la partie où elle arrive.
+    setRegleOuvert(true);
     requestAnimationFrame(() => titreRegle.current?.focus());
   }
 
@@ -380,6 +389,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                       <CarteProbleme
                         key={p.source.id}
                         probleme={p}
+                        pontCourt={pontsCourts.has(p.source.id)}
                         reglage={
                           reglable(p)
                             ? {
@@ -397,29 +407,42 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 )}
               </section>
 
-              <section aria-labelledby="titre-regle">
-                <h2
-                  id="titre-regle"
-                  ref={titreRegle}
-                  tabIndex={-1}
-                  className="mb-2.5 flex scroll-mt-4 items-center gap-2 rounded-sm text-xl font-bold text-balance"
-                >
-                  Réglé depuis ta dernière prise de service
-                  <Compteur>{brief.resolus.length}</Compteur>
-                </h2>
-                {brief.resolus.length > 0 ? (
-                  <div className="flex flex-col gap-3">
-                    {brief.resolus.map((r) => (
-                      <CarteReglee key={r.source.id} resolu={r} />
-                    ))}
-                  </div>
-                ) : (
-                  <Note>
-                    Rien de réglé pour l&apos;instant. Une réparation dictée
-                    dans Informer clôt la fiche du problème.
-                  </Note>
-                )}
-              </section>
+              {brief.resolus.length > 0 ? (
+                <section aria-labelledby="titre-regle">
+                  {/* Les réglés, repliés : les problèmes ouverts passent d'abord. */}
+                  <details
+                    open={regleOuvert}
+                    onToggle={(e) => setRegleOuvert(e.currentTarget.open)}
+                    className="group"
+                  >
+                    <summary className="mb-2.5 flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm [&::-webkit-details-marker]:hidden">
+                      <h2
+                        id="titre-regle"
+                        ref={titreRegle}
+                        tabIndex={-1}
+                        className="flex scroll-mt-4 items-center gap-2 text-xl font-bold text-balance"
+                      >
+                        Réglé depuis ta dernière prise de service
+                        <Compteur>{brief.resolus.length}</Compteur>
+                      </h2>
+                      <ChevronDown
+                        aria-hidden
+                        className="size-5 shrink-0 text-muted-foreground transition-transform duration-150 ease-hal group-open:rotate-180 motion-reduce:transition-none"
+                      />
+                    </summary>
+                    <div className="flex flex-col gap-3">
+                      {brief.resolus.map((r) => (
+                        <CarteReglee key={r.source.id} resolu={r} />
+                      ))}
+                    </div>
+                  </details>
+                </section>
+              ) : (
+                <Note>
+                  Rien de réglé depuis ta dernière prise de service. Une
+                  réparation dictée dans Informer clôt la fiche du problème.
+                </Note>
+              )}
             </>
           )}
         </>
@@ -475,6 +498,22 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       />
     </div>
   );
+}
+
+/**
+ * Cartes dont le pont cite la même source qu'une carte plus haut (même vidéo, même minute) :
+ * elles disent « même procédure » en une ligne au lieu de répéter le bloc entier.
+ */
+function pontsRepetes(problemes: BriefProbleme[]) {
+  const vus = new Set<string>();
+  const repetes = new Set<string>();
+  for (const p of problemes) {
+    if (!p.pont) continue;
+    const cle = `${p.pont.source.titre}|${p.pont.source.minute ?? ""}`;
+    if (vus.has(cle)) repetes.add(p.source.id);
+    vus.add(cle);
+  }
+  return repetes;
 }
 
 /** « Réglé à 19h20 par Quentin : capteur remplacé. Signalé à 9h04 par Léna. » (format du brief). */
@@ -636,9 +675,12 @@ type Reglage = {
  */
 function CarteProbleme({
   probleme,
+  pontCourt = false,
   reglage,
 }: {
   probleme: BriefProbleme;
+  /** Même procédure qu'une carte plus haut : une ligne au lieu du bloc. */
+  pontCourt?: boolean;
   reglage: Reglage | null;
 }) {
   const { fiche, source, pont } = probleme;
@@ -659,7 +701,23 @@ function CarteProbleme({
         )}
       </h3>
       <p className="text-pretty">{fiche.description}</p>
-      {pont && (
+      {pont && pontCourt && (
+        <p className="mt-2.5 flex items-start gap-1.5 border-l-[3px] border-teal pl-2.5 text-sm font-medium text-pretty text-muted-foreground">
+          <Link2
+            className="mt-0.5 size-4 shrink-0 text-teal-text"
+            aria-hidden
+          />
+          <span>
+            Même procédure que plus haut : {pont.source.titre}
+            {pont.source.minute && (
+              <>
+                , à <span className="font-mono">{pont.source.minute}</span>
+              </>
+            )}
+          </span>
+        </p>
+      )}
+      {pont && !pontCourt && (
         <div className="mt-3 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
             <Link2 className="size-4" aria-hidden />
