@@ -17,7 +17,7 @@ import {
   Puce,
   jourCourt,
 } from "@/components/hal/fil";
-import { ListeSources, TexteCite } from "@/components/hal/source";
+import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
@@ -27,6 +27,7 @@ import {
   MESSAGE_QUESTION_TROP_LONGUE,
   questionTropLongue,
   validateProposal,
+  type PeutEtrePerime as PeutEtrePerimeType,
   type Proposition,
   type SessionResponse,
 } from "@/lib/api";
@@ -54,6 +55,8 @@ const QUESTIONS =
         "Comment débloquer une porte qui ne se verrouille plus ?",
         "Que faire si un courriel me demande mon mot de passe ?",
         "Comment remplacer un pantographe ?",
+        // J23 : la réponse enregistrée porte « Peut-être périmé » (note de Marc).
+        "Que faire quand la climatisation d'une voiture ne refroidit plus ?",
       ];
 
 type Tour = {
@@ -373,12 +376,42 @@ function TourFormation({
                 </ol>
               )}
               <ListeSources sources={reponse.sources} />
+              {reponse.peut_etre_perime && (
+                <PeutEtrePerime alerte={reponse.peut_etre_perime} />
+              )}
             </>
           )}
           {!precision && <BadgeCalcul calcul={reponse.calcul} />}
         </CarteEcho>
       )}
     </>
+  );
+}
+
+/**
+ * J23 : une note du terrain plus récente contredit l'expert cité.
+ * Bleu discret, jamais rouge : le rouge reste la gravité haute. La note s'ouvre comme une source.
+ */
+function PeutEtrePerime({ alerte }: { alerte: PeutEtrePerimeType }) {
+  const { source, constat } = alerte;
+  return (
+    <aside
+      aria-label="Peut-être périmé"
+      className="mt-3.5 rounded-md bg-perime-bg p-3.5"
+    >
+      <p className="text-[15px] font-semibold text-perime-text">
+        Peut-être périmé : {source.auteur} a constaté autre chose
+        {source.date && (
+          <>
+            {" "}
+            le <span className="font-mono">{jourCourt(source.date)}</span>
+          </>
+        )}
+        .
+      </p>
+      <p className="mt-1 max-w-[62ch] text-pretty">« {constat} »</p>
+      <BoutonSource source={source} className="mt-2.5" />
+    </aside>
   );
 }
 

@@ -150,9 +150,10 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
 - `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
 - Noms dans le code (shadcn) : le `muted` de ce fichier s'appelle `muted-foreground` dans `globals.css` ; la classe `bg-muted` y vaut `sunk`. `teal-text` et `haute-text` sont les `--teal-11` et `--haute-11` de V2-4.
-- La couleur vive a deux emplois, et deux seulement :
+- La couleur vive a deux emplois, et deux seulement (plus le bleu discret de « Peut-être périmé », ci-dessous) :
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
   - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente, le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
+- Bleu (`perime-text`, `perime-bg`, `perime-line`), J23 : seulement l'encadré « Peut-être périmé » sous une réponse de Formation, quand une note du terrain plus récente contredit l'expert cité. Bloc `perime-bg` sans bordure, rayon 12 px, phrase forte 15 px 600 en `perime-text`, constat entre guillemets, puis le bouton de la note. Jamais rouge (une note n'est pas une panne grave), jamais sarcelle (réservé au pont).
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
 - Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
 - Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et carte réglée : neutres (`sunk`).

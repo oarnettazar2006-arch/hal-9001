@@ -345,6 +345,19 @@ export type Reponse = {
   sait: boolean;
   /** O25. Local models really called and server time. Absent in old recordings. */
   calcul?: Calcul | null;
+  /**
+   * J23, optional: a newer field note contradicts a step of the cited expert source.
+   * No detection runs yet (roadmap): only the demo replay `formation-question-clim` sets it.
+   */
+  peut_etre_perime?: PeutEtrePerime | null;
+};
+
+/** J23: the field note that may make the expert's answer stale. */
+export type PeutEtrePerime = {
+  /** The field note, type "signalement": opens like any other source. */
+  source: Source;
+  /** The sentence of the note that contradicts the expert. */
+  constat: string;
 };
 
 // ---- Recording requests (O25) ----

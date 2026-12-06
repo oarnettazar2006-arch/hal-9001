@@ -51,6 +51,41 @@
         "sources": [],
         "sait": false
       }
+    },
+    {
+      "id": "clim",
+      "libelle": "Que faire quand la climatisation d'une voiture ne refroidit plus ?",
+      "reponse": {
+        "reponse": "Quand une voiture ne refroidit plus, on vérifie d'abord le disjoncteur du groupe de climatisation dans l'armoire électrique [1]. Si le disjoncteur a sauté, on le relance et on attend dix minutes pour s'assurer que la voiture refroidit [1].",
+        "sources": [
+          {
+            "type": "document",
+            "id": "doc_michel_interview",
+            "titre": "Michel · interview écrite",
+            "auteur": "Michel",
+            "date": null,
+            "minute": null,
+            "page": 2,
+            "url": "/media/michel-interview.pdf#page=2",
+            "extrait": "Question : et la climatisation en été ? Michel : Quand une voiture ne refroidit plus, on regarde d'abord le disjoncteur du groupe de climatisation dans l'armoire électrique. Neuf fois sur dix, il a sauté à cause de la chaleur."
+          }
+        ],
+        "sait": true,
+        "peut_etre_perime": {
+          "source": {
+            "type": "signalement",
+            "id": "sig_3381216d5fd3",
+            "titre": "Marc, 14h00",
+            "auteur": "Marc",
+            "date": "2026-12-01T14:00:00+01:00",
+            "minute": null,
+            "page": null,
+            "url": null,
+            "extrait": "Filtre du groupe de clim nettoyé. Sur la 62B, le disjoncteur du groupe de clim n'est plus dans l'armoire électrique : il a été déplacé en toiture."
+          },
+          "constat": "Sur la 62B, le disjoncteur du groupe de clim n'est plus dans l'armoire électrique : il a été déplacé en toiture."
+        }
+      }
     }
   ]
 }

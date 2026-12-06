@@ -32,6 +32,21 @@
       ],
       "duree_ms": 10586,
       "mesure": "2026-12-05T20:56:32+01:00"
+    },
+    "peut_etre_perime": {
+      "source": {
+        "type": "signalement",
+        "id": "sig_3381216d5fd3",
+        "titre": "Marc, 14h00",
+        "auteur": "Marc",
+        "date": "2026-12-01T14:00:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null,
+        "extrait": "Filtre du groupe de clim nettoyé. Sur la 62B, le disjoncteur du groupe de clim n'est plus dans l'armoire électrique : il a été déplacé en toiture."
+      },
+      "constat": "Sur la 62B, le disjoncteur du groupe de clim n'est plus dans l'armoire électrique : il a été déplacé en toiture."
     }
-  }
+  },
+  "_note_peut_etre_perime": "J23 : champ ajouté à la main pour la démo, pas calculé par le serveur. La détection automatique est en feuille de route (docs/API.md, « Peut-être périmé »)."
 }

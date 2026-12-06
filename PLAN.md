@@ -122,6 +122,15 @@ Bloquée par : - · Infos manquantes : -
 - [x] `HACKATHON.md` : direction de design, noms des onglets, gabarits vides retirés
 - [x] `PLAN.md` : statuts de J06, J09 à J12 et J17
 
+### J23 · « Peut-être périmé » sous une réponse de Formation · en cours (PR préparée, décision d'Oscar)
+Bloquée par : - · Infos manquantes : -
+- [x] Champ facultatif `peut_etre_perime` (contrat, modèle Python, types), absent du JSON sans alerte
+- [x] Démo : note de Marc (clim, 62B) dans le Journal et l'historique ; rejoué et fausse donnée de la question clim
+- [x] Encadré bleu sous la réponse, question clim en exemple, bleu dans `DESIGN.md`
+- [x] Tests (back et relais), lint, build, 6 scènes, captures 1280 et 375 px
+- [ ] Fusion par Oscar avant le gel de 07h00, sinon gardée pour la finale
+- Hors périmètre : détection automatique (Chroma + Ministral juge), en feuille de route
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
