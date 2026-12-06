@@ -21,7 +21,6 @@ import {
   jourCourt,
   titreFiche,
 } from "@/components/hal/fil";
-import { BoutonMonService } from "@/components/hal/mon-service";
 import { Semaine } from "@/components/hal/semaine";
 import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -267,7 +266,6 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
           </p>
           <div className="flex items-center gap-2">
             {brief && <BoutonBrief brief={brief} rejoue={rejoue} />}
-            <BoutonMonService />
           </div>
         </div>
         <h1 className="mt-1 mb-0.5 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
@@ -370,7 +368,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 Rien de signalé depuis ta dernière prise de service.
               </p>
               <Note className="mt-1">
-                Change la période avec « Mon service », en haut.
+                Tes horaires de service se changent dans ton compte, en haut à
+                droite.
               </Note>
             </div>
           ) : (

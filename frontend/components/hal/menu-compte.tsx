@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LogOut, X } from "lucide-react";
 
 import { EntrerEnDemo } from "@/components/hal/entrer-demo";
+import { ReglageService } from "@/components/hal/mon-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -125,7 +126,10 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
     <dialog
       ref={fenetre}
       aria-labelledby="titre-compte"
-      onClose={onFermer}
+      // La fenêtre « Mon service » s'ouvre depuis ce panneau : sa fermeture ne ferme pas le panneau.
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onFermer();
+      }}
       onClick={(e) => {
         // Un appui sur le fond ferme le menu.
         if (e.target === e.currentTarget) e.currentTarget.close();
@@ -185,6 +189,8 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
             </Button>
           )}
         </section>
+
+        <ReglageService />
 
         {/* Après la lecture de la session : pas de bouton qui apparaît puis disparaît. */}
         {session && !session.demo && (
