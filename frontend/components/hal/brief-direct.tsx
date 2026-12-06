@@ -46,6 +46,7 @@ import {
   type Fiche,
   type Reponse,
 } from "@/lib/api";
+import { memePassage } from "@/lib/hal/pont";
 import {
   FICHE_REGLABLE_REJOUEE,
   PDF_BRIEF,
@@ -636,7 +637,7 @@ type Reglage = {
 };
 
 /**
- * Une fiche dont le pont cite la même source qu'une fiche plus haut renvoie à celle-ci :
+ * Une fiche dont le pont cite le même passage qu'une fiche plus haut renvoie à celle-ci :
  * la première garde le pont entier. Rend le titre de la première, ou rien.
  */
 function renvoiPont(problemes: BriefProbleme[], i: number): string | undefined {
@@ -644,7 +645,7 @@ function renvoiPont(problemes: BriefProbleme[], i: number): string | undefined {
   if (!pont) return undefined;
   const premier = problemes
     .slice(0, i)
-    .find((p) => p.pont?.source.id === pont.source.id);
+    .find((p) => memePassage(p.pont?.source, pont.source));
   return premier
     ? titreFiche(premier.fiche.materiel, premier.fiche.organe)
     : undefined;

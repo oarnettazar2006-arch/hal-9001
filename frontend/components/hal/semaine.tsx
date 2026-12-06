@@ -51,7 +51,7 @@ function titreRecurrent(
   const mot = organe.toLowerCase();
   const pluriel = (n: number) => (n > 1 ? `${mot}s` : mot);
   if (totalOrgane !== undefined && totalOrgane > nombre)
-    return `${nombre} des ${totalOrgane} ${pluriel(totalOrgane)} de la semaine`;
+    return `${nombre} des ${totalOrgane} ${pluriel(totalOrgane)} ${jours === 7 ? "de la semaine" : `des ${jours} jours`}`;
   return `${nombre} ${pluriel(nombre)} en ${jours} jours`;
 }
 
