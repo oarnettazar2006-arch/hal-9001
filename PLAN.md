@@ -213,6 +213,13 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O37 · Deux gestes de la démo plus fluides · en cours
+Bloquée par : - · Infos manquantes : -
+Front repris par Oscar (oui du 06.12 à 08h50, gel levé pour lui seul). Aucune bibliothèque, aucun crédit, aucune couleur nouvelle.
+- [x] Formation : un clic sur une citation vidéo ouvre la source et lance la vidéo à la seconde citée, avec le son ; si le navigateur refuse (`NotAllowedError`), elle part son coupé avec un bouton « Activer le son » ; la vignette sans visage reste tant que la vidéo n'est pas lancée (`source.tsx`)
+- [x] Relève, « C'est réglé » : la carte montre 1,5 s une coche et « Validé à l'instant », puis rejoint « Réglé » (`brief-direct.tsx`)
+- [x] Preuves : rejoué, `video.paused === false`, `muted === false`, `currentTime` 11,2 s (1280 px) et 11,4 s (iframe de 390 px) 1,5 s après le clic ; repli `NotAllowedError` joué (son coupé, bouton « Activer le son », son rendu au clic) ; 4 tours de la battle 1 joués avec leurs gestes (dictées de démo de Léna et Marc, Valider, questions de secours, Camille, Nadia, C'est réglé) à 1280 et en iframe de 390 px, 0 erreur console, 0 réponse 5xx ; lint, build et 11 tests node verts, après fusion de #70, #67, #71, #73 ; explication `.vca-tmp/explications/O37.md`
+
 ### O35 · Défauts du front relevés par Josué (liste de 06h52, issue 1) · fini
 Bloquée par : - · Infos manquantes : -
 Oui d'Oscar à 07h40 (gel levé pour lui seul). Style actuel de `main`, rien repris de `josue/J21-sarcelle`. Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne vers 11h00.
@@ -225,6 +232,7 @@ Oui d'Oscar à 07h40 (gel levé pour lui seul). Style actuel de `main`, rien rep
 - [ ] 7 · écarté : à 390 x 844 la première fiche et l'alerte « Problème qui revient » sont déjà à l'écran ; plus haut sur un écran plus court exigerait de déplacer l'alerte ou les boutons du brief
 - [ ] À faire après O33 (PR #67) : tout ce qui touche `source.tsx`, `formation.tsx` ; hors périmètre : zoom, couleurs, polices, animations, dock
 - [x] Battle 1 rejouée (9 liens, 8 gestes, 1280 et 390 px) : 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O35.md`
+
 ### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini · PR #70 (fusion par le Chef après 11h00)
 Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour Oscar seul). PR sans fusion : le Chef fusionne après 11h00. L'interface est la tâche O33.
 - [x] Statut de chaque source Formation (`en_vigueur`, `a_revoir`, `remplacee`, `retiree`), `revoir_le`, `motif`, `remplace_par`, dans les métadonnées ChromaDB, sans réindexer ; recherche sans les sources remplacées ou retirées, filtre dans la requête comme le niveau

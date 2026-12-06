@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Link2, TriangleAlert } from "lucide-react";
+import { Check, Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte } from "@/components/hal/coque";
@@ -629,6 +629,9 @@ function EnTeteCarte({
   );
 }
 
+/** Durée de la coche « Validé à l'instant » avant que la carte rejoigne « Réglé ». */
+const DELAI_VALIDATION = 1500;
+
 type Reglage = {
   /** Brief rejoué : la réparation enregistrée de la démo, sans saisie. */
   rejoue: boolean;
@@ -667,7 +670,16 @@ function CarteProbleme({
 }) {
   const { fiche, source, pont } = probleme;
   const [confirmer, setConfirmer] = useState(false);
+  // O37 : la fiche validée reste 1,5 s dans la carte, avec une coche, avant de rejoindre « Réglé ».
+  const [valide, setValide] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
+  const reglageCarte: Reglage | null = reglage && {
+    ...reglage,
+    onReglee: (reglee) => {
+      setValide(true);
+      window.setTimeout(() => reglage.onReglee(reglee), DELAI_VALIDATION);
+    },
+  };
   return (
     <article className="min-w-0 rounded-lg border border-line bg-surface p-4 [overflow-wrap:anywhere]">
       <EnTeteCarte heure={fiche.heure}>
@@ -712,7 +724,7 @@ function CarteProbleme({
         <div className="max-w-[320px] min-w-0 flex-[1_1_180px]">
           <BoutonSource source={source} fiche={fiche} />
         </div>
-        {reglage && !confirmer && (
+        {reglage && !confirmer && !valide && (
           <Button
             ref={bouton}
             variant="outline"
@@ -723,10 +735,19 @@ function CarteProbleme({
           </Button>
         )}
       </footer>
-      {reglage && confirmer && (
+      {valide && (
+        <p
+          role="status"
+          className="entree mt-3 flex items-center gap-2 rounded-md bg-sunk px-3.5 py-3 font-semibold text-ink"
+        >
+          <Check className="size-5" aria-hidden />
+          Validé à l&apos;instant
+        </p>
+      )}
+      {reglageCarte && confirmer && !valide && (
         <ConfirmerReglage
           fiche={fiche}
-          reglage={reglage}
+          reglage={reglageCarte}
           onAnnuler={() => {
             setConfirmer(false);
             requestAnimationFrame(() => bouton.current?.focus());
