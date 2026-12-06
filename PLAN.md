@@ -224,6 +224,13 @@ Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour
 - [x] Battle 1 rejouée, build de production, base `3745f09` contre branche, 9 liens des 4 tours à 1280 et 390 px : 18 textes sur 18 identiques hors extraits du pont (coupe demandée), 0 erreur, 0 réponse 5xx ; `/api/demo` ne change que par la scène `depot` ajoutée
 - [ ] Sonar local aux règles de Regis : sauté sur décision du Chef (disque plein, Docker tombé à 07h40), mesure par le Chef à l'intégration de 11h00
 
+### O34 · Plus aucune vidéo de formation dans la Relève · fini
+Bloquée par : - · Infos manquantes : -
+Décision d'Oscar, 06.12 à 07h13 : « pour l'onglet relève enlève la vidéo, je trouve pas pertinent le fait qu'il y ait des vidéos de formation dans cet onglet ». Front seulement, aucune bibliothèque, aucun crédit, aucune couleur nouvelle.
+- [x] `/direct` (Service, Semaine, réponses de « Question sur la journée ») : plus de lecteur, plus de vignette vidéo, la colonne ne s'ouvre plus d'elle-même sur la vidéo de Michel (`source-releve.tsx`, `brief-direct.tsx`, `semaine.tsx`)
+- [x] Le pont garde son texte ; la citation vidéo devient « Vidéo de Michel, 00:10 · voir dans Formation », lien vers `/formation` (Formation ne lit pas d'adresse de source). Fiches et photos du terrain, et Formation, inchangées
+- [x] Battle 1 rejouée (9 liens, 1280 et 390 px, build de production, avant contre après) : seul écart, la vidéo absente de la Relève ; 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O34.md`
+
 ### R02 · Roadmap Regis (audit d'entraînement, 4,7/100) · fini · PR #62
 Bloquée par : R01, O30, J19 (PR #54 à #57) · Infos manquantes : -
 Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, aucun crédit ; seuils, pont, boucle et réponses rejouées inchangés.
@@ -433,6 +440,11 @@ Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK n
 - [x] Explication écrite pour Oscar (`.vca-tmp/explications/O07.md`)
 
 ## Giovanni · projet, jury, pitch
+
+### G01 · Documentation du projet, de la démo et du jury · fini
+- [x] Présenter Écho et aligner la documentation sur le parcours et le périmètre livrés.
+- [x] Vérifier le passage de Michel à 00:10 et préciser le mode rejoué avant la battle.
+- [x] Aligner les réponses au jury sur les flux du direct, les données fictives et les limites du prototype.
 
 ### X01 · Message et script du pitch · à faire
 Bloquée par : idée choisie · Infos manquantes : -
