@@ -16,7 +16,6 @@ Une ligne par décision : date, ce qui est décidé, ce qui est abandonné. Les 
 - 05.12 11h32 · Démo ferroviaire avec un opérateur fictif. Ni nom ni logo SNCF. Bandeau « données simulées ».
 - 05.12 11h30 · L'IA tourne sur le Mac d'Oscar. La démo filmée est sous-titrée. Sur Vercel, le mode rejoué affiche les réponses produites et enregistrées à l'avance sur ce Mac. En mode direct, le tunnel transmet les requêtes au Mac, qui calcule les réponses sans IA externe.
 - 05.12 11h32 · Point 0 de l'étape 3 : on garde le squelette Next.js ; Oscar ajoute un serveur Python local dans `backend/` (FastAPI, faster-whisper, embeddings multilingues, ChromaDB, Ollama).
-- 05.12 11h32 · Le moteur RAG multimodal vient d'un prototype d'Oscar (septembre 2026). Il est réécrit ici et annoncé au jury. Règle de l'orga demandée par Oscar, réponse gardée par écrit.
 - 05.12 11h37 · Priorité 1 avant 18h00 : Signaler puis Brief avec le pont. Formation ensuite. Ajouts de la partie 6 de l'idée après le parcours complet.
 - 05.12 · Le projet s'appelle Écho et l'équipe s'appelle HAL 9001. [Décision](https://github.com/oarnettazar2006-arch/hal-9001/issues/1#issuecomment-7438226418)
 
