@@ -466,7 +466,19 @@ export function PanneauSource() {
 
   return (
     <>
-      {/* Sans source, pas de colonne vide : le fil prend la largeur (Cadre). */}
+      {/* Sans source, la colonne garde sa place et dit où la source s'ouvrira (Cadre, J21). */}
+      {!montree && (
+        <aside
+          aria-label="Source consultée"
+          className="sticky top-5 hidden rounded-lg border border-dashed border-line-strong p-[18px] text-pretty min-[1100px]:block"
+        >
+          <p className="font-semibold">La source s&apos;ouvre ici</p>
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            Pose une question : Écho ouvre la vidéo de l&apos;expert à la minute
+            citée.
+          </p>
+        </aside>
+      )}
       {/* Le dock passe devant la colonne : elle s'arrête au-dessus de lui et défile seule (O30, 1280 x 800). */}
       {montree && (
         <aside

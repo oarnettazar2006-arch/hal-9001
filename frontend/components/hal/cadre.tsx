@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 
-import { useCoque } from "@/components/hal/coque";
 import { PanneauSource } from "@/components/hal/source";
 import { cn } from "@/lib/utils";
 
@@ -10,17 +9,16 @@ import { cn } from "@/lib/utils";
 const SANS_SOURCES = ["/journal"];
 
 /**
- * Le cadre du contenu. Sur ordinateur, quand une source est ouverte (ou proposée par l'écran),
- * une colonne de 380 px s'ouvre à droite de la réponse. Sans source, pas de colonne vide :
- * le fil prend la largeur. Le contenu garde sous lui la hauteur du dock : il défile sous le verre.
+ * Le cadre du contenu. Sur ordinateur, Formation et Relève gardent toujours la colonne
+ * des sources (380 px) à droite : leur contenu part du même bord gauche, la page ne saute
+ * pas d'un onglet à l'autre (J21). Sans source, la colonne dit où elle s'ouvrira.
+ * Le contenu garde sous lui la hauteur du dock : il défile sous le verre.
  */
 export function Cadre({ children }: { children: React.ReactNode }) {
   const chemin = usePathname();
-  const { ouverte, sourceDefaut } = useCoque();
-  const avecSources = !SANS_SOURCES.some(
+  const colonne = !SANS_SOURCES.some(
     (c) => chemin === c || chemin.startsWith(`${c}/`),
   );
-  const colonne = avecSources && !!(ouverte ?? sourceDefaut);
 
   return (
     <div
@@ -35,7 +33,7 @@ export function Cadre({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       {/* Toujours monté : sur téléphone, la source s'ouvre en fenêtre depuis lui. */}
-      {avecSources && <PanneauSource />}
+      {colonne && <PanneauSource />}
     </div>
   );
 }
