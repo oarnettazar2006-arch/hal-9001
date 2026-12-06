@@ -127,6 +127,11 @@ export function Semaine({
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="titre-revient">
+        {/* La période de la vue, à la place de « Tout depuis 7h00 » du Service (J21). */}
+        <p className="mb-1.5 text-sm text-muted-foreground">
+          Les <span className="font-mono">{jours}</span> derniers jours,
+          jusqu&apos;au <span className="font-mono">{jourCourt(m.jusqua)}</span>
+        </p>
         <h2
           id="titre-revient"
           className="text-[22px] leading-tight font-bold tracking-[-0.01em] text-balance"
@@ -159,8 +164,10 @@ export function Semaine({
         aria-labelledby="titre-organes"
         className="rounded-lg border border-line bg-surface p-4"
       >
+        {/* « tout le secteur » : ces barres comptent tout le secteur, le titre du haut un seul
+            lieu (7 portes à la voie 11, 8 sur le secteur) (J21). */}
         <h2 id="titre-organes" className="text-xl font-bold">
-          Fiches par organe
+          Fiches par organe, tout le secteur
         </h2>
         {ouverts.length > 0 ? (
           <ul className="mt-3 flex flex-col gap-3.5">
@@ -304,7 +311,9 @@ function Questions({ questions: q }: { questions: QuestionsMetriques }) {
                   className="mt-2 h-11 px-4 text-[15px]"
                   disabled={enCours !== null}
                   aria-describedby={
-                    erreur?.cle === t.cle ? `erreur-demande-${t.cle}` : undefined
+                    erreur?.cle === t.cle
+                      ? `erreur-demande-${t.cle}`
+                      : undefined
                   }
                   onClick={() => demander(t.cle)}
                 >
@@ -334,18 +343,19 @@ function Questions({ questions: q }: { questions: QuestionsMetriques }) {
   );
 }
 
-/** Une barre en deux parts : ouverts en rouge, réglés en gris. Le mot accompagne la couleur. */
+/** Une barre en deux parts : ouverts en encre, réglés en gris. Le rouge reste à la gravité haute (J21). */
 function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
   return (
     <li>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-semibold">{organe.libelle}</span>
         <span className="text-sm text-muted-foreground">
-          <span className="font-semibold text-haute-text">
-            {organe.ouverts} {organe.ouverts > 1 ? "ouverts" : "ouvert"}
+          <span className="font-semibold text-ink">
+            {/* On compte des fiches : l'accord est au féminin. */}
+            {organe.ouverts} {organe.ouverts > 1 ? "ouvertes" : "ouverte"}
           </span>
           {organe.regles > 0 &&
-            `, ${organe.regles} ${organe.regles > 1 ? "réglés" : "réglé"}`}
+            `, ${organe.regles} ${organe.regles > 1 ? "réglées" : "réglée"}`}
         </span>
       </p>
       <div
@@ -354,7 +364,7 @@ function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
         style={{ width: `${(organe.nombre / max) * 100}%` }}
       >
         <span
-          className="rounded-full bg-haute"
+          className="rounded-full bg-ink"
           style={{ flexGrow: organe.ouverts }}
         />
         {organe.regles > 0 && (

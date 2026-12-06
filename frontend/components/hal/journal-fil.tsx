@@ -17,9 +17,12 @@ import {
   Note,
   PastilleGravite,
   Puce,
+  auMoins,
+  lieuAffiche,
+  lieuCourt,
   titreFiche,
 } from "@/components/hal/fil";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   ApiError,
   createReport,
@@ -37,7 +40,10 @@ import {
   type Secteur,
   type TranscrireResponse,
 } from "@/lib/api";
-import { nomAffiche } from "@/lib/hal/demo";
+import { SECTEUR_RELEVE, nomAffiche } from "@/lib/hal/demo";
+
+/** Le nom du secteur de la démo, tel que getSectors le donne. */
+const NOM_SECTEUR_DEMO = "Gare de Lyon · trains vers la Suisse";
 import { NOTES_DEMO, type NoteDemo } from "@/lib/hal/notes-demo";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
@@ -139,8 +145,11 @@ export function JournalFil({
   const [erreur, setErreur] = useState<string | null>(null);
   const compteur = useRef(0);
 
+  // Avant la réponse de getSectors, le nom de la gare de la démo, jamais l'identifiant
+  // (« gare-de-lyon-suisse ») (J21).
   const nomSecteur = (id: string) =>
-    secteurs.find((s) => s.id === id)?.nom ?? id;
+    secteurs.find((s) => s.id === id)?.nom ??
+    (id === SECTEUR_RELEVE ? NOM_SECTEUR_DEMO : id);
   useContexte(qui, nomSecteur(secteurParDefaut).replace(" · ", ", "));
 
   useEffect(() => {
@@ -225,12 +234,14 @@ export function JournalFil({
       },
     ]);
     try {
-      const reponse = audio
-        ? await transcribeAudio(audio, qui, "note.webm", jointe?.fichier)
-        : await transcribeText(
-            { texte: ecrit ?? "", auteur: qui },
-            jointe?.fichier,
-          );
+      const reponse = await auMoins(
+        audio
+          ? transcribeAudio(audio, qui, "note.webm", jointe?.fichier)
+          : transcribeText(
+              { texte: ecrit ?? "", auteur: qui },
+              jointe?.fichier,
+            ),
+      );
       recevoir(cle, reponse, ecrit);
     } catch (e) {
       // Rien n'est perdu : le texte et la photo reviennent dans la barre.
@@ -274,12 +285,12 @@ export function JournalFil({
         erreur: messagePlafond(e)
           ? messagePlafond(e)
           : photoRefusee(e)
-          ? PHOTO_REFUSEE
-          : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
-            ? `${e.message} Touche « Corriger » pour compléter la fiche.`
-            : incertain(e)
-              ? ENVOI_INCERTAIN
-              : "L'envoi a échoué. Ta fiche est gardée. Réessaie.",
+            ? PHOTO_REFUSEE
+            : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
+              ? `${e.message} Touche « Corriger » pour compléter la fiche.`
+              : incertain(e)
+                ? ENVOI_INCERTAIN
+                : "L'envoi a échoué. Ta fiche est gardée. Réessaie.",
       });
     }
   }
@@ -310,6 +321,17 @@ export function JournalFil({
     setPhoto((ancienne) => {
       if (ancienne) URL.revokeObjectURL(ancienne.url);
       return { url: URL.createObjectURL(fichier), fichier };
+    });
+  }
+
+  /** Photo ajoutée depuis la fiche : elle part avec la fiche à la validation. */
+  function joindrePhotoAFiche(t: Tour, fichier: File) {
+    if (fichier.size > PHOTO_MAX)
+      return modifier(t.cle, { erreur: PHOTO_REFUSEE });
+    if (t.photo) URL.revokeObjectURL(t.photo.url);
+    modifier(t.cle, {
+      photo: { url: URL.createObjectURL(fichier), fichier },
+      erreur: null,
     });
   }
 
@@ -370,7 +392,6 @@ export function JournalFil({
             <CarteEcho key={`${t.cle}-fiche`}>
               <FicheDuTour
                 tour={t}
-                nomSecteur={nomSecteur}
                 onChange={(fiche) => modifier(t.cle, { fiche })}
                 onCorrection={() =>
                   modifier(t.cle, { correction: !t.correction })
@@ -382,6 +403,7 @@ export function JournalFil({
                   setPhoto(t.photo);
                 }}
                 onClore={() => clore(t)}
+                onPhoto={(fichier) => joindrePhotoAFiche(t, fichier)}
                 onGarder={() =>
                   modifier(t.cle, {
                     etape: "brouillon",
@@ -394,7 +416,10 @@ export function JournalFil({
           ),
         ])}
         {lenaValidee && !marcEnvoye && (
-          <p key="suite-demo" className="entree px-1 text-sm text-pretty text-muted-foreground">
+          <p
+            key="suite-demo"
+            className="entree px-1 text-sm text-pretty text-muted-foreground"
+          >
             <Heures texte="Suite de la démo : à 14h10, Marc dicte sa réparation. Touche « Marc, 14h10 »." />
           </p>
         )}
@@ -438,19 +463,19 @@ const CHAMP =
 /** La fiche d'une note : proposée, corrigée sur place, validée ; ou la clôture d'une réparation. */
 function FicheDuTour({
   tour: t,
-  nomSecteur,
   onChange,
   onCorrection,
   onValider,
   onAnnuler,
   onClore,
   onGarder,
+  onPhoto,
 }: {
   tour: Tour;
-  nomSecteur: (id: string) => string;
   onChange: (f: FicheBrouillon) => void;
   onCorrection: () => void;
   onValider: () => void;
+  onPhoto: (fichier: File) => void;
   onAnnuler: () => void;
   onClore: () => void;
   onGarder: () => void;
@@ -535,7 +560,8 @@ function FicheDuTour({
                 ...CHAMPS.map(({ cle, libelle }): [string, React.ReactNode] => [
                   libelle,
                   <>
-                    {fiche[cle] || (
+                    {/* Le lieu court (« Voie 11 ») : la gare est déjà dans l'en-tête (J21). */}
+                    {(cle === "lieu" ? lieuCourt : lieuAffiche)(fiche[cle]) || (
                       <span className="font-normal text-muted-foreground">
                         À compléter
                       </span>
@@ -554,7 +580,6 @@ function FicheDuTour({
                     {fiche.heure ? heureCourte(fiche.heure) : "À compléter"}
                   </span>,
                 ],
-                ["Secteur", nomSecteur(fiche.secteur)],
                 [
                   "Statut",
                   t.etape === "close"
@@ -611,9 +636,12 @@ function FicheDuTour({
           </p>
         )}
 
+        {/* « Valider » juste sous les champs : sur téléphone, il reste au-dessus du dock.
+            Sur toute la largeur, « Corriger » et « Annuler » côte à côte dessous (J21). */}
         {t.etape === "brouillon" && (
-          <div className="mt-3.5 flex flex-wrap gap-2">
+          <div className="mt-3.5 grid grid-cols-2 gap-2 min-[1100px]:flex min-[1100px]:flex-wrap">
             <Button
+              className="col-span-2"
               disabled={t.enCours}
               aria-describedby={t.erreur ? idErreur : undefined}
               onClick={onValider}
@@ -634,6 +662,42 @@ function FicheDuTour({
             </Button>
           </div>
         )}
+
+        {/* La photo marche déjà dans la barre : la fiche la recommande, et la joint sans renvoyer la note (J21). */}
+        {t.etape === "brouillon" && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
+            <p className="flex min-w-0 flex-1 basis-56 items-start gap-2 text-sm text-pretty text-muted-foreground">
+              <Camera
+                className="mt-0.5 size-4 shrink-0 text-teal-text"
+                aria-hidden
+              />
+              {t.photo
+                ? "Photo jointe : elle part avec la fiche."
+                : "Ajoute une photo de l'organe : le collègue qui passe après voit le problème."}
+            </p>
+            <label
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+              )}
+            >
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                disabled={t.enCours}
+                onChange={(e) => {
+                  const fichier = e.target.files?.[0];
+                  if (fichier) onPhoto(fichier);
+                  e.target.value = "";
+                }}
+              />
+              <Camera aria-hidden />
+              {t.photo ? "Changer la photo" : "Ajouter une photo"}
+            </label>
+          </div>
+        )}
       </article>
 
       {t.gardee && t.etape === "brouillon" && (
@@ -646,11 +710,9 @@ function FicheDuTour({
         <div
           role="group"
           aria-label="Clôture"
-          className="mt-3 rounded-md bg-teal-bg p-3.5"
+          className="mt-3 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk p-3.5"
         >
-          <p className="font-semibold text-pretty text-teal-text">
-            {t.cloture.texte}
-          </p>
+          <p className="font-semibold text-pretty">{t.cloture.texte}</p>
           <div className="mt-3.5 flex flex-wrap gap-2">
             <Button
               disabled={t.enCours}

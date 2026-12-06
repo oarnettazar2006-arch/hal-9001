@@ -9,6 +9,9 @@ import {
   Heures,
   PastilleGravite,
   jourCourt,
+  alerteCourte,
+  lieuCourt,
+  ordreRecit,
   titreFiche,
 } from "@/components/hal/fil";
 import { MotEcho, Symbole } from "@/components/hal/logo";
@@ -20,7 +23,6 @@ import {
   type BriefProbleme,
   type BriefResolu,
   type BriefResponse,
-  type Gravite,
   type Source,
 } from "@/lib/api";
 import { QUI_RELEVE, SECTEUR_RELEVE } from "@/lib/hal/demo";
@@ -37,8 +39,6 @@ type Etat =
   | { etat: "connexion" }
   | { etat: "erreur" }
   | { etat: "pret"; brief: BriefResponse; nomSecteur: string };
-
-const RANG: Record<Gravite, number> = { haute: 0, moyenne: 1, basse: 2 };
 
 /** Une source citée sur la page : son numéro vient de l'ordre d'apparition. */
 function cleSource(s: Source) {
@@ -119,14 +119,8 @@ export function BriefImprimable() {
   }, [essai, plage]);
 
   const brief = etat.etat === "pret" ? etat.brief : null;
-  const problemes = useMemo(
-    () =>
-      [...(brief?.problemes ?? [])].sort(
-        (a, b) =>
-          (RANG[a.fiche.gravite] ?? 3) - (RANG[b.fiche.gravite] ?? 3),
-      ),
-    [brief],
-  );
+  // Le même ordre que la Relève : la gravité, puis le premier signalement (J21).
+  const problemes = useMemo(() => ordreRecit(brief?.problemes ?? []), [brief]);
   const resolus = useMemo(() => brief?.resolus ?? [], [brief]);
   const sources = useMemo(
     () => sourcesCitees(problemes, resolus),
@@ -242,8 +236,9 @@ export function BriefImprimable() {
               <div className="mt-5 rounded-md bg-sunk px-3.5 py-3">
                 <p className="text-pretty">{brief.metriques.texte}</p>
                 {brief.metriques.alerte && (
-                  <p className="mt-2 rounded-[10px] bg-haute-bg px-3 py-2 font-semibold text-pretty text-haute-text">
-                    {brief.metriques.alerte}
+                  // Rouge calmé (J21) : un filet rouge, comme le filet bleu du pont ; le texte reste en encre.
+                  <p className="mt-2 border-l-[3px] border-haute pl-2.5 font-semibold text-pretty">
+                    {alerteCourte(brief.metriques)}
                   </p>
                 )}
               </div>
@@ -263,11 +258,7 @@ export function BriefImprimable() {
               {problemes.length > 0 ? (
                 <ol className="mt-2">
                   {problemes.map((p) => (
-                    <Probleme
-                      key={p.source.id}
-                      probleme={p}
-                      numero={numero}
-                    />
+                    <Probleme key={p.source.id} probleme={p} numero={numero} />
                   ))}
                 </ol>
               ) : (
@@ -333,9 +324,9 @@ export function BriefImprimable() {
             )}
 
             <footer className="mt-8 border-t border-line pt-3 text-[13px] text-pretty text-muted-foreground">
-              Fait sans rédaction : chaque phrase vient d&apos;une fiche
-              validée par un agent du secteur, d&apos;un décompte des fiches
-              ou d&apos;une source citée.
+              Fait sans rédaction : chaque phrase vient d&apos;une fiche validée
+              par un agent du secteur, d&apos;un décompte des fiches ou
+              d&apos;une source citée.
             </footer>
           </>
         )}
@@ -364,7 +355,7 @@ function Probleme({
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {fiche.lieu}
+            {lieuCourt(fiche.lieu)}
           </span>
         )}
       </h3>
@@ -376,7 +367,7 @@ function Probleme({
         <Renvoi n={numero(source)} />
       </p>
       {pont && (
-        <div className="mt-2.5 rounded-md bg-teal-bg px-3.5 py-3">
+        <div className="mt-2.5 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk px-3.5 py-3">
           <p className="text-[13px] font-bold text-teal-text">
             Pont vers {pont.source.auteur ?? "l'expert"}
           </p>
@@ -410,7 +401,7 @@ function Regle({
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {fiche.lieu}
+            {lieuCourt(fiche.lieu)}
           </span>
         )}
       </h3>
