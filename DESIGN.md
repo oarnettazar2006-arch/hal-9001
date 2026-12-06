@@ -135,7 +135,7 @@ Relève a deux vues, choisies par deux puces sous le titre : Service (le brief) 
 Semaine, le temps : le dernier signalement en phrase (« dernier : aujourd'hui 11h30 ») et le délai moyen en phrase (« Réglé en 7 h en moyenne »). Pas de comparaison avec la semaine d'avant sans historique : la note « Première semaine de données ». En pied, une note grise dit comment les chiffres sont calculés (sur les fiches du secteur, sans modèle de langue) et à quelle heure. Pas de jargon d'API à l'écran.
 Informer : deux puces « Notes de démo, sans micro » (Léna, 9h04 ; Marc, 14h10) jouent la démo sans micro sur scène.
 Formation : le fil d'abord, puis le bloc « Niveau du lecteur » (lecteurs de démo par leurs scènes, questions d'exemple), puis la carte de la boucle.
-Chaque écran est un fil : la bulle d'encre de l'agent à droite, la réponse d'Écho en carte plate.
+Chaque écran est un fil : la bulle sombre de l'agent à droite, la réponse d'Écho en carte plate.
 En-tête : le logo à gauche (symbole de 34 px, mot « écho » de 22 px de haut, fichiers SVG, jamais le mot tapé en texte) ; qui tient l'écran (600, `ink`) et où (13 px, `muted`), à droite. Ce texte ouvre le panneau du compte (compte, comptes de démo, connexion) : pas d'icône de plus. Le même nom de compte partout : en-tête, panneau, écrans.
 Bandeau « Données simulées » : pleine largeur, en haut de chaque écran, jamais masqué, même par le panneau du compte. 13 px, `muted` (le mot fort en `ink`), fond `surface`, filet `line` en bas, marges 8 et 16 px. Il défile avec la page (V2-4) : il ne couvre jamais le haut d'une fiche ni la colonne des sources.
 Horaires de service : ils changent rarement, ils se règlent dans le panneau du compte (« Mon service »), pas dans la Relève (J21).
@@ -149,7 +149,7 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - `mist` : fond de page, avec un marbre très léger aux veines bleu clair (#548cff à 7 %, version 2 choisie par Josué, J21) sur un calque fixe ; rien à l'impression. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
 - `line` : bordure de carte, 1 px (décor). `line-strong` : bordure de bouton et de champ, à 3:1 au moins sur `surface`.
 - Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
-- `ink` : texte, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
+- `ink` : texte. `ink-soft` : survol, bulle de l'agent. `muted` : texte secondaire, onglet au repos.
 - Noms dans le code (shadcn) : le `muted` de ce fichier s'appelle `muted-foreground` dans `globals.css` ; la classe `bg-muted` y vaut `sunk`. `teal-text` et `haute-text` sont les `--teal-11` et `--haute-11` de V2-4.
 - Répartition 70/20/10 : `mist` et les gris (70 %), `ink` (20 %), la couleur vive (10 % au plus).
 - La couleur vive a trois emplois, et trois seulement :
@@ -216,7 +216,7 @@ Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dan
 - Compteur : pastille `teal-text` de 26 px (à zéro : `sunk`, bord `line`, chiffre `muted`), chiffre mono 13 px en `surface`.
 - Fiche proposée (Informer) : bloc `sunk`, rayon 12 px, titre 20 px, puis les champs en deux colonnes sous un filet `line` (libellé 13 px `muted`, valeur 500). Lieu court (« Voie 11 »), pas de ligne Secteur : la gare est dans l'en-tête. « Valider la fiche » juste sous les champs ; sur téléphone, sur toute la largeur, « Corriger » et « Annuler » côte à côte dessous ; la photo après (J21).
 - Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
-- Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
+- Bulle de l'agent : `ink-soft`, un noir adouci (J21, choix de Josué : la bulle en `ink` pesait trop), à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
 - Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied. Ordre : la gravité d'abord, puis l'heure du signalement (Léna à 9h04 avant Inès à 11h30). Le lieu garde la voie seule (« Voie 11 ») : la gare est dans le titre de la page (J21).
 - Carte de la boucle (Formation) : la solution notée d'abord, en gras ; les signalements qui y ont mené dessous, en `muted` (J21).
 - Pont vers l'expert : bloc `sunk`, filet gauche de 3 px en `teal` (V2-4 : `.e-pont`), petit libellé « Pont vers Michel » (le nom de l'expert) en `teal-text`, texte en encre, bouton de la vidéo de l'expert, puis l'extrait de ses mots. Sur téléphone, l'extrait reste dans la fenêtre de la source, à un appui : la carte tient sur l'écran (J21).
