@@ -82,8 +82,9 @@
   --ink: oklch(22% 0.015 220);
   --ink-soft: oklch(32% 0.018 220);
 
-  /* Couleur vive : le pont vers l'expert (sarcelle) et la gravité haute (rouge). */
-  --teal: oklch(50% 0.08 190);
+  /* Couleur vive : la marque et le pont vers l'expert (sarcelle), la gravité haute (rouge).
+     Sarcelle B (J21) : texte blanc dessus à 4,8:1. */
+  --teal: oklch(52% 0.1 190);
   --teal-text: oklch(42% 0.07 190);
   --teal-bg: oklch(94% 0.03 190);
   --teal-line: oklch(62% 0.06 190);
@@ -94,7 +95,7 @@
   /* Cadre neutre d'une vidéo : jamais d'image tirée de la vidéo. */
   --cadre: oklch(89% 0.01 200);
   /* Voiles et ombre, tirés de l'encre et de la sarcelle. */
-  --selection: oklch(50% 0.08 190 / 0.22);
+  --selection: oklch(52% 0.1 190 / 0.22);
   --voile: oklch(22% 0.015 220 / 0.45);
   --ombre-dock:
     inset 0 1px 0 oklch(100% 0 0 / 0.7), 0 12px 32px oklch(22% 0.015 220 / 0.16);

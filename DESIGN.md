@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Écho
-description: "Un seul verre : le dock. Tout le reste est plat et opaque, en gris teintés clairs. La couleur vive sert à deux choses : la gravité haute et le pont vers l'expert."
+description: "Un seul verre : le dock. Tout le reste est plat et opaque, en gris teintés clairs. La couleur vive sert à trois choses : la marque, la gravité haute et le pont vers l'expert."
 colors:
   mist: "oklch(93% 0.01 200)"
   surface: "oklch(97.5% 0.006 200)"
@@ -11,7 +11,7 @@ colors:
   ink: "oklch(22% 0.015 220)"
   ink-soft: "oklch(32% 0.018 220)"
   muted: "oklch(45% 0.02 220)"
-  teal: "oklch(50% 0.08 190)"
+  teal: "oklch(52% 0.1 190)"
   teal-text: "oklch(42% 0.07 190)"
   teal-bg: "oklch(94% 0.03 190)"
   teal-line: "oklch(62% 0.06 190)"
@@ -148,9 +148,11 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - `mist` : fond de page. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
 - `line` : bordure de carte, 1 px (décor). `line-strong` : bordure de bouton et de champ, à 3:1 au moins sur `surface`.
 - Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
-- `ink` : texte, action principale, onglet actif, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
+- `ink` : texte, action principale, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
 - Noms dans le code (shadcn) : le `muted` de ce fichier s'appelle `muted-foreground` dans `globals.css` ; la classe `bg-muted` y vaut `sunk`. `teal-text` et `haute-text` sont les `--teal-11` et `--haute-11` de V2-4.
-- La couleur vive a deux emplois, et deux seulement :
+- Répartition 70/20/10 : `mist` et les gris (70 %), `ink` (20 %), la couleur vive (10 % au plus).
+- La couleur vive a trois emplois, et trois seulement :
+  - sarcelle de marque (`teal`, choisie par Josué le 06.12.2026 à 02h15) : symbole du logo, micro, pastille de l'onglet actif. Texte blanc dessus à 4,8:1 ;
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
   - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert, la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente, le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
@@ -205,7 +207,7 @@ Une seule exception, voulue : le badge de calcul (O25) dit « aucune IA externe 
 Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dans une carte comme dans une phrase (composant `Heures`). Une minute de vidéo reste « 00:10 ».
 
 ## Components
-- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `ink`, texte `surface`), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`ink`). Le contenu défile dessous : on le voit flou à travers le verre.
+- Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `teal`, texte `surface`), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal`). Le contenu défile dessous : on le voit flou à travers le verre.
 - Bouton principal : pilule `ink`, texte `surface`, 48 px, 600. Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
 - Pastille de gravité : pilule, 13 px, 600, icône et mot ; haute en `haute-text` sur `haute-bg`, moyenne en `moyenne-text` sur `moyenne-bg`, basse en `ink` sur `sunk`.
 - Compteur : pastille `ink` de 26 px, chiffre mono 13 px en `surface`.
@@ -230,7 +232,7 @@ Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dan
 - Faire : états vide, chargement et erreur sur chaque liste et chaque formulaire.
 - Faire : une source visible sur chaque réponse.
 - Ne pas faire : un second élément en verre. Le dock est le seul.
-- Ne pas faire : une ombre sur une carte, un dégradé, une couleur vive hors gravité haute et pont.
+- Ne pas faire : une ombre sur une carte, un dégradé, une couleur vive hors marque, gravité haute et pont.
 - Ne pas faire : petites capitales au-dessus des titres, cartes dans des cartes, cartes toutes identiques.
 - Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur, blanc pur.
 - Ne pas faire : étincelles, halos violets, avatar de robot. Aucun « look IA ».
