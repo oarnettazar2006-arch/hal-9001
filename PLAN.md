@@ -423,6 +423,11 @@ Proposition de Giovanni (Tableau, commentaire 7436400837). Rien envoyé à RTK n
 
 ## Giovanni · projet, jury, pitch
 
+### G01 · Documentation du projet, de la démo et du jury · fini
+- [x] Présenter Écho et aligner la documentation sur le parcours et le périmètre livrés.
+- [x] Vérifier le passage de Michel à 00:10 et préciser le mode rejoué avant la battle.
+- [x] Aligner les réponses au jury sur les flux du direct, les données fictives et les limites du prototype.
+
 ### X01 · Message et script du pitch · à faire
 Bloquée par : idée choisie · Infos manquantes : -
 - [ ] Message (fiche 06 de vca)

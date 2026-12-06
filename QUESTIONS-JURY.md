@@ -5,14 +5,15 @@ v0 écrite à l'étape 3 de `vca-lancement`, depuis l'idée (partie 13 du commen
 ## Questions (fiche 07)
 | N° | Catégorie | Question | Réponse en 2 phrases | Répondant |
 |---|---|---|---|---|
-| 1 | risques | Vous enregistrez les agents : c'est de la surveillance ? | C'est l'agent qui choisit d'enregistrer, et rien ne note les personnes. Les données restent dans l'entreprise. | |
-| 2 | risques | Et si l'IA se trompe ? | Elle cite toujours ses sources et l'agent valide la fiche. Sans source, elle dit « je ne sais pas ». | |
-| 3 | technique | Pourquoi une IA locale ? | Souveraineté et frugalité : aucune donnée ne sort. Aucun coût d'API, c'est la piste du thème 4. | |
-| 4 | faisabilité | Les agents de terrain vont-ils l'utiliser ? | 20 secondes à la voix, sans clavier. Le brief leur fait gagner du temps à la relève. | |
+| 1 | risques | Comment évitez-vous la surveillance des agents ? | L'agent choisit la note qu'il enregistre. Un pilote devra définir qui peut consulter les notes et combien de temps les conserver. | |
+| 2 | risques | Et si l'IA se trompe ? | L'agent relit et peut corriger la fiche avant de la valider. Dans Formation, l'utilisateur peut ouvrir la source citée et vérifier la réponse. | |
+| 3 | technique | Pourquoi une IA locale ? | Nous maîtrisons la machine qui fait tourner le modèle. En mode direct, Vercel et le tunnel relaient les requêtes vers le Mac de l'équipe. | |
+| 4 | faisabilité | Les agents de terrain vont-ils l'utiliser ? | Une note vocale évite de saisir toute la fiche à la main. Le temps gagné et l'adoption restent à mesurer avec des agents en relève. | |
 | 5 | alternatives | Quelle différence avec un RAG classique ? | Le pont relie la mémoire des experts au terrain du jour. La boucle met la formation à jour depuis le terrain. | |
 | 6 | déjà essayé | Ce code existait déjà ? | Le moteur de RAG vient d'un prototype d'Oscar de septembre, réécrit ici. La relève, le brief, le pont et la boucle sont écrits ce week-end. | |
-| 7 | réel ou simulé | Ce qu'on voit est réel ? | L'IA tourne en local, sur notre machine. En ligne, vous voyez des résultats calculés en local, sous un bandeau « données simulées ». | |
-| 8 | chiffres | Combien de savoir se perd vraiment ? | À remplir avec la recherche sourcée d'Oscar. Aucun chiffre sans source. | |
+| 7 | réel ou simulé | Qu'est-ce qui est réel dans la démo ? | La battle rejoue des réponses produites à l'avance sur notre Mac, avec le bandeau « données simulées ». Les personnes et les incidents sont fictifs, et les voix de Léna et d'Inès sont synthétiques. | |
+| 8 | chiffres | Combien de savoir se perd vraiment ? | La perte de savoir reste à mesurer en conditions réelles. Les chiffres affichés décrivent le scénario de démonstration. | |
+| 9 | risques | Et si le direct se coupe ? | En mode auto, les lectures basculent vers les réponses enregistrées. Une écriture interrompue déclenche un message invitant à vérifier son résultat. | |
 
 Catégories : problème, déjà essayé, chiffres, faisabilité, technique, risques, alternatives, réel ou simulé, décision.
 
@@ -25,10 +26,10 @@ Catégories : problème, déjà essayé, chiffres, faisabilité, technique, risq
 | Brief qui invente | Chaque ligne cite sa source ; sans source, « rien de signalé » |
 | Pont vers la mauvaise procédure | Recherche par vecteurs avec un seuil ; sous le seuil, pas de pont |
 | Données ou marque réelles | Opérateur fictif, vidéos tournées par nous, bandeau |
-| Lien en panne le jour J | Interface Vercel sans IA locale, vidéo intégrée |
+| Site indisponible le jour J | Vidéo de secours sous-titrée, conservée sur un deuxième support |
 
 ## Limites (2 phrases)
-La démo en ligne montre des résultats calculés en local, pas une IA en direct. Comptes, multi-entreprise, temps réel et branchement aux outils de l'entreprise restent hors périmètre.
+La battle utilise le mode rejoué. Un pilote en entreprise devra valider les droits d'accès, les flux de données et la conservation des notes.
 
 ## Terrain (donnée primaire, fiche 02)
 | Personne (rôle, sans nom) | Question | Réponse | Heure |
