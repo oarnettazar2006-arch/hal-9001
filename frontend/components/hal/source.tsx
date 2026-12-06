@@ -44,7 +44,7 @@ function Vignette() {
       aria-hidden
       className="row-span-2 grid h-[62px] w-11 place-items-center rounded-[7px] bg-(--cadre)"
     >
-      <span className="grid size-4 place-items-center rounded-full bg-ink text-surface">
+      <span className="grid size-4 place-items-center rounded-full bg-teal-text text-surface">
         <Play className="ml-px size-2 fill-current" strokeWidth={0} />
       </span>
     </span>
@@ -223,7 +223,7 @@ function Video({ source, lancer }: { source: Source; lancer: boolean }) {
             "group grid place-items-center bg-(--cadre) transition-colors duration-150 ease-hal hover:bg-line",
           )}
         >
-          <span className="grid size-[54px] place-items-center rounded-full bg-ink text-surface transition-transform duration-150 ease-hal group-active:scale-[0.94]">
+          <span className="verre-bouton grid size-[54px] place-items-center rounded-full text-ink transition-transform duration-150 ease-hal group-active:scale-[0.94]">
             <Play className="ml-1 size-6 fill-current" strokeWidth={0} />
           </span>
         </button>

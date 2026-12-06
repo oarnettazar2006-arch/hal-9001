@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Écho
-description: "Un seul verre : le dock. Tout le reste est plat et opaque, en gris teintés clairs. La couleur vive sert à trois choses : la marque, la gravité haute et le pont vers l'expert."
+description: "Le verre pour les contrôles posés sur le contenu : le dock et le bouton lecture des vidéos. Tout le reste est plat et opaque, en gris teintés clairs. La couleur vive sert à trois choses : la marque, la gravité haute et le pont vers l'expert."
 colors:
   mist: "oklch(93% 0.01 200)"
   surface: "oklch(97.5% 0.006 200)"
@@ -124,7 +124,7 @@ components:
 Direction « Un seul verre » (vitrine V2-4 d'Oscar), choisie par Bonvin le 05.12.2026 à 19h13. Elle remplace le thème noir du matin.
 Source de ce fichier : le mail d'Oscar du 05.12.2026 à 20h14 (validé par Bonvin à 20h15) et la vitrine V2-4 (`echo-V2-4-un-seul-verre.html`, dossier `vca/v2-4/` des fichiers du projet). En cas de doute, la vitrine fait foi, sauf écart écrit ici.
 Zone front reprise par Oscar le 05.12.2026 à 21h05 (Tableau). `DESIGN.md` repris par Josué le 06.12.2026 à 00h30 (Tableau). Tâche O26 : le site reprend le rendu de V2-4, valeurs exactes (`:root`, recette du verre, `.e-prob`, `.e-msg--echo`, `.chip`, `.tab`). Référence : `.vca-tmp/vitrines/V2-4/`.
-Une seule surface en verre : le dock, en bas. Tout le reste est plat et opaque. Calme, sûr, humain.
+Le verre est réservé aux contrôles posés sur le contenu : le dock, en bas, et le bouton lecture des vidéos (choix de Josué le 06.12.2026 à 08h09, règle d'Apple pour Liquid Glass). Tout le reste est plat et opaque. Calme, sûr, humain.
 Outil généraliste pour toute entreprise à équipes postées. La démo habille un opérateur ferroviaire fictif : ni nom, ni logo, ni charte d'une vraie entreprise.
 Mobile d'abord : l'agent parle debout, d'une main. L'app tutoie l'agent.
 Nom à l'écran : Écho. Logo : trois ronds qui s'effacent, puis le mot « écho » vectorisé, en encre.
@@ -180,7 +180,7 @@ Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: p
 - Alignement à gauche. Vérifié à 375 px et à 1280 px.
 
 ## Elevation & Depth
-Le dock est le seul élément en verre et le seul qui porte une ombre. Recette exacte : fond `glass`, `backdrop-filter: blur(20px) saturate(1.5)`, bord 1 px `glass-edge`, rayon 28 px, ombre `inset 0 1px 0 oklch(100% 0 0 / .7), 0 12px 32px oklch(22% 0.015 220 / .16)`.
+Le dock et le bouton lecture des vidéos sont les seuls éléments en verre et les seuls qui portent une ombre. Bouton lecture (`.verre-bouton`) : même fond, même flou et même bord que le dock, ombre `inset 0 1px 0 oklch(100% 0 0 / .7), 0 6px 16px oklch(22% 0.015 220 / .14)`, triangle en encre. Recette exacte du dock : fond `glass`, `backdrop-filter: blur(20px) saturate(1.5)`, bord 1 px `glass-edge`, rayon 28 px, ombre `inset 0 1px 0 oklch(100% 0 0 / .7), 0 12px 32px oklch(22% 0.015 220 / .16)`.
 Si l'appareil demande moins de transparence, ou ne sait pas flouter, le dock devient `surface` plein.
 Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte réglée : `sunk`, même bordure, texte `muted` (V2-4 : `.e-prob--regle`).
 
@@ -240,7 +240,7 @@ Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dan
 - Faire : contraste 4,5:1 pour le texte, 3:1 pour les icônes, bordures et focus.
 - Faire : états vide, chargement et erreur sur chaque liste et chaque formulaire.
 - Faire : une source visible sur chaque réponse.
-- Ne pas faire : un second élément en verre. Le dock est le seul.
+- Ne pas faire : du verre sur du contenu (carte, bulle, fond), ni du verre sur du verre. Le verre reste aux contrôles posés sur le contenu : le dock et le bouton lecture.
 - Ne pas faire : une ombre sur une carte, un dégradé, une couleur vive hors marque, gravité haute et pont.
 - Ne pas faire : petites capitales au-dessus des titres, cartes dans des cartes, cartes toutes identiques.
 - Ne pas faire : emoji, police Inter, plus de 2 polices, noir pur, blanc pur.

@@ -389,15 +389,28 @@ dialog[open]::backdrop {
   border: 1px solid var(--glass-edge);
   box-shadow: var(--ombre-dock);
 }
+/* Bouton lecture d'une vidéo : un contrôle posé sur l'image, donc en verre comme le dock
+   (J21, choix de Josué le 06.12 à 08h09 ; règle d'Apple : le verre pour les contrôles, jamais pour le contenu). */
+.verre-bouton {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.7),
+    0 6px 16px oklch(22% 0.015 220 / 0.14);
+}
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
-  .verre-dock {
+  .verre-dock,
+  .verre-bouton {
     background: var(--surface);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .verre-dock {
+  .verre-dock,
+  .verre-bouton {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
