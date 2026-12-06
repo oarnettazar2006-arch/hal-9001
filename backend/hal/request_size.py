@@ -5,6 +5,7 @@ from __future__ import annotations
 from tempfile import SpooledTemporaryFile
 from typing import TYPE_CHECKING
 
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, UploadFile
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -47,9 +48,11 @@ class RequestSizeLimit:
             return
 
         # Spool large accepted bodies to disk. Any rejection or disconnect exits
-        # before multipart parsing and closes the spool through the context manager.
-        with SpooledTemporaryFile(max_size=MIB) as spool:
-            upload = UploadFile(file=spool)
+        # before multipart parsing and closes the spool in the finally block.
+        # R02: the spool is opened in a worker thread, and UploadFile writes, reads and
+        # closes it there once it lives on disk: no file call blocks the event loop.
+        upload = UploadFile(file=await run_in_threadpool(SpooledTemporaryFile, max_size=MIB))
+        try:
             size = 0
             while True:
                 message = await receive()
@@ -77,3 +80,5 @@ class RequestSizeLimit:
                 return {"type": "http.request", "body": chunk, "more_body": not complete}
 
             await self.app(scope, buffered_receive, send)
+        finally:
+            await upload.close()

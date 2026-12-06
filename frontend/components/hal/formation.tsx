@@ -159,12 +159,13 @@ export function Formation() {
     };
     setTours((ts) => [...ts, tour]);
     setSaisie("");
-    chercher(tour);
+    // Ne rejette jamais : chercher() passe le tour en erreur.
+    void chercher(tour);
   }
 
   function reessayer(tour: Tour) {
     modifier(tour.cle, { etat: "envoi", erreur: undefined });
-    chercher(tour);
+    void chercher(tour);
   }
 
   const lecteurs = LECTEURS.filter((l) => scenes[l.scene]);

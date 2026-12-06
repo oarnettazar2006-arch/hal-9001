@@ -33,7 +33,8 @@ export function BandeauSimule() {
 
   useEffect(() => {
     let actif = true;
-    fetch("/api/secteurs", { cache: "no-store" })
+    // Ne rejette jamais : l'échec du réseau donne null (premier .then).
+    void fetch("/api/secteurs", { cache: "no-store" })
       .then(
         (r) => r.headers.get("x-echo-mode"),
         () => null,

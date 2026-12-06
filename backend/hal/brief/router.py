@@ -20,7 +20,7 @@ def _service(request: Request) -> BriefService:
     return request.app.state.services.brief
 
 
-@router.get("", response_model=BriefResponse)
+@router.get("")
 async def brief(request: Request, secteur: str | None = None, depuis: str | None = None) -> BriefResponse:
     """Open problems of the sector since `depuis` (default: 12 hours ago), and what was resolved."""
 
@@ -28,7 +28,7 @@ async def brief(request: Request, secteur: str | None = None, depuis: str | None
     return await run_in_threadpool(_service(request).brief, secteur, depuis, max_level(request))
 
 
-@router.post("/question", response_model=Answer)
+@router.post("/question")
 async def ask(body: BriefQuestionIn, request: Request) -> Answer:
     question = (body.question or "").strip()
     if not question:
