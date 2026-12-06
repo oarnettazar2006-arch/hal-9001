@@ -126,6 +126,11 @@ Bloquée par : - · Infos manquantes : -
 Bloquée par : - · Infos manquantes : -
 - [x] `frontend/app/opengraph-image.png` (1200 × 630, logo et phrase à retenir) et son texte de remplacement ; reprise annoncée dans le Tableau
 
+### J25 · README conforme à l'audit A01 (prompts de zone d'Oscar, 10h16 et 11h17) · fini
+Bloquée par : - · Infos manquantes : -
+- [x] `README.md` (cédé par Giovanni) : liens en ligne et deck, 489 et 59 tests, CybeDefend, Higgsfield et ElevenLabs, `.env.local`, lien vers `docs/TECHNIQUE-JURY.md`, phrase du prototype remplacée, pont vers Formation
+- [x] `docs/captures/` : Relève avec le pont, Informer, prises sur https://echo-hal-9001.vercel.app
+
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Thème 4 inscrit sur la plateforme VCA le 05.12 à 11h20 (voir `HACKATHON.md`)
