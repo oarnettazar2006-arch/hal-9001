@@ -46,7 +46,9 @@ from hal.signaler.store import CreateOperation, ReportRepository, TerrainIndex
 
 log = logging.getLogger(__name__)
 
-_HOUR = re.compile(r"^\s*(\d{1,2})\s*[:h]\s*(\d{2})?\s*$", flags=re.IGNORECASE)
+# R02 (Sonar S8786): possessive spaces (\s*+): « 9h » followed by many spaces no longer
+# backtracks between the two \s* around the optional minutes. Same matches as before.
+_HOUR = re.compile(r"^\s*+(\d{1,2})\s*+[:h]\s*+(\d{2})?\s*+$", flags=re.IGNORECASE)
 _HAS_DIGIT = re.compile(r"\d")
 
 SYSTEM_PROMPT = """Tu remplis la fiche de signalement d'un agent de maintenance ferroviaire, à partir de sa NOTE (dictée puis transcrite, ou écrite).

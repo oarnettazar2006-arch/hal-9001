@@ -9,8 +9,10 @@ from __future__ import annotations
 import ast
 import asyncio
 import random
+import re
 import struct
 import threading
+import time
 from pathlib import Path
 from tempfile import SpooledTemporaryFile
 from types import SimpleNamespace
@@ -18,8 +20,11 @@ from types import SimpleNamespace
 from hal import request_size
 from hal.brief.service import source_kind
 from hal.calcul import MeteredEmbedder, measure
+from hal.formation import answer as answer_module
+from hal.formation.answer import keep_cited_sentences
 from hal.metriques.service import still_open
 from hal.signaler import photo
+from hal.signaler import service as signaler_service
 
 HAL = Path(__file__).resolve().parents[1] / "hal"
 
@@ -220,3 +225,51 @@ def test_still_open_same_texts() -> None:
         assert still_open(ouverts) == before
     assert still_open(1) == ", 1 encore ouvert"
     assert still_open(3) == ", 3 encore ouverts"
+
+
+# --- (9) Regular expressions without non-linear backtracking, same matches --------------
+
+_BEFORE = {
+    "spaced": re.compile(r"\s*\[(\d+)\]"),
+    "grouped": re.compile(r"\[\s*(\d+(?:\s*[,;]\s*\d+)+)\s*\]"),
+    "sentence": re.compile(r"(?<=[.!?])\s+"),
+    "hour": re.compile(r"^\s*(\d{1,2})\s*[:h]\s*(\d{2})?\s*$", flags=re.IGNORECASE),
+}
+_NOW = {
+    "spaced": answer_module._SPACED_CITATION,
+    "grouped": answer_module._GROUPED_CITATION,
+    "sentence": answer_module._SENTENCE_END,
+    "hour": signaler_service._HOUR,
+}
+_ALPHABET = [" ", " ", "\t", "\n", " ", "[", "]", "1", "2", "09", ",", ";", ".", "!", "?", "h", "H", ":", "a", "x", "é"]
+
+
+def _matches(pattern: re.Pattern[str], text: str) -> list[tuple]:
+    return [(m.span(), m.groups()) for m in pattern.finditer(text)]
+
+
+def test_regexes_same_matches_as_before_on_random_texts() -> None:
+    rng = random.Random(9)
+    texts = ["", "9h", " 9 h 05 ", "23:59\n", "La porte [1]. Puis [2, 3] ! Et [4 ;5]", "a  [1] [x] [2]", "  [1]"]
+    texts += ["".join(rng.choice(_ALPHABET) for _ in range(rng.randint(0, 24))) for _ in range(20000)]
+    for text in texts:
+        for name, before in _BEFORE.items():
+            assert _matches(_NOW[name], text) == _matches(before, text), (name, text)
+        assert _NOW["sentence"].split(text) == _BEFORE["sentence"].split(text), text
+        assert _NOW["spaced"].sub("|", text) == _BEFORE["spaced"].sub("|", text), text
+        assert bool(_NOW["hour"].match(text)) == bool(_BEFORE["hour"].match(text)), text
+
+
+def test_regexes_stay_fast_on_long_runs_of_spaces() -> None:
+    long_spaces = " " * 200_000
+    start = time.perf_counter()
+    assert _NOW["hour"].match("9h" + long_spaces + "x") is None
+    assert _NOW["spaced"].search(long_spaces + "x") is None
+    assert _NOW["grouped"].search("[1" + ", 1" * 50_000) is None
+    assert _NOW["sentence"].split("a" + long_spaces) == ["a" + long_spaces]
+    assert time.perf_counter() - start < 1.0
+
+
+def test_answer_pipeline_unchanged_on_markers() -> None:
+    text = "La porte se bloque. [1, 2] Réarmer le disjoncteur  [3]. Phrase sans source. Je ne sais pas [1]."
+    assert keep_cited_sentences(text, valid=3) == "La porte se bloque [1][2]. Réarmer le disjoncteur  [3]."
