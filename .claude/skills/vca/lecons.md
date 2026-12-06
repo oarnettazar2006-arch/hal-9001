@@ -6,8 +6,8 @@ Textes d'Oscar, repris tels quels de son skill `bdd-war-room`. « Arnett » y d�
 ## BDD III Projet 1 (54 %)
 - Le groupe n'a rien fait. Leçon : propriétaire unique par bloc noté, point de contrôle J-2, et un plan de reprise si quelqu'un ne livre pas, décidé dès le kickoff.
 
-## BDD Synchrone (Verba, septembre et octobre 2026)
-- Grille Grill 1 : "ce que vous avez déjà essayé" 25 %, "tenue sous les questions" 30 %. Grill 2 : business case 30 % et tenue sur les cas difficiles. Finale : "Synchrone paierait-il ?".
+## Leçons de jurys précédents
+- Grille Grill 1 : "ce que vous avez déjà essayé" 25 %, "tenue sous les questions" 30 %. Grill 2 : business case 30 % et tenue sur les cas difficiles. Finale : "le client paierait-il ?".
 - Écarter l'outil du client (Dataiku) était un choix défendable. L'erreur était le ton : un document le présentait comme utile surtout pour faire plaisir aux employés, devant un jury d'ingénieurs qui l'avait choisi pour le cas. Faire un autre choix, oui, mais argumenté et respectueux.
 - Les exemples de la maquette étaient hors sujet (compta, crypto, reconnaissance faciale) alors que le client est un cabinet d'ingénierie. Toujours un scénario de démo dans le métier du client.
 - Chiffrage incohérent : coûts cloud calculés alors que la stack tournait en local, coût mensuel présenté comme total, hypothèse non justifiée, et aucune valeur chiffrée. Le business case doit chiffrer la valeur et coller à la solution réelle.

@@ -36,4 +36,4 @@ Feuille de route : 30 jours, 90 jours, 12 mois. Une ligne chacun.
 ## Règles
 
 - Pas de chiffre sans source ou sans le mot « hypothèse ».
-- Ton respectueux envers le client et ses outils (leçon Synchrone/Verba, voir `lecons.md`).
+- Ton respectueux envers le client et ses outils (leçon de jurys précédents, voir `lecons.md`).
