@@ -34,18 +34,32 @@ function dureeCalcul(ms: number) {
   return `${(ms / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s`;
 }
 
+/** Ce que fait chaque modèle local (noms de docs/API.md, « Calcul ») : on voit qu'il y en a un par tâche (J21). */
+const ROLES: Record<string, string> = {
+  "whisper-small": "écoute",
+  "bge-m3": "cherche",
+  "ministral-3:14b": "rédige",
+};
+
 /**
  * Où la réponse a été calculée (O25) : sur notre machine, avec les modèles locaux
- * vraiment appelés, en combien de temps. Jamais « rien ne sort du site » (docs/API.md).
+ * vraiment appelés et le rôle de chacun, en combien de temps.
+ * Jamais « rien ne sort du site » (docs/API.md).
  */
 export function BadgeCalcul({ calcul }: { calcul?: Calcul | null }) {
   if (!calcul) return null;
   return (
     <p className="mt-3 text-[13px] text-pretty text-muted-foreground">
-      Calculé sur notre machine ·{" "}
-      <span className="font-mono">{calcul.modeles.join(", ")}</span> ·{" "}
-      <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> · aucune
-      IA externe
+      Calculé sur notre machine, un modèle par tâche :{" "}
+      {calcul.modeles.map((m, i) => (
+        <span key={m}>
+          {i > 0 && ", "}
+          <span className="font-mono">{m}</span>
+          {ROLES[m] && ` ${ROLES[m]}`}
+        </span>
+      ))}{" "}
+      · <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> ·
+      aucune IA externe
     </p>
   );
 }
