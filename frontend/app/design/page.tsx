@@ -17,15 +17,15 @@ const COULEURS = [
   { nom: "ink", role: "Texte, bulle", classe: "bg-ink" },
   {
     nom: "teal",
-    role: "Accent #548cff : logo, filet du pont",
+    role: "Ardoise #3D5157 : logo, filet du pont",
     classe: "bg-teal",
   },
   {
     nom: "teal-text",
-    role: "Profond #2f3fae : actif, action principale",
+    role: "Ardoise #3D5157 : actif, action principale",
     classe: "bg-teal-text",
   },
-  { nom: "teal-bg", role: "Pâle #e1e9ff : citation", classe: "bg-teal-bg" },
+  { nom: "teal-bg", role: "Ardoise pâle : citation", classe: "bg-teal-bg" },
   { nom: "haute", role: "Gravité haute, erreur", classe: "bg-haute" },
   { nom: "haute-bg", role: "Fond d'une alerte", classe: "bg-haute-bg" },
   { nom: "moyenne-bg", role: "Gravité moyenne", classe: "bg-moyenne-bg" },
