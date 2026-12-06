@@ -242,7 +242,8 @@ function Ecoute({
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    (async () => {
+    // Ne rejette jamais : tout le corps est dans le try.
+    void (async () => {
       try {
         flux = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!actif) return flux.getTracks().forEach((p) => p.stop());
@@ -329,7 +330,8 @@ function Ecoute({
       actif = false;
       cancelAnimationFrame(image);
       clearInterval(horloge);
-      contexte?.close();
+      // Déjà fermé : rien à faire.
+      contexte?.close().catch(() => undefined);
       if (enregistreur.current?.state === "recording") {
         annule.current = true;
         enregistreur.current.stop();
