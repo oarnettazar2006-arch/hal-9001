@@ -16,7 +16,9 @@ from tempfile import SpooledTemporaryFile
 from types import SimpleNamespace
 
 from hal import request_size
+from hal.brief.service import source_kind
 from hal.calcul import MeteredEmbedder, measure
+from hal.metriques.service import still_open
 from hal.signaler import photo
 
 HAL = Path(__file__).resolve().parents[1] / "hal"
@@ -197,3 +199,24 @@ def test_metered_embedder_declares_ping_and_passes_it_through_unrecorded() -> No
     with measure("Europe/Paris") as meter:
         assert MeteredEmbedder(_Inner(True), "nomic").embed(["a", "b"]) == [[1.0], [1.0]]
     assert meter.modeles == ["nomic"]
+
+
+# --- (8) Nested conditional expressions became small functions, same texts -------------
+
+def test_source_kind_same_labels() -> None:
+    def hit(feedback: bool, document: bool) -> SimpleNamespace:
+        return SimpleNamespace(is_field_feedback=feedback, is_document=document)
+
+    # Former: "Fiche validée" if feedback else "Interview écrite" if document else "Vidéo".
+    assert source_kind(hit(True, True)) == "Fiche validée"
+    assert source_kind(hit(True, False)) == "Fiche validée"
+    assert source_kind(hit(False, True)) == "Interview écrite"
+    assert source_kind(hit(False, False)) == "Vidéo"
+
+
+def test_still_open_same_texts() -> None:
+    for ouverts in (None, 0, 1, 2, 7):
+        before = f", {ouverts} encore ouvert{'s' if ouverts > 1 else ''}" if ouverts else ""
+        assert still_open(ouverts) == before
+    assert still_open(1) == ", 1 encore ouvert"
+    assert still_open(3) == ", 3 encore ouverts"
