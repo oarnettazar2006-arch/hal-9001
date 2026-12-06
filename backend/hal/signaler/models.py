@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import UUID4, BaseModel, ConfigDict, field_validator
+from pydantic import UUID4, BaseModel, ConfigDict, Field, field_validator
 
 from hal.calcul import Calcul
 
@@ -22,8 +22,10 @@ PhotoField = Literal["materiel", "lieu", "organe"]
 PHOTO_URL = "/api/signalements/{id}/photo"
 
 # Fields the agent must fill before a report is stored. `lieu` may stay
-# empty: the sector already says where the problem is.
+# empty: the sector already says where the problem is. `materiel` and
+# `organe` are never empty: unsaid, they read NOT_GIVEN (T01).
 REQUIRED_FIELDS = ("materiel", "organe", "heure", "secteur", "gravite", "description", "auteur")
+NOT_GIVEN = "Non précisé"
 
 
 class FicheBase(BaseModel):
@@ -31,8 +33,9 @@ class FicheBase(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    materiel: str = ""
-    organe: str = ""
+    # Checked even when not given, so an empty draft also reads NOT_GIVEN (T01).
+    materiel: str = Field("", validate_default=True)
+    organe: str = Field("", validate_default=True)
     heure: str = ""
     lieu: str = ""
     secteur: str = ""
@@ -48,6 +51,14 @@ class FicheBase(BaseModel):
         if value is None:
             return ""
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("materiel", "organe")
+    @classmethod
+    def _not_given(cls, value: str) -> str:
+        # T01: a free note from any trade may name no equipment or part. The
+        # card still goes through, with a visible placeholder the agent can
+        # correct, never an invented value.
+        return value or NOT_GIVEN
 
     def missing_fields(self) -> list[str]:
         return [name for name in REQUIRED_FIELDS if not getattr(self, name)]

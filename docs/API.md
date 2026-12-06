@@ -321,7 +321,8 @@ Champ `calcul` des réponses de `POST /api/formation/question`, `POST /api/brief
   - Rien n'est clos par cette route. Si l'agent répond oui, le front appelle `PATCH /api/signalements/<id>` avec `{ "statut": "resolu", "par": <auteur de la note>, "note": <fiche.description> }`. Le brouillon de réparation n'a pas besoin d'être enregistré.
 - Règles :
   - Rien n'est enregistré : c'est un brouillon, à valider par `POST /api/signalements`.
-  - Champs vides permis : un champ que la note ne donne pas vaut `""`, jamais une valeur inventée. Le front les montre à remplir.
+  - Champs vides permis : un champ que la note ne donne pas vaut `""`, jamais une valeur inventée. Le front les montre à remplir. Exception (T01) : `materiel` et `organe` jamais nommés valent `"Non précisé"`, à corriger par l'agent s'il le souhaite.
+  - Tout métier (T01) : la note peut venir de n'importe quel métier (usine, hôpital, énergie, chantier, entrepôt, informatique). `materiel` reprend ce qui est nommé, logiciel compris (« Slack », « VPN », « Presse 2 »). Première lettre en majuscule. `secteur` reste `""` si aucun secteur de la liste ne correspond : le front met son secteur par défaut.
   - `secteur` est un `id` de `GET /api/secteurs`, ou `""`. `gravite` vaut `haute`, `moyenne`, `basse` ou `""`.
   - `heure` : l'heure dite dans la note, sinon l'heure du serveur (Europe/Paris, ISO 8601).
   - `assistee: false` : l'IA locale (Ollama) ne répond pas. La fiche revient quand même : `description` = la transcription, `heure` = l'heure du serveur, `auteur` rempli, les autres champs vides, à remplir par l'agent.
@@ -333,7 +334,7 @@ Champ `calcul` des réponses de `POST /api/formation/question`, `POST /api/brief
   - sans photo : JSON, la fiche.
   - avec photo (O11) : `multipart/form-data`, champ `fiche` (la fiche en JSON, texte) et champ `photo` (le même fichier qu'au brouillon). La photo est rangée avec la fiche ; `fiche.photo_url` y renvoie.
 - En direct, renvoyer la même fiche et la même photo avec le même `operation_id` rend la réponse de création initiale pour ce compte. Réutiliser cet identifiant avec un contenu différent donne HTTP 409 `OPERATION_EN_CONFLIT`. Pour un brouillon construit par le client, générer l’UUID une seule fois. Les anciens clients qui omettent ce champ créent une fiche à chaque envoi.
-- Champs obligatoires, non vides : `materiel`, `organe`, `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
+- Champs obligatoires, non vides : `heure`, `secteur`, `gravite`, `description`, `auteur`. `lieu` peut rester vide. `materiel` et `organe` vides sont enregistrés `"Non précisé"` (T01), jamais refusés. Une nouvelle fiche est toujours `ouvert` (un `statut` envoyé est ignoré) : on la résout ensuite par `PATCH`.
 - `heure` : ISO 8601 ; sans fuseau, elle est lue en Europe/Paris.
 - Sortie (201) : `{ "fiche": <Fiche avec id> }`, `id` de la forme `sig_3f9a1c2b7d4e`.
 - Erreurs : `CHAMP_MANQUANT` (400, le message liste les champs vides), `SECTEUR_INCONNU` (400), `REQUETE_INVALIDE` (400, heure illisible, gravité hors liste, champ `fiche` absent ou pas du JSON), `PHOTO_ILLISIBLE` et `PHOTO_TROP_GRANDE` (400, comme au brouillon), `MODELE_INDISPONIBLE` (503 : rien n'est enregistré, ni fiche ni photo, l'agent réessaie)
