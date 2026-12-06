@@ -19,7 +19,7 @@ import {
   Puce,
   titreFiche,
 } from "@/components/hal/fil";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   ApiError,
   createReport,
@@ -313,6 +313,17 @@ export function JournalFil({
     });
   }
 
+  /** Photo ajoutée depuis la fiche : elle part avec la fiche à la validation. */
+  function joindrePhotoAFiche(t: Tour, fichier: File) {
+    if (fichier.size > PHOTO_MAX)
+      return modifier(t.cle, { erreur: PHOTO_REFUSEE });
+    if (t.photo) URL.revokeObjectURL(t.photo.url);
+    modifier(t.cle, {
+      photo: { url: URL.createObjectURL(fichier), fichier },
+      erreur: null,
+    });
+  }
+
   // La démo se joue dans l'ordre : Léna signale à 9h04, Marc répare à 14h10.
   const lenaValidee = tours.some(
     (t) => t.demo && t.auteur === "Léna" && t.etape === "validee",
@@ -382,6 +393,7 @@ export function JournalFil({
                   setPhoto(t.photo);
                 }}
                 onClore={() => clore(t)}
+                onPhoto={(fichier) => joindrePhotoAFiche(t, fichier)}
                 onGarder={() =>
                   modifier(t.cle, {
                     etape: "brouillon",
@@ -448,12 +460,14 @@ function FicheDuTour({
   onAnnuler,
   onClore,
   onGarder,
+  onPhoto,
 }: {
   tour: Tour;
   nomSecteur: (id: string) => string;
   onChange: (f: FicheBrouillon) => void;
   onCorrection: () => void;
   onValider: () => void;
+  onPhoto: (fichier: File) => void;
   onAnnuler: () => void;
   onClore: () => void;
   onGarder: () => void;
@@ -612,6 +626,42 @@ function FicheDuTour({
             Le modèle local n&apos;a pas répondu. Remplis la fiche à la main
             avec « Corriger », puis valide.
           </p>
+        )}
+
+        {/* La photo marche déjà dans la barre : la fiche la recommande, et la joint sans renvoyer la note (J21). */}
+        {t.etape === "brouillon" && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
+            <p className="flex min-w-0 flex-1 basis-56 items-start gap-2 text-sm text-pretty text-muted-foreground">
+              <Camera
+                className="mt-0.5 size-4 shrink-0 text-teal-text"
+                aria-hidden
+              />
+              {t.photo
+                ? "Photo jointe : elle part avec la fiche."
+                : "Ajoute une photo de l'organe : le collègue qui passe après voit le problème."}
+            </p>
+            <label
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+              )}
+            >
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                disabled={t.enCours}
+                onChange={(e) => {
+                  const fichier = e.target.files?.[0];
+                  if (fichier) onPhoto(fichier);
+                  e.target.value = "";
+                }}
+              />
+              <Camera aria-hidden />
+              {t.photo ? "Changer la photo" : "Ajouter une photo"}
+            </label>
+          </div>
         )}
 
         {t.etape === "brouillon" && (
