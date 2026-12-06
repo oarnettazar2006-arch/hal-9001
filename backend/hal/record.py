@@ -48,7 +48,8 @@ NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 # Path segments that are generated ids: sig_3f9a1c2b7d4e, prop_375196cd3d1c.
 # O32: Formation source ids too (vid_michel_portes, doc_3f9a1c2b7d4e, ret_6aa6a21362d1).
-ID_SEGMENT = re.compile(r"^(sig|prop|vid|aud|doc|ret)_[A-Za-z0-9_]+$")
+# re.ASCII keeps \w to [A-Za-z0-9_], the same as \w in replay.ts (no accented letters).
+ID_SEGMENT = re.compile(r"^(sig|prop|vid|aud|doc|ret)_\w+$", re.ASCII)
 METHODS = {"GET", "POST", "PATCH"}
 
 
