@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Check, Mic } from "lucide-react";
 
 import { duree } from "@/components/hal/barre";
-import type { BriefProbleme, Calcul, Gravite } from "@/lib/api";
+import type { BriefMetriques, BriefProbleme, Calcul, Gravite } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -337,6 +337,23 @@ export function lieuAffiche(lieu: string) {
  */
 export function lieuCourt(lieu: string) {
   return lieuAffiche(lieu.replace(/^.*?,\s*(?=voie\b)/i, ""));
+}
+
+/**
+ * « Problème qui revient : porte de la voie 11, 7 fois cette semaine. »
+ * Moins de chiffres que la phrase du serveur (« 7 fois en 7 jours ») ; la ligne du dessus
+ * dit déjà « Cette semaine » pour la même période (J21). Sans correspondance : la phrase du serveur.
+ */
+export function alerteCourte(metriques: BriefMetriques) {
+  const { alerte, detail } = metriques;
+  if (!alerte) return null;
+  const r = detail.recurrents.find((x) =>
+    alerte.includes(`${x.lieu}, ${x.nombre} fois`),
+  );
+  if (!r) return alerte;
+  const lieu = r.lieu.replace(/^.*?,\s*(?=voie\b)/i, "");
+  const ou = /^voie\b/i.test(lieu) ? ` de la ${lieu}` : `, ${lieu}`;
+  return `Problème qui revient : ${r.organe.toLowerCase()}${ou}, ${r.nombre} fois cette semaine.`;
 }
 
 const RANG_GRAVITE: Record<Gravite, number> = {

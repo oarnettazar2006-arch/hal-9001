@@ -19,6 +19,7 @@ import {
   PastilleGravite,
   Puce,
   jourCourt,
+  alerteCourte,
   lieuCourt,
   ordreRecit,
   titreFiche,
@@ -358,7 +359,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                     className="mt-0.5 size-5 shrink-0 text-haute"
                     aria-hidden
                   />
-                  {brief.metriques.alerte}
+                  {alerteCourte(brief.metriques)}
                 </p>
               )}
             </div>

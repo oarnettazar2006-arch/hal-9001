@@ -9,6 +9,7 @@ import {
   Heures,
   PastilleGravite,
   jourCourt,
+  alerteCourte,
   lieuCourt,
   ordreRecit,
   titreFiche,
@@ -237,7 +238,7 @@ export function BriefImprimable() {
                 {brief.metriques.alerte && (
                   // Rouge calmé (J21) : un filet rouge, comme le filet bleu du pont ; le texte reste en encre.
                   <p className="mt-2 border-l-[3px] border-haute pl-2.5 font-semibold text-pretty">
-                    {brief.metriques.alerte}
+                    {alerteCourte(brief.metriques)}
                   </p>
                 )}
               </div>
