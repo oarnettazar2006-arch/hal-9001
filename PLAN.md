@@ -117,7 +117,7 @@ Bloquée par : - · Infos manquantes : -
 Bloquée par : O29 · Infos manquantes : -
 - [x] Ligne `QUESTION_TROP_LONGUE` après celle de `NOTE_TROP_LONGUE`
 
-### J21 · Bleu de marque et retouches validées par Josué · en cours
+### J21 · Bleu de marque et retouches validées par Josué · fini
 Bloquée par : - · Infos manquantes : -
 - [x] Famille bleue, logo, zoom à 90 % dès 1100 px, dock sur une ligne, boutons de 44 px, rouge calmé, Relève allégée
 - [x] Photo proposée dans la fiche, « Mon service » dans le panneau du compte, accroche, phrase sous « Je ne sais pas »
@@ -125,7 +125,7 @@ Bloquée par : - · Infos manquantes : -
 - [x] Onglets à la hauteur du champ, marbre très léger, même bord gauche pour Formation et Relève ; vérifié à 1280 et 375 px
 - [x] Vidéo de l'expert en un clic, colonne jusqu'au dock, bouton Nadia à contour ; lot téléphone validé le 06.12
 - [x] Finitions : pages 404 et erreur en français, appui à 97 %, attente de 700 ms, glissement de page sur ordinateur
-- [ ] Fusion sur le oui de Josué, avant le gel de 07h00
+- [x] Fusion sur le oui de Josué (06.12, 06h02), avant le gel de 07h00
 
 ### J22 · HACKATHON.md et partie de Josué à jour · fini
 Bloquée par : - · Infos manquantes : -
