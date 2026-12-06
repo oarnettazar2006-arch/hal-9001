@@ -10,6 +10,7 @@ import {
   Heures,
   Note,
   jourCourt,
+  lieuAffiche,
   titreFiche,
 } from "@/components/hal/fil";
 import type { Fiche, Source } from "@/lib/api";
@@ -313,7 +314,7 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
             </p>
             <Champs
               lignes={[
-                ["Lieu", fiche.lieu || "Non précisé"],
+                ["Lieu", lieuAffiche(fiche.lieu) || "Non précisé"],
                 [
                   "Heure",
                   <span key="h" className="font-mono">

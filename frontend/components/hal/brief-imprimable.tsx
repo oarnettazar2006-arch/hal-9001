@@ -9,6 +9,7 @@ import {
   Heures,
   PastilleGravite,
   jourCourt,
+  lieuAffiche,
   titreFiche,
 } from "@/components/hal/fil";
 import { MotEcho, Symbole } from "@/components/hal/logo";
@@ -360,7 +361,7 @@ function Probleme({
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {fiche.lieu}
+            {lieuAffiche(fiche.lieu)}
           </span>
         )}
       </h3>
@@ -406,7 +407,7 @@ function Regle({
         {titreFiche(fiche.materiel, fiche.organe)}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {fiche.lieu}
+            {lieuAffiche(fiche.lieu)}
           </span>
         )}
       </h3>

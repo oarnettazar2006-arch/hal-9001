@@ -326,6 +326,11 @@ export function titreFiche(materiel: string, organe: string) {
   return `${materiel}, ${organe.charAt(0).toLowerCase()}${organe.slice(1)}`;
 }
 
+/** Le lieu tel que dicté, avec une majuscule : « gare de Lyon » et « Gare de Lyon » s'écrivent pareil (J21). */
+export function lieuAffiche(lieu: string) {
+  return lieu.charAt(0).toUpperCase() + lieu.slice(1);
+}
+
 /** « 05/12 » à partir d'une date ISO, en heure de Paris. */
 export function jourCourt(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", {

@@ -19,6 +19,7 @@ import {
   PastilleGravite,
   Puce,
   jourCourt,
+  lieuAffiche,
   titreFiche,
 } from "@/components/hal/fil";
 import { Semaine } from "@/components/hal/semaine";
@@ -695,7 +696,7 @@ function CarteProbleme({
         {fiche.lieu && <span className="sr-only">, </span>}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {fiche.lieu}
+            {lieuAffiche(fiche.lieu)}
           </span>
         )}
       </h3>

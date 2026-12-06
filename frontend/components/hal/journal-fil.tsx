@@ -17,6 +17,7 @@ import {
   Note,
   PastilleGravite,
   Puce,
+  lieuAffiche,
   titreFiche,
 } from "@/components/hal/fil";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -552,7 +553,7 @@ function FicheDuTour({
                 ...CHAMPS.map(({ cle, libelle }): [string, React.ReactNode] => [
                   libelle,
                   <>
-                    {fiche[cle] || (
+                    {lieuAffiche(fiche[cle]) || (
                       <span className="font-normal text-muted-foreground">
                         À compléter
                       </span>
