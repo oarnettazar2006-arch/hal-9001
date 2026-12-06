@@ -221,7 +221,7 @@ Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour
 - [x] Routes niveau 3 `GET`, `PATCH`, `POST /formation/sources` (PDF, `.txt`, `.md`, 4 Mio ; type lu dans le contenu ; nom tiré au hasard ; vidéo et audio 415) ; relais Next, client typé, fausses données, rejoué ; scène `depot` et document fictif `backend/demo/procedure-porte-v2.md`
 - [x] Ajout du Chef (oui d'Oscar 07h18, point 25 de Josué) : extrait coupé à la fin de la dernière phrase complète ; pont de `brief-gare`, `brief-gare-apres`, `brief-gare-boucle` réécrit
 - [x] `docs/API.md` v1.24 ; 487 pytest, 56 tests node, ruff, lint et build verts ; explication `.vca-tmp/explications/O32.md`
-- [x] Battle 1 rejouée, build de production, base `3745f09` contre branche, 9 liens des 4 tours à 1280 et 390 px : 18 textes sur 18 identiques hors extraits du pont (coupe demandée), 0 erreur, 0 réponse 5xx ; `/api/demo` ne change que par la scène `depot` ajoutée
+- [x] Battle 1 rejouée, build de production, `main` `8d35cd3` (après O34) contre branche, un build à la fois, 9 liens des 4 tours à 1280 et 390 px : 18 textes sur 18 identiques hors extraits du pont (coupe demandée), 0 erreur, 0 réponse 5xx ; `/api/demo` ne change que par la scène `depot` ajoutée, `/api/brief` que par ses extraits (6 scènes vérifiées)
 - [ ] Sonar local aux règles de Regis : sauté sur décision du Chef (disque plein, Docker tombé à 07h40), mesure par le Chef à l'intégration de 11h00
 
 ### O34 · Plus aucune vidéo de formation dans la Relève · fini
