@@ -8,6 +8,7 @@ import { useContexte, useSourceDefaut } from "@/components/hal/coque";
 import {
   BadgeCalcul,
   CarteEcho,
+  Chiffres,
   Compteur,
   EnAttente,
   Fait,
@@ -330,8 +331,8 @@ function TourFormation({
 
       {tour.etat === "reponse" && reponse && (
         <CarteEcho>
-          <p className="mb-2 font-mono text-[13px] text-muted-foreground">
-            {tour.lecteur}
+          <p className="mb-2 text-[13px] text-muted-foreground">
+            <Chiffres texte={tour.lecteur} />
           </p>
           {precision ? (
             <fieldset>

@@ -18,6 +18,7 @@ import {
   PastilleGravite,
   Puce,
   lieuAffiche,
+  lieuCourt,
   titreFiche,
 } from "@/components/hal/fil";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -382,7 +383,6 @@ export function JournalFil({
             <CarteEcho key={`${t.cle}-fiche`}>
               <FicheDuTour
                 tour={t}
-                nomSecteur={nomSecteur}
                 onChange={(fiche) => modifier(t.cle, { fiche })}
                 onCorrection={() =>
                   modifier(t.cle, { correction: !t.correction })
@@ -454,7 +454,6 @@ const CHAMP =
 /** La fiche d'une note : proposée, corrigée sur place, validée ; ou la clôture d'une réparation. */
 function FicheDuTour({
   tour: t,
-  nomSecteur,
   onChange,
   onCorrection,
   onValider,
@@ -464,7 +463,6 @@ function FicheDuTour({
   onPhoto,
 }: {
   tour: Tour;
-  nomSecteur: (id: string) => string;
   onChange: (f: FicheBrouillon) => void;
   onCorrection: () => void;
   onValider: () => void;
@@ -553,7 +551,8 @@ function FicheDuTour({
                 ...CHAMPS.map(({ cle, libelle }): [string, React.ReactNode] => [
                   libelle,
                   <>
-                    {lieuAffiche(fiche[cle]) || (
+                    {/* Le lieu court (« Voie 11 ») : la gare est déjà dans l'en-tête (J21). */}
+                    {(cle === "lieu" ? lieuCourt : lieuAffiche)(fiche[cle]) || (
                       <span className="font-normal text-muted-foreground">
                         À compléter
                       </span>
@@ -572,7 +571,6 @@ function FicheDuTour({
                     {fiche.heure ? heureCourte(fiche.heure) : "À compléter"}
                   </span>,
                 ],
-                ["Secteur", nomSecteur(fiche.secteur)],
                 [
                   "Statut",
                   t.etape === "close"
@@ -629,6 +627,33 @@ function FicheDuTour({
           </p>
         )}
 
+        {/* « Valider » juste sous les champs : sur téléphone, il reste au-dessus du dock.
+            Sur toute la largeur, « Corriger » et « Annuler » côte à côte dessous (J21). */}
+        {t.etape === "brouillon" && (
+          <div className="mt-3.5 grid grid-cols-2 gap-2 min-[1100px]:flex min-[1100px]:flex-wrap">
+            <Button
+              className="col-span-2"
+              disabled={t.enCours}
+              aria-describedby={t.erreur ? idErreur : undefined}
+              onClick={onValider}
+            >
+              <Check aria-hidden />
+              Valider la fiche
+            </Button>
+            <Button
+              variant="outline"
+              disabled={t.enCours}
+              onClick={onCorrection}
+            >
+              <Pencil aria-hidden />
+              {t.correction ? "Terminer" : "Corriger"}
+            </Button>
+            <Button variant="ghost" disabled={t.enCours} onClick={onAnnuler}>
+              Annuler
+            </Button>
+          </div>
+        )}
+
         {/* La photo marche déjà dans la barre : la fiche la recommande, et la joint sans renvoyer la note (J21). */}
         {t.etape === "brouillon" && (
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
@@ -662,30 +687,6 @@ function FicheDuTour({
               <Camera aria-hidden />
               {t.photo ? "Changer la photo" : "Ajouter une photo"}
             </label>
-          </div>
-        )}
-
-        {t.etape === "brouillon" && (
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            <Button
-              disabled={t.enCours}
-              aria-describedby={t.erreur ? idErreur : undefined}
-              onClick={onValider}
-            >
-              <Check aria-hidden />
-              Valider la fiche
-            </Button>
-            <Button
-              variant="outline"
-              disabled={t.enCours}
-              onClick={onCorrection}
-            >
-              <Pencil aria-hidden />
-              {t.correction ? "Terminer" : "Corriger"}
-            </Button>
-            <Button variant="ghost" disabled={t.enCours} onClick={onAnnuler}>
-              Annuler
-            </Button>
           </div>
         )}
       </article>

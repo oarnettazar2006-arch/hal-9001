@@ -262,7 +262,9 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {/* Sur téléphone, cette ligne disparaît et « Voir mon brief » rejoint Service / Semaine :
+            le premier problème se voit dès le premier écran (J21). */}
+        <div className="hidden flex-wrap items-center justify-between gap-x-4 gap-y-2 min-[1100px]:flex">
           <p className="text-sm text-muted-foreground">
             Brief de {QUI}, prise de service à{" "}
             <span className="font-mono">{heureCourte(plage.debut)}</span>
@@ -274,12 +276,19 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         <h1 className="mt-1 mb-0.5 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
           {nomSecteur.replace(" · ", ", ") || "Relève"}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Tout depuis{" "}
-          <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>,
-          le <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>
-        </p>
-        <nav aria-label="Vue de la relève" className="mt-4 flex gap-2">
+        {/* La vue Semaine dit sa propre période (7 jours) : pas « Tout depuis 7h00 » (J21). */}
+        {vue === "service" && (
+          <p className="text-sm text-muted-foreground">
+            Tout depuis{" "}
+            <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>
+            , le{" "}
+            <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>
+          </p>
+        )}
+        <nav
+          aria-label="Vue de la relève"
+          className="mt-4 flex items-center gap-2"
+        >
           {(
             [
               ["service", "Service", "/direct"],
@@ -301,6 +310,11 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
               {libelle}
             </Link>
           ))}
+          {brief && (
+            <div className="ml-auto min-[1100px]:hidden">
+              <BoutonBrief brief={brief} rejoue={rejoue} />
+            </div>
+          )}
         </nav>
       </header>
 
@@ -351,10 +365,19 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         <>
           {brief.metriques && (
             <div className="rounded-lg border border-line bg-surface p-3.5">
-              <p className="text-pretty">{brief.metriques.texte}</p>
+              {/* Sur téléphone, le résumé garde seulement « Problème qui revient » ; les
+                  chiffres de la semaine restent dans la vue Semaine (J21). */}
+              <p
+                className={cn(
+                  "text-pretty",
+                  brief.metriques.alerte && "hidden min-[1100px]:block",
+                )}
+              >
+                {brief.metriques.texte}
+              </p>
               {brief.metriques.alerte && (
                 // Rouge calmé (J21) : l'icône seule est rouge, le texte reste en encre, sans aplat rose.
-                <p className="mt-2.5 flex gap-2 border-t border-line pt-2.5 font-semibold text-pretty">
+                <p className="flex gap-2 font-semibold text-pretty min-[1100px]:mt-2.5 min-[1100px]:border-t min-[1100px]:border-line min-[1100px]:pt-2.5">
                   <TriangleAlert
                     className="mt-0.5 size-5 shrink-0 text-haute"
                     aria-hidden
@@ -732,8 +755,10 @@ function CarteProbleme({
           <div className="max-w-[320px]">
             <BoutonSource source={pont.source} />
           </div>
+          {/* Sur téléphone, l'extrait reste dans la fenêtre de la source, à un appui :
+              la carte tient sur l'écran (J21). */}
           {pont.source.extrait && (
-            <p className="mt-2 text-sm text-pretty text-(--teal-ink) [overflow-wrap:anywhere]">
+            <p className="mt-2 hidden text-sm text-pretty text-(--teal-ink) [overflow-wrap:anywhere] min-[1100px]:block">
               « {pont.source.extrait} »
             </p>
           )}

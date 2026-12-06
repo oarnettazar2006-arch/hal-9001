@@ -6,6 +6,7 @@ import { ExternalLink, Lock, Play, X } from "lucide-react";
 import { useCoque, type SourceOuverte } from "@/components/hal/coque";
 import {
   Champs,
+  Chiffres,
   Extrait,
   Heures,
   Note,
@@ -81,8 +82,8 @@ export function BoutonSource({
         <Heures texte={source.titre} />
       </span>
       {/* Texte en encre et en gris : seul le bord bleu signale la vidéo de l'expert (J21, 10 %). */}
-      <span className="self-start font-mono text-[13px] text-muted-foreground">
-        {detail(source)}
+      <span className="self-start text-[13px] text-muted-foreground">
+        <Chiffres texte={detail(source)} />
       </span>
     </button>
   );
@@ -183,9 +184,10 @@ function Video({ source, lancer }: { source: Source; lancer: boolean }) {
   const [lancee, setLancee] = useState(lancer);
   const [erreur, setErreur] = useState(false);
   const debut = secondes(source.minute);
-  // Sur ordinateur, le cadre reste bas : les mots de l'expert tiennent sous la vidéo (J21).
+  // Le cadre reste bas, en hauteur comme filmé : les mots de l'expert tiennent sous la vidéo,
+  // dans la fenêtre du téléphone comme dans la colonne de l'ordinateur (J21).
   const cadre =
-    "mx-auto block aspect-[300/530] max-h-[52dvh] w-full max-w-[236px] rounded-md min-[1100px]:max-h-[260px]";
+    "mx-auto block aspect-[300/530] max-h-[30dvh] w-full max-w-[236px] rounded-md min-[1100px]:max-h-[260px]";
 
   if (erreur || !source.url)
     return (
@@ -479,7 +481,8 @@ export function PanneauSource() {
           // Un appui sur le fond ferme la fenêtre.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-auto max-h-[88dvh] w-[min(92vw,440px)] overflow-y-auto rounded-xl border border-line bg-surface p-0 text-ink"
+        // Sur téléphone, la fenêtre monte du bas, sur toute la largeur (J21).
+        className="mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-[440px] overflow-y-auto rounded-t-2xl border border-b-0 border-line bg-surface p-0 pb-[env(safe-area-inset-bottom)] text-ink"
       >
         {ouverte && !large && (
           <>

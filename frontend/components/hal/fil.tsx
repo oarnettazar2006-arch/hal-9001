@@ -28,6 +28,27 @@ export function Heures({ texte }: { texte: string }) {
   );
 }
 
+/**
+ * Une ligne de mots et de chiffres (« Vidéo, à 00:10 », « Réponse au niveau 1 ») : les mots en
+ * Instrument Sans, seuls les chiffres en mono. Le mono ne porte jamais une phrase (DESIGN.md, J21).
+ */
+export function Chiffres({ texte }: { texte: string }) {
+  const morceaux = texte.split(/(\d[\d:/]*)/g);
+  return (
+    <>
+      {morceaux.map((m, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="font-mono">
+            {m}
+          </span>
+        ) : (
+          m
+        ),
+      )}
+    </>
+  );
+}
+
 /** « 55 ms » ou « 16,4 s ». */
 function dureeCalcul(ms: number) {
   if (ms < 1000) return `${Math.round(ms)} ms`;

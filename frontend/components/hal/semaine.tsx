@@ -127,6 +127,11 @@ export function Semaine({
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="titre-revient">
+        {/* La période de la vue, à la place de « Tout depuis 7h00 » du Service (J21). */}
+        <p className="mb-1.5 text-sm text-muted-foreground">
+          Les <span className="font-mono">{jours}</span> derniers jours,
+          jusqu&apos;au <span className="font-mono">{jourCourt(m.jusqua)}</span>
+        </p>
         <h2
           id="titre-revient"
           className="text-[22px] leading-tight font-bold tracking-[-0.01em] text-balance"
@@ -159,8 +164,10 @@ export function Semaine({
         aria-labelledby="titre-organes"
         className="rounded-lg border border-line bg-surface p-4"
       >
+        {/* « tout le secteur » : ces barres comptent tout le secteur, le titre du haut un seul
+            lieu (7 portes à la voie 11, 8 sur le secteur) (J21). */}
         <h2 id="titre-organes" className="text-xl font-bold">
-          Fiches par organe
+          Fiches par organe, tout le secteur
         </h2>
         {ouverts.length > 0 ? (
           <ul className="mt-3 flex flex-col gap-3.5">
