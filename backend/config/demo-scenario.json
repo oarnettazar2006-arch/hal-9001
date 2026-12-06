@@ -367,6 +367,65 @@
         "theme": "autre"
       },
       "note": "O25 : demande d'enregistrement du thème autre, pour le mode rejoué."
+    },
+    {
+      "nom": "sources-avant",
+      "methode": "GET",
+      "route": "/formation/sources",
+      "note": "O32 : sources de Formation après la validation de la boucle par Nadia. La vidéo de Michel sur les portes est à revoir (Retour terrain validé). Base : copie de la base de démo d'O14, scène depart du 05.12, réparation de Marc à 14h10 puis validation de Nadia, rejouées à la main avant l'enregistrement. Rendu par le rejoué au niveau 3 seulement."
+    },
+    {
+      "nom": "formation-question-revoir",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": {
+        "question": "Comment débloquer une porte qui ne se verrouille plus ?"
+      },
+      "indexer": false,
+      "ministral": true,
+      "note": "O32 : la question porte quand la vidéo de Michel est à revoir (source citée avec son avertissement). Rendue à l'étape revoir du cookie de démo (scène depot)."
+    },
+    {
+      "nom": "source-depot",
+      "methode": "POST",
+      "route": "/formation/sources",
+      "fichier": "procedure-porte-v2.md",
+      "champs": {
+        "titre": "Procédure porte, version 2 (document fictif)",
+        "auteur": "Nadia (référente formation)",
+        "date": "{today}",
+        "niveau": "1",
+        "remplace": "vid_michel_portes"
+      },
+      "note": "O32 : Nadia dépose « Procédure porte, version 2 », document fictif de backend/demo/ écrit d'après la solution de Marc. Il remplace la vidéo de Michel. Lancer hal-record avec --medias backend/demo."
+    },
+    {
+      "nom": "sources-apres",
+      "methode": "GET",
+      "route": "/formation/sources",
+      "indexer": false,
+      "note": "O32 : sources après le dépôt (vidéo de Michel remplacée). Rendu à l'étape depot du cookie de démo."
+    },
+    {
+      "nom": "formation-question-depot",
+      "methode": "POST",
+      "route": "/formation/question",
+      "corps": {
+        "question": "Comment débloquer une porte qui ne se verrouille plus ?"
+      },
+      "indexer": false,
+      "ministral": true,
+      "note": "O32 : la question porte après le dépôt : elle cite la version 2, avec « remplace » la vidéo de Michel. Rendue à l'étape depot du cookie de démo."
+    },
+    {
+      "nom": "source-patch",
+      "methode": "PATCH",
+      "route": "/formation/sources/{source-depot.source.media_id}",
+      "corps": {
+        "statut": "en_vigueur",
+        "revoir_le": "2027-06-06"
+      },
+      "note": "O32 : Nadia avance la prochaine revue de la version 2 à 6 mois. Joué en dernier : ne change aucune réponse enregistrée avant."
     }
   ]
 }

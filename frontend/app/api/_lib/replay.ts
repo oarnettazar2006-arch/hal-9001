@@ -15,7 +15,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { demandesReplay } from "./demandes";
-import { PUBLIC_LEVEL, readerLevel } from "./session";
+import { cookieValue, PUBLIC_LEVEL, readerLevel, readToken, SESSION_COOKIE } from "./session";
 import { trimEndChars } from "./trim-end";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -62,10 +62,14 @@ export type ReplayRequest = {
 //   boucle : the "Retour terrain" card of the loop was validated (O16,
 //            POST /formation/propositions/[id]/valider).
 // GET /brief then gives the brief after the repair (Léna in "resolus").
+//   revoir : O32, the sources carry their status: Michel's door video shows
+//            « à revoir » (set by the scene « depot » only);
+//   depot  : O32, « Procédure porte, version 2 » was uploaded and replaces it
+//            (POST /formation/sources).
 // POST /api/demo/reset clears the cookie. No cookie: the starting state.
 // O16: GET /api/demo/scene/<nom> sets a whole state at once (see scenes.ts).
 export const DEMO_COOKIE = "hal_demo";
-export const DEMO_STEPS = ["lena", "resolu", "boucle"] as const;
+export const DEMO_STEPS = ["lena", "resolu", "boucle", "revoir", "depot"] as const;
 export type DemoStep = (typeof DEMO_STEPS)[number];
 const DEMO_COOKIE_MAX_AGE = 24 * 60 * 60;
 
@@ -175,11 +179,18 @@ const REPLAY_DIR = path.join(process.cwd(), "lib", "api", "replay");
  * - after the repair: the brief and the metrics with Léna resolved;
  * - before the loop is validated: the door answer without the "Retour terrain" card;
  * - after it: no pending proposal, and the brief recorded at that moment.
+ * O32 (scene « depot »): the door answer citing Michel « à revoir », then, once
+ * version 2 is uploaded, the answer citing it and the sources list after the upload.
+ * Without these steps nothing changes: the battle 1 answers stay the recorded ones.
  */
 export function recordingForState(nom: string, steps: Set<DemoStep>): string {
   const resolu = steps.has("resolu");
   const boucle = steps.has("boucle");
+  if (nom === "formation-question" && steps.has("depot")) return "formation-question-depot";
+  if (nom === "formation-question" && steps.has("revoir")) return "formation-question-revoir";
   switch (nom) {
+    case "sources-avant":
+      return steps.has("depot") ? "sources-apres" : nom;
     case "brief-gare":
       return boucle ? "brief-gare-boucle" : resolu ? "brief-gare-apres" : nom;
     case "metriques-gare":
@@ -196,7 +207,8 @@ export function recordingForState(nom: string, steps: Set<DemoStep>): string {
 }
 
 // Generated ids in a path: sig_3f9a1c2b7d4e, prop_375196cd3d1c (same rule as backend/hal/record.py).
-const ID_SEGMENT = /^(sig|prop)_[A-Za-z0-9]+$/;
+// O32: Formation source ids too (vid_michel_portes, doc_3f9a1c2b7d4e, ret_6aa6a21362d1).
+const ID_SEGMENT = /^(sig|prop|vid|aud|doc|ret)_[A-Za-z0-9_]+$/;
 
 /** Same rules as normalize() in backend/hal/record.py. */
 export function normalize(value: unknown): Json {
@@ -242,6 +254,17 @@ export function routePattern(backendPath: string): string {
 
 function replayError(status: number, code: string, message: string): Response {
   return Response.json({ error: { code, message } }, { status, headers: { "x-echo-mode": "replay" } });
+}
+
+/** O32: same rule as the Python server (sources_account): 401 without a session, 403 below level 3. */
+const SOURCES_LEVEL = 3;
+
+export async function sourcesRefused(cookieHeader: string | null): Promise<Response | null> {
+  if ((await readerLevel(cookieHeader)) >= SOURCES_LEVEL) return null;
+  if (!readToken(cookieValue(cookieHeader, SESSION_COOKIE))) {
+    return replayError(401, "CONNEXION_REQUISE", "Connecte-toi pour accéder aux signalements en direct.");
+  }
+  return replayError(403, "ACCES_REFUSE", "Les sources de Formation sont réservées au niveau 3 (référent).");
 }
 
 async function readJson<T>(file: string): Promise<T | null> {
@@ -358,6 +381,12 @@ export async function replayResponse(request: ReplayRequest): Promise<Response> 
   }
   // O16: validating the loop's card makes it citable in Formation.
   if (method === "POST" && route === "/formation/propositions/[id]/valider") steps.add("boucle");
+  // O32: the sources are level 3 only, as on the Python server; an upload replaces Michel's video.
+  if (route === "/formation/sources" || route === "/formation/sources/[id]") {
+    const refused = await sourcesRefused(request.cookie);
+    if (refused) return refused;
+    if (method === "POST") steps.add("depot");
+  }
 
   // 2. Every other route: the index (exact request, else the closest one).
   if (!nom) {

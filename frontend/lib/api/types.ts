@@ -29,7 +29,76 @@ export type Source = {
    * « … » marks a cut. Absent or null in answers recorded before O25.
    */
   extrait?: string | null;
+  /**
+   * O32, Formation sources only. Absent: the source is in force (and in every
+   * answer recorded before O32). « a_revoir »: still cited, with its warning.
+   * A replaced or withdrawn source is never cited.
+   */
+  statut?: StatutSource;
+  /** O32: the sentence to show next to the source, e.g. « À revoir : revue dépassée depuis le 01.12.2026 ». */
+  avertissement?: string;
+  /** O32: the older source this one replaced (an upload with « remplace »). */
+  remplace?: SourceRef;
 };
+
+// ---- Sources of Formation (O32) ----
+
+/** Life of a Formation source. « a_revoir » also when `revoir_le` is passed (computed on reading). */
+export type StatutSource = "en_vigueur" | "a_revoir" | "remplacee" | "retiree";
+
+/** Another Formation source, named. */
+export type SourceRef = { media_id: string; titre: string };
+
+/** One source of the Formation base, as the referent (level 3) sees it. GET /api/formation/sources. */
+export type SourceFormation = {
+  media_id: string;
+  titre: string;
+  auteur: string;
+  /** "video" for video and audio, "document" for written sources (as in Source). */
+  type: "video" | "document";
+  /** ISO 8601 (AAAA-MM-JJ for an upload), null when unknown. */
+  date: string | null;
+  niveau: Niveau;
+  statut: StatutSource;
+  /** Next review, AAAA-MM-JJ; null: no date. */
+  revoir_le: string | null;
+  /** Why it is to review or withdrawn, e.g. « Retour terrain validé le 06.12 : 3 signalements ». */
+  motif: string | null;
+  /** The source that replaced this one (statut « remplacee »). */
+  remplace_par: SourceRef | null;
+  /** The source this one replaced. */
+  remplace: SourceRef | null;
+  /** Ready to show; null when in force. */
+  avertissement: string | null;
+};
+
+/** GET /api/formation/sources: to review first; `a_revoir` counts them. */
+export type SourcesResponse = { sources: SourceFormation[]; a_revoir: number };
+
+/** PATCH /api/formation/sources/<media_id>. « remplacee » only comes from an upload. */
+export type PatchSourceRequest = { statut: "en_vigueur" | "a_revoir" | "retiree"; motif?: string; revoir_le?: string };
+
+export type SourceResponse = { source: SourceFormation };
+
+/** POST /api/formation/sources (multipart). PDF, .txt or .md, 4 Mo at most. */
+export type DepotSourceRequest = {
+  fichier: Blob;
+  /** Only its extension tells Markdown from text; the server reads the type in the content. */
+  nomFichier?: string;
+  titre: string;
+  auteur: string;
+  /** AAAA-MM-JJ, default today. */
+  date?: string;
+  /** Default 1. */
+  niveau?: Niveau;
+  /** AAAA-MM-JJ, default 12 months from today. */
+  revoir_le?: string;
+  /** media_id of the source this upload replaces: it becomes « remplacee ». */
+  remplace?: string;
+};
+
+/** 201: the new source, and the replaced one (now « remplacee ») or null. */
+export type DepotSourceResponse = { source: SourceFormation; remplacee: SourceFormation | null };
 
 /**
  * O25: where an answer was computed. `modeles` lists only the local models
@@ -376,11 +445,12 @@ export type DemandesResponse = { demandes: DemandeEnregistrement[] };
  * lena: Léna's card validated. resolu: Marc's repair validated or a card resolved.
  * boucle (O16): the loop's "Retour terrain" card validated.
  */
-export type EtapeDemo = "lena" | "resolu" | "boucle";
+/** O32: « revoir », Michel's video shown « à revoir »; « depot », version 2 uploaded in its place. */
+export type EtapeDemo = "lena" | "resolu" | "boucle" | "revoir" | "depot";
 
 /** O16: a demo scene, opened by its link (cookies set, then redirect). */
 export type SceneDemo = {
-  nom: "depart" | "apres-lena" | "apres-marc" | "boucle" | "referent" | "stagiaire";
+  nom: "depart" | "apres-lena" | "apres-marc" | "boucle" | "referent" | "stagiaire" | "depot";
   titre: string;
   etapes: EtapeDemo[];
   /** Demo account signed in by the scene, null: signed out. */
@@ -450,6 +520,14 @@ export type ApiErrorCode =
   // Sign-in (O15):
   | "IDENTIFIANTS_INVALIDES"
   | "SESSION_INVALIDE"
+  | "CONNEXION_REQUISE"
+  | "ACCES_REFUSE"
+  // Sources of Formation (O32):
+  | "SOURCE_INCONNUE"
+  | "DOCUMENT_ILLISIBLE"
+  | "FICHIER_TROP_LOURD"
+  | "REQUETE_TROP_LOURDE"
+  | "FORMAT_REFUSE"
   // Added by the Next.js relay (frontend/app/api/):
   | "BACKEND_INDISPONIBLE"
   | "MOCK_ABSENT"

@@ -213,6 +213,17 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini (PR ouverte, fusion par le Chef après 11h00)
+Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour Oscar seul). PR sans fusion : le Chef fusionne après 11h00. L'interface est la tâche O33.
+- [x] Statut de chaque source Formation (`en_vigueur`, `a_revoir`, `remplacee`, `retiree`), `revoir_le`, `motif`, `remplace_par`, dans les métadonnées ChromaDB, sans réindexer ; recherche sans les sources remplacées ou retirées, filtre dans la requête comme le niveau
+- [x] « À revoir » : date de revue passée (calcul à la lecture) ou proposition de la boucle validée (source citée par le pont, motif « Retour terrain validé le 06.12 : 3 signalements »)
+- [x] Sources citées (Formation, pont, question du brief) : `statut`, `avertissement`, `remplace`, absents en vigueur
+- [x] Routes niveau 3 `GET`, `PATCH`, `POST /formation/sources` (PDF, `.txt`, `.md`, 4 Mio ; type lu dans le contenu ; nom tiré au hasard ; vidéo et audio 415) ; relais Next, client typé, fausses données, rejoué ; scène `depot` et document fictif `backend/demo/procedure-porte-v2.md`
+- [x] Ajout du Chef (oui d'Oscar 07h18, point 25 de Josué) : extrait coupé à la fin de la dernière phrase complète ; pont de `brief-gare`, `brief-gare-apres`, `brief-gare-boucle` réécrit
+- [x] `docs/API.md` v1.24 ; 487 pytest, 56 tests node, ruff, lint et build verts ; explication `.vca-tmp/explications/O32.md`
+- [x] Battle 1 rejouée, build de production, base `3745f09` contre branche, 9 liens des 4 tours à 1280 et 390 px : 18 textes sur 18 identiques hors extraits du pont (coupe demandée), 0 erreur, 0 réponse 5xx ; `/api/demo` ne change que par la scène `depot` ajoutée
+- [ ] Sonar local aux règles de Regis : sauté sur décision du Chef (disque plein, Docker tombé à 07h40), mesure par le Chef à l'intégration de 11h00
+
 ### R02 · Roadmap Regis (audit d'entraînement, 4,7/100) · fini · PR #62
 Bloquée par : R01, O30, J19 (PR #54 à #57) · Infos manquantes : -
 Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, aucun crédit ; seuils, pont, boucle et réponses rejouées inchangés.

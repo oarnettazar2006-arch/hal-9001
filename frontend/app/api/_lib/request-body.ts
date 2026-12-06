@@ -9,8 +9,12 @@ function fileLimit(name: "HAL_PHOTO_MAX_BYTES" | "HAL_AUDIO_MAX_BYTES", defaultB
   return bytes;
 }
 
+// O32: a written source, 4 MiB at most (same value as SOURCE_MAX_BYTES on the Python server).
+const SOURCE_UPLOAD_BYTES = 4 * MIB;
+
 function requestLimit(path: string, contentType: string | null): number {
   if (contentType?.split(";", 1)[0].trim().toLowerCase() !== "multipart/form-data") return MIB;
+  if (path === "/formation/sources") return MIB + SOURCE_UPLOAD_BYTES;
   if (path !== "/signalements" && path !== "/signalements/transcrire") return MIB;
   const photoBudget = MIB + fileLimit("HAL_PHOTO_MAX_BYTES", 10 * MIB);
   return path === "/signalements" ? photoBudget : photoBudget + fileLimit("HAL_AUDIO_MAX_BYTES", 25 * MIB);
