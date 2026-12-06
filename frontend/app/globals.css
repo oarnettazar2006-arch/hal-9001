@@ -149,6 +149,17 @@
     font-size: 16px;
     line-height: 1.55;
   }
+  /* Fond marbre très léger, veines bleu clair (J21, version 2 choisie par Josué).
+     Calque fixe sous la page : il ne se redessine pas au défilement. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0022 0.0075' numOctaves='5' seed='11' result='t'/%3E%3CfeColorMatrix in='t' type='luminanceToAlpha' result='a'/%3E%3CfeComponentTransfer in='a' result='v'%3E%3CfeFuncA type='table' tableValues='1 0.4 0.08 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23548cff'/%3E%3CfeComposite in2='v' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.07'/%3E%3C/svg%3E")
+      center / cover no-repeat;
+  }
   html {
     @apply font-sans;
     scrollbar-color: var(--line-strong) transparent;
@@ -360,6 +371,9 @@ dialog[open]::backdrop {
   html,
   body {
     background: transparent;
+  }
+  body::before {
+    display: none;
   }
   .feuille,
   .feuille * {
