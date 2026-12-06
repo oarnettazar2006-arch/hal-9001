@@ -76,7 +76,7 @@ export function BoutonSource({
       className={cn(
         "grid min-h-12 w-full grid-rows-[auto_auto] items-center gap-x-2.5 rounded-md border bg-surface px-3 py-2 text-left transition-colors duration-150 ease-hal hover:bg-sunk",
         expert
-          ? "grid-cols-[auto_1fr] border-(--teal-edge) text-teal-text"
+          ? "grid-cols-[auto_1fr] border-(--teal-edge) text-ink"
           : "grid-cols-1 border-line",
         className,
       )}
@@ -85,12 +85,8 @@ export function BoutonSource({
       <span className="min-w-0 self-end text-[15px] font-semibold [overflow-wrap:anywhere]">
         <Heures texte={source.titre} />
       </span>
-      <span
-        className={cn(
-          "self-start font-mono text-xs",
-          expert ? "text-teal-text" : "text-muted-foreground",
-        )}
-      >
+      {/* Texte en encre et en gris : seul le bord bleu signale la vidéo de l'expert (J21, 10 %). */}
+      <span className="self-start font-mono text-xs text-muted-foreground">
         {detail(source)}
       </span>
     </button>
@@ -256,7 +252,7 @@ function Video({ source }: { source: Source }) {
       )}
       <figcaption className="mt-2.5 flex items-baseline justify-between gap-3">
         <strong className="font-semibold">{source.titre}</strong>
-        <span className="shrink-0 text-teal-text">
+        <span className="shrink-0 text-muted-foreground">
           Ouverte à{" "}
           <span className="font-mono">{source.minute ?? "00:00"}</span>
         </span>
@@ -377,9 +373,12 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
           href={source.url}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-teal-text px-4 font-semibold text-surface transition-colors duration-150 ease-hal hover:bg-(--teal-hover)"
+          className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-teal-text px-4 font-semibold text-surface transition-colors duration-150 ease-hal hover:bg-(--teal-hover) min-[1100px]:min-h-11 min-[1100px]:text-[15px]"
         >
-          <ExternalLink className="size-5" aria-hidden />
+          <ExternalLink
+            className="size-5 min-[1100px]:size-[18px]"
+            aria-hidden
+          />
           {source.page
             ? `Ouvrir le document à la page ${source.page}`
             : "Ouvrir le document"}

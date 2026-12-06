@@ -154,7 +154,7 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - La couleur vive a trois emplois, et trois seulement :
   - bleu de marque (choisi par Josué le 06.12.2026 à 02h47, famille ton sur ton autour de #548cff) : accent `teal` #548cff pour le symbole du logo et le filet du pont ; profond `teal-text` #2f3fae pour tout plein : élément choisi (onglet, vue, niveau, puce), action principale (bouton plein, envoi, micro) et compteur, texte blanc dessus, survol `teal-hover` ; pâle `teal-bg` #e1e9ff pour la pastille de citation. Les noms `teal` restent dans le code. Le texte reste en encre ;
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
-  - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert (fond `sunk`, filet gauche de 3 px en `teal`, texte en encre), la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente, le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
+  - repères bleus (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert (fond `sunk`, filet gauche de 3 px en `teal`, texte en encre), le bord de la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe, un chiffre ou un texte courant n'est jamais bleu. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` vaut l'encre.
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).
 - Verre du dock (recette exacte de V2-4) : `glass`, bord `glass-edge`, creux de la barre de chat `glass-bar`, flou de 20 px, saturation 1,5.
 - Gravité moyenne : `moyenne-text` sur `moyenne-bg`. Gravité basse et carte réglée : neutres (`sunk`).
@@ -208,15 +208,15 @@ Un seul format d'heure : « 7h00 », « 19h00 », toujours en Fragment Mono, dan
 
 ## Components
 - Dock : 3 onglets en grille égale (48 px de haut sur le site, 44 px au moins ; 15 px, 600 ; au repos `muted` sans fond ; l'actif en pilule `teal-text`, texte `surface` ; dès 1100 px, onglets et barre tiennent sur une seule ligne, choix de Josué le 06.12.2026 à 03h12 : les onglets à gauche, chacun à la taille de son texte, l'actif en pilule pâle `teal-bg`, texte `teal-text` ; la barre prend le reste ; pendant la dictée, les onglets se replient en largeur), puis la barre de chat de l'écran courant : 56 px de haut, creux `glass-bar`, champ, appareil photo et micro sur Informer, envoi. Boutons ronds de 46 px ; le micro est plein (`teal-text`). Le contenu défile dessous : on le voit flou à travers le verre.
-- Bouton principal : pilule `ink`, texte `surface`, 48 px, 600. Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
+- Bouton principal : pilule `teal-text`, texte `surface`, 48 px, 600 ; dès 1100 px, 44 px et 15 px, comme les onglets et les puces : jamais de « pavé ». Bouton secondaire : pilule `surface`, bordure `line-strong` (V2-4 met `line` ; on garde `line-strong` pour le contraste 3:1).
 - Pastille de gravité : pilule, 13 px, 600, icône et mot ; haute en `haute-text` sur `haute-bg`, moyenne en `moyenne-text` sur `moyenne-bg`, basse en `ink` sur `sunk`.
-- Compteur : pastille `ink` de 26 px, chiffre mono 13 px en `surface`.
+- Compteur : pastille `teal-text` de 26 px, chiffre mono 13 px en `surface`.
 - Fiche proposée (Informer) : bloc `sunk`, rayon 12 px, titre 20 px, puis les champs en deux colonnes sous un filet `line` (libellé 13 px `muted`, valeur 500).
 - Puce : pilule de 44 px au moins (personne, niveau). Question d'exemple : rectangle arrondi, texte à gauche.
 - Bulle de l'agent : `ink`, à droite, coin bas droit de 6 px. Écho ne répond jamais dans une bulle.
 - Carte de problème : pastille de gravité et heure, titre « Rame 63B, porte », lieu, description, bloc du pont, source en pied.
-- Pont vers la procédure : bloc `teal-bg` sans bordure (V2-4 : `.e-pont`), libellé, texte en `teal-ink`, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
-- Bouton de source : 48 px au moins, rayon 12 px, titre 15 px 600 en Instrument Sans, détail court (date, minute, page) en mono 13 px. Titre sans mention de chantier (« provisoire », « test »). Seule la vidéo porte une vignette neutre (sarcelle, bord `teal-edge`). Pas d'icône répétée sous chaque problème.
+- Pont vers la procédure : bloc `sunk`, filet gauche de 3 px en `teal` (V2-4 : `.e-pont`), petit libellé en `teal-text`, texte en encre, bouton de la vidéo de l'expert, puis l'extrait de ses mots.
+- Bouton de source : 48 px au moins, rayon 12 px, titre 15 px 600 en Instrument Sans, détail court (date, minute, page) en mono 13 px. Titre sans mention de chantier (« provisoire », « test »). Seule la vidéo porte une vignette neutre et un bord `teal-edge` ; son titre reste en encre, son détail en gris. Dès 1100 px, le bouton « Ouvrir le document » fait 44 px, comme le bouton principal. Pas d'icône répétée sous chaque problème.
 - Extrait (O25) : les mots exacts du passage cité, entre guillemets, sous chaque source de la réponse. Les sources passent alors en colonne.
 - Badge de calcul (O25), sous la réponse : « Calculé sur notre machine · modèles · durée · aucune IA externe ». Modèles et durée en mono.
 - Numéro de citation : 24 px, chiffre mono 13 px en `teal-text` sur `teal-bg`, zone d'appui élargie à 44 px, collé à la ponctuation qui le suit.
