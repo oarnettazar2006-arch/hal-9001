@@ -41,7 +41,7 @@ from hal.signaler.models import (
     StatusUpdate,
 )
 from hal.signaler.photo import Photo, PhotoStore, prepare
-from hal.signaler.reference import Sector, glossary_block, whisper_prompt
+from hal.signaler.reference import Reference, glossary_block, whisper_prompt
 from hal.signaler.store import CreateOperation, ReportRepository, TerrainIndex
 
 log = logging.getLogger(__name__)
@@ -186,8 +186,7 @@ class SignalerService:
         embedder: Embedder,
         repository: ReportRepository,
         index: TerrainIndex,
-        sectors: list[Sector],
-        glossary: list[str],
+        reference: Reference,
         timezone: str,
         extract: Callable[[Path, Path], Path] = extract_audio,
         clock: Callable[[], datetime] | None = None,
@@ -207,10 +206,10 @@ class SignalerService:
         self._embedder = embedder
         self._repository = repository
         self._index = index
-        self.sectors = sectors
-        self._sector_ids = {sector.id for sector in sectors}
-        self._glossary = glossary
-        self._whisper_prompt = whisper_prompt(glossary)
+        self.sectors = reference.sectors
+        self._sector_ids = {sector.id for sector in reference.sectors}
+        self._glossary = reference.glossary
+        self._whisper_prompt = whisper_prompt(reference.glossary)
         self._zone = ZoneInfo(timezone)
         self._extract = extract
         self._clock = clock or (lambda: datetime.now(UTC))

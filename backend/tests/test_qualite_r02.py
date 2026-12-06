@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import inspect
 import random
 import re
 import struct
@@ -25,6 +26,7 @@ from hal.formation.answer import keep_cited_sentences
 from hal.metriques.service import still_open
 from hal.signaler import photo
 from hal.signaler import service as signaler_service
+from hal.signaler.reference import load_glossary, load_sectors, whisper_prompt
 
 HAL = Path(__file__).resolve().parents[1] / "hal"
 
@@ -268,6 +270,18 @@ def test_regexes_stay_fast_on_long_runs_of_spaces() -> None:
     assert _NOW["grouped"].search("[1" + ", 1" * 50_000) is None
     assert _NOW["sentence"].split("a" + long_spaces) == ["a" + long_spaces]
     assert time.perf_counter() - start < 1.0
+
+
+def test_signaler_reads_sectors_and_glossary_from_one_reference(signaler, settings) -> None:
+    """(11) SignalerService takes 13 parameters besides self (Sonar S107: 13 at most), not 14:
+    sectors and glossary come in one Reference."""
+    sectors = load_sectors(settings.sectors_path)
+    glossary = load_glossary(settings.glossary_path)
+    assert signaler.sectors == sectors
+    assert signaler._whisper_prompt == whisper_prompt(glossary)
+    parameters = inspect.signature(signaler_service.SignalerService.__init__).parameters
+    assert len(parameters) - 1 == 13
+    assert "reference" in parameters and "sectors" not in parameters and "glossary" not in parameters
 
 
 def test_answer_pipeline_unchanged_on_markers() -> None:
