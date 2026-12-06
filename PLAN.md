@@ -213,6 +213,18 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini · PR #70 (fusion par le Chef après 11h00)
+Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour Oscar seul). PR sans fusion : le Chef fusionne après 11h00. L'interface est la tâche O33.
+- [x] Statut de chaque source Formation (`en_vigueur`, `a_revoir`, `remplacee`, `retiree`), `revoir_le`, `motif`, `remplace_par`, dans les métadonnées ChromaDB, sans réindexer ; recherche sans les sources remplacées ou retirées, filtre dans la requête comme le niveau
+- [x] « À revoir » : date de revue passée (calcul à la lecture) ou proposition de la boucle validée (source citée par le pont, motif « Retour terrain validé le 06.12 : 3 signalements »)
+- [x] Sources citées (Formation, pont, question du brief) : `statut`, `avertissement`, `remplace`, absents en vigueur
+- [x] Routes niveau 3 `GET`, `PATCH`, `POST /formation/sources` (PDF, `.txt`, `.md`, 4 Mio ; type lu dans le contenu ; nom tiré au hasard ; vidéo et audio 415) ; relais Next, client typé, fausses données, rejoué ; scène `depot` et document fictif `backend/demo/procedure-porte-v2.md`
+- [x] Ajout du Chef (oui d'Oscar 07h18, point 25 de Josué) : extrait coupé à la fin de la dernière phrase complète ; pont de `brief-gare`, `brief-gare-apres`, `brief-gare-boucle` réécrit
+- [x] `docs/API.md` v1.24 ; 487 pytest, 56 tests node, ruff, lint et build verts ; explication `.vca-tmp/explications/O32.md`
+- [x] Battle 1 rejouée, build de production, `main` `8d35cd3` (après O34) contre branche, un build à la fois, 9 liens des 4 tours à 1280 et 390 px : 18 textes sur 18 identiques hors extraits du pont (coupe demandée), 0 erreur, 0 réponse 5xx ; `/api/demo` ne change que par la scène `depot` ajoutée, `/api/brief` que par ses extraits (6 scènes vérifiées)
+- [ ] Sonar local aux règles de Regis : sauté sur décision du Chef (disque plein, Docker tombé à 07h40), mesure par le Chef à l'intégration de 11h00
+- [ ] À faire après le hackathon (CodeRabbit, PR #70, 3 remarques « Heavy lift », réponses sur GitHub) : (1) reprise après échec partiel de `flag_for_review` après la décision (`loop.py`) ; (2) course entre `flag_for_review` et un PATCH ou un dépôt, un seul verrou ou une écriture atomique (`sources.py`) ; (3) fin de remplacement reprenable après l'ingestion (`sources.py`), sans créer deux versions actives
+
 ### O34 · Plus aucune vidéo de formation dans la Relève · fini
 Bloquée par : - · Infos manquantes : -
 Décision d'Oscar, 06.12 à 07h13 : « pour l'onglet relève enlève la vidéo, je trouve pas pertinent le fait qu'il y ait des vidéos de formation dans cet onglet ». Front seulement, aucune bibliothèque, aucun crédit, aucune couleur nouvelle.

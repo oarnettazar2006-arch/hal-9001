@@ -1,14 +1,19 @@
 /** A dropped response can arrive after a field report or decision was saved. */
 export function changesFieldData(method: string | undefined, path: string): boolean {
-  if (method === "PATCH") return path.startsWith("/signalements/");
-  return method === "POST" && (path === "/signalements" || path.startsWith("/formation/propositions/"));
+  // O32: a source's status or an upload is a write too (the referent's sources).
+  if (method === "PATCH") return path.startsWith("/signalements/") || path.startsWith("/formation/sources/");
+  return method === "POST" && (
+    path === "/signalements" || path.startsWith("/formation/propositions/") || path === "/formation/sources"
+  );
 }
 
 export const VERIFY_COOKIE = "hal_verifier_direct";
 
 /** The marker only affects reads of this collection in this browser session. */
 export function verificationPath(writePath: string): string {
-  return writePath.startsWith("/formation/propositions/") ? "/formation/propositions" : "/fil";
+  if (writePath.startsWith("/formation/propositions/")) return "/formation/propositions";
+  if (writePath.startsWith("/formation/sources")) return "/formation/sources";
+  return "/fil";
 }
 
 export function verificationCookie(collection: string): string {

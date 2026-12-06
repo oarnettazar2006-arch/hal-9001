@@ -14,6 +14,8 @@ if TYPE_CHECKING:
     from hal.config import Settings
 
 MIB = 1024 * 1024
+# O32: same value as SOURCE_MAX_BYTES in hal.formation.sources (a written source, 4 MiB at most).
+SOURCE_UPLOAD_BYTES = 4 * MIB
 
 
 def _limit(path: str, content_type: str, settings: Settings) -> int:
@@ -22,6 +24,8 @@ def _limit(path: str, content_type: str, settings: Settings) -> int:
             return MIB + settings.photo_max_bytes + settings.audio_max_bytes
         if path == "/signalements":
             return MIB + settings.photo_max_bytes
+        if path == "/formation/sources":
+            return MIB + SOURCE_UPLOAD_BYTES
     return MIB
 
 

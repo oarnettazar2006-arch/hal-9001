@@ -111,6 +111,15 @@ def test_route_pattern_hides_generated_ids():
     assert route_pattern("/brief/question") == "/brief/question"
 
 
+def test_route_pattern_ids_stay_ascii_like_the_relay():
+    # S01: \w with re.ASCII, same set as the old [A-Za-z0-9_] and as \w in replay.ts.
+    assert route_pattern("/formation/sources/doc_3f9a1c2b7d4e") == "/formation/sources/[id]"
+    assert route_pattern("/formation/sources/vid_michel_portes") == "/formation/sources/[id]"
+    assert route_pattern("/formation/sources/doc_é") == "/formation/sources/doc_é"
+    assert route_pattern("/formation/sources/doc_٣") == "/formation/sources/doc_٣"
+    assert route_pattern("/formation/sources/doc_") == "/formation/sources/doc_"
+
+
 # --- Scenario ----------------------------------------------------------------
 
 
@@ -120,8 +129,11 @@ def test_the_shipped_scenario_follows_the_demo():
 
     assert len(names) == len(set(names))
     # At most 10 Ministral calls for a full recording (task O06, part 2), plus
-    # one for the door answer before the loop is validated (O16, demo scenes).
-    assert sum(step.ministral for step in steps) <= 11
+    # one for the door answer before the loop is validated (O16, demo scenes),
+    # plus two for O32 (door answer with Michel to review, then citing version 2).
+    assert sum(step.ministral for step in steps) <= 13
+    # O32: the scene answers of the « depot » scene are read by name, like those of O16.
+    assert all(not step.indexer for step in steps if step.nom in {"formation-question-revoir", "formation-question-depot", "sources-apres"})
     # O16: the scene recordings are read by name, never matched from the index.
     scenes = {"propositions-depart", "formation-question-depart", "propositions-boucle", "brief-gare-boucle"}
     assert all(not step.indexer for step in steps if step.nom in scenes)

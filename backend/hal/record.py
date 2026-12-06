@@ -47,7 +47,9 @@ STEP_TIMEOUT_SECONDS = 300.0
 NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 # Path segments that are generated ids: sig_3f9a1c2b7d4e, prop_375196cd3d1c.
-ID_SEGMENT = re.compile(r"^(sig|prop)_[A-Za-z0-9]+$")
+# O32: Formation source ids too (vid_michel_portes, doc_3f9a1c2b7d4e, ret_6aa6a21362d1).
+# re.ASCII keeps \w to [A-Za-z0-9_], the same as \w in replay.ts (no accented letters).
+ID_SEGMENT = re.compile(r"^(sig|prop|vid|aud|doc|ret)_\w+$", re.ASCII)
 METHODS = {"GET", "POST", "PATCH"}
 
 
@@ -101,6 +103,18 @@ class Step:
     # O15: the step runs signed in with this demo account (password from
     # --mots-de-passe, never in Git). Its level goes into the index.
     compte: str | None = None
+    # O32: a written source sent as the multipart field « fichier » (file in --medias).
+    fichier: str | None = None
+
+    @property
+    def upload(self) -> tuple[str, str] | None:
+        """(multipart field, file name in --medias) of a voice note or a source, else None."""
+
+        if self.audio is not None:
+            return "audio", self.audio
+        if self.fichier is not None:
+            return "fichier", self.fichier
+        return None
 
 
 def load_scenario(path: Path) -> list[Step]:
@@ -138,8 +152,9 @@ def _step(position: int, item: Any, seen: set[str]) -> Step:
     if not isinstance(route, str) or not route.startswith("/"):
         raise ScenarioError(f"Étape « {nom} » : « route » commence par / (chemin du backend, sans /api).")
     audio = item.get("audio")
-    if audio is not None and item.get("corps") is not None:
-        raise ScenarioError(f"Étape « {nom} » : « audio » ou « corps », pas les deux.")
+    fichier = item.get("fichier")
+    if sum(value is not None for value in (audio, fichier, item.get("corps"))) > 1:
+        raise ScenarioError(f"Étape « {nom} » : « audio », « fichier » ou « corps », pas les deux.")
     return Step(
         nom=nom,
         methode=methode,
@@ -152,6 +167,7 @@ def _step(position: int, item: Any, seen: set[str]) -> Step:
         ministral=bool(item.get("ministral", False)),
         note=str(item.get("note", "")),
         compte=str(item["compte"]) if item.get("compte") else None,
+        fichier=str(fichier) if fichier is not None else None,
     )
 
 
@@ -273,10 +289,10 @@ def play(
 def _send(
     step: Step, client: Any, path: str, query: dict[str, str], medias: Path | None, results: dict[str, Any], today: str
 ) -> tuple[Any, Any]:
-    """Sends one step: its voice note, or its JSON body (R02: split out of play). Returns (response, sent)."""
+    """Sends one step: its voice note or source file, or its JSON body (R02: split out of play). Returns (response, sent)."""
 
-    if step.audio is not None:
-        return _send_audio(step, client, path, query, medias, partial(resolve, step.champs, results, today))
+    if step.upload is not None:
+        return _send_upload(step, client, path, query, medias, partial(resolve, step.champs, results, today))
     sent = resolve(step.corps, results, today)
     response = client.request(
         step.methode,
@@ -287,27 +303,28 @@ def _send(
     return response, sent
 
 
-def _send_audio(
+def _send_upload(
     step: Step, client: Any, path: str, query: dict[str, str], medias: Path | None, resolve_fields: Callable[[], Any]
 ) -> tuple[Any, Any]:
-    """Sends a step's voice note with its form fields (R02: split out of play)."""
+    """Sends a step's voice note (O06) or written source (O32) with its form fields (R02: split out of play)."""
 
+    field_name, file_name = step.upload or ("audio", "")
     if medias is None:
-        raise ScenarioError(f"Étape « {step.nom} » : note audio, ajoute --medias <dossier>.")
-    audio_path = (medias / step.audio).expanduser()
-    if not audio_path.is_file():
-        raise ScenarioError(f"Étape « {step.nom} » : fichier audio absent : {audio_path}")
-    mime = mimetypes.guess_type(audio_path.name)[0] or "application/octet-stream"
+        raise ScenarioError(f"Étape « {step.nom} » : fichier « {field_name} », ajoute --medias <dossier>.")
+    file_path = (medias / file_name).expanduser()
+    if not file_path.is_file():
+        raise ScenarioError(f"Étape « {step.nom} » : fichier absent : {file_path}")
+    mime = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
     fields = resolve_fields()
-    with audio_path.open("rb") as handle:
+    with file_path.open("rb") as handle:
         response = client.request(
             step.methode,
             path,
             params=query or None,
             data=fields,
-            files={"audio": (audio_path.name, handle, mime)},
+            files={field_name: (file_path.name, handle, mime)},
         )
-    return response, {"audio": step.audio, **fields}
+    return response, {field_name: file_name, **fields}
 
 
 def _json_body(response: Any) -> Any:
@@ -348,16 +365,18 @@ class StepFailed(Exception):
 
 def index_entry(item: Recorded) -> dict[str, Any]:
     step = item.step
-    is_audio = step.audio is not None
+    # A multipart step (voice note, or O32 written source) never matches by content:
+    # any multipart request of that route gets the recorded one (« audio » in the index).
+    upload = step.upload
+    is_audio = upload is not None
     return {
         "nom": step.nom,
         "methode": step.methode,
         "chemin": item.path,
         "route": route_pattern(item.path),
         "requete": normalize(item.query),
-        # A voice note never matches by content: any audio gets the recorded one.
         "corps": None if is_audio else normalize(item.sent),
-        "champs": normalize({k: v for k, v in item.sent.items() if k != "audio"}) if is_audio else None,
+        "champs": normalize({k: v for k, v in item.sent.items() if k != upload[0]}) if upload else None,
         "audio": is_audio,
         "repli": step.repli,
         "fichier": f"{step.nom}.json",

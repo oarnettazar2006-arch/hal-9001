@@ -1,0 +1,51 @@
+{
+  "nom": "formation-question-revoir",
+  "methode": "POST",
+  "chemin": "/formation/question",
+  "requete": {},
+  "envoye": {
+    "question": "Comment débloquer une porte qui ne se verrouille plus ?"
+  },
+  "statut": 200,
+  "reponse": {
+    "reponse": "Quand une porte ne se verrouille plus, il faut d’abord appuyer trois secondes sur le bouton de réarmement depuis le pupitre du conducteur [1]. Si le verrouillage ne fonctionne toujours pas après réarmement, il faut nettoyer le capteur de fin de course de la porte concernée [2][1]. Le voyant vert doit s’allumer après le réarmement pour confirmer que le système est opérationnel [1].",
+    "sources": [
+      {
+        "type": "video",
+        "id": "vid_michel_portes",
+        "titre": "Michel · portes",
+        "auteur": "Michel",
+        "date": null,
+        "minute": "00:10",
+        "page": null,
+        "url": "/media/michel-portes.mp4#t=10",
+        "extrait": "Premier cas le plus fréquent, la porte ne se verrouille plus. Quand une porte ne se verrouille plus, on la réarme depuis le pupitre du conducteur. On appuie trois secondes sur le bouton de réarmement, puis on vérifie que le voyant vert s'allume.",
+        "statut": "a_revoir",
+        "avertissement": "À revoir : Retour terrain validé le 06.12 : 3 signalements"
+      },
+      {
+        "type": "document",
+        "id": "ret_6aa6a21362d1",
+        "titre": "Retour terrain · Porte",
+        "auteur": "Retour terrain",
+        "date": "2026-12-06T07:36:00+01:00",
+        "minute": null,
+        "page": null,
+        "url": null,
+        "extrait": "Problème signalé 3 fois : la porte de la deuxième voiture ne se verrouille pas après réarmement depuis le pupitre (Léna, le 05/12 à 9h04) ; la porte ne se ferme pas correctement et le verrouillage ne fonctionne pas, même après réarmement au pupitre (Sami, le 05/12 à 10h15) ; la…"
+      }
+    ],
+    "sait": true,
+    "calcul": {
+      "local": true,
+      "ia_externe": false,
+      "modeles": [
+        "bge-m3",
+        "ministral-3:14b"
+      ],
+      "duree_ms": 24150,
+      "mesure": "2026-12-06T07:36:58+01:00"
+    }
+  },
+  "note": "O32 : la question porte quand la vidéo de Michel est à revoir (source citée avec son avertissement). Rendue à l'étape revoir du cookie de démo (scène depot)."
+}
