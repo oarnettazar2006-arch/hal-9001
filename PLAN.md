@@ -59,7 +59,7 @@ Bloquée par : J02, J04 · Infos manquantes : vraie vidéo de Michel dans `front
 Bloquée par : O09 · Infos manquantes : -
 - [x] `formation-propositions.json`, `formation-proposition-valider.json`, `formation-proposition-rejeter.json`, au format de `docs/API.md` v1.7 (partie « Boucle »)
 
-### J06 · Journal : noter à la voix ou au texte · à faire
+### J06 · Journal : noter à la voix ou au texte · abandonnée, remplacée par O26 (Informer)
 Bloquée par : J02, J04 · Infos manquantes : -
 - [ ] Gros bouton « Noter », écoute de 20 s, transcription mot à mot, repli au clavier
 - [ ] Fiche proposée, « Valider » ou « Corriger », confirmation « Noté »
@@ -72,24 +72,24 @@ Bloquée par : - · Infos manquantes : métier de la démo (questions provisoire
 - [x] Question de précision à options (2 au plus), puis la réponse ; marche aussi avec la réponse actuelle sans étapes
 - [x] États : vide, chargement, erreur avec « Réessayer », champ vide, « Je ne sais pas. » ; vérifiée à 375 et 1280 px
 
-### J09 · Pages impeccables · à faire
+### J09 · Pages impeccables · abandonnée, remplacée par O26 et O30
 Bloquée par : J05, J06, J08 · Infos manquantes : -
 - [ ] États vide, chargement et erreur sur chaque écran
 - [ ] Textes relus selon la voix de `DESIGN.md`
 - [ ] Vérifiées à 375 et 1280 px, cibles de 48 px, focus visible
 
-### J10 · Transitions et détails · à faire
+### J10 · Transitions et détails · abandonnée (gel à 07h00)
 Bloquée par : J09 · Infos manquantes : -
 - [ ] Animations de la partie « Motion » de `DESIGN.md`, rien au-delà de 400 ms
 - [ ] Fondu seul si les animations sont réduites
 
-### J11 · Vraies données de démo · à faire
+### J11 · Vraies données de démo · abandonnée, remplacée par O06 et O30 (vidéo de Michel à 00:10)
 Bloquée par : J10 · Infos manquantes : vraie vidéo de Michel dans `frontend/public/media/`
 - [ ] Parcours complet : Léna 9h04, Quentin 19h00, Michel 12:34
 - [ ] Données de test retirées
 
 ### J12 · Tests du parcours, puis mise en ligne · à faire
-Bloquée par : J11 · Infos manquantes : -
+Bloquée par : version battle (O06) · Infos manquantes : -
 - [ ] Parcours joué trois fois de suite sans accroc en local
 - [ ] Lien de la version battle (Oscar, dim. 08h00) ouvert sur téléphone ; petites retouches après seulement
 
@@ -98,7 +98,7 @@ Bloquée par : J05 · Infos manquantes : jour de la finale (`JOUR_DEMO` dans `fr
 - [x] Bouton « Mon service » dans l'en-tête du Direct, horaire en cours ; panneau arrivée et départ, bouton « Enregistrer », erreur si même heure
 - [x] Brief depuis la fin du service précédent (`depuis` envoyé au serveur), filtré côté front jusqu'au départ ; défaut 19:00 à 07:00, gardé en sessionStorage ; vérifiée à 375 et 1280 px
 
-### J17 · Interface « Un seul verre » (vitrine V2-4) sur le vrai site · en cours
+### J17 · Interface « Un seul verre » (vitrine V2-4) sur le vrai site · abandonnée, PR #43 fermée, remplacée par O26 (PR #48)
 Bloquée par : J09 · Infos manquantes : -
 - [x] Jetons clairs, Instrument Sans et Fragment Mono, logo Écho, bandeau, en-tête, dock en verre (onglets et barre de chat)
 - [x] Rapport, Relève et Questions (noms choisis par Josué, 19h58) en fil, branchés sur l'API ; sources en colonne (1100 px et plus) ou en fenêtre
@@ -116,6 +116,11 @@ Bloquée par : - · Infos manquantes : -
 ### J19 · Plafond des questions dans DESIGN.md (prompt de zone d'Oscar, O30) · fini
 Bloquée par : O29 · Infos manquantes : -
 - [x] Ligne `QUESTION_TROP_LONGUE` après celle de `NOTE_TROP_LONGUE`
+
+### J22 · HACKATHON.md et partie de Josué à jour · fini
+Bloquée par : - · Infos manquantes : -
+- [x] `HACKATHON.md` : direction de design, noms des onglets, gabarits vides retirés
+- [x] `PLAN.md` : statuts de J06, J09 à J12 et J17
 
 ### X02 · Déclarer le sujet à l'organisation · fini
 Bloquée par : - · Infos manquantes : -

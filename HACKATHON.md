@@ -20,10 +20,10 @@ Grille du règlement (art. 6.2) : 5 critères de même poids, notés de 1 à 5, 
 | Critère | Poids | Ce qui le maximise | Propriétaire |
 |---|---|---|---|
 | Idée et pertinence du problème adressé | 5 pts | Montrer le pont entre le savoir des experts et les événements du terrain ; appuyer le problème sur des chiffres sourcés | Giovanni |
-| Qualité et fonctionnalité du MVP | 5 pts | Faire fonctionner Signaler, puis Brief avec le pont, de bout en bout avant samedi 18h00 | Oscar |
+| Qualité et fonctionnalité du MVP | 5 pts | Faire fonctionner Informer, puis la Relève avec le pont, de bout en bout avant samedi 18h00 | Oscar |
 | Qualité de la démonstration | 5 pts | Montrer Léna à 9h04, le brief de Quentin à 19h00 et l'accès à la vidéo de Michel au bon moment ; filmer et sous-titrer | Josué |
 | Qualité du pitch | 5 pts | Expliquer le problème et la solution en une minute ; préparer les réponses de `QUESTIONS-JURY.md` | Giovanni |
-| Design et expérience utilisateur | 5 pts | Faciliter l'usage sur téléphone ; suivre la direction bleu nuit et champagne | Josué |
+| Design et expérience utilisateur | 5 pts | Faciliter l'usage sur téléphone ; suivre la direction « Un seul verre » de `DESIGN.md` (accent sarcelle) | Josué |
 | BONUS : Ship Clean | Valeur non affichée | Utiliser les outils de sécurité transmis à l'équipe (VibeDefend ou audit CybeDefend selon le choix d'Oscar et Josué), conserver une preuve avant et après correction, examiner les outils partenaires RTK et rencontrer les mentors au checkpoint de 18h00 | Oscar (code), Josué (mentoring) |
 
 Égalité : le critère MVP départage, puis la démo, puis la voix du président du jury (art. 6.2 bis).
@@ -63,11 +63,5 @@ La ligne « BONUS : Ship Clean » figure sur la photo du barème transmise dans 
 |---|---|---|---|---|---|
 | inconnu | inconnu | IA frugale, éthique, souveraine ; URL publique ; 3 min en battle | inconnu | MVP en ligne, présentation sur URL publique, mail de dépôt avant dim. 14h00 | inconnu |
 
-## Question décisionnelle
-- Comment ... ?
-- La plupart des équipes proposeront :
-
 ## Jury (portrait en 5 lignes)
 - Inria (transcrit : « INREA ») siège au jury dimanche. Reste : inconnu.
-
-## Vague 1 (3 à 5 points, avec sources)
