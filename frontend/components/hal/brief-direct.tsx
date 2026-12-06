@@ -23,11 +23,7 @@ import {
 } from "@/components/hal/fil";
 import { BoutonMonService } from "@/components/hal/mon-service";
 import { Semaine } from "@/components/hal/semaine";
-import {
-  BoutonSource,
-  ListeSources,
-  TexteCite,
-} from "@/components/hal/source";
+import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -216,8 +212,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       // Données simulées : seule la question enregistrée a sa réponse citée ; une autre
       // reçoit « Je ne sais pas. », comme en rejoué (O30).
       const inconnue =
-        simule &&
-        tour.question.trim().toLowerCase() !== EXEMPLE.toLowerCase();
+        simule && tour.question.trim().toLowerCase() !== EXEMPLE.toLowerCase();
       const reponse = inconnue
         ? (questionInconnue as Reponse)
         : await askBrief({
@@ -571,37 +566,37 @@ function Connexion({ onConnecte }: { onConnecte: () => void }) {
         Connecte-toi pour lire ton brief
       </h2>
       <form onSubmit={connecter} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="identifiant" className="text-sm font-semibold">
-          Identifiant
-        </label>
-        <Input
-          id="identifiant"
-          name="identifiant"
-          autoComplete="username"
-          required
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="mot-de-passe" className="text-sm font-semibold">
-          Mot de passe
-        </label>
-        <Input
-          id="mot-de-passe"
-          name="mot_de_passe"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
-      </div>
-      {erreur && (
-        <p role="alert" className="font-medium text-haute-text">
-          {erreur}
-        </p>
-      )}
-      <Button type="submit" disabled={enCours}>
-        Se connecter
-      </Button>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="identifiant" className="text-sm font-semibold">
+            Identifiant
+          </label>
+          <Input
+            id="identifiant"
+            name="identifiant"
+            autoComplete="username"
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="mot-de-passe" className="text-sm font-semibold">
+            Mot de passe
+          </label>
+          <Input
+            id="mot-de-passe"
+            name="mot_de_passe"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </div>
+        {erreur && (
+          <p role="alert" className="font-medium text-haute-text">
+            {erreur}
+          </p>
+        )}
+        <Button type="submit" disabled={enCours}>
+          Se connecter
+        </Button>
       </form>
       <div className="border-t border-line pt-4">
         <EntrerEnDemo onEntre={onConnecte} />
@@ -664,7 +659,7 @@ function CarteProbleme({
       </h3>
       <p className="text-pretty">{fiche.description}</p>
       {pont && (
-        <div className="mt-3 rounded-md bg-teal-bg px-3.5 py-3">
+        <div className="mt-3 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
             <Link2 className="size-4" aria-hidden />
             Pont vers la procédure

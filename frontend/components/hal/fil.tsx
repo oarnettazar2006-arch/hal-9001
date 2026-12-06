@@ -44,8 +44,8 @@ export function BadgeCalcul({ calcul }: { calcul?: Calcul | null }) {
     <p className="mt-3 text-[13px] text-pretty text-muted-foreground">
       Calculé sur notre machine ·{" "}
       <span className="font-mono">{calcul.modeles.join(", ")}</span> ·{" "}
-      <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> ·
-      aucune IA externe
+      <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> · aucune
+      IA externe
     </p>
   );
 }
@@ -249,7 +249,7 @@ export function PastilleGravite({
 /** Compteur à côté d'un titre. */
 export function Compteur({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-grid h-[26px] min-w-[26px] place-items-center rounded-full bg-ink px-[7px] font-mono text-[13px] leading-none text-surface">
+    <span className="inline-grid h-[26px] min-w-[26px] place-items-center rounded-full bg-teal-text px-[7px] font-mono text-[13px] leading-none text-surface">
       {children}
     </span>
   );

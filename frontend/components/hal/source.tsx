@@ -128,7 +128,7 @@ export function TexteCite({
               onClick={() =>
                 ouvrirSource({ source, fiche: ficheDe?.(source.id) })
               }
-              className="relative mx-0.5 inline-grid h-6 min-w-6 place-items-center rounded-[7px] bg-teal-bg px-1.5 align-[2px] font-mono text-[13px] leading-none text-teal-text transition-colors duration-150 ease-hal before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] hover:bg-teal hover:text-surface"
+              className="relative mx-0.5 inline-grid h-6 min-w-6 place-items-center rounded-[7px] bg-teal-bg px-1.5 align-[2px] font-mono text-[13px] leading-none text-teal-text transition-colors duration-150 ease-hal before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] hover:bg-teal-text hover:text-surface"
             >
               {n}
             </button>
@@ -414,7 +414,9 @@ function useEcranLarge() {
 }
 
 function cleDe(s: SourceOuverte | null) {
-  return s ? `${s.source.id}-${s.source.minute ?? ""}-${s.source.url ?? ""}` : "";
+  return s
+    ? `${s.source.id}-${s.source.minute ?? ""}-${s.source.url ?? ""}`
+    : "";
 }
 
 /**
