@@ -329,6 +329,18 @@ def test_routes_keep_their_response_model_and_dependencies() -> None:
     assert found["POST /signalements"] == ("FicheResponse", ["field_account"])
 
 
+def test_account_dependencies_are_annotated_without_default() -> None:
+    """(14) Depends() moved into Annotated[...]: no Depends left as a default value."""
+    from hal.formation import router as formation_router
+    from hal.signaler import router as signaler_router
+
+    for function in (formation_router.validate, formation_router.reject, signaler_router.transcribe,
+                     signaler_router.create, signaler_router.set_status):
+        account = inspect.signature(function).parameters["account"]
+        assert account.default is inspect.Parameter.empty, function.__name__
+        assert "Annotated[" in str(account.annotation), function.__name__
+
+
 def test_answer_pipeline_unchanged_on_markers() -> None:
     text = "La porte se bloque. [1, 2] Réarmer le disjoncteur  [3]. Phrase sans source. Je ne sais pas [1]."
     assert keep_cited_sentences(text, valid=3) == "La porte se bloque [1][2]. Réarmer le disjoncteur  [3]."

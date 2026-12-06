@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import tempfile
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
@@ -86,7 +87,7 @@ def sectors(request: Request) -> dict:
 
 
 @router.post("/signalements/transcrire")
-async def transcribe(request: Request, account: Account | None = Depends(field_account)) -> DraftResponse:
+async def transcribe(request: Request, account: Annotated[Account | None, Depends(field_account)]) -> DraftResponse:
     """Voice note (multipart `audio`) or written note (JSON or multipart `texte`) -> draft card.
 
     Multipart may also carry a `photo` (O11), read by the model in the same
@@ -191,7 +192,7 @@ def _parse_card(raw: str | bytes, account: Account | None) -> DraftCard:
 
 
 @router.post("/signalements", status_code=201)
-async def create(request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
+async def create(request: Request, account: Annotated[Account | None, Depends(field_account)]) -> FicheResponse:
     """Store the card the agent validated or corrected.
 
     JSON: the card. Multipart (O11, with a photo): field `fiche` (the card as
@@ -228,7 +229,9 @@ def photo(report_id: str, request: Request) -> FileResponse:
 
 
 @router.patch("/signalements/{report_id}")
-async def set_status(report_id: str, update: StatusUpdate, request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
+async def set_status(
+    report_id: str, update: StatusUpdate, request: Request, account: Annotated[Account | None, Depends(field_account)]
+) -> FicheResponse:
     """Resolve a report (who, server time, how) or open it again."""
 
     if account is not None:

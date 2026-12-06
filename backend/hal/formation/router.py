@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
@@ -84,7 +86,9 @@ async def proposals(request: Request, statut: str | None = None) -> Propositions
 
 
 @router.post("/propositions/{proposal_id}/valider")
-async def validate(proposal_id: str, body: ValidationIn, request: Request, account: Account | None = Depends(referent_account)) -> PropositionResponse:
+async def validate(
+    proposal_id: str, body: ValidationIn, request: Request, account: Annotated[Account | None, Depends(referent_account)]
+) -> PropositionResponse:
     """The referent validates (text corrected if sent): the card enters Formation."""
 
     if account is not None:
@@ -94,7 +98,14 @@ async def validate(proposal_id: str, body: ValidationIn, request: Request, accou
 
 
 @router.post("/propositions/{proposal_id}/rejeter")
-async def reject(proposal_id: str, request: Request, body: RejectionIn | None = None, account: Account | None = Depends(referent_account)) -> PropositionResponse:
+async def reject(
+    proposal_id: str,
+    request: Request,
+    body: RejectionIn | None = None,
+    *,
+    # Keyword-only: a dependency in Annotated has no default, and stays after `body`.
+    account: Annotated[Account | None, Depends(referent_account)],
+) -> PropositionResponse:
     """The referent sets the proposal aside: nothing enters Formation."""
 
     body = body or RejectionIn()
