@@ -1,4 +1,4 @@
-"""Routes POST /formation/question and the proposals of the loop (docs/API.md)."""
+"""Routes POST /formation/question, the proposals of the loop and the sources (docs/API.md)."""
 
 from __future__ import annotations
 
@@ -7,13 +7,23 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
+from starlette.datastructures import UploadFile
+from starlette.exceptions import HTTPException
 
 from hal.auth.accounts import Account, max_level
 from hal.calcul import measure
-from hal.auth.terrain import field_account, referent_account
+from hal.auth.terrain import field_account, referent_account, sources_account
 from hal.errors import ApiError
 from hal.formation.demandes import Demande, DemandeIn, DemandesResponse, RecordingRequests
 from hal.formation.loop import LoopService, PropositionResponse, PropositionsResponse, RejectionIn, ValidationIn
+from hal.formation.sources import (
+    SOURCE_MAX_BYTES,
+    DepositResponse,
+    SourceResponse,
+    SourcesResponse,
+    SourcesService,
+    SourceUpdate,
+)
 from hal.metriques.questions import keep_question
 from hal.models import Answer, check_question_length
 
@@ -113,3 +123,65 @@ async def reject(
         body = body.model_copy(update={"par": account.nom})
     item = await run_in_threadpool(_loop(request).reject, proposal_id, body)
     return PropositionResponse(proposition=item)
+
+
+# Sources of Formation and their review (O32): level 3 only (referent, admin).
+
+_READ_SIZE = 1024 * 1024
+
+
+def _sources(request: Request) -> SourcesService:
+    return request.app.state.services.sources
+
+
+@router.get("/sources", dependencies=[Depends(sources_account)])
+async def sources(request: Request) -> SourcesResponse:
+    """Every source, the ones to review first, with `a_revoir` counted."""
+
+    return await run_in_threadpool(_sources(request).list)
+
+
+@router.patch("/sources/{media_id}", dependencies=[Depends(sources_account)])
+async def update_source(media_id: str, body: SourceUpdate, request: Request) -> SourceResponse:
+    """The referent sets en_vigueur, a_revoir or retiree, with an optional reason and review date."""
+
+    item = await run_in_threadpool(_sources(request).update, media_id, body)
+    return SourceResponse(source=item)
+
+
+async def _read_source_file(upload: UploadFile) -> bytes:
+    data = bytearray()
+    while chunk := await upload.read(_READ_SIZE):
+        data += chunk
+        if len(data) > SOURCE_MAX_BYTES:
+            raise ApiError(413, "FICHIER_TROP_LOURD", f"Fichier trop lourd : {SOURCE_MAX_BYTES // (1024 * 1024)} Mo au plus.")
+    return bytes(data)
+
+
+@router.post("/sources", status_code=201, dependencies=[Depends(sources_account)])
+async def deposit_source(request: Request) -> DepositResponse:
+    """multipart: fichier (PDF, .txt, .md), titre, auteur, date, niveau, revoir_le, remplace."""
+
+    if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "multipart/form-data":
+        raise ApiError(400, "REQUETE_INVALIDE", "Envoi attendu en multipart/form-data, avec le champ fichier.")
+    try:
+        async with request.form(max_files=1, max_fields=10) as form:
+            upload = form.get("fichier")
+            if not isinstance(upload, UploadFile):
+                raise ApiError(400, "CHAMP_MANQUANT", "Champ à remplir : fichier.")
+            data = await _read_source_file(upload)
+            return await run_in_threadpool(
+                lambda: _sources(request).deposit(
+                    data,
+                    upload.filename or "",
+                    titre=form.get("titre"),
+                    auteur=form.get("auteur"),
+                    date_text=form.get("date"),
+                    niveau=form.get("niveau"),
+                    revoir_le=form.get("revoir_le"),
+                    remplace=form.get("remplace"),
+                )
+            )
+    except HTTPException as exc:
+        # Starlette refuses a malformed form (too many files or fields) with a bare 400.
+        raise ApiError(400, "REQUETE_INVALIDE", "Formulaire illisible : un seul fichier, et les champs prévus.") from exc

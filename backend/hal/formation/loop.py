@@ -220,6 +220,10 @@ class LoopService:
         self._max_distance = settings.loop_max_distance
         self._top_k = settings.loop_top_k
         self._clock = clock or (lambda: datetime.now(UTC))
+        # O32, set at startup (main.py): the expert sources the brief bridge cites
+        # for these reports, and how to flag them « à revoir ». None: nothing flagged.
+        self.bridge_sources: Callable[[list[Fiche]], list[str]] | None = None
+        self.flag_for_review: Callable[[list[str], str], list[str]] | None = None
 
     def now(self) -> datetime:
         return self._clock().astimezone(self._zone).replace(second=0, microsecond=0)
@@ -359,6 +363,9 @@ class LoopService:
         fiches = self._fiches(proposal_id)
         title = self.title(row["organe"], fiches)
         text = (body.texte or "").strip() or self.text(fiches)
+        # O32: the expert sources the bridge cites for this part, found before the
+        # card enters Formation (the bridge then still cites the expert, not the card).
+        to_review = self.bridge_sources(fiches) if self.bridge_sources else []
         now = self.now().isoformat()
         media = MediaInfo(
             media_id=FIELD_FEEDBACK_PREFIX + proposal_id.removeprefix("prop_"),
@@ -389,7 +396,14 @@ class LoopService:
         if not decided:  # decided by someone else meanwhile
             self._store.replace_media(media, [], [])
             raise ApiError(409, "PROPOSITION_TRAITEE", "Proposition déjà traitée.")
+        if to_review and self.flag_for_review:
+            self.flag_for_review(to_review, self.review_reason(len(fiches)))
         return self._to_model(self._proposals.get(proposal_id))
+
+    def review_reason(self, count: int) -> str:
+        """O32: « Retour terrain validé le 06.12 : 3 signalements », the reason of a source to review."""
+
+        return f"Retour terrain validé le {self.now():%d.%m} : {count} signalement{'s' if count > 1 else ''}"
 
     def reject(self, proposal_id: str, body: RejectionIn) -> Proposition:
         row = self._pending(proposal_id)

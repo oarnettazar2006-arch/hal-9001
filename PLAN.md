@@ -225,6 +225,17 @@ Oui d'Oscar à 07h40 (gel levé pour lui seul). Style actuel de `main`, rien rep
 - [ ] 7 · écarté : à 390 x 844 la première fiche et l'alerte « Problème qui revient » sont déjà à l'écran ; plus haut sur un écran plus court exigerait de déplacer l'alerte ou les boutons du brief
 - [ ] À faire après O33 (PR #67) : tout ce qui touche `source.tsx`, `formation.tsx` ; hors périmètre : zoom, couleurs, polices, animations, dock
 - [x] Battle 1 rejouée (9 liens, 8 gestes, 1280 et 390 px) : 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O35.md`
+### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini · PR #70 (fusion par le Chef après 11h00)
+Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour Oscar seul). PR sans fusion : le Chef fusionne après 11h00. L'interface est la tâche O33.
+- [x] Statut de chaque source Formation (`en_vigueur`, `a_revoir`, `remplacee`, `retiree`), `revoir_le`, `motif`, `remplace_par`, dans les métadonnées ChromaDB, sans réindexer ; recherche sans les sources remplacées ou retirées, filtre dans la requête comme le niveau
+- [x] « À revoir » : date de revue passée (calcul à la lecture) ou proposition de la boucle validée (source citée par le pont, motif « Retour terrain validé le 06.12 : 3 signalements »)
+- [x] Sources citées (Formation, pont, question du brief) : `statut`, `avertissement`, `remplace`, absents en vigueur
+- [x] Routes niveau 3 `GET`, `PATCH`, `POST /formation/sources` (PDF, `.txt`, `.md`, 4 Mio ; type lu dans le contenu ; nom tiré au hasard ; vidéo et audio 415) ; relais Next, client typé, fausses données, rejoué ; scène `depot` et document fictif `backend/demo/procedure-porte-v2.md`
+- [x] Ajout du Chef (oui d'Oscar 07h18, point 25 de Josué) : extrait coupé à la fin de la dernière phrase complète ; pont de `brief-gare`, `brief-gare-apres`, `brief-gare-boucle` réécrit
+- [x] `docs/API.md` v1.24 ; 487 pytest, 56 tests node, ruff, lint et build verts ; explication `.vca-tmp/explications/O32.md`
+- [x] Battle 1 rejouée, build de production, `main` `8d35cd3` (après O34) contre branche, un build à la fois, 9 liens des 4 tours à 1280 et 390 px : 18 textes sur 18 identiques hors extraits du pont (coupe demandée), 0 erreur, 0 réponse 5xx ; `/api/demo` ne change que par la scène `depot` ajoutée, `/api/brief` que par ses extraits (6 scènes vérifiées)
+- [ ] Sonar local aux règles de Regis : sauté sur décision du Chef (disque plein, Docker tombé à 07h40), mesure par le Chef à l'intégration de 11h00
+- [ ] À faire après le hackathon (CodeRabbit, PR #70, 3 remarques « Heavy lift », réponses sur GitHub) : (1) reprise après échec partiel de `flag_for_review` après la décision (`loop.py`) ; (2) course entre `flag_for_review` et un PATCH ou un dépôt, un seul verrou ou une écriture atomique (`sources.py`) ; (3) fin de remplacement reprenable après l'ingestion (`sources.py`), sans créer deux versions actives
 
 ### O34 · Plus aucune vidéo de formation dans la Relève · fini
 Bloquée par : - · Infos manquantes : -
@@ -233,6 +244,13 @@ Décision d'Oscar, 06.12 à 07h13 : « pour l'onglet relève enlève la vidéo, 
 - [x] Le pont garde son texte ; la citation vidéo devient « Vidéo de Michel, 00:10 · voir dans Formation », lien vers `/formation` (Formation ne lit pas d'adresse de source). Fiches et photos du terrain, et Formation, inchangées
 - [x] Battle 1 rejouée (9 liens, 1280 et 390 px, build de production, avant contre après) : seul écart, la vidéo absente de la Relève ; 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O34.md`
 
+### O36 · Nouvelle vidéo de Michel sur les portes (version de Giovanni) · fini
+Bloquée par : - · Infos manquantes : -
+Demande d'Oscar, 06.12 à 08h39 : remplacer la vidéo de Michel par la « Version finale » de Giovanni (mail de 08h37), générée avec Higgsfield, voix et synchro des lèvres de Giovanni, 51 s.
+- [x] `frontend/public/media/michel-portes.mp4` remplacé : format portrait 720 × 1280, celui du cadre du lecteur (300/530), donc plus de recadrage ; recompressé de 23,5 à 7,4 Mo (H.264, démarrage rapide)
+- [x] Minutage vérifié par Whisper (`small`) sur les deux vidéos : à 00:10, « La porte ne se verrouille plus » ; à 00:36, « En hiver, ce capteur peut aussi givrer » ; la phrase citée à 00:40 arrive 3 s plus tard (00:43). Index et rejoué inchangés : même texte, même ordre
+- [ ] Usage de l'IA pour cette vidéo à dire dans le README (zone de Josué) : prompt de zone
+
 ### R02 · Roadmap Regis (audit d'entraînement, 4,7/100) · fini · PR #62
 Bloquée par : R01, O30, J19 (PR #54 à #57) · Infos manquantes : -
 Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, aucun crédit ; seuils, pont, boucle et réponses rejouées inchangés.
@@ -240,6 +258,15 @@ Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, a
 - [x] SonarQube 26.12 en conteneur `--network none`, profils alignés sur Regis : 63 constats avant, 13 après (`python:S6663`, faux positif hors roadmap) ; 0 constat dans les tests
 - [x] Équivalence prouvée : 3 603 requêtes rejouées, 60 000 textes de citations, 15 000 en-têtes JPEG, OpenAPI identique à `2ec0000` ; 440 tests backend, 42 tests node, lint et build verts
 - [x] Battle 1 rejouée, build de production, 9 liens des 4 tours à 1280 et 390 px : textes identiques à `2ec0000` (18 sur 18), 0 erreur, 0 réponse 5xx ; explication `.vca-tmp/explications/R02.md`
+
+### O33 · Interface discrète de l'expiration des savoirs et du dépôt de sources · en cours · PR ouverte, sans fusion
+Bloquée par : O32 (routes `/api/formation/sources`, côté serveur) · Infos manquantes : -
+Front repris par Oscar (gel levé pour lui seul, 07h00). Consigne : ne pas alourdir l'écran. Aucun crédit, aucun déploiement, aucun mail.
+- [x] Carte de source : badge « À revoir » (jeton `moyenne`, déjà dans `DESIGN.md`), avertissement sur une ligne, « Remplace : <titre> »
+- [x] Niveau 3 seulement : « Sources · 1 à revoir » (texte, fin du chapeau) ; panneau latéral, feuille du bas sur téléphone ; « À revoir » (Garder, Remplacer, Retirer en deux appuis) puis « Déposer » (« Options » repliées), étape « Vérifier » puis « Publier » ; 413, 415 et 403 dits en clair
+- [x] Fausses données `frontend/lib/mocks/formation-sources.json` ; seule couture : `frontend/lib/formation/sources.ts` (ni `lib/api/` ni `app/api/` touchés)
+- [ ] Après la fusion d'O32 : `git merge origin/main`, brancher les trois fonctions de `sources.ts` sur `lib/api/`, tester la scène `depot`
+- [ ] Sonar local aux règles de Regis : non lancé (scripts du worktree R02 disparus, conteneur arrêté)
 
 ### O31 · Dépôt prêt pour l'envoi au jury, côté zone d'Oscar · fini · PR #63
 Bloquée par : R01, O30 · Infos manquantes : -

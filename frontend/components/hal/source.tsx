@@ -67,6 +67,8 @@ export function BoutonSource({
 }: SourceOuverte & { className?: string }) {
   const { ouvrirSource } = useCoque();
   const expert = source.type === "video";
+  const suivi = source;
+  const aRevoir = suivi.statut === "a_revoir";
 
   // Seule la vidéo porte une vignette : pas d'icône répétée sous chaque problème.
   return (
@@ -93,6 +95,27 @@ export function BoutonSource({
       >
         {detail(source)}
       </span>
+      {(aRevoir || suivi.remplace) && (
+        <span
+          className={cn(
+            "mt-1 flex flex-col items-start gap-0.5 text-[13px] leading-snug font-normal text-muted-foreground",
+            expert ? "col-start-2" : "col-span-full",
+          )}
+        >
+          {aRevoir && (
+            // O33 : seule couleur vive de la carte, car c'est une alerte (jeton « moyenne »).
+            <span className="rounded-full bg-moyenne-bg px-2 py-0.5 text-[13px] leading-tight font-semibold whitespace-nowrap text-moyenne-text">
+              À revoir
+            </span>
+          )}
+          {aRevoir && suivi.avertissement && (
+            <span className="text-pretty text-moyenne-text">
+              {suivi.avertissement}
+            </span>
+          )}
+          {suivi.remplace && <span>Remplace : {suivi.remplace.titre}</span>}
+        </span>
+      )}
     </button>
   );
 }
@@ -157,7 +180,10 @@ export function ListeSources({
   });
   if (uniques.length === 0) return null;
   // Avec les extraits (O25), les sources passent en colonne : chacune garde ses mots dessous.
-  const extraits = uniques.some((s) => s.extrait);
+  // O33 : une source à revoir passe aussi en colonne, pour que son avertissement tienne sur une ligne.
+  const extraits = uniques.some(
+    (s) => s.extrait || s.statut === "a_revoir",
+  );
   return (
     <ol
       aria-label="Sources"

@@ -469,9 +469,60 @@
       "fichier": "demande-autre.json",
       "statut": 201,
       "niveau": 1
+    },
+    {
+      "nom": "sources-avant",
+      "methode": "GET",
+      "chemin": "/formation/sources",
+      "route": "/formation/sources",
+      "requete": {},
+      "corps": null,
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "sources-avant.json",
+      "statut": 200,
+      "niveau": 1
+    },
+    {
+      "nom": "source-depot",
+      "methode": "POST",
+      "chemin": "/formation/sources",
+      "route": "/formation/sources",
+      "requete": {},
+      "corps": null,
+      "champs": {
+        "titre": "procédure porte, version 2 (document fictif)",
+        "auteur": "nadia (référente formation)",
+        "date": "2026-12-06",
+        "niveau": "1",
+        "remplace": "vid_michel_portes"
+      },
+      "audio": true,
+      "repli": false,
+      "fichier": "source-depot.json",
+      "statut": 201,
+      "niveau": 1
+    },
+    {
+      "nom": "source-patch",
+      "methode": "PATCH",
+      "chemin": "/formation/sources/doc_2e2cf757b863",
+      "route": "/formation/sources/[id]",
+      "requete": {},
+      "corps": {
+        "statut": "en_vigueur",
+        "revoir_le": "2027-06-06"
+      },
+      "champs": null,
+      "audio": false,
+      "repli": false,
+      "fichier": "source-patch.json",
+      "statut": 200,
+      "niveau": 1
     }
   ],
-  "reenregistre_le": "2026-12-05T23:01:31+01:00",
+  "reenregistre_le": "2026-12-06T07:36:34+01:00",
   "reenregistre": [
     "brief-gare",
     "brief-gare-apres",
@@ -490,7 +541,9 @@
     "formation-question-cyber-referent",
     "formation-question-cyber-stagiaire",
     "formation-question-depart",
+    "formation-question-depot",
     "formation-question-inconnue",
+    "formation-question-revoir",
     "metriques-gare",
     "metriques-gare-apres",
     "metriques-siege",
@@ -503,6 +556,10 @@
     "signalement-lena",
     "signalement-resolu",
     "signalement-sami",
+    "source-depot",
+    "source-patch",
+    "sources-apres",
+    "sources-avant",
     "transcrire-ines",
     "transcrire-lena",
     "transcrire-lena-gare",

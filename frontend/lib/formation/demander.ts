@@ -39,9 +39,9 @@ type QuestionDemo = QuestionCourante & {
 const QUESTIONS = demo.questions as QuestionDemo[];
 
 /** Frequent questions for the junior's job (the same ones as the replay). */
-export const questionsCourantes: QuestionCourante[] = QUESTIONS.map(
-  ({ id, libelle }) => ({ id, libelle }),
-);
+export const questionsCourantes: QuestionCourante[] = QUESTIONS.filter(
+  (q) => !(q as { cachee?: boolean }).cachee,
+).map(({ id, libelle }) => ({ id, libelle }));
 
 export const poste: string = demo.poste;
 

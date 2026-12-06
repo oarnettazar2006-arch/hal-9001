@@ -22,7 +22,7 @@ from hal.auth.accounts import PUBLIC_LEVEL
 from hal.brief.models import BriefResponse, Pont, Probleme, Resolu
 from hal.errors import AiUnavailableError, ApiError
 from hal.formation.answer import Citable, FormationService, cite
-from hal.formation.store import Hit
+from hal.formation.store import FIELD_FEEDBACK_PREFIX, Hit
 from hal.heures import in_range
 from hal.metriques.service import MetricsService
 from hal.models import UNKNOWN_ANSWER, Answer, Source, make_excerpt
@@ -340,6 +340,21 @@ class BriefService:
                 source = card.to_source().model_copy(update={"extrait": make_excerpt(card.text, start_at=solution)})
                 return Pont(texte=f"Retour terrain validé : {_clause(solution)} ({_where(card, source)}). {reported}", source=source)
         return None
+
+    def bridge_sources(self, fiches: list[Fiche]) -> list[str]:
+        """O32: the expert sources the bridge cites for these reports, all levels, field cards left out.
+
+        Used when the referent validates a loop card (O05): the expert's words
+        on that part are then flagged « à revoir ».
+        """
+
+        now = self.now()
+        found: list[str] = []
+        for fiche in fiches:
+            pont = self.bridge(fiche, now, max_level=None)
+            if pont and not pont.source.id.startswith(FIELD_FEEDBACK_PREFIX) and pont.source.id not in found:
+                found.append(pont.source.id)
+        return found
 
     # GET /brief ------------------------------------------------------------
 
