@@ -96,6 +96,85 @@ def grounded(value: str, transcription: str) -> bool:
     return all(_fold(token) in heard for token in value.split() if _HAS_DIGIT.search(token))
 
 
+# Fields the model may read on a photo, in the order they are checked.
+_PHOTO_FIELDS: tuple[PhotoField, ...] = ("materiel", "lieu", "organe")
+
+
+def _checked_field(value: str, transcription: str, visible: str, has_photo: bool) -> tuple[str, bool]:
+    """(value kept, read on the photo). Numbers: in the note, else in the photo's inscriptions, else "".
+
+    Outside the note, the source is the model's image interpretation.
+    The flag requests human confirmation, including for words without digits.
+    R02: was the closure checked() inside SignalerService.draft.
+    """
+
+    if not value:
+        return "", False
+    if grounded(value, transcription):
+        return value, has_photo and _fold(value) not in _fold(transcription)
+    if visible and grounded(value, visible):
+        return value, True
+    return "", False
+
+
+def _photo_digest(photo: Photo | bytes | None) -> str | None:
+    if isinstance(photo, bytes):
+        return hashlib.sha256(photo).hexdigest()
+    if photo is not None:
+        return photo.source_digest or hashlib.sha256(photo.data).hexdigest()
+    return None
+
+
+def _create_operation(card: FicheBase, photo: Photo | bytes | None, account_id: str | None) -> CreateOperation | None:
+    """Idempotency key of a validated draft: same owner, operation id and content (R02: split out of save)."""
+
+    if not isinstance(card, DraftCard) or card.operation_id is None:
+        return None
+    content = json.dumps([card.model_dump(exclude={"operation_id"}), _photo_digest(photo)], sort_keys=True)
+    return CreateOperation(account_id or "", str(card.operation_id), hashlib.sha256(content.encode()).hexdigest())
+
+
+def _report_id(operation: CreateOperation | None) -> str:
+    """A retry also reuses the external storage paths after a process interruption."""
+
+    if operation is None:
+        return f"sig_{secrets.token_hex(6)}"
+    identity = json.dumps([operation.owner, operation.key]).encode()
+    return "sig_" + hashlib.sha256(identity).hexdigest()[:12]
+
+
+class _ReportStorage:
+    """Photo file and vector index of one new report, written just before the SQLite commit.
+
+    R02: were the closures write_storage() and undo_storage() inside SignalerService.save.
+    """
+
+    def __init__(self, index: TerrainIndex, photos: PhotoStore | None, report: Fiche, vector: list[float], photo: Photo | None) -> None:
+        self._index = index
+        self._photos = photos
+        self._report = report
+        self._vector = vector
+        self._photo = photo
+        self.photo_name = photos.path(report.id, photo.extension).name if photo is not None and photos is not None else None
+        self._photo_written = False
+        self._index_started = False
+
+    def write(self) -> None:
+        if self._photos is not None and self._photo is not None:
+            self._photos.save(self._report.id, self._photo)
+            self._photo_written = True
+        self._index_started = True
+        self._index.add(self._report, self._vector)
+
+    def undo(self) -> None:
+        try:
+            if self._index_started:
+                self._index.remove(self._report.id)
+        finally:
+            if self._photo_written and self.photo_name and self._photos is not None:
+                self._photos.delete(self.photo_name)
+
+
 class SignalerService:
     def __init__(
         self,
@@ -269,28 +348,12 @@ class SignalerService:
         if isinstance(proposal, PhotoProposal):
             visible = " ".join(proposal.texte_visible.split())[:_VISIBLE_MAX_CHARACTERS]
         from_photo: list[PhotoField] = []
-
-        def checked(name: PhotoField, value: str) -> str:
-            """Numbers: in the note, else in the photo's inscriptions, else "".
-
-            Outside the note, the source is the model's image interpretation.
-            The flag requests human confirmation, including for words without digits.
-            """
-
-            if not value:
-                return ""
-            if grounded(value, transcription):
-                if photo is not None and _fold(value) not in _fold(transcription):
-                    from_photo.append(name)
-                return value
-            if visible and grounded(value, visible):
+        kept: dict[PhotoField, str] = {}
+        for name in _PHOTO_FIELDS:
+            kept[name], on_photo = _checked_field(getattr(proposal, name), transcription, visible, photo is not None)
+            if on_photo:
                 from_photo.append(name)
-                return value
-            return ""
-
-        materiel = checked("materiel", proposal.materiel)
-        lieu = checked("lieu", proposal.lieu)
-        organe = checked("organe", proposal.organe)
+        materiel, lieu, organe = kept["materiel"], kept["lieu"], kept["organe"]
         card = DraftCard(
             operation_id=uuid4(),
             materiel=materiel,
@@ -341,16 +404,8 @@ class SignalerService:
     def save(self, card: FicheBase, photo: Photo | bytes | None = None, *, account_id: str | None = None) -> Fiche:
         """Store the card exactly as the agent validated or corrected it."""
 
-        operation = None
-        if isinstance(card, DraftCard) and card.operation_id is not None:
-            if isinstance(photo, bytes):
-                photo_digest = hashlib.sha256(photo).hexdigest()
-            elif photo is not None:
-                photo_digest = photo.source_digest or hashlib.sha256(photo.data).hexdigest()
-            else:
-                photo_digest = None
-            content = json.dumps([card.model_dump(exclude={"operation_id"}), photo_digest], sort_keys=True)
-            operation = CreateOperation(account_id or "", str(card.operation_id), hashlib.sha256(content.encode()).hexdigest())
+        operation = _create_operation(card, photo, account_id)
+        if operation is not None:
             previous = self._repository.previous_creation(operation)
             if previous is not None:
                 return previous
@@ -364,12 +419,7 @@ class SignalerService:
         photos = self._photos
         if photo is not None and photos is None:
             raise ApiError(400, "PHOTO_ILLISIBLE", "Ce serveur ne range pas de photo.")
-        # A retry also reuses the external storage paths after a process interruption.
-        if operation is None:
-            report_id = f"sig_{secrets.token_hex(6)}"
-        else:
-            identity = json.dumps([operation.owner, operation.key]).encode()
-            report_id = "sig_" + hashlib.sha256(identity).hexdigest()[:12]
+        report_id = _report_id(operation)
         report = Fiche(
             id=report_id,
             **card.model_dump(exclude={"heure", "statut", "operation_id"}),
@@ -379,39 +429,27 @@ class SignalerService:
         )
         # Vector first: if Ollama is off, nothing is stored and the agent retries.
         [vector] = self._embedder.embed([report.description])
-        photo_name = photos.path(report.id, photo.extension).name if photo is not None and photos is not None else None
-        photo_written = False
-        index_started = False
-
-        def write_storage() -> None:
-            nonlocal photo_written, index_started
-            if photos is not None and photo is not None:
-                photos.save(report.id, photo)
-                photo_written = True
-            index_started = True
-            self._index.add(report, vector)
-
-        def undo_storage() -> None:
-            try:
-                if index_started:
-                    self._index.remove(report.id)
-            finally:
-                if photo_written and photo_name and photos is not None:
-                    photos.delete(photo_name)
+        storage = _ReportStorage(self._index, photos, report, vector, photo)
 
         previous = self._repository.insert(
-            report, heure_utc=moment.astimezone(UTC).isoformat(), created_at=self.now().isoformat(), photo=photo_name,
-            operation=operation, before_commit=write_storage, undo_storage=undo_storage,
+            report, heure_utc=moment.astimezone(UTC).isoformat(), created_at=self.now().isoformat(),
+            photo=storage.photo_name, operation=operation, before_commit=storage.write, undo_storage=storage.undo,
         )
         if previous is not None:
             return previous
-        if self.on_saved is not None:
-            try:
-                self.on_saved(report, vector)
-            except Exception:
-                # The report is stored: a loop failure must not lose it.
-                log.exception("Loop check failed after report %s", report.id)
+        self._notify_saved(report, vector)
         return report
+
+    def _notify_saved(self, report: Fiche, vector: list[float]) -> None:
+        """Runs the loop check (O05) on a stored report; its failure never loses the report."""
+
+        if self.on_saved is None:
+            return
+        try:
+            self.on_saved(report, vector)
+        except Exception:
+            # The report is stored: a loop failure must not lose it.
+            log.exception("Loop check failed after report %s", report.id)
 
     def photo_path(self, report_id: str) -> Path:
         """The stored photo of a report (O11). 404 if no report or no photo."""

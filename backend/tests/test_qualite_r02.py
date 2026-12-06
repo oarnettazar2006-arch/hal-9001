@@ -8,12 +8,15 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import random
+import struct
 import threading
 from pathlib import Path
 from tempfile import SpooledTemporaryFile
 from types import SimpleNamespace
 
 from hal import request_size
+from hal.signaler import photo
 
 HAL = Path(__file__).resolve().parents[1] / "hal"
 
@@ -109,3 +112,59 @@ def test_spool_closed_when_the_body_is_too_large(monkeypatch) -> None:
     status, body, seen = _spooled_request(monkeypatch, [b"a" * 60, b"b" * 60])
     assert (status, body) == (413, b"")
     assert all(spool.closed for spool in seen["spools"])
+
+
+# --- (6) Cognitive complexity: split functions give the same results -------------------
+
+def _jpeg_size_before(data: bytes) -> tuple[int, int] | None:
+    """photo._jpeg_size as it was on 2ec0000, kept here as the oracle."""
+
+    position = 2
+    while position + 4 <= len(data):
+        if data[position] != 0xFF:
+            return None
+        marker = data[position + 1]
+        if marker == 0xFF:
+            position += 1
+            continue
+        position += 2
+        if marker in photo._JPEG_STANDALONE:
+            continue
+        if marker in (0xD9, 0xDA):
+            return None
+        if position + 2 > len(data):
+            return None
+        (length,) = struct.unpack(">H", data[position : position + 2])
+        if length < 2:
+            return None
+        if marker in photo._JPEG_SOF:
+            if position + 7 > len(data):
+                return None
+            height, width = struct.unpack(">HH", data[position + 3 : position + 7])
+            return width, height
+        position += length
+    return None
+
+
+def _jpeg(width: int, height: int) -> bytes:
+    app0 = b"\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    sof = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 1) + b"\x01\x11\x00"
+    return b"\xff\xd8" + app0 + b"\xff\xff" + b"\xff\xd0" + sof + b"\xff\xda\x00\x02"
+
+
+def test_jpeg_size_same_as_before_on_cut_and_mutated_headers() -> None:
+    rng = random.Random(2026)
+    samples = [_jpeg(4000, 3000), _jpeg(1, 1), _jpeg(65535, 65535), b"\xff\xd8\xff\xd9", b"\xff\xd8\xff\xda\x00\x02"]
+    cases = 0
+    for sample in samples:
+        for cut in range(len(sample) + 1):
+            assert photo._jpeg_size(sample[:cut]) == _jpeg_size_before(sample[:cut])
+            cases += 1
+        for _ in range(3000):
+            mutated = bytearray(sample)
+            for _ in range(rng.randint(1, 4)):
+                mutated[rng.randrange(2, len(mutated))] = rng.choice([0x00, 0x01, 0x02, 0xC0, 0xC4, 0xD9, 0xDA, 0xFF, rng.randrange(256)])
+            assert photo._jpeg_size(bytes(mutated)) == _jpeg_size_before(bytes(mutated))
+            cases += 1
+    assert photo._jpeg_size(_jpeg(4000, 3000)) == (4000, 3000)
+    assert cases > 15000
