@@ -344,10 +344,11 @@ function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
         <span className="font-semibold">{organe.libelle}</span>
         <span className="text-sm text-muted-foreground">
           <span className="font-semibold text-ink">
-            {organe.ouverts} {organe.ouverts > 1 ? "ouverts" : "ouvert"}
+            {/* On compte des fiches : l'accord est au féminin. */}
+            {organe.ouverts} {organe.ouverts > 1 ? "ouvertes" : "ouverte"}
           </span>
           {organe.regles > 0 &&
-            `, ${organe.regles} ${organe.regles > 1 ? "réglés" : "réglé"}`}
+            `, ${organe.regles} ${organe.regles > 1 ? "réglées" : "réglée"}`}
         </span>
       </p>
       <div
