@@ -211,7 +211,7 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [x] Seuils du pont, de la boucle et de la clôture revérifiés sur les vrais contenus ; seuil de la question libre du brief passé à 0,58 ; « Je ne sais pas. » seulement si aucune phrase n'est citée ; explication `.vca-tmp/explications/O06-partie2.md`
 - [x] Question libre du brief réenregistrée seule (`hal-record --only`, choix C d'Oscar) : elle cite les 3 fiches porte ; 9 appels Ministral sur 10 pour toute la partie 2
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
-- [ ] Mise en ligne dim. 08h00 (version battle)
+- [x] Mise en ligne (version battle), faite dim. 06.12 à 09h45 par le Chef sur demande d'Oscar : https://echo-hal-9001.vercel.app, `main` `d62aee4`, `ECHO_MODE=replay`, secret de session tiré le jour même ; liens des 4 tours et scène `depot` joués à 1280 et 390 px, 0 erreur console, 0 réponse 5xx ; deck en ligne : https://echo-deck-hal-9001.vercel.app (O39)
 
 ### O38 · Plein écran de la vidéo de Michel : on la voit en entier · en cours
 Bloquée par : - · Infos manquantes : -
