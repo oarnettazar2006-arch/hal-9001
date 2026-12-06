@@ -46,6 +46,7 @@ import {
   type Fiche,
   type Reponse,
 } from "@/lib/api";
+import { memePassage } from "@/lib/hal/pont";
 import {
   FICHE_REGLABLE_REJOUEE,
   PDF_BRIEF,
@@ -379,10 +380,11 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 </h2>
                 {brief.problemes.length > 0 ? (
                   <div className="flex flex-col gap-3">
-                    {brief.problemes.map((p) => (
+                    {brief.problemes.map((p, i) => (
                       <CarteProbleme
                         key={p.source.id}
                         probleme={p}
+                        renvoi={renvoiPont(brief.problemes, i)}
                         reglage={
                           reglable(p)
                             ? {
@@ -638,15 +640,33 @@ type Reglage = {
 };
 
 /**
+ * Une fiche dont le pont cite le même passage qu'une fiche plus haut renvoie à celle-ci :
+ * la première garde le pont entier. Rend le titre de la première, ou rien.
+ */
+function renvoiPont(problemes: BriefProbleme[], i: number): string | undefined {
+  const pont = problemes[i].pont;
+  if (!pont) return undefined;
+  const premier = problemes
+    .slice(0, i)
+    .find((p) => memePassage(p.pont?.source, pont.source));
+  return premier
+    ? titreFiche(premier.fiche.materiel, premier.fiche.organe)
+    : undefined;
+}
+
+/**
  * Carte d'un problème (V2-4 : .e-prob) : gravité et heure, titre, lieu, description, pont,
  * source, puis « C'est réglé » (PATCH statut résolu, après confirmation dans la carte).
  */
 function CarteProbleme({
   probleme,
   reglage,
+  renvoi,
 }: {
   probleme: BriefProbleme;
   reglage: Reglage | null;
+  /** Titre de la première carte qui porte déjà ce pont : ici, une ligne courte suffit. */
+  renvoi?: string;
 }) {
   const { fiche, source, pont } = probleme;
   const [confirmer, setConfirmer] = useState(false);
@@ -675,7 +695,13 @@ function CarteProbleme({
         )}
       </h3>
       <p className="text-pretty">{fiche.description}</p>
-      {pont && (
+      {pont && renvoi && (
+        <p className="mt-3 flex items-start gap-1.5 text-sm text-pretty text-(--teal-ink)">
+          <Link2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>Même pont vers la procédure que pour {renvoi}, plus haut.</span>
+        </p>
+      )}
+      {pont && !renvoi && (
         <div className="mt-3 rounded-md bg-teal-bg px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
             <Link2 className="size-4" aria-hidden />

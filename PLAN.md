@@ -220,6 +220,19 @@ Front repris par Oscar (oui du 06.12 à 08h50, gel levé pour lui seul). Aucune 
 - [x] Relève, « C'est réglé » : la carte montre 1,5 s une coche et « Validé à l'instant », puis rejoint « Réglé » (`brief-direct.tsx`)
 - [x] Preuves : rejoué, `video.paused === false`, `muted === false`, `currentTime` 11,2 s (1280 px) et 11,4 s (390 px) 1,5 s après le clic ; 9 liens des 4 tours à 1280 et 390 px, 0 erreur console, 0 réponse 5xx ; lint, build et tests node verts ; explication `.vca-tmp/explications/O37.md`
 
+### O35 · Défauts du front relevés par Josué (liste de 06h52, issue 1) · fini
+Bloquée par : - · Infos manquantes : -
+Oui d'Oscar à 07h40 (gel levé pour lui seul). Style actuel de `main`, rien repris de `josue/J21-sarcelle`. Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne vers 11h00.
+- [x] 1 · Semaine : le titre dit « Voie 11 : 7 des 8 portes de la semaine », les barres comptent 8 portes ; chaque chiffre égale ce qu'il compte (`semaine.tsx`)
+- [x] 2 · Accord « 2 ouvertes, 6 réglées » selon l'organe (`semaine.tsx`)
+- [x] 3 · Relève : le pont entier sur la première fiche d'une même source, une ligne qui renvoie à elle sur les suivantes (`brief-direct.tsx`)
+- [x] 4 · Pages 404 et d'erreur en français (`app/not-found.tsx`, `app/error.tsx`)
+- [x] 5 · Un élément amené au focus garde 28 px au-dessus du dock, comme le contenu (`globals.css`)
+- [x] 6 · Panneau « Paramètres » renommé « Compte » (`menu-compte.tsx`)
+- [ ] 7 · écarté : à 390 x 844 la première fiche et l'alerte « Problème qui revient » sont déjà à l'écran ; plus haut sur un écran plus court exigerait de déplacer l'alerte ou les boutons du brief
+- [ ] À faire après O33 (PR #67) : tout ce qui touche `source.tsx`, `formation.tsx` ; hors périmètre : zoom, couleurs, polices, animations, dock
+- [x] Battle 1 rejouée (9 liens, 8 gestes, 1280 et 390 px) : 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O35.md`
+
 ### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini · PR #70 (fusion par le Chef après 11h00)
 Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour Oscar seul). PR sans fusion : le Chef fusionne après 11h00. L'interface est la tâche O33.
 - [x] Statut de chaque source Formation (`en_vigueur`, `a_revoir`, `remplacee`, `retiree`), `revoir_le`, `motif`, `remplace_par`, dans les métadonnées ChromaDB, sans réindexer ; recherche sans les sources remplacées ou retirées, filtre dans la requête comme le niveau
