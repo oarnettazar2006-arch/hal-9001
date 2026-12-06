@@ -95,7 +95,7 @@ export function Dock() {
             {/* Pastille de l'onglet actif : elle glisse d'un onglet à l'autre. */}
             <span
               aria-hidden
-              className="pointer-events-none absolute top-0 left-0 h-12 w-[calc((100%-8px)/3)] rounded-full bg-teal transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
+              className="pointer-events-none absolute top-0 left-0 h-12 w-[calc((100%-8px)/3)] rounded-full bg-ink transition-[transform,opacity] duration-300 ease-hal motion-reduce:transition-none"
               style={{
                 transform: `translateX(calc(${Math.max(indexActif, 0)} * (100% + 4px)))`,
                 opacity: indexActif < 0 ? 0 : 1,

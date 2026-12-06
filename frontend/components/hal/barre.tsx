@@ -179,7 +179,7 @@ function Barre({
                 onErreur?.(null);
                 setEcoute(true);
               }}
-              className={cn(ROND, "bg-teal text-surface hover:bg-teal-text")}
+              className={cn(ROND, "bg-ink text-surface hover:bg-ink-soft")}
             >
               <Mic className="size-5" aria-hidden />
             </button>
