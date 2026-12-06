@@ -11,7 +11,7 @@ Il sert les trois fonctions d'Écho (HAL 9001) à des agents de terrain en équi
 - **Relève** : le brief liste les problèmes ouverts du secteur, du plus grave au moins grave, chacun avec sa source. Le **pont** relie un problème du jour à la procédure d'un expert (vidéo à la minute, ou page d'un document). Les métriques de la semaine sont des comptes SQL exacts.
 - **Formation** : une question reçoit une réponse qui cite ses sources (extrait exact, minute ou page), ou « Je ne sais pas. » quand aucune source n'est assez proche. La **boucle** propose au référent une fiche de formation après 3 signalements proches.
 
-Règle de fond : aucune phrase sans citation. Sous le seuil de distance, le modèle de langue n'est même pas appelé.
+Règle de fond : aucune phrase sans citation. Quand la source la plus proche est trop loin (distance au-dessus du seuil), le modèle de langue n'est même pas appelé : la réponse est « Je ne sais pas. ».
 
 ## Architecture
 
@@ -35,7 +35,7 @@ Le moteur de recherche citée est réécrit ici à partir d'un prototype d'Oscar
 
 ## Où l'IA tourne, et ce qui sort de la machine
 
-- **IA 100 % locale** : Whisper, `bge-m3` et Ministral tournent sur le Mac d'Oscar. Aucune clé, aucun appel à une IA externe. Chaque réponse porte un champ `calcul` (`local: true`, `ia_externe: false`, modèles vraiment appelés, durée) que l'écran affiche.
+- **IA 100 % locale** : Whisper, `bge-m3` et Ministral tournent sur le Mac d'Oscar. Aucune clé, aucun appel à une IA externe. Les réponses de `POST /formation/question`, `POST /brief/question` et `POST /signalements/transcrire` portent un champ `calcul` (`local: true`, `ia_externe: false`, modèles vraiment appelés, durée) que l'écran affiche. 8 réponses rejouées gardées anciennes (liste dans la PR #47) n'ont pas ce champ : l'écran n'affiche alors aucune mesure.
 - **Sur le site en ligne (Vercel)** : il n'y a pas de serveur Python. Le relais rend des réponses **réelles enregistrées d'avance** sur ce serveur (mode `replay`). Elles ont été calculées en local, mais ce n'est pas un calcul en direct. Le site le dit (bandeau « données simulées », mode indiqué).
 - **Mode direct (finale, facultatif)** : le site parle au Mac par un tunnel ngrok. La question passe alors par Vercel et le tunnel, puis le calcul reste local. Ne jamais dire « rien ne sort du site » dans ce mode.
 - Les notes de démo de Léna et d'Inès utilisent des voix de synthèse (ElevenLabs), à annoncer au jury ; les autres notes sont enregistrées par l'équipe.
@@ -136,12 +136,12 @@ Pour le bonus Ship Clean. Rien n'a été envoyé à un service externe (aucun co
 | Roadmap Regis (R02) : SonarQube 26.12 en conteneur sans réseau, profils alignés sur Regis | PR #62 | 63 constats avant, 13 après (faux positif `python:S6663` connu, hors roadmap) ; équivalence prouvée sur 3 603 requêtes rejouées |
 | gitleaks 8.28.0, `--network none` | O31, 06.12 | 0 secret dans l'arbre et dans l'historique de 223 commits (6 faux positifs anciens listés dans `.gitleaksignore`, tests tirés au hasard depuis R01) |
 
-Garde-fous du code : requêtes SQL paramétrées seulement ; mots de passe hachés scrypt, sessions signées HMAC (`HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS) ; compte inconnu refusé en autant de temps qu'un mauvais mot de passe (pas de fuite par le temps, O17) ; niveaux d'accès appliqués dans la recherche elle-même (filtre ChromaDB) ; plafonds de taille (corps, note, photo, question de 500 caractères) ; clé de relais pour le mode direct ; photo lue seulement pour le matériel, jamais pour décrire des personnes ; aucun secret dans Git (clés dans `frontend/.env.local` et `.vca-tmp/`, ignorés).
+Garde-fous du code : requêtes SQL paramétrées seulement ; mots de passe hachés scrypt, sessions signées HMAC (`HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS) ; compte inconnu refusé en autant de temps qu'un mauvais mot de passe (pas de fuite par le temps, O17) ; niveaux d'accès appliqués dans la recherche elle-même (filtre ChromaDB) ; plafonds de taille (corps, note, photo, question de 500 caractères) ; clé de relais pour le mode direct ; photo : le modèle reçoit la consigne de ne lire que le matériel (numéro de rame, organe) et de ne pas décrire les personnes ; c'est une consigne du prompt, non un filtre garanti sur le texte produit ; aucun secret dans Git (clés dans `frontend/.env.local` et `.vca-tmp/`, ignorés).
 
 ## Limites, dites honnêtement
 
-- **Le site en ligne rejoue.** Sur Vercel, les réponses sont de vraies réponses enregistrées, pas un calcul au moment du clic. Le mode direct existe (tunnel ngrok vers le Mac) mais dépend du Mac, du tunnel gratuit et de Ministral : 11 à 18 s par réponse mesurées (O20). Si le tunnel tombe, le relais rejoue seul.
-- **Données et voix simulées** : opérateur, rames et personnes sont fictifs ; 22 fiches d'historique et 16 questions sont simulées (marquées « Historique simulé ») ; les voix de Léna et d'Inès sont synthétiques ; 4 comptes fictifs seulement, aucun vrai compte.
+- **Le site en ligne rejoue.** Sur Vercel, les réponses sont de vraies réponses enregistrées, pas un calcul au moment du clic. Le mode direct existe (tunnel ngrok vers le Mac) mais dépend du Mac, du tunnel gratuit et de Ministral : 11 à 18 s par réponse mesurées (O20). Avec `ECHO_MODE=auto` et un tunnel tombé avant la requête, le relais rejoue seul ; en `replay`, le tunnel n'est pas utilisé ; en `live`, un serveur éteint donne 503 `BACKEND_INDISPONIBLE` ; une écriture coupée en route donne 503 `ECRITURE_A_VERIFIER`, sans rejoué.
+- **Données et voix simulées** : opérateur, rames et personnes sont fictifs ; 22 fiches d'historique et 16 questions sont simulées (les fiches commencent par « Historique simulé (O14) » ; les questions portent le champ `simulee` en base et n'affichent pas ce texte) ; les voix de Léna et d'Inès sont synthétiques ; 4 comptes fictifs seulement, aucun vrai compte.
 - **Pas de limite d'essais** sur la connexion (constat O17 non corrigé, choix d'Oscar) ; les liens de scène connectent sans mot de passe tant que `HAL_DEMO_SCENES` n'est pas coupé (`0` après la finale, voir `docs/API.md`).
 - **Alertes `chromadb`** : pip-audit (5) et osv-scanner (4) les signalent sur la bibliothèque. R01 les classe en faux positifs (ChromaDB est embarqué dans le processus du serveur, pas exposé en réseau) ; elles restent listées, non corrigées.
 - **Machine** : prévu pour un Mac (HEIC converti par `sips`, `caffeinate` du mode direct). FFmpeg, Ollama et les modèles (plusieurs Go) sont à installer ; la première réponse de Ministral charge le modèle.
