@@ -221,14 +221,65 @@
   }
 }
 
-/* Changement d'onglet : fondu en opacité seule. */
+/* Changement d'onglet sur téléphone : fondu en opacité seule. */
 @keyframes fondu {
   from {
     opacity: 0;
   }
 }
-.fondu {
-  animation: fondu 150ms var(--ease-hal);
+@media (width < 1100px) {
+  .fondu {
+    animation: fondu 150ms var(--ease-hal);
+  }
+}
+
+/* Changement d'onglet sur ordinateur : la page glisse de 48 px dans le sens des onglets.
+   L'ancienne s'efface vite, la nouvelle arrive en fondu. L'en-tête, la colonne des sources
+   et le dock ne bougent pas : seul le contenu de la page glisse (J21, choix de Josué). */
+@keyframes glisse {
+  from {
+    translate: var(--decalage);
+  }
+  to {
+    translate: 0;
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+@media (width >= 1100px) {
+  ::view-transition-old(.onglet-avant),
+  ::view-transition-old(.onglet-arriere) {
+    animation:
+      140ms var(--ease-hal) both fondu reverse,
+      320ms var(--ease-hal) both glisse reverse;
+  }
+  /* La nouvelle page n'apparaît qu'une fois l'ancienne effacée : jamais deux textes l'un sur l'autre. */
+  ::view-transition-new(.onglet-avant),
+  ::view-transition-new(.onglet-arriere) {
+    animation:
+      200ms var(--ease-hal) 140ms both fondu,
+      320ms var(--ease-hal) both glisse;
+  }
+  ::view-transition-old(.onglet-avant),
+  ::view-transition-new(.onglet-arriere) {
+    --decalage: -48px;
+  }
+  ::view-transition-new(.onglet-avant),
+  ::view-transition-old(.onglet-arriere) {
+    --decalage: 48px;
+  }
+}
+@media (width < 1100px), (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /* Changement de page : fondu et montée de 8 px. La montée s'arrête avant 300 ms,

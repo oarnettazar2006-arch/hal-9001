@@ -189,7 +189,8 @@ Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte régl
 - `full` : boutons, onglets, puces, pastilles, barre de chat.
 
 ## Motion & Micro-interaction
-- Survol et focus : 150 ms. Changement d'écran : fondu de 150 ms, en opacité seule.
+- Survol et focus : 150 ms. Changement d'écran sur téléphone : fondu de 150 ms, en opacité seule.
+- Changement d'onglet sur ordinateur (dès 1100 px) : la page glisse de 48 px en 320 ms, dans le sens des onglets. Vers la droite, l'ancienne part à gauche ; vers la gauche, elle part à droite. L'ancienne s'efface en 140 ms, puis la nouvelle apparaît : jamais deux textes l'un sur l'autre. L'en-tête, la colonne des sources et le dock ne bougent pas. Mouvement réduit : aucun glissement (J21, choix de Josué).
 - Entrée d'un message du fil : 300 ms, il monte de 6 px.
 - Dictée : les onglets se replient et la barre grandit à 72 px ; l'onde suit le niveau du micro ; le minuteur compte jusqu'à 0:20.
 - Attente : un point sarcelle qui bat.

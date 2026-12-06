@@ -122,12 +122,19 @@ export function Dock() {
                 opacity: indexActif < 0 ? 0 : 1,
               }}
             />
-            {ONGLETS.map(({ href, libelle, Signe }) => {
+            {ONGLETS.map(({ href, libelle, Signe }, i) => {
               const actif = chemin === href || chemin.startsWith(`${href}/`);
               return (
                 <li key={href}>
                   <Link
                     href={href}
+                    // Sens du glissement de page sur ordinateur : vers la droite des onglets,
+                    // la page part à gauche ; vers la gauche, elle part à droite (J21).
+                    transitionTypes={
+                      actif
+                        ? undefined
+                        : [i > indexActif ? "onglet-avant" : "onglet-arriere"]
+                    }
                     aria-current={actif ? "page" : undefined}
                     className={cn(
                       "relative flex min-h-12 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal min-[1100px]:min-h-14 min-[1100px]:px-5",
