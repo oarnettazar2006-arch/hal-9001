@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { PanneauSource } from "@/components/hal/source";
 import { cn } from "@/lib/utils";
 
-// Informer n'ouvre aucune source : une seule colonne, de la largeur de Formation et du dock (J21).
+// Informer n'ouvre aucune source : il garde la grille, avec une colonne vide (J21).
 const SANS_SOURCES = ["/journal"];
 
 /**
@@ -24,16 +24,16 @@ export function Cadre({ children }: { children: React.ReactNode }) {
     <div
       className={cn(
         "mx-auto w-full flex-1 px-4 pt-1 pb-[calc(var(--dock)+28px)] min-[1100px]:px-8 min-[1100px]:pt-2 min-[1100px]:pb-[calc(var(--dock)+36px)]",
-        colonne
-          ? "max-w-[1304px] items-start gap-8 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_380px]"
-          : "max-w-[880px]",
+        // Même grille sur les trois onglets : le titre part du même bord, la page ne saute pas.
+        "max-w-[1304px] items-start gap-8 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_380px]",
       )}
     >
       <main id="contenu" className="min-w-0">
         {children}
       </main>
-      {/* Toujours monté : sur téléphone, la source s'ouvre en fenêtre depuis lui. */}
-      {colonne && <PanneauSource />}
+      {/* Toujours monté : sur téléphone, la source s'ouvre en fenêtre depuis lui.
+          Informer n'ouvre aucune source : sa colonne reste vide. */}
+      {colonne ? <PanneauSource /> : <div aria-hidden />}
     </div>
   );
 }

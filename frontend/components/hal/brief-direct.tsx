@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Link2, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte, useSourceDefaut } from "@/components/hal/coque";
@@ -104,6 +104,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const [reglees, setReglees] = useState<Fiche[]>([]);
   // Les réglés sont repliés : on les ouvre quand une fiche vient d'y passer.
   const [regleOuvert, setRegleOuvert] = useState(false);
+  // Fiche réglée à l'instant : sa carte arrive avec une coche et un liseré bleu.
+  const [vientDeRegler, setVientDeRegler] = useState<string | null>(null);
   const titreRegle = useRef<HTMLHeadingElement>(null);
   const compteur = useRef(0);
 
@@ -212,7 +214,13 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
     );
     // La carte quitte la liste : le focus va au titre de la partie où elle arrive.
     setRegleOuvert(true);
-    requestAnimationFrame(() => titreRegle.current?.focus());
+    setVientDeRegler(probleme.source.id);
+    requestAnimationFrame(() => {
+      titreRegle.current?.focus({ preventScroll: true });
+      document
+        .getElementById(`regle-${probleme.source.id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   }
 
   function modifier(cle: number, patch: Partial<Tour>) {
@@ -460,7 +468,11 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                     </summary>
                     <div className="flex flex-col gap-3">
                       {brief.resolus.map((r) => (
-                        <CarteReglee key={r.source.id} resolu={r} />
+                        <CarteReglee
+                          key={r.source.id}
+                          resolu={r}
+                          nouvelle={r.source.id === vientDeRegler}
+                        />
                       ))}
                     </div>
                   </details>
@@ -912,13 +924,30 @@ function ConfirmerReglage({
 }
 
 /** Carte d'un problème réglé : en creux, avec qui l'a réglé et comment. */
-function CarteReglee({ resolu }: { resolu: BriefResolu }) {
+function CarteReglee({
+  resolu,
+  nouvelle = false,
+}: {
+  resolu: BriefResolu;
+  nouvelle?: boolean;
+}) {
   const { fiche, source, texte } = resolu;
   return (
-    <article className="min-w-0 rounded-lg border border-line bg-sunk p-4 [overflow-wrap:anywhere]">
+    <article
+      id={`regle-${source.id}`}
+      className={`min-w-0 scroll-mt-4 rounded-lg border border-line bg-sunk p-4 [overflow-wrap:anywhere] ${nouvelle ? "reglee-arrivee" : ""}`}
+    >
       <EnTeteCarte heure={fiche.resolution?.le ?? fiche.heure}>
         <PastilleGravite gravite="regle" surFondCreux />
       </EnTeteCarte>
+      {nouvelle ? (
+        <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-teal-text">
+          <span className="coche-arrivee flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Check aria-hidden className="size-3.5" strokeWidth={3} />
+          </span>
+          Validé à l’instant
+        </p>
+      ) : null}
       <h3 className="mt-2 mb-0.5 text-[19px] leading-tight font-bold">
         {titreFiche(fiche.materiel, fiche.organe)}
       </h3>

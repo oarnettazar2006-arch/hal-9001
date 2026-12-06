@@ -308,6 +308,37 @@
 .entree {
   animation: entree 300ms var(--ease-hal) both;
 }
+/* Fiche réglée à l'instant : la carte arrive, un liseré bleu s'éteint, la coche rebondit. */
+@keyframes reglee-arrivee {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+    box-shadow: 0 0 0 3px var(--teal);
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 0 0 3px var(--teal);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+.reglee-arrivee {
+  animation: reglee-arrivee 1800ms var(--ease-hal) both;
+}
+@keyframes coche-arrivee {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+}
+.coche-arrivee {
+  animation: coche-arrivee 420ms var(--ease-hal) 200ms both;
+}
+
 /* Un message qui arrive reste visible au-dessus du dock. */
 .fil > * {
   scroll-margin-bottom: calc(var(--dock) + 28px);

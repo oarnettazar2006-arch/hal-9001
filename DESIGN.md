@@ -170,7 +170,8 @@ Interligne 1,55 pour le texte. Texte des champs à 16 px au moins. `text-wrap: p
 
 ## Layout
 - Marge latérale : 16 px sur téléphone, 32 px à partir de 1100 px.
-- Informer : une colonne de 880 px au plus, centrée ; le dock s'arrête aux mêmes bords sur PC. Relève et Formation : contenu, plus la colonne de sources de 380 px, toujours là sur ordinateur.
+- Sur ordinateur, les trois onglets gardent la même grille : contenu, plus la colonne de sources de 380 px. Informer n'ouvre aucune source : sa colonne reste vide. Le titre part du même bord d'un onglet à l'autre, la page ne saute pas (J21).
+- Pages « introuvable » (404) et « erreur » : logo, une phrase simple, un seul bouton (« Revenir à l'accueil » ou « Réessayer »), sur le fond marbré.
 - Un élément atteint au clavier reste au-dessus du dock (`scroll-padding-bottom`). Un mot très long passe à la ligne dans sa carte.
 - Le contenu garde sous lui la hauteur du dock (`--dock`, mesurée) plus 28 px (36 px à partir de 1100 px). Un message qui arrive est amené au-dessus du dock.
 - À partir de 1100 px : contenu de 1240 px au plus (1304 px avec les marges), grille `1fr` + 380 px, 32 px entre les deux. La colonne de sources est collante (20 px du haut), 18 px de marge intérieure, et ne passe jamais sous le dock : sa hauteur s'arrête au-dessus du dock, plus 28 px.
@@ -190,7 +191,9 @@ Cartes : `surface` sur `mist`, bordure `line` de 1 px, aucune ombre. Carte régl
 
 ## Motion & Micro-interaction
 - Survol et focus : 150 ms. Changement d'écran sur téléphone : fondu de 150 ms, en opacité seule.
-- Changement d'onglet sur ordinateur (dès 1100 px) : la page glisse de 48 px en 320 ms, dans le sens des onglets. Vers la droite, l'ancienne part à gauche ; vers la gauche, elle part à droite. L'ancienne s'efface en 140 ms, puis la nouvelle apparaît : jamais deux textes l'un sur l'autre. L'en-tête, la colonne des sources et le dock ne bougent pas. Mouvement réduit : aucun glissement (J21, choix de Josué).
+- Changement d'onglet sur ordinateur (dès 1100 px) : la page glisse de 48 px en 320 ms, dans le sens des onglets. Vers la droite, l'ancienne part à gauche ; vers la gauche, elle part à droite. L'ancienne s'efface en 140 ms, puis la nouvelle apparaît : jamais deux textes l'un sur l'autre. L'en-tête, la colonne des sources et le dock ne bougent pas. Mouvement réduit : aucun glissement (J21, choix de Josué). Secours : si le navigateur ne lance pas le glissement, la page arrive en fondu de 150 ms.
+- Appui sur un bouton : il se tasse à 97 %. Une réponse attendue reste affichée en attente 700 ms au moins : jamais un éclair.
+- « C'est réglé » validé : la carte arrive dans « Réglé », entourée d'un liseré `teal` qui s'éteint en 1,8 s, avec une coche qui rebondit et « Validé à l'instant ». La page défile jusqu'à elle.
 - Entrée d'un message du fil : 300 ms, il monte de 6 px.
 - Dictée : les onglets se replient et la barre grandit à 72 px ; l'onde suit le niveau du micro ; le minuteur compte jusqu'à 0:20.
 - Attente : un point sarcelle qui bat.
