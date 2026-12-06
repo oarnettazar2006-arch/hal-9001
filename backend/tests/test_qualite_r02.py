@@ -129,7 +129,7 @@ def test_spool_closed_when_the_body_is_too_large(monkeypatch) -> None:
 
 # --- (6) Cognitive complexity: split functions give the same results -------------------
 
-def _jpeg_size_before(data: bytes) -> tuple[int, int] | None:
+def _jpeg_size_before(data: bytes) -> tuple[int, int] | None:  # NOSONAR (oracle: the former code, kept as is)
     """photo._jpeg_size as it was on 2ec0000, kept here as the oracle."""
 
     position = 2
@@ -225,11 +225,10 @@ def test_source_kind_same_labels() -> None:
 
 
 def test_still_open_same_texts() -> None:
-    for ouverts in (None, 0, 1, 2, 7):
-        before = f", {ouverts} encore ouvert{'s' if ouverts > 1 else ''}" if ouverts else ""
-        assert still_open(ouverts) == before
-    assert still_open(1) == ", 1 encore ouvert"
-    assert still_open(3) == ", 3 encore ouverts"
+    # Texts of the former nested conditional, written out.
+    expected = {None: "", 0: "", 1: ", 1 encore ouvert", 2: ", 2 encore ouverts", 7: ", 7 encore ouverts"}
+    for ouverts, text in expected.items():
+        assert still_open(ouverts) == text
 
 
 # --- (9) Regular expressions without non-linear backtracking, same matches --------------
