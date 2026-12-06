@@ -22,7 +22,7 @@ class QuestionIn(BaseModel):
     question: str | None = None
 
 
-@router.post("/question", response_model=Answer)
+@router.post("/question")
 async def ask(body: QuestionIn, request: Request) -> Answer:
     question = (body.question or "").strip()
     if not question:
@@ -51,7 +51,7 @@ def _requests(request: Request) -> RecordingRequests:
     return request.app.state.services.demandes
 
 
-@router.get("/demandes", response_model=DemandesResponse, dependencies=[Depends(field_account)])
+@router.get("/demandes", dependencies=[Depends(field_account)])
 async def recording_requests(request: Request) -> DemandesResponse:
     """Every theme asked for, the latest first."""
 
@@ -59,7 +59,7 @@ async def recording_requests(request: Request) -> DemandesResponse:
     return DemandesResponse(demandes=items)
 
 
-@router.post("/demandes", response_model=Demande, dependencies=[Depends(field_account)])
+@router.post("/demandes", dependencies=[Depends(field_account)])
 async def request_recording(body: DemandeIn, request: Request, response: Response) -> Demande:
     """201 with the new request; 200 with the existing one when the theme was already asked for."""
 
@@ -75,7 +75,7 @@ def _loop(request: Request) -> LoopService:
     return request.app.state.services.loop
 
 
-@router.get("/propositions", response_model=PropositionsResponse, dependencies=[Depends(field_account)])
+@router.get("/propositions", dependencies=[Depends(field_account)])
 async def proposals(request: Request, statut: str | None = None) -> PropositionsResponse:
     """Pending proposals first, then the decided ones, each with its reports."""
 
@@ -83,7 +83,7 @@ async def proposals(request: Request, statut: str | None = None) -> Propositions
     return PropositionsResponse(propositions=items)
 
 
-@router.post("/propositions/{proposal_id}/valider", response_model=PropositionResponse)
+@router.post("/propositions/{proposal_id}/valider")
 async def validate(proposal_id: str, body: ValidationIn, request: Request, account: Account | None = Depends(referent_account)) -> PropositionResponse:
     """The referent validates (text corrected if sent): the card enters Formation."""
 
@@ -93,7 +93,7 @@ async def validate(proposal_id: str, body: ValidationIn, request: Request, accou
     return PropositionResponse(proposition=item)
 
 
-@router.post("/propositions/{proposal_id}/rejeter", response_model=PropositionResponse)
+@router.post("/propositions/{proposal_id}/rejeter")
 async def reject(proposal_id: str, request: Request, body: RejectionIn | None = None, account: Account | None = Depends(referent_account)) -> PropositionResponse:
     """The referent sets the proposal aside: nothing enters Formation."""
 

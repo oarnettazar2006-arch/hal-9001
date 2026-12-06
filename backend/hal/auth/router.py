@@ -35,7 +35,7 @@ def _set_cookie(response: Response, request: Request, value: str, max_age: int) 
     )
 
 
-@router.post("/connexion", response_model=SessionResponse)
+@router.post("/connexion")
 async def login(body: LoginIn, request: Request, response: Response) -> SessionResponse:
     auth = _auth(request)
     # scrypt takes ~50 ms of CPU: keep the event loop free.
@@ -44,7 +44,7 @@ async def login(body: LoginIn, request: Request, response: Response) -> SessionR
     return session_response(account)
 
 
-@router.post("/deconnexion", response_model=SessionResponse)
+@router.post("/deconnexion")
 async def logout(request: Request, response: Response) -> SessionResponse:
     _set_cookie(response, request, "", 0)
     return session_response(None)

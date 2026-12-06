@@ -18,11 +18,14 @@ from pathlib import Path
 from tempfile import SpooledTemporaryFile
 from types import SimpleNamespace
 
+from fastapi.routing import APIRoute
+
 from hal import request_size
 from hal.brief.service import source_kind
 from hal.calcul import MeteredEmbedder, measure
 from hal.formation import answer as answer_module
 from hal.formation.answer import keep_cited_sentences
+from hal.main import create_app
 from hal.metriques.service import still_open
 from hal.signaler import photo
 from hal.signaler import service as signaler_service
@@ -282,6 +285,48 @@ def test_signaler_reads_sectors_and_glossary_from_one_reference(signaler, settin
     parameters = inspect.signature(signaler_service.SignalerService.__init__).parameters
     assert len(parameters) - 1 == 13
     assert "reference" in parameters and "sectors" not in parameters and "glossary" not in parameters
+
+
+# --- (13, 14) FastAPI: response models from the return annotation, Annotated dependencies ---
+
+_EXPECTED_ROUTES = {
+    "POST /auth/connexion": ("SessionResponse", []),
+    "POST /auth/deconnexion": ("SessionResponse", []),
+    "GET /auth/moi": ("SessionResponse", []),
+    "GET /fil": ("FilResponse", []),
+    "GET /brief": ("BriefResponse", []),
+    "POST /brief/question": ("Answer", []),
+    "GET /metriques": ("MetriquesResponse", []),
+    "POST /formation/question": ("Answer", []),
+    "GET /formation/demandes": ("DemandesResponse", ["field_account"]),
+    "POST /formation/demandes": ("Demande", ["field_account"]),
+    "GET /formation/propositions": ("PropositionsResponse", ["field_account"]),
+    "POST /formation/propositions/{proposal_id}/valider": ("PropositionResponse", ["referent_account"]),
+    "POST /formation/propositions/{proposal_id}/rejeter": ("PropositionResponse", ["referent_account"]),
+    "POST /signalements/transcrire": ("DraftResponse", ["field_account"]),
+    "POST /signalements": ("FicheResponse", ["field_account"]),
+    "PATCH /signalements/{report_id}": ("FicheResponse", ["field_account"]),
+}
+
+
+def _api_routes(items):
+    for item in items:
+        if isinstance(item, APIRoute):
+            yield item
+        elif hasattr(item, "original_router"):
+            yield from _api_routes(item.original_router.routes)
+
+
+def test_routes_keep_their_response_model_and_dependencies() -> None:
+    """Same response model (now read from the return annotation) and same dependencies as on 2ec0000."""
+    found = {}
+    for route in _api_routes(create_app().routes):
+        for method in route.methods:
+            dependencies = sorted(dep.call.__name__ for dep in route.dependant.dependencies)
+            found[f"{method} {route.path}"] = (getattr(route.response_model, "__name__", None), dependencies)
+    for key, expected in _EXPECTED_ROUTES.items():
+        assert found[key] == expected, key
+    assert found["POST /signalements"] == ("FicheResponse", ["field_account"])
 
 
 def test_answer_pipeline_unchanged_on_markers() -> None:

@@ -79,7 +79,7 @@ class FeedService:
 router = APIRouter(prefix="/fil", tags=["fil"])
 
 
-@router.get("", response_model=FilResponse)
+@router.get("")
 async def fil(request: Request, depuis: str | None = None, limite: int | None = None) -> FilResponse:
     """Latest reports of every sector, newest first (default: the 20 latest)."""
 

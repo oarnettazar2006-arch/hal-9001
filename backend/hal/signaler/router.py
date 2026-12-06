@@ -85,7 +85,7 @@ def sectors(request: Request) -> dict:
     return {"secteurs": [sector.model_dump() for sector in _service(request).sectors]}
 
 
-@router.post("/signalements/transcrire", response_model=DraftResponse)
+@router.post("/signalements/transcrire")
 async def transcribe(request: Request, account: Account | None = Depends(field_account)) -> DraftResponse:
     """Voice note (multipart `audio`) or written note (JSON or multipart `texte`) -> draft card.
 
@@ -190,7 +190,7 @@ def _parse_card(raw: str | bytes, account: Account | None) -> DraftCard:
     return card.model_copy(update={"auteur": account.nom}) if account is not None else card
 
 
-@router.post("/signalements", response_model=FicheResponse, status_code=201)
+@router.post("/signalements", status_code=201)
 async def create(request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
     """Store the card the agent validated or corrected.
 
@@ -227,7 +227,7 @@ def photo(report_id: str, request: Request) -> FileResponse:
     )
 
 
-@router.patch("/signalements/{report_id}", response_model=FicheResponse)
+@router.patch("/signalements/{report_id}")
 async def set_status(report_id: str, update: StatusUpdate, request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
     """Resolve a report (who, server time, how) or open it again."""
 
