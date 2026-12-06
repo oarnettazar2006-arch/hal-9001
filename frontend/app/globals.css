@@ -178,6 +178,33 @@
   }
 }
 
+/* Sur ordinateur, tout est rendu à 90 %, comme un zoom du navigateur (J21).
+   Les cadres de page et le dock grandissent d'autant : la largeur utile ne change pas.
+   Les hauteurs en dvh sont compensées, sinon le panneau du compte s'arrête à 90 %. */
+@media (min-width: 1100px) {
+  html {
+    zoom: 0.9;
+  }
+  .max-w-\[1304px\] {
+    max-width: calc(1304px / 0.9);
+  }
+  .max-w-\[880px\] {
+    max-width: calc(880px / 0.9);
+  }
+  .max-w-\[800px\] {
+    max-width: calc(800px / 0.9);
+  }
+  .max-w-\[768px\] {
+    max-width: calc(768px / 0.9);
+  }
+  .h-dvh {
+    height: calc(100dvh / 0.9);
+  }
+  .max-h-dvh {
+    max-height: calc(100dvh / 0.9);
+  }
+}
+
 /* Changement d'onglet : fondu en opacité seule. */
 @keyframes fondu {
   from {
