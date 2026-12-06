@@ -193,7 +193,7 @@ export function Formation() {
         <p className="max-w-[68ch] text-pretty text-muted-foreground">
           Écho garde le savoir des experts et le transmet à l&apos;équipe
           suivante. Chaque réponse cite sa source, la vidéo à la minute près.
-          Sans source fiable, Écho dit « Je ne sais pas. ».
+          Sans source fiable, Écho dit : « Je ne sais pas. »
         </p>
       </header>
 

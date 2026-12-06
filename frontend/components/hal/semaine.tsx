@@ -194,8 +194,16 @@ export function Semaine({
       )}
 
       <div className="flex flex-col gap-1">
+        {/* Arrondi à l'heure : « 7 h 01 min » se lit « 7 h » (DESIGN.md). */}
         {m.resolution_moyenne.minutes !== null && (
-          <p>Réglé en {m.resolution_moyenne.texte} en moyenne.</p>
+          <p>
+            Réglé en{" "}
+            {m.resolution_moyenne.texte.replace(
+              /^(\d+\s*h)\s*\d+\s*min$/,
+              "$1",
+            )}{" "}
+            en moyenne.
+          </p>
         )}
         {m.precedente.total === 0 && (
           <Note>Première semaine de données : pas de comparaison.</Note>

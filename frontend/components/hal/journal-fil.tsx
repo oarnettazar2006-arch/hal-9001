@@ -420,7 +420,7 @@ export function JournalFil({
             key="suite-demo"
             className="entree px-1 text-sm text-pretty text-muted-foreground"
           >
-            <Heures texte="Suite de la démo : à 14h10, Marc dicte sa réparation. Touche « Marc, 14h10 »." />
+            <Heures texte="Suite de la démo : à 14h10, Marc dicte sa réparation. Choisis « Marc, 14h10 »." />
           </p>
         )}
       </Fil>
@@ -488,13 +488,14 @@ function FicheDuTour({
 
   return (
     <section aria-label={`Fiche de ${t.auteur}`}>
-      <p className="mb-2.5 font-semibold text-pretty">
-        {t.etape === "cloture" || t.etape === "close"
-          ? "Réparation notée."
-          : fige
-            ? "Fiche enregistrée."
+      {/* Fiche validée : la confirmation est dite une seule fois, sous la fiche. */}
+      {t.etape !== "validee" && (
+        <p className="mb-2.5 font-semibold text-pretty">
+          {t.etape === "cloture" || t.etape === "close"
+            ? "Réparation notée."
             : "Fiche proposée. Vérifie-la avant de valider."}
-      </p>
+        </p>
+      )}
 
       <article>
         <header className="flex flex-col items-start gap-1.5">
