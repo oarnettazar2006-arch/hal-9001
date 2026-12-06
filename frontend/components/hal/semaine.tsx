@@ -38,6 +38,23 @@ function majuscule(mot: string) {
   return mot.charAt(0).toUpperCase() + mot.slice(1);
 }
 
+/**
+ * « 7 portes en 7 jours », ou « 7 des 8 portes de la semaine » quand le secteur en compte plus
+ * que le lieu : le chiffre du titre égale ce qu'il compte, et celui des barres reste juste.
+ */
+function titreRecurrent(
+  nombre: number,
+  organe: string,
+  totalOrgane: number | undefined,
+  jours: number,
+) {
+  const mot = organe.toLowerCase();
+  const pluriel = (n: number) => (n > 1 ? `${mot}s` : mot);
+  if (totalOrgane !== undefined && totalOrgane > nombre)
+    return `${nombre} des ${totalOrgane} ${pluriel(totalOrgane)} de la semaine`;
+  return `${nombre} ${pluriel(nombre)} en ${jours} jours`;
+}
+
 /** « aujourd'hui 11h30 » ou « le 03/12 à 11h30 », par rapport à la fin de la période. */
 function quand(iso: string, fin: string) {
   return jourCourt(iso) === jourCourt(fin)
@@ -111,6 +128,11 @@ export function Semaine({
           p.fiche.organe.toLowerCase() === revient.organe.toLowerCase(),
       )?.pont
     : undefined;
+  // Les barres comptent l'organe sur tout le secteur, le titre sur un seul lieu :
+  // quand les deux diffèrent, le titre le dit au lieu de laisser deux chiffres se contredire.
+  const totalOrgane = revient
+    ? m.par_organe.find((o) => o.cle === revient.organe.toLowerCase())?.nombre
+    : undefined;
   const ouverts = m.par_organe.filter((o) => o.ouverts > 0);
   const regles = m.par_organe.filter((o) => o.ouverts === 0);
   const max = Math.max(1, ...m.par_organe.map((o) => o.nombre));
@@ -132,7 +154,7 @@ export function Semaine({
           className="text-[22px] leading-tight font-bold tracking-[-0.01em] text-balance"
         >
           {revient
-            ? `${majuscule(revient.lieu)} : ${revient.nombre} ${revient.organe.toLowerCase()}s en ${jours} jours, sur ${revient.materiels} matériels différents.`
+            ? `${majuscule(revient.lieu)} : ${titreRecurrent(revient.nombre, revient.organe, totalOrgane, jours)}, sur ${revient.materiels} matériels différents.`
             : "Aucun problème ne revient au même endroit cette semaine."}
         </h2>
         {revient && (
@@ -334,6 +356,34 @@ function Questions({ questions: q }: { questions: QuestionsMetriques }) {
   );
 }
 
+/** Organes féminins connus : « ouvertes », « réglées ». Les autres restent au masculin. */
+const ORGANES_FEMININS = new Set([
+  "porte",
+  "climatisation",
+  "toilette",
+  "sonorisation",
+  "imprimante",
+  "vitre",
+  "lumière",
+  "caméra",
+  "prise",
+  "valise",
+  "marche",
+  "batterie",
+  "suspension",
+  "ventilation",
+  "banquette",
+  "barrière",
+  "serrure",
+  "alarme",
+]);
+
+/** Accorde « ouvert » ou « réglé » avec le nom de l'organe et avec le nombre. */
+function accord(mot: "ouvert" | "réglé", organe: MetriqueCompte, n: number) {
+  const feminin = ORGANES_FEMININS.has(organe.cle.toLowerCase());
+  return `${mot}${feminin ? "e" : ""}${n > 1 ? "s" : ""}`;
+}
+
 /** Une barre en deux parts : ouverts en rouge, réglés en gris. Le mot accompagne la couleur. */
 function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
   return (
@@ -342,10 +392,10 @@ function BarreOrgane({ organe, max }: { organe: MetriqueCompte; max: number }) {
         <span className="font-semibold">{organe.libelle}</span>
         <span className="text-sm text-muted-foreground">
           <span className="font-semibold text-haute-text">
-            {organe.ouverts} {organe.ouverts > 1 ? "ouverts" : "ouvert"}
+            {organe.ouverts} {accord("ouvert", organe, organe.ouverts)}
           </span>
           {organe.regles > 0 &&
-            `, ${organe.regles} ${organe.regles > 1 ? "réglés" : "réglé"}`}
+            `, ${organe.regles} ${accord("réglé", organe, organe.regles)}`}
         </span>
       </p>
       <div

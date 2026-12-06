@@ -213,6 +213,19 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O35 · Défauts du front relevés par Josué (liste de 06h52, issue 1) · fini
+Bloquée par : - · Infos manquantes : -
+Oui d'Oscar à 07h40 (gel levé pour lui seul). Style actuel de `main`, rien repris de `josue/J21-sarcelle`. Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne vers 11h00.
+- [x] 1 · Semaine : le titre dit « Voie 11 : 7 des 8 portes de la semaine », les barres comptent 8 portes ; chaque chiffre égale ce qu'il compte (`semaine.tsx`)
+- [x] 2 · Accord « 2 ouvertes, 6 réglées » selon l'organe (`semaine.tsx`)
+- [x] 3 · Relève : le pont entier sur la première fiche d'une même source, une ligne qui renvoie à elle sur les suivantes (`brief-direct.tsx`)
+- [x] 4 · Pages 404 et d'erreur en français (`app/not-found.tsx`, `app/error.tsx`)
+- [x] 5 · Un élément amené au focus garde 28 px au-dessus du dock, comme le contenu (`globals.css`)
+- [x] 6 · Panneau « Paramètres » renommé « Compte » (`menu-compte.tsx`)
+- [ ] 7 · écarté : à 390 x 844 la première fiche et l'alerte « Problème qui revient » sont déjà à l'écran ; plus haut sur un écran plus court exigerait de déplacer l'alerte ou les boutons du brief
+- [ ] À faire après O33 (PR #67) : tout ce qui touche `source.tsx`, `formation.tsx` ; hors périmètre : zoom, couleurs, polices, animations, dock
+- [x] Battle 1 rejouée (9 liens, 8 gestes, 1280 et 390 px) : 0 erreur console, 0 réponse 5xx ; 42 tests node, lint et build verts ; explication `.vca-tmp/explications/O35.md`
+
 ### O34 · Plus aucune vidéo de formation dans la Relève · fini
 Bloquée par : - · Infos manquantes : -
 Décision d'Oscar, 06.12 à 07h13 : « pour l'onglet relève enlève la vidéo, je trouve pas pertinent le fait qu'il y ait des vidéos de formation dans cet onglet ». Front seulement, aucune bibliothèque, aucun crédit, aucune couleur nouvelle.
