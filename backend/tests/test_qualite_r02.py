@@ -16,6 +16,7 @@ from tempfile import SpooledTemporaryFile
 from types import SimpleNamespace
 
 from hal import request_size
+from hal.calcul import MeteredEmbedder, measure
 from hal.signaler import photo
 
 HAL = Path(__file__).resolve().parents[1] / "hal"
@@ -168,3 +169,31 @@ def test_jpeg_size_same_as_before_on_cut_and_mutated_headers() -> None:
             cases += 1
     assert photo._jpeg_size(_jpeg(4000, 3000)) == (4000, 3000)
     assert cases > 15000
+
+
+# --- (7) main.py: the metered embedder is an Embedder for type checkers too ---------------
+
+class _Inner:
+    def __init__(self, answer: bool) -> None:
+        self.answer = answer
+        self.pings = 0
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0] for _ in texts]
+
+    def ping(self) -> bool:
+        self.pings += 1
+        return self.answer
+
+
+def test_metered_embedder_declares_ping_and_passes_it_through_unrecorded() -> None:
+    assert "ping" in MeteredEmbedder.__dict__  # Embedder protocol: embed and ping, both declared
+    for answer in (True, False):
+        inner = _Inner(answer)
+        with measure("Europe/Paris") as meter:
+            assert MeteredEmbedder(inner, "nomic").ping() is answer
+        assert inner.pings == 1
+        assert meter.modeles == []  # a health check is not computing
+    with measure("Europe/Paris") as meter:
+        assert MeteredEmbedder(_Inner(True), "nomic").embed(["a", "b"]) == [[1.0], [1.0]]
+    assert meter.modeles == ["nomic"]
