@@ -61,7 +61,7 @@ class Services:
     auth: AuthService | None = None
     # Recording requests (O25). None: built on the settings' SQLite at startup.
     demandes: RecordingRequests | None = None
-    # J23, version B: « Peut-être périmé » by the local model. None: off (default).
+    # J24, version B: « Peut-être périmé » by the local model. None: off (default).
     stale: StaleChecker | None = None
 
 

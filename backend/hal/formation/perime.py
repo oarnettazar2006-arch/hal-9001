@@ -1,4 +1,4 @@
-"""J23, version B: « Peut-être périmé », computed by the local model.
+"""J24, version B: « Peut-être périmé », computed by the local model.
 
 After a cited Formation answer, look for field notes on the same problem
 (nearest report descriptions in the « terrain » index) that were resolved with
@@ -107,7 +107,7 @@ class StaleChecker:
         try:
             return self._check(question, answer)
         except Exception:  # the alert is a bonus: never break the answer
-            log.warning("J23: stale check skipped", exc_info=True)
+            log.warning("J24: stale check skipped", exc_info=True)
             return None
 
     def _check(self, question: str, answer: Answer) -> MaybeStale | None:

@@ -54,7 +54,7 @@ class Source(BaseModel):
 
 
 class MaybeStale(BaseModel):
-    """J23: a newer field note that contradicts a step of the cited expert source.
+    """J24: a newer field note that contradicts a step of the cited expert source.
 
     `source` is the field note (type "signalement"), `constat` the sentence that
     contradicts the expert. Shown under the answer as « Peut-être périmé ».
@@ -72,12 +72,12 @@ class Answer(BaseModel):
     sait: bool
     # O25: local models really called and server time; set by the route.
     calcul: Calcul | None = None
-    # J23, optional: no detection runs yet (roadmap); only the demo replay sets it.
+    # J24, optional: no detection runs yet (roadmap); only the demo replay sets it.
     peut_etre_perime: MaybeStale | None = None
 
     @model_serializer(mode="wrap")
     def _drop_missing_alert(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        # J23: without an alert, the field is left out, so the contract of every
+        # J24: without an alert, the field is left out, so the contract of every
         # other answer stays byte for byte the same.
         data = handler(self)
         if data.get("peut_etre_perime") is None:

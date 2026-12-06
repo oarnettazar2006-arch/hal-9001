@@ -36,7 +36,7 @@ async def ask(body: QuestionIn, request: Request) -> Answer:
     # O25: the models really called and the server time, given with the answer.
     with measure(services.settings.timezone) as meter:
         answer = await run_in_threadpool(lambda: service.answer(question, max_level=level))
-        # J23, version B (off by default): a newer field note may contradict the expert.
+        # J24, version B (off by default): a newer field note may contradict the expert.
         stale = getattr(services, "stale", None)
         if stale is not None and answer.sait:
             alert = await run_in_threadpool(stale.check, question, answer)

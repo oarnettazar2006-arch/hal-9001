@@ -344,7 +344,7 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
                 <span className="font-mono">{heureCourte(source.date)}</span>
               </p>
             )}
-            {/* J23 : la note citée par « Peut-être périmé », mot pour mot. */}
+            {/* J24 : la note citée par « Peut-être périmé », mot pour mot. */}
             {source.extrait && (
               <p className="mt-1.5 text-pretty">« {source.extrait} »</p>
             )}

@@ -1,4 +1,4 @@
-"""J23, version B: « Peut-être périmé » computed by the local model (hal/formation/perime.py).
+"""J24, version B: « Peut-être périmé » computed by the local model (hal/formation/perime.py).
 
 Simulated adapters only: the index, the repository and the model are fakes.
 """
