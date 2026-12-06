@@ -221,7 +221,15 @@ test("fake data (NEXT_PUBLIC_USE_MOCKS=1, live): the three routes", async (t) =>
   assert.equal((await deposited.json()).remplacee.statut, "remplacee");
   const patched = await patch("");
   assert.equal(patched.status, 200);
-  assert.equal((await patched.json()).source.revoir_le, "2027-06-06");
+  // C01: the mock applies the requested transition to the requested source.
+  const retired = (await patched.json()).source;
+  assert.equal(retired.media_id, MICHEL);
+  assert.equal(retired.statut, "retiree");
+  assert.equal(retired.avertissement, null);
+  const unknown = await patch("", "vid_inconnue");
+  assert.equal(unknown.status, 404);
+  const invalid = await patch("", MICHEL, { statut: "remplacee" });
+  assert.equal(invalid.status, 400);
 });
 
 test("a status change or an upload is a write: a lost answer asks to check the sources live", () => {
