@@ -9,12 +9,13 @@ import { MotEcho, Symbole } from "@/components/hal/logo";
 import { MenuCompte } from "@/components/hal/menu-compte";
 import { cn } from "@/lib/utils";
 
-// Noms et ordre de la vitrine V2-4. Les adresses gardent les noms d'origine :
-// les liens de scène des battles ne changent pas.
+// Noms de la vitrine V2-4. Ordre choisi par Oscar le 06.12 à 11h10 : Informer et
+// Relève côte à côte (la note du terrain nourrit le brief), Formation à part, à droite.
+// Les adresses gardent les noms d'origine : les liens de scène ne changent pas.
 const ONGLETS = [
   { href: "/journal", libelle: "Informer" },
-  { href: "/formation", libelle: "Formation" },
   { href: "/direct", libelle: "Relève" },
+  { href: "/formation", libelle: "Formation" },
 ] as const;
 
 const SECTEUR = "Gare de Lyon, trains vers la Suisse";
