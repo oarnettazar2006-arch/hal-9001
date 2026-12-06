@@ -415,6 +415,10 @@ Bloquée par : idée choisie · Infos manquantes : -
 - [ ] Message (fiche 06 de vca)
 - [ ] Script minuté
 
+### G02 · Réel ou simulé dans la documentation du jury · fini
+- [x] Distinguer les réponses enregistrées rejouées sur Vercel du calcul en direct sur le Mac d'Oscar.
+- [x] Indiquer que les voix des notes de Léna et d'Inès sont synthétiques.
+
 ## À répartir (hors code)
 
 Deck, vidéo de secours, grill : répartis sur place. Celui qui en prend une la déplace dans sa partie.

@@ -14,7 +14,7 @@ Une ligne par décision : date, ce qui est décidé, ce qui est abandonné. Les 
 - 05.12 11h20 · Thème 4 « Company Brain » (Arena 4). Autres thèmes abandonnés.
 - 05.12 11h32 · Idée : transmettre le savoir du terrain (long terme : experts ; court terme : relève de poste). Texte de référence : commentaire d'Oscar dans le Tableau.
 - 05.12 11h32 · Démo ferroviaire avec un opérateur fictif. Ni nom ni logo SNCF. Bandeau « données simulées ».
-- 05.12 11h30 · IA locale sur le PC d'Oscar (souveraine). Démo filmée et sous-titrée. Interface sur Vercel avec des résultats réels calculés en local, sans IA en ligne.
+- 05.12 11h30 · L'IA tourne sur le Mac d'Oscar. La démo filmée est sous-titrée. Sur Vercel, le mode rejoué affiche les réponses produites et enregistrées à l'avance sur ce Mac. En mode direct, le tunnel transmet les requêtes au Mac, qui calcule les réponses sans IA externe.
 - 05.12 11h32 · Point 0 de l'étape 3 : on garde le squelette Next.js ; Oscar ajoute un serveur Python local dans `backend/` (FastAPI, faster-whisper, embeddings multilingues, ChromaDB, Ollama).
 - 05.12 11h32 · Le moteur RAG multimodal vient d'un prototype d'Oscar (septembre 2026). Il est réécrit ici et annoncé au jury. Règle de l'orga demandée par Oscar, réponse gardée par écrit.
 - 05.12 11h37 · Priorité 1 avant 18h00 : Signaler puis Brief avec le pont. Formation ensuite. Ajouts de la partie 6 de l'idée après le parcours complet.
@@ -39,11 +39,12 @@ Ces points vont sur la slide « vision » seulement.
 ## Réel ou simulé
 | Élément | Réel | Simulé et annoncé |
 |---|---|---|
-| Transcription et fiche proposée | En local, sur le PC d'Oscar | Sur Vercel : résultats calculés en local, bandeau |
-| Brief et pont | En local | Sur Vercel : résultats calculés en local, bandeau |
-| Réponses de Formation | En local | Sur Vercel : résultats calculés en local, bandeau |
+| Transcription et fiche proposée | En local, sur le Mac d'Oscar | Sur Vercel : réponses réelles enregistrées à l'avance (mode rejoué), bandeau « données simulées » |
+| Brief et pont | En local, sur le Mac d'Oscar | Sur Vercel : réponses réelles enregistrées à l'avance (mode rejoué), bandeau « données simulées » |
+| Réponses de Formation | En local, sur le Mac d'Oscar | Sur Vercel : réponses réelles enregistrées à l'avance (mode rejoué), bandeau « données simulées » |
 | Opérateur, rames, personnes | Non | Fictifs, bandeau « données simulées » |
 | Vidéos d'expert | Tournées par l'équipe | Le rôle de Michel est joué |
+| Voix des notes de Léna et d'Inès | Non | Voix de synthèse (ElevenLabs), annoncées au jury |
 
 ## Démo
 Voir `docs/DEMO.md` (script et parcours clic par clic).
