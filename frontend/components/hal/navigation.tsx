@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BookOpen, ClipboardList, PenLine } from "lucide-react";
 
 import { useCoque, type Contexte } from "@/components/hal/coque";
 import { MotEcho, Symbole } from "@/components/hal/logo";
@@ -11,11 +12,28 @@ import { cn } from "@/lib/utils";
 
 // Noms et ordre de la vitrine V2-4. Les adresses gardent les noms d'origine :
 // les liens de scène des battles ne changent pas.
+// Un signe par onglet, repris en gris devant le champ de la barre (J21, choix de Josué) :
+// stylo pour noter, livre pour apprendre, presse-papiers pour le brief.
 const ONGLETS = [
-  { href: "/journal", libelle: "Informer" },
-  { href: "/formation", libelle: "Formation" },
-  { href: "/direct", libelle: "Relève" },
+  { href: "/journal", libelle: "Informer", Signe: PenLine },
+  { href: "/formation", libelle: "Formation", Signe: BookOpen },
+  { href: "/direct", libelle: "Relève", Signe: ClipboardList },
 ] as const;
+
+/** Le signe de l'onglet courant, repris devant le champ de la barre. */
+export function SigneOnglet({ className }: { className?: string }) {
+  const chemin = usePathname();
+  const onglet = ONGLETS.find(
+    ({ href }) => chemin === href || chemin.startsWith(`${href}/`),
+  );
+  if (onglet?.href === "/journal")
+    return <PenLine className={className} aria-hidden />;
+  if (onglet?.href === "/formation")
+    return <BookOpen className={className} aria-hidden />;
+  if (onglet?.href === "/direct")
+    return <ClipboardList className={className} aria-hidden />;
+  return null;
+}
 
 const SECTEUR = "Gare de Lyon, trains vers la Suisse";
 
@@ -104,7 +122,7 @@ export function Dock() {
                 opacity: indexActif < 0 ? 0 : 1,
               }}
             />
-            {ONGLETS.map(({ href, libelle }) => {
+            {ONGLETS.map(({ href, libelle, Signe }) => {
               const actif = chemin === href || chemin.startsWith(`${href}/`);
               return (
                 <li key={href}>
@@ -112,12 +130,13 @@ export function Dock() {
                     href={href}
                     aria-current={actif ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-12 items-center justify-center rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal min-[1100px]:min-h-14 min-[1100px]:px-5",
+                      "relative flex min-h-12 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold transition-colors duration-300 ease-hal min-[1100px]:min-h-14 min-[1100px]:px-5",
                       actif
                         ? "text-teal-text min-[1100px]:bg-teal-bg"
                         : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
                     )}
                   >
+                    <Signe className="size-4 shrink-0" aria-hidden />
                     {libelle}
                   </Link>
                 </li>
