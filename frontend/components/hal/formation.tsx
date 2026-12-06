@@ -12,6 +12,7 @@ import {
   EnAttente,
   Fait,
   Fil,
+  Heures,
   MessageAgent,
   Note,
   Puce,
@@ -395,6 +396,20 @@ function TourFormation({
   );
 }
 
+/** Début du paragraphe des solutions dans le texte d'une proposition (backend, formation/loop.py). */
+const SOLUTIONS = "Solutions notées";
+
+/** Les paragraphes d'une proposition, la solution notée en premier quand il y en a une. */
+function conclusionDAbord(texte: string) {
+  const paragraphes = texte.split("\n\n");
+  const solution = paragraphes.findIndex((p) => p.startsWith(SOLUTIONS));
+  if (solution <= 0) return paragraphes;
+  return [
+    paragraphes[solution],
+    ...paragraphes.filter((_, i) => i !== solution),
+  ];
+}
+
 /**
  * La boucle du terrain : après trois signalements proches, Écho propose une fiche.
  * La référente la valide ; elle devient alors une source de Formation.
@@ -453,9 +468,17 @@ function Boucle() {
       <h2 className="my-1.5 text-[19px] leading-tight font-bold">
         {proposition.titre}
       </h2>
-      {proposition.texte.split("\n\n").map((p, i) => (
-        <p key={i} className="mb-2 text-[15px] text-pretty">
-          {p}
+      {/* La conclusion d'abord (J21) : ce qui a marché, puis les signalements qui y ont mené. */}
+      {conclusionDAbord(proposition.texte).map((p, i) => (
+        <p
+          key={i}
+          className={cn(
+            "mb-2 text-[15px] text-pretty",
+            i > 0 && p.startsWith("Problème") && "text-muted-foreground",
+            i === 0 && p.startsWith(SOLUTIONS) && "font-semibold",
+          )}
+        >
+          <Heures texte={p} />
         </p>
       ))}
       {validee ? (
