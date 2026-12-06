@@ -498,16 +498,21 @@ function Boucle() {
               {erreur}
             </p>
           )}
-          {/* À contour : l'action principale de l'écran reste la question (J21). */}
-          <Button
-            variant="outline"
-            className="mt-1"
-            disabled={enCours}
-            onClick={() => valider(proposition)}
-          >
-            <Check aria-hidden />
-            Valider en tant que Nadia
-          </Button>
+          {/* À contour : l'action principale de l'écran reste la question (J21).
+              La validation revient à la référente : le bouton le dit sans « en tant que ». */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <Button
+              variant="outline"
+              disabled={enCours}
+              onClick={() => valider(proposition)}
+            >
+              <Check aria-hidden />
+              Valider la solution
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Validation par Nadia, référente
+            </span>
+          </div>
         </>
       )}
     </article>
