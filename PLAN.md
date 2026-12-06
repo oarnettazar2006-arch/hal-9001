@@ -213,7 +213,7 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
-### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini (PR ouverte, fusion par le Chef après 11h00)
+### O32 · Expiration des savoirs et dépôt de sources, côté serveur et relais · fini · PR #70 (fusion par le Chef après 11h00)
 Bloquée par : - · Infos manquantes : - · Oui d'Oscar à 07h00 (gel levé pour Oscar seul). PR sans fusion : le Chef fusionne après 11h00. L'interface est la tâche O33.
 - [x] Statut de chaque source Formation (`en_vigueur`, `a_revoir`, `remplacee`, `retiree`), `revoir_le`, `motif`, `remplace_par`, dans les métadonnées ChromaDB, sans réindexer ; recherche sans les sources remplacées ou retirées, filtre dans la requête comme le niveau
 - [x] « À revoir » : date de revue passée (calcul à la lecture) ou proposition de la boucle validée (source citée par le pont, motif « Retour terrain validé le 06.12 : 3 signalements »)
