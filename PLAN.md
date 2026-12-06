@@ -240,6 +240,15 @@ Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, a
 - [x] Équivalence prouvée : 3 603 requêtes rejouées, 60 000 textes de citations, 15 000 en-têtes JPEG, OpenAPI identique à `2ec0000` ; 440 tests backend, 42 tests node, lint et build verts
 - [x] Battle 1 rejouée, build de production, 9 liens des 4 tours à 1280 et 390 px : textes identiques à `2ec0000` (18 sur 18), 0 erreur, 0 réponse 5xx ; explication `.vca-tmp/explications/R02.md`
 
+### O33 · Interface discrète de l'expiration des savoirs et du dépôt de sources · en cours · PR ouverte, sans fusion
+Bloquée par : O32 (routes `/api/formation/sources`, côté serveur) · Infos manquantes : -
+Front repris par Oscar (gel levé pour lui seul, 07h00). Consigne : ne pas alourdir l'écran. Aucun crédit, aucun déploiement, aucun mail.
+- [x] Carte de source : badge « À revoir » (jeton `moyenne`, déjà dans `DESIGN.md`), avertissement sur une ligne, « Remplace : <titre> »
+- [x] Niveau 3 seulement : « Sources · 1 à revoir » (texte, fin du chapeau) ; panneau latéral, feuille du bas sur téléphone ; « À revoir » (Garder, Remplacer, Retirer en deux appuis) puis « Déposer » (« Options » repliées), étape « Vérifier » puis « Publier » ; 413, 415 et 403 dits en clair
+- [x] Fausses données `frontend/lib/mocks/formation-sources.json` ; seule couture : `frontend/lib/formation/sources.ts` (ni `lib/api/` ni `app/api/` touchés)
+- [ ] Après la fusion d'O32 : `git merge origin/main`, brancher les trois fonctions de `sources.ts` sur `lib/api/`, tester la scène `depot`
+- [ ] Sonar local aux règles de Regis : non lancé (scripts du worktree R02 disparus, conteneur arrêté)
+
 ### O31 · Dépôt prêt pour l'envoi au jury, côté zone d'Oscar · fini · PR #63
 Bloquée par : R01, O30 · Infos manquantes : -
 Documentation seulement, aucun code changé, aucun crédit, aucun déploiement, aucun mail. Relu à 06h30 le dim. 06.12 sur `main` (3542e4e).

@@ -18,6 +18,11 @@ import {
   jourCourt,
 } from "@/components/hal/fil";
 import { ListeSources, TexteCite } from "@/components/hal/source";
+import {
+  BoutonSources,
+  PanneauSources,
+  useSources,
+} from "@/components/hal/sources-depot";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
@@ -97,6 +102,9 @@ export function Formation() {
   const nom = nomAffiche(session, QUI_RELEVE);
   const niveau = session?.niveau ?? 1;
   useContexte(nom, `Niveau ${niveau}`);
+  // O33 : niveau 3 seulement. Sans la route (ou refusée), rien ne s'affiche.
+  const sources = useSources(niveau >= 3);
+  const [panneau, setPanneau] = useState(false);
 
   useEffect(() => {
     let actif = true;
@@ -179,6 +187,12 @@ export function Formation() {
         <p className="max-w-[68ch] text-pretty text-muted-foreground">
           Chaque réponse cite sa source, la vidéo à la minute près. Sans source
           fiable, Écho dit « Je ne sais pas. ».
+          {sources.donnees && (
+            <BoutonSources
+              aRevoir={sources.donnees.a_revoir}
+              onClick={() => setPanneau(true)}
+            />
+          )}
         </p>
       </header>
 
@@ -256,6 +270,15 @@ export function Formation() {
       </section>
 
       <Boucle />
+
+      {sources.donnees && (
+        <PanneauSources
+          ouvert={panneau}
+          onFermer={() => setPanneau(false)}
+          donnees={sources.donnees}
+          onChange={sources.recharger}
+        />
+      )}
 
       <BarreDock
         libelle="Ta question"
