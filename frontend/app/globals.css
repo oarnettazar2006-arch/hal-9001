@@ -148,7 +148,7 @@
     scrollbar-width: thin;
     /* Un élément atteint au clavier reste au-dessus du dock et sous le haut de l'écran. */
     scroll-padding-top: 16px;
-    scroll-padding-bottom: calc(var(--dock) + 16px);
+    scroll-padding-bottom: calc(var(--dock) + 28px);
   }
   ::selection {
     background: var(--selection);
