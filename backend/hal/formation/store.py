@@ -253,7 +253,14 @@ class FormationStore:
         )
         # O32: « à revoir » is computed on reading, against today's date in Paris.
         self.today = today or local_today()
+        # Chroma rejects an update above this size; C01: every bulk metadata update is sliced to it.
+        self._max_batch = max(1, int(client.get_max_batch_size()))
         self._backfill()
+
+    def _update_in_batches(self, ids: list[str], metadatas: list[dict[str, Any]]) -> None:
+        for start in range(0, len(ids), self._max_batch):
+            end = start + self._max_batch
+            self._collection.update(ids=ids[start:end], metadatas=metadatas[start:end])
 
     def _backfill(self) -> None:
         """A base made before O15 or O32 gets `niveau: 1` and `statut: en_vigueur`, at startup.
@@ -279,7 +286,7 @@ class FormationStore:
                 ids.append(chunk_id)
                 metas.append({**meta, **missing})
         if ids:
-            self._collection.update(ids=ids, metadatas=metas)
+            self._update_in_batches(ids, metas)
 
     def count(self) -> int:
         return self._collection.count()
@@ -370,9 +377,9 @@ class FormationStore:
         existing = self._collection.get(where={"media_id": media_id}, include=["metadatas"])
         if not existing["ids"]:
             return False
-        self._collection.update(
-            ids=existing["ids"],
-            metadatas=[{**(meta or {}), **lifecycle.to_meta()} for meta in existing["metadatas"]],
+        self._update_in_batches(
+            existing["ids"],
+            [{**(meta or {}), **lifecycle.to_meta()} for meta in existing["metadatas"]],
         )
         return True
 
