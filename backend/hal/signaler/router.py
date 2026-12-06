@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import tempfile
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
@@ -85,8 +86,8 @@ def sectors(request: Request) -> dict:
     return {"secteurs": [sector.model_dump() for sector in _service(request).sectors]}
 
 
-@router.post("/signalements/transcrire", response_model=DraftResponse)
-async def transcribe(request: Request, account: Account | None = Depends(field_account)) -> DraftResponse:
+@router.post("/signalements/transcrire")
+async def transcribe(request: Request, account: Annotated[Account | None, Depends(field_account)]) -> DraftResponse:
     """Voice note (multipart `audio`) or written note (JSON or multipart `texte`) -> draft card.
 
     Multipart may also carry a `photo` (O11), read by the model in the same
@@ -109,46 +110,9 @@ async def _draft(
     if content_type.startswith("multipart/form-data"):
         async with request.form() as form:
             meter.restart()
-            upload = form.get("audio")
-            texte = form.get("texte")
-            if not isinstance(upload, UploadFile) and not isinstance(texte, str):
-                raise ApiError(
-                    400,
-                    "REQUETE_INVALIDE",
-                    "Champ « audio » (fichier de la note vocale) ou « texte » (note écrite) attendu.",
-                )
-            author = account.nom if account else _author(form.get("auteur"))
-            raw_photo = await _read_photo(request, form)
-            if raw_photo is not None:
-                photo = await run_in_threadpool(service.prepare_photo, raw_photo)
-            if isinstance(upload, UploadFile):
-                max_bytes = request.app.state.services.settings.audio_max_bytes
-                with tempfile.TemporaryDirectory(prefix="hal-upload-") as tmp:
-                    path = await _save_upload(upload, Path(tmp), max_bytes)
-                    try:
-                        transcription = await run_in_threadpool(service.transcribe_file, path)
-                    except AudioTooLongError as exc:
-                        raise ApiError(
-                            400,
-                            "NOTE_TROP_LONGUE",
-                            f"Note trop longue : {exc.max_seconds:g} secondes au plus. Coupe-la en deux notes.",
-                        ) from exc
-                    except AudioError as exc:
-                        raise ApiError(400, "AUDIO_ILLISIBLE", f"Note vocale illisible : {exc}") from exc
-            else:
-                transcription = str(texte).strip()
+            transcription, author, photo = await _from_form(request, service, form, account)
     elif content_type.startswith("application/json"):
-        try:
-            raw_body = await request.body()
-            meter.restart()
-            body = json.loads(raw_body or b"null")
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-            raise ApiError(400, "REQUETE_INVALIDE", "Corps JSON mal formé.") from exc
-        if not isinstance(body, dict):
-            raise ApiError(400, "REQUETE_INVALIDE", "Objet JSON attendu : { \"texte\": \"...\", \"auteur\": \"...\" }.")
-        texte = body.get("texte")
-        transcription = texte.strip() if isinstance(texte, str) else ""
-        author = account.nom if account else _author(body.get("auteur"))
+        transcription, author = await _from_json(request, account, meter)
     else:
         raise ApiError(
             400,
@@ -161,6 +125,64 @@ async def _draft(
     return await run_in_threadpool(service.draft, transcription, author, photo)
 
 
+async def _from_form(
+    request: Request, service: SignalerService, form: FormData, account: Account | None
+) -> tuple[str, str, Photo | None]:
+    """Text, author and photo of a multipart note (R02: split out of _draft). The form stays open."""
+
+    upload = form.get("audio")
+    texte = form.get("texte")
+    if not isinstance(upload, UploadFile) and not isinstance(texte, str):
+        raise ApiError(
+            400,
+            "REQUETE_INVALIDE",
+            "Champ « audio » (fichier de la note vocale) ou « texte » (note écrite) attendu.",
+        )
+    author = account.nom if account else _author(form.get("auteur"))
+    raw_photo = await _read_photo(request, form)
+    photo = await run_in_threadpool(service.prepare_photo, raw_photo) if raw_photo is not None else None
+    if isinstance(upload, UploadFile):
+        transcription = await _transcribe(request, service, upload)
+    else:
+        transcription = str(texte).strip()
+    return transcription, author, photo
+
+
+async def _transcribe(request: Request, service: SignalerService, upload: UploadFile) -> str:
+    """Whisper on the uploaded voice note, saved in a temporary folder removed afterwards."""
+
+    max_bytes = request.app.state.services.settings.audio_max_bytes
+    with tempfile.TemporaryDirectory(prefix="hal-upload-") as tmp:
+        path = await _save_upload(upload, Path(tmp), max_bytes)
+        try:
+            return await run_in_threadpool(service.transcribe_file, path)
+        except AudioTooLongError as exc:
+            raise ApiError(
+                400,
+                "NOTE_TROP_LONGUE",
+                f"Note trop longue : {exc.max_seconds:g} secondes au plus. Coupe-la en deux notes.",
+            ) from exc
+        except AudioError as exc:
+            raise ApiError(400, "AUDIO_ILLISIBLE", f"Note vocale illisible : {exc}") from exc
+
+
+async def _from_json(request: Request, account: Account | None, meter: Meter) -> tuple[str, str]:
+    """Text and author of a written note sent as JSON."""
+
+    try:
+        raw_body = await request.body()
+        meter.restart()
+        body = json.loads(raw_body or b"null")
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ApiError(400, "REQUETE_INVALIDE", "Corps JSON mal formé.") from exc
+    if not isinstance(body, dict):
+        raise ApiError(400, "REQUETE_INVALIDE", "Objet JSON attendu : { \"texte\": \"...\", \"auteur\": \"...\" }.")
+    texte = body.get("texte")
+    transcription = texte.strip() if isinstance(texte, str) else ""
+    author = account.nom if account else _author(body.get("auteur"))
+    return transcription, author
+
+
 def _parse_card(raw: str | bytes, account: Account | None) -> DraftCard:
     try:
         card = DraftCard.model_validate_json(raw)
@@ -169,8 +191,8 @@ def _parse_card(raw: str | bytes, account: Account | None) -> DraftCard:
     return card.model_copy(update={"auteur": account.nom}) if account is not None else card
 
 
-@router.post("/signalements", response_model=FicheResponse, status_code=201)
-async def create(request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
+@router.post("/signalements", status_code=201)
+async def create(request: Request, account: Annotated[Account | None, Depends(field_account)]) -> FicheResponse:
     """Store the card the agent validated or corrected.
 
     JSON: the card. Multipart (O11, with a photo): field `fiche` (the card as
@@ -206,8 +228,10 @@ def photo(report_id: str, request: Request) -> FileResponse:
     )
 
 
-@router.patch("/signalements/{report_id}", response_model=FicheResponse)
-async def set_status(report_id: str, update: StatusUpdate, request: Request, account: Account | None = Depends(field_account)) -> FicheResponse:
+@router.patch("/signalements/{report_id}")
+async def set_status(
+    report_id: str, update: StatusUpdate, request: Request, account: Annotated[Account | None, Depends(field_account)]
+) -> FicheResponse:
     """Resolve a report (who, server time, how) or open it again."""
 
     if account is not None:

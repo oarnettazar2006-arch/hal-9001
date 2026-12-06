@@ -212,13 +212,21 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### R02 · Roadmap Regis (audit d'entraînement, 4,7/100) · fini · PR #62
+Bloquée par : R01, O30, J19 (PR #54 à #57) · Infos manquantes : -
+Roadmap du mail de Josué (06.12, 00h48). Agent de nuit. Aucune bibliothèque, aucun crédit ; seuils, pont, boucle et réponses rejouées inchangés.
+- [x] Points 1 à 14 corrigés dans l'ordre, un commit par point ; chromadb : faux positif rédigé (client embarqué seul, aucune version corrigée), test garde
+- [x] SonarQube 26.12 en conteneur `--network none`, profils alignés sur Regis : 63 constats avant, 13 après (`python:S6663`, faux positif hors roadmap) ; 0 constat dans les tests
+- [x] Équivalence prouvée : 3 603 requêtes rejouées, 60 000 textes de citations, 15 000 en-têtes JPEG, OpenAPI identique à `2ec0000` ; 440 tests backend, 42 tests node, lint et build verts
+- [x] Battle 1 rejouée, build de production, 9 liens des 4 tours à 1280 et 390 px : textes identiques à `2ec0000` (18 sur 18), 0 erreur, 0 réponse 5xx ; explication `.vca-tmp/explications/R02.md`
+
 ### O31 · Dépôt prêt pour l'envoi au jury, côté zone d'Oscar · fini · PR #63
 Bloquée par : R01, O30 · Infos manquantes : -
 Documentation seulement, aucun code changé, aucun crédit, aucun déploiement, aucun mail. Relu à 06h30 le dim. 06.12 sur `main` (3542e4e).
-- [x] `backend/README.md` : ce que fait le serveur, architecture, IA 100 % locale et ce qui sort de la machine (rejoué, direct, tunnel), lancement en une commande, tests (427 pytest, 32 tests node), audits, limites honnêtes
+- [x] `backend/README.md` : ce que fait le serveur, architecture, IA 100 % locale et ce qui sort de la machine (rejoué, direct, tunnel), lancement en une commande, tests (440 pytest, 42 tests node), audits, limites honnêtes
 - [x] `docs/API.md` v1.23 relu contre le code (17 routes Python, 21 routes du relais) ; deux codes d'erreur ajoutés (`VERIFICATION_DIRECT_INDISPONIBLE`, `REPONSE_ILLISIBLE`)
-- [x] Partie d'Oscar de ce fichier : numéro de PR sur chaque tâche O et R ; statuts d'O10 et d'O11 corrigés (cases non cochées dites). Aucune tâche F dans ce plan. R02 (PR #62, brouillon) : pas touchée
-- [x] Preuves : gitleaks 8.28.0 `--network none`, 0 secret dans l'arbre et dans 218 commits ; aucun fichier temporaire suivi (`.vca-tmp/`, `.env*` ignorés) ; `uv --directory backend run pytest` 427 verts ; `node scripts/verifier.mjs` vert
+- [x] Partie d'Oscar de ce fichier : numéro de PR sur chaque tâche O et R ; statuts d'O10 et d'O11 corrigés (cases non cochées dites). Aucune tâche F dans ce plan. R02 (PR #62) fusionnée pendant la tâche : statut mis à "fini", contenu repris tel quel
+- [x] Preuves : gitleaks 8.28.0 `--network none`, 0 secret dans l'arbre et dans 223 commits ; aucun fichier temporaire suivi (`.vca-tmp/`, `.env*` ignorés) ; `uv --directory backend run pytest` 427 verts ; `node scripts/verifier.mjs` vert
 - [x] Relecture des autres zones : écarts postés au Tableau en prompts de zone (README racine absent, `PROJET.md`, `docs/DEMO.md`, `QUESTIONS-JURY.md`, `HACKATHON.md`) ; message « Dépôt prêt pour l'envoi » au Tableau ; explication `.vca-tmp/explications/O31.md`
 
 ### O30 · Corrections du front relevées par Josué, nettoyage avant Regis · fini · PR #56

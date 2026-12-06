@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -11,6 +12,14 @@ from pydantic import BaseModel
 class Sector(BaseModel):
     id: str
     nom: str
+
+
+@dataclass(frozen=True)
+class Reference:
+    """The line's reference files, passed together to the Signaler (R02: one parameter, not two)."""
+
+    sectors: list[Sector]
+    glossary: list[str]
 
 
 def load_sectors(path: Path) -> list[Sector]:

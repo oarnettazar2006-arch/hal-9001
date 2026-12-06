@@ -247,7 +247,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
     };
     setTours((ts) => [...ts, tour]);
     setSaisie("");
-    chercher(tour);
+    // Ne rejette jamais : chercher() passe le tour en erreur.
+    void chercher(tour);
   }
 
   const rien =
@@ -449,7 +450,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                   occupe={occupe}
                   onReessayer={() => {
                     modifier(t.cle, { etat: "envoi" });
-                    chercher(t);
+                    void chercher(t);
                   }}
                 />
               ))}
@@ -518,7 +519,8 @@ function BoutonBrief({
   useEffect(() => {
     if (!rejoue) return;
     let actif = true;
-    pdfDuBrief().then((p) => actif && setPdf(p));
+    // Ne rejette jamais : pdfDuBrief() rend le PDF « avant » en cas d'échec.
+    void pdfDuBrief().then((p) => actif && setPdf(p));
     return () => {
       actif = false;
     };

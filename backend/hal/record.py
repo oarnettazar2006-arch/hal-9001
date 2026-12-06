@@ -25,6 +25,7 @@ import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
@@ -114,39 +115,44 @@ def load_scenario(path: Path) -> list[Step]:
     steps: list[Step] = []
     seen: set[str] = set()
     for position, item in enumerate(steps_raw, start=1):
-        if not isinstance(item, dict):
-            raise ScenarioError(f"Étape {position} : un objet est attendu.")
-        nom = item.get("nom", "")
-        if not isinstance(nom, str) or not NAME_PATTERN.match(nom) or nom == "index":
-            raise ScenarioError(f"Étape {position} : « nom » en minuscules, chiffres et tirets (reçu : {nom!r}).")
-        if nom in seen:
-            raise ScenarioError(f"Étape {position} : le nom « {nom} » est déjà pris.")
-        seen.add(nom)
-        methode = str(item.get("methode", "")).upper()
-        if methode not in METHODS:
-            raise ScenarioError(f"Étape « {nom} » : méthode {methode!r} hors liste {sorted(METHODS)}.")
-        route = item.get("route", "")
-        if not isinstance(route, str) or not route.startswith("/"):
-            raise ScenarioError(f"Étape « {nom} » : « route » commence par / (chemin du backend, sans /api).")
-        audio = item.get("audio")
-        if audio is not None and item.get("corps") is not None:
-            raise ScenarioError(f"Étape « {nom} » : « audio » ou « corps », pas les deux.")
-        steps.append(
-            Step(
-                nom=nom,
-                methode=methode,
-                route=route,
-                corps=item.get("corps"),
-                audio=audio,
-                champs={str(k): str(v) for k, v in (item.get("champs") or {}).items()},
-                repli=bool(item.get("repli", False)),
-                indexer=bool(item.get("indexer", True)),
-                ministral=bool(item.get("ministral", False)),
-                note=str(item.get("note", "")),
-                compte=str(item["compte"]) if item.get("compte") else None,
-            )
-        )
+        step = _step(position, item, seen)
+        seen.add(step.nom)
+        steps.append(step)
     return steps
+
+
+def _step(position: int, item: Any, seen: set[str]) -> Step:
+    """One step of the scenario, checked (R02: split out of load_scenario)."""
+
+    if not isinstance(item, dict):
+        raise ScenarioError(f"Étape {position} : un objet est attendu.")
+    nom = item.get("nom", "")
+    if not isinstance(nom, str) or not NAME_PATTERN.match(nom) or nom == "index":
+        raise ScenarioError(f"Étape {position} : « nom » en minuscules, chiffres et tirets (reçu : {nom!r}).")
+    if nom in seen:
+        raise ScenarioError(f"Étape {position} : le nom « {nom} » est déjà pris.")
+    methode = str(item.get("methode", "")).upper()
+    if methode not in METHODS:
+        raise ScenarioError(f"Étape « {nom} » : méthode {methode!r} hors liste {sorted(METHODS)}.")
+    route = item.get("route", "")
+    if not isinstance(route, str) or not route.startswith("/"):
+        raise ScenarioError(f"Étape « {nom} » : « route » commence par / (chemin du backend, sans /api).")
+    audio = item.get("audio")
+    if audio is not None and item.get("corps") is not None:
+        raise ScenarioError(f"Étape « {nom} » : « audio » ou « corps », pas les deux.")
+    return Step(
+        nom=nom,
+        methode=methode,
+        route=route,
+        corps=item.get("corps"),
+        audio=audio,
+        champs={str(k): str(v) for k, v in (item.get("champs") or {}).items()},
+        repli=bool(item.get("repli", False)),
+        indexer=bool(item.get("indexer", True)),
+        ministral=bool(item.get("ministral", False)),
+        note=str(item.get("note", "")),
+        compte=str(item["compte"]) if item.get("compte") else None,
+    )
 
 
 def lookup(results: dict[str, Any], reference: str) -> Any:
@@ -176,31 +182,38 @@ def resolve(value: Any, results: dict[str, Any], today: str) -> Any:
     """
 
     if isinstance(value, str):
-
-        def replace(match: re.Match[str]) -> str:
-            key = match.group(1)
-            if key == "today":
-                return today
-            found = lookup(results, key)
-            if isinstance(found, (dict, list)):
-                raise ScenarioError(f"« {{{key}}} » vaut un objet : utilise {{\"$ref\": \"{key}\"}}.")
-            return "" if found is None else str(found)
-
-        return PLACEHOLDER.sub(replace, value)
+        return PLACEHOLDER.sub(lambda match: _placeholder(match.group(1), results, today), value)
+    if isinstance(value, dict) and "$ref" in value:
+        return _reference(value, results, today)
     if isinstance(value, dict):
-        if "$ref" in value:
-            found = lookup(results, str(value["$ref"]))
-            found = json.loads(json.dumps(found))  # copy
-            defaults = resolve(value.get("$defaut") or {}, results, today)
-            if isinstance(found, dict):
-                for key, default in defaults.items():
-                    if found.get(key) in (None, ""):
-                        found[key] = default
-            return found
         return {key: resolve(item, results, today) for key, item in value.items()}
     if isinstance(value, list):
         return [resolve(item, results, today) for item in value]
     return value
+
+
+def _placeholder(key: str, results: dict[str, Any], today: str) -> str:
+    """The text of « {key} » in a string (R02: split out of resolve)."""
+
+    if key == "today":
+        return today
+    found = lookup(results, key)
+    if isinstance(found, (dict, list)):
+        raise ScenarioError(f"« {{{key}}} » vaut un objet : utilise {{\"$ref\": \"{key}\"}}.")
+    return "" if found is None else str(found)
+
+
+def _reference(value: dict[str, Any], results: dict[str, Any], today: str) -> Any:
+    """A copy of the value named by « $ref », its empty fields filled from « $defaut »."""
+
+    found = lookup(results, str(value["$ref"]))
+    found = json.loads(json.dumps(found))  # copy
+    defaults = resolve(value.get("$defaut") or {}, results, today)
+    if isinstance(found, dict):
+        for key, default in defaults.items():
+            if found.get(key) in (None, ""):
+                found[key] = default
+    return found
 
 
 # --- Playing ----------------------------------------------------------------
@@ -243,37 +256,8 @@ def play(
         query = dict(parse_qsl(split.query, keep_blank_values=True))
         log(f"{position:>2}/{len(steps)} {step.methode} {target}" + (" (Ministral)" if step.ministral else ""))
         niveau = sign_in(client, step, passwords or {}, log)
-
-        if step.audio is not None:
-            if medias is None:
-                raise ScenarioError(f"Étape « {step.nom} » : note audio, ajoute --medias <dossier>.")
-            audio_path = (medias / step.audio).expanduser()
-            if not audio_path.is_file():
-                raise ScenarioError(f"Étape « {step.nom} » : fichier audio absent : {audio_path}")
-            mime = mimetypes.guess_type(audio_path.name)[0] or "application/octet-stream"
-            fields = resolve(step.champs, results, today)
-            with audio_path.open("rb") as handle:
-                response = client.request(
-                    step.methode,
-                    path,
-                    params=query or None,
-                    data=fields,
-                    files={"audio": (audio_path.name, handle, mime)},
-                )
-            sent: Any = {"audio": step.audio, **fields}
-        else:
-            sent = resolve(step.corps, results, today)
-            response = client.request(
-                step.methode,
-                path,
-                params=query or None,
-                json=sent if sent is not None else None,
-            )
-
-        try:
-            body = response.json()
-        except ValueError:
-            body = {"texte": response.text}
+        response, sent = _send(step, client, path, query, medias, results, today)
+        body = _json_body(response)
         if step.compte:
             client.post("/auth/deconnexion")
             client.cookies.clear()
@@ -284,6 +268,55 @@ def play(
             raise StepFailed(step, response.status_code, body)
         results[step.nom] = body
     return recorded
+
+
+def _send(
+    step: Step, client: Any, path: str, query: dict[str, str], medias: Path | None, results: dict[str, Any], today: str
+) -> tuple[Any, Any]:
+    """Sends one step: its voice note, or its JSON body (R02: split out of play). Returns (response, sent)."""
+
+    if step.audio is not None:
+        return _send_audio(step, client, path, query, medias, partial(resolve, step.champs, results, today))
+    sent = resolve(step.corps, results, today)
+    response = client.request(
+        step.methode,
+        path,
+        params=query or None,
+        json=sent if sent is not None else None,
+    )
+    return response, sent
+
+
+def _send_audio(
+    step: Step, client: Any, path: str, query: dict[str, str], medias: Path | None, resolve_fields: Callable[[], Any]
+) -> tuple[Any, Any]:
+    """Sends a step's voice note with its form fields (R02: split out of play)."""
+
+    if medias is None:
+        raise ScenarioError(f"Étape « {step.nom} » : note audio, ajoute --medias <dossier>.")
+    audio_path = (medias / step.audio).expanduser()
+    if not audio_path.is_file():
+        raise ScenarioError(f"Étape « {step.nom} » : fichier audio absent : {audio_path}")
+    mime = mimetypes.guess_type(audio_path.name)[0] or "application/octet-stream"
+    fields = resolve_fields()
+    with audio_path.open("rb") as handle:
+        response = client.request(
+            step.methode,
+            path,
+            params=query or None,
+            data=fields,
+            files={"audio": (audio_path.name, handle, mime)},
+        )
+    return response, {"audio": step.audio, **fields}
+
+
+def _json_body(response: Any) -> Any:
+    """The JSON answer, or its text when it is not JSON."""
+
+    try:
+        return response.json()
+    except ValueError:
+        return {"texte": response.text}
 
 
 def sign_in(client: Any, step: Step, passwords: dict[str, str], log: Callable[[str], None]) -> int:
@@ -505,14 +538,7 @@ def main(argv: list[str] | None = None) -> int:
         passwords = json.loads(args.mots_de_passe.read_text(encoding="utf-8"))
 
     try:
-        steps = load_scenario(args.scenario)
-        previous: dict[str, Any] = {}
-        if args.only:
-            unknown = sorted(set(args.only) - {step.nom for step in steps})
-            if unknown:
-                raise ScenarioError(f"--only : étape inconnue : {', '.join(unknown)}.")
-            steps = [step for step in steps if step.nom in set(args.only)]
-            previous = load_recorded_answers(args.sortie)
+        steps, previous = _steps_to_play(args.scenario, args.only, args.sortie)
     except ScenarioError as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
@@ -562,9 +588,25 @@ def main(argv: list[str] | None = None) -> int:
     write_accounts(args.sortie, get_settings().accounts_path)
     print(f"{len(written) - 1} réponses et l'index écrits dans {args.sortie}")
     for item in recorded:
-        flags = [flag for flag, on in (("repli", item.step.repli), ("audio", item.step.audio is not None), ("non indexé", not item.step.indexer)) if on]
-        print(f"  {item.status} {item.step.nom}.json" + (f" ({', '.join(flags)})" if flags else ""))
+        print(_written_line(item))
     return 0
+
+
+def _steps_to_play(scenario: Path, only: list[str] | None, output: Path) -> tuple[list[Step], dict[str, Any]]:
+    """The scenario's steps; with --only, those steps and the answers already recorded (R02: split out of main)."""
+
+    steps = load_scenario(scenario)
+    if not only:
+        return steps, {}
+    unknown = sorted(set(only) - {step.nom for step in steps})
+    if unknown:
+        raise ScenarioError(f"--only : étape inconnue : {', '.join(unknown)}.")
+    return [step for step in steps if step.nom in set(only)], load_recorded_answers(output)
+
+
+def _written_line(item: Recorded) -> str:
+    flags = [flag for flag, on in (("repli", item.step.repli), ("audio", item.step.audio is not None), ("non indexé", not item.step.indexer)) if on]
+    return f"  {item.status} {item.step.nom}.json" + (f" ({', '.join(flags)})" if flags else "")
 
 
 if __name__ == "__main__":

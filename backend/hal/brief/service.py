@@ -131,6 +131,16 @@ def _blocks(hits: list[Hit]) -> list[_Block]:
     return blocks
 
 
+def source_kind(hit: Hit) -> str:
+    """« Fiche validée », « Interview écrite » or « Vidéo » (R02: was a nested conditional)."""
+
+    if hit.is_field_feedback:
+        return "Fiche validée"
+    if hit.is_document:
+        return "Interview écrite"
+    return "Vidéo"
+
+
 def _where(hit: Hit, source: Source) -> str:
     """« vidéo de Michel, 12:34 », « interview de Michel, page 2 » or « interview de Michel »."""
 
@@ -408,8 +418,7 @@ class BriefService:
     @staticmethod
     def _video_line(number: int, hit: Hit) -> str:
         source = hit.to_source()
-        kind = "Fiche validée" if hit.is_field_feedback else "Interview écrite" if hit.is_document else "Vidéo"
-        return f"[{number}] {kind} {hit.title} ({_where(hit, source)}) :\n« {hit.text} »"
+        return f"[{number}] {source_kind(hit)} {hit.title} ({_where(hit, source)}) :\n« {hit.text} »"
 
     def answer(self, sector: str | None, question: str, max_level: int | None = PUBLIC_LEVEL) -> Answer:
         sector_id = self.check_sector(sector)

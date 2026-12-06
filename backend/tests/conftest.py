@@ -24,7 +24,7 @@ from hal.formation.ingest import ingest_media
 from hal.formation.store import FormationStore, MediaInfo, open_client
 from hal.main import Services, create_app, make_brief, make_loop, make_metrics
 from hal.signaler.photo import PhotoStore, prepare
-from hal.signaler.reference import load_glossary, load_sectors
+from hal.signaler.reference import Reference, load_glossary, load_sectors
 from hal.signaler.service import SignalerService
 from hal.signaler.store import ReportRepository, TerrainIndex
 
@@ -117,8 +117,7 @@ def signaler(
         embedder=MeteredEmbedder(embedder, settings.embed_model),
         repository=repository,
         index=terrain,
-        sectors=load_sectors(settings.sectors_path),
-        glossary=load_glossary(settings.glossary_path),
+        reference=Reference(sectors=load_sectors(settings.sectors_path), glossary=load_glossary(settings.glossary_path)),
         timezone=settings.timezone,
         extract=fake_extract,
         clock=lambda: NOW,

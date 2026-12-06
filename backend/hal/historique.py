@@ -65,6 +65,21 @@ def _moment(today: date, day: Any, hour: Any, zone: ZoneInfo, where: str) -> dat
     return datetime.combine(today + timedelta(days=day), clock, tzinfo=zone)
 
 
+def _resolution(item: dict, heure: datetime, today: date, zone: ZoneInfo, where: str) -> Resolution | None:
+    """The past repair of a card (« resolu »), checked; None for an open card."""
+
+    solved = item.get("resolu")
+    if not solved:
+        return None
+    le = _moment(today, solved.get("jour"), solved.get("heure"), zone, f"{where}, résolution")
+    if le < heure:
+        raise HistoryError(f"{where} : résolue avant d'être signalée.")
+    resolution = Resolution(par=str(solved.get("par", "")), le=le.isoformat(), note=str(solved.get("note", "")))
+    if not resolution.par or not resolution.note:
+        raise HistoryError(f"{where} : une résolution a « par » et « note ».")
+    return resolution
+
+
 def load_history(path: Path, today: date, timezone: str) -> list[Entry]:
     """The cards of the file, dated from `today` (Europe/Paris)."""
 
@@ -82,15 +97,7 @@ def load_history(path: Path, today: date, timezone: str) -> list[Entry]:
     for position, item in enumerate(items, start=1):
         where = f"Fiche {position}"
         heure = _moment(today, item.get("jour"), item.get("heure"), zone, where)
-        resolution = None
-        if item.get("resolu"):
-            solved = item["resolu"]
-            le = _moment(today, solved.get("jour"), solved.get("heure"), zone, f"{where}, résolution")
-            if le < heure:
-                raise HistoryError(f"{where} : résolue avant d'être signalée.")
-            resolution = Resolution(par=str(solved.get("par", "")), le=le.isoformat(), note=str(solved.get("note", "")))
-            if not resolution.par or not resolution.note:
-                raise HistoryError(f"{where} : une résolution a « par » et « note ».")
+        resolution = _resolution(item, heure, today, zone, where)
         if max(heure, datetime.fromisoformat(resolution.le) if resolution else heure) >= limit:
             raise HistoryError(f"{where} : tout doit se passer avant {DAY_START:%Hh%M} aujourd'hui.")
         card = {
@@ -164,6 +171,16 @@ def fill_questions(services: Any, questions: list[QuestionEntry], log=print) -> 
     return len(questions)
 
 
+def _resolve(repository: Any, index: Any, report_id: str, resolution: Resolution) -> None:
+    """Mark a simulated card resolved at its past time, in the base and in the index."""
+
+    moment = datetime.fromisoformat(resolution.le)
+    repository.set_status(report_id, resolution, resolved_utc=moment.astimezone(UTC).isoformat())
+    fiche = repository.get(report_id)
+    if fiche is not None:
+        index.set_status(fiche)
+
+
 def fill(
     client: Any, services: Any, entries: list[Entry], log=print, questions: list[QuestionEntry] | None = None
 ) -> list[str]:
@@ -193,11 +210,7 @@ def fill(
         report_id = response.json()["fiche"]["id"]
         ids.append(report_id)
         if entry.resolution is not None:
-            moment = datetime.fromisoformat(entry.resolution.le)
-            repository.set_status(report_id, entry.resolution, resolved_utc=moment.astimezone(UTC).isoformat())
-            fiche = repository.get(report_id)
-            if fiche is not None:
-                index.set_status(fiche)
+            _resolve(repository, index, report_id, entry.resolution)
         state = f"réglée {entry.resolution.le[:16]}" if entry.resolution else "ouverte"
         card = entry.card
         log(f"{position:>2}/{len(entries)} {report_id} {card['heure'][:16]} {card['organe']} · {card['lieu']} ({state})")

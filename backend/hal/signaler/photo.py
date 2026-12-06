@@ -102,20 +102,37 @@ def _jpeg_size(data: bytes) -> tuple[int, int] | None:
         position += 2
         if marker in _JPEG_STANDALONE:
             continue
-        if marker in (0xD9, 0xDA):  # End of image or scan data before any frame header.
-            return None
-        if position + 2 > len(data):
-            return None
-        (length,) = struct.unpack(">H", data[position : position + 2])
-        if length < 2:
+        length = _jpeg_segment_length(data, position, marker)
+        if length is None:
             return None
         if marker in _JPEG_SOF:
-            if position + 7 > len(data):
-                return None
-            height, width = struct.unpack(">HH", data[position + 3 : position + 7])
-            return width, height
+            return _jpeg_frame_size(data, position)
         position += length
     return None
+
+
+def _jpeg_segment_length(data: bytes, position: int, marker: int) -> int | None:
+    """Length of the segment at `position` (R02: split out of _jpeg_size).
+
+    None when the header ends before any frame: end of image, scan data,
+    a cut length field or a length below 2.
+    """
+
+    if marker in (0xD9, 0xDA):  # End of image or scan data before any frame header.
+        return None
+    if position + 2 > len(data):
+        return None
+    (length,) = struct.unpack(">H", data[position : position + 2])
+    return length if length >= 2 else None
+
+
+def _jpeg_frame_size(data: bytes, position: int) -> tuple[int, int] | None:
+    """(width, height) of the start-of-frame segment at `position`, if complete."""
+
+    if position + 7 > len(data):
+        return None
+    height, width = struct.unpack(">HH", data[position + 3 : position + 7])
+    return width, height
 
 
 def header_size(data: bytes, kind: str) -> tuple[int, int] | None:

@@ -110,6 +110,11 @@ class MeteredEmbedder(_Metered):
         used(self.model)
         return vectors
 
+    def ping(self) -> bool:
+        # R02: written out (was reached through __getattr__) so the wrapper is an
+        # Embedder for type checkers too. A health check is not computing: not recorded.
+        return self._inner.ping()
+
 
 class MeteredChat(_Metered):
     def chat(self, system: str, user: str, **options: Any) -> str:

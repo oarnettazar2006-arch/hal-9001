@@ -137,27 +137,39 @@ def chunk_document(
     """
 
     chunks: list[Chunk] = []
-
-    def length(units: list[str]) -> int:
-        return sum(len(unit) + 1 for unit in units) - 1 if units else 0
-
-    def flush(units: list[str], page_number: int | None) -> None:
-        chunks.append(Chunk(index=len(chunks), text=" ".join(units), start=0.0, end=0.0, page=page_number))
-
     for page in pages:
         units = [piece for paragraph in paragraphs(page.text) for piece in _split_long(paragraph, max_characters)]
-        current: list[str] = []
-        for unit in units:
-            if current and length([*current, unit]) > max_characters:
-                flush(current, page.number)
-                keep = current[-overlap_units:] if overlap_units else []
-                # The overlap may push a chunk a little past the target, so an
-                # interview question stays with its answer; never much more.
-                while keep and length([*keep, unit]) > max_characters * OVERLAP_SLACK:
-                    keep = keep[1:]
-                current = [*keep, unit]
-            else:
-                current.append(unit)
-        if current:
-            flush(current, page.number)
+        for group in _pack_page(units, max_characters, overlap_units):
+            chunks.append(Chunk(index=len(chunks), text=" ".join(group), start=0.0, end=0.0, page=page.number))
     return chunks
+
+
+def _length(units: list[str]) -> int:
+    return sum(len(unit) + 1 for unit in units) - 1 if units else 0
+
+
+def _overlap(previous: list[str], unit: str, max_characters: int, overlap_units: int) -> list[str]:
+    """The last pieces of a full chunk, repeated before `unit` at the start of the next one.
+
+    The overlap may push a chunk a little past the target, so an interview
+    question stays with its answer; never much more.
+    """
+    keep = previous[-overlap_units:] if overlap_units else []
+    while keep and _length([*keep, unit]) > max_characters * OVERLAP_SLACK:
+        keep = keep[1:]
+    return keep
+
+
+def _pack_page(units: list[str], max_characters: int, overlap_units: int) -> list[list[str]]:
+    """The pieces of one page, grouped into chunks (R02: split out of chunk_document)."""
+    groups: list[list[str]] = []
+    current: list[str] = []
+    for unit in units:
+        if current and _length([*current, unit]) > max_characters:
+            groups.append(current)
+            current = [*_overlap(current, unit, max_characters, overlap_units), unit]
+        else:
+            current.append(unit)
+    if current:
+        groups.append(current)
+    return groups

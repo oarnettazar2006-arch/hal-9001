@@ -72,7 +72,7 @@ Pour tout le site en local : `npm --prefix frontend install`, puis `npm --prefix
 | Remplir la base avec un historique fictif d'une semaine (démo des métriques, O14 ; **serveur arrêté**, aucun appel à Ministral, refuse de tourner deux fois) | `uv run --project backend hal-historique` (fiches : `config/historique-simule.json`) |
 | Mode direct de la finale (O10) : base de démo neuve en scène « depart », serveur avec la clé du relais, Ministral et Whisper chargés, tunnel ngrok, pas de veille ; Ctrl-C arrête tout | `bash backend/bin/mode-direct.sh` (`--sans-tunnel` pour un essai local ; détails : `docs/API.md`, « Mode direct ») |
 | Remettre une **copie** de la base de démo dans la scène « depart » (serveur arrêté, `HAL_DATA_DIR` sur la copie) | `uv run --project backend hal-demo-reset` (`--jour AAAA-MM-JJ`, défaut aujourd'hui) |
-| Tests (sans Ollama ni Whisper ; 427 tests verts le 06.12, en 17 s) | `uv --directory backend run pytest` |
+| Tests (sans Ollama ni Whisper ; 440 tests verts le 06.12, en 17 s) | `uv --directory backend run pytest` |
 
 La vidéo doit aussi être copiée dans `frontend/public/media/` : les sources pointent vers `/media/<fichier>#t=<secondes>`.
 
@@ -118,8 +118,8 @@ Variables `HAL_*` lues au démarrage (liste complète : `hal/config.py`). Les pl
 
 ## Tests
 
-- **Serveur Python : 427 tests, tous verts** (`uv --directory backend run pytest`, 17 s le 06.12). Ils tournent sans Ollama ni Whisper : des adaptateurs simulés (`tests/fakes.py`) remplacent les modèles. Les seuils de distance, les migrations, le mode direct, les plafonds, la sécurité et les citations ont chacun leur fichier.
-- **Relais Next.js : 32 tests node** (`node --test tests/*.test.mjs app/api/_lib/*.test.mjs` dans `frontend/`), dont ceux de la session de démo (0 requête vers Python) et de la sécurité (O29).
+- **Serveur Python : 440 tests, tous verts** (`uv --directory backend run pytest`, 17 s le 06.12). Ils tournent sans Ollama ni Whisper : des adaptateurs simulés (`tests/fakes.py`) remplacent les modèles. Les seuils de distance, les migrations, le mode direct, les plafonds, la sécurité et les citations ont chacun leur fichier.
+- **Relais Next.js : 42 tests node** (`node --test tests/*.test.mjs app/api/_lib/*.test.mjs` dans `frontend/`), dont ceux de la session de démo (0 requête vers Python) et de la sécurité (O29).
 - **CI** (`.github/workflows/ci.yml`, à chaque PR) : job `frontend` nommé `build` (recherche de secrets, lint, tests node, build) et job `backend` (`uv sync --locked`, `ruff check`, pytest). Le check `build` est exigé pour fusionner dans `main`.
 - Les modèles réels ne sont pas dans la CI : ils sont mesurés à la main (durées de Ministral et de Whisper dans « Réglages » ci-dessus et dans `PLAN.md`).
 
@@ -133,7 +133,8 @@ Pour le bonus Ship Clean. Rien n'a été envoyé à un service externe (aucun co
 | CybeDefend (opengrep 1.0.0), `backend/` et `frontend/` | O29 | 0 alerte avant, 0 après ; 4 défauts trouvés à la main et corrigés, chacun avec un test qui échouait avant |
 | Bandit | O24 | 0 alerte haute ou moyenne |
 | Pré-audit qualité (R01) | PR #53, #54 | npm audit 0 ; pytest 9.2.0 (faille PYSEC-2026-1845) ; pip-audit et osv-scanner : seul reste `chromadb`, voir « Limites » |
-| gitleaks 8.28.0, `--network none` | O31, 06.12 | 0 secret dans l'arbre et dans l'historique de 218 commits (6 faux positifs anciens listés dans `.gitleaksignore`, tests tirés au hasard depuis R01) |
+| Roadmap Regis (R02) : SonarQube 26.12 en conteneur sans réseau, profils alignés sur Regis | PR #62 | 63 constats avant, 13 après (faux positif `python:S6663` connu, hors roadmap) ; équivalence prouvée sur 3 603 requêtes rejouées |
+| gitleaks 8.28.0, `--network none` | O31, 06.12 | 0 secret dans l'arbre et dans l'historique de 223 commits (6 faux positifs anciens listés dans `.gitleaksignore`, tests tirés au hasard depuis R01) |
 
 Garde-fous du code : requêtes SQL paramétrées seulement ; mots de passe hachés scrypt, sessions signées HMAC (`HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS) ; compte inconnu refusé en autant de temps qu'un mauvais mot de passe (pas de fuite par le temps, O17) ; niveaux d'accès appliqués dans la recherche elle-même (filtre ChromaDB) ; plafonds de taille (corps, note, photo, question de 500 caractères) ; clé de relais pour le mode direct ; photo lue seulement pour le matériel, jamais pour décrire des personnes ; aucun secret dans Git (clés dans `frontend/.env.local` et `.vca-tmp/`, ignorés).
 
