@@ -122,8 +122,7 @@ export function BriefImprimable() {
   const problemes = useMemo(
     () =>
       [...(brief?.problemes ?? [])].sort(
-        (a, b) =>
-          (RANG[a.fiche.gravite] ?? 3) - (RANG[b.fiche.gravite] ?? 3),
+        (a, b) => (RANG[a.fiche.gravite] ?? 3) - (RANG[b.fiche.gravite] ?? 3),
       ),
     [brief],
   );
@@ -263,11 +262,7 @@ export function BriefImprimable() {
               {problemes.length > 0 ? (
                 <ol className="mt-2">
                   {problemes.map((p) => (
-                    <Probleme
-                      key={p.source.id}
-                      probleme={p}
-                      numero={numero}
-                    />
+                    <Probleme key={p.source.id} probleme={p} numero={numero} />
                   ))}
                 </ol>
               ) : (
@@ -333,9 +328,9 @@ export function BriefImprimable() {
             )}
 
             <footer className="mt-8 border-t border-line pt-3 text-[13px] text-pretty text-muted-foreground">
-              Fait sans rédaction : chaque phrase vient d&apos;une fiche
-              validée par un agent du secteur, d&apos;un décompte des fiches
-              ou d&apos;une source citée.
+              Fait sans rédaction : chaque phrase vient d&apos;une fiche validée
+              par un agent du secteur, d&apos;un décompte des fiches ou
+              d&apos;une source citée.
             </footer>
           </>
         )}
@@ -376,7 +371,7 @@ function Probleme({
         <Renvoi n={numero(source)} />
       </p>
       {pont && (
-        <div className="mt-2.5 rounded-md bg-teal-bg px-3.5 py-3">
+        <div className="mt-2.5 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk px-3.5 py-3">
           <p className="text-[13px] font-bold text-teal-text">
             Pont vers {pont.source.auteur ?? "l'expert"}
           </p>

@@ -284,7 +284,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
               className={cn(
                 "inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-medium transition-colors duration-150 ease-hal",
                 vue === cle
-                  ? "border-ink bg-ink text-surface"
+                  ? "border-teal-text bg-teal-text text-surface"
                   : "border-line bg-surface hover:bg-sunk",
               )}
             >

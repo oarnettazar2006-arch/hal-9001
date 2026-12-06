@@ -377,7 +377,7 @@ function ContenuSource({ source, fiche, texte }: SourceOuverte) {
           href={source.url}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface transition-colors duration-150 ease-hal hover:bg-ink-soft"
+          className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-teal-text px-4 font-semibold text-surface transition-colors duration-150 ease-hal hover:bg-(--teal-hover)"
         >
           <ExternalLink className="size-5" aria-hidden />
           {source.page

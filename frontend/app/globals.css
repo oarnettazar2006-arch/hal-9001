@@ -34,7 +34,7 @@
   --color-surface-raised: var(--surface);
   --color-on-surface: var(--ink);
   --color-on-primary: var(--surface);
-  --color-primary-hover: var(--ink-soft);
+  --color-primary-hover: var(--teal-hover);
   --color-outline: var(--line-strong);
   --color-danger: var(--haute-text);
   --color-warning: var(--moyenne-text);
@@ -88,6 +88,8 @@
   --teal: oklch(65.9% 0.181 262.9);
   /* Profond #2f3fae : onglet actif, micro, compteur, titres du pont. Texte blanc dessus. */
   --teal-text: oklch(42.9% 0.176 270.6);
+  /* Survol d'un plein profond (action principale, élément actif). */
+  --teal-hover: oklch(36% 0.15 270.6);
   /* Pâle #e1e9ff : pastille de citation. */
   --teal-bg: oklch(93.5% 0.031 269.8);
   --teal-line: oklch(85.2% 0.072 270.2);
@@ -122,7 +124,8 @@
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  --primary: var(--ink);
+  /* Action principale : bleu profond (J21). */
+  --primary: var(--teal-text);
   --primary-foreground: var(--surface);
   --secondary: var(--sunk);
   --secondary-foreground: var(--ink);

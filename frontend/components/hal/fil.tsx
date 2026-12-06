@@ -298,10 +298,11 @@ export function Puce({
       type="button"
       aria-pressed={active}
       className={cn(
-        // Recette de .chip (V2-4) : pilule claire, bordure fine ; choisie, elle passe à l'encre.
+        // Recette de .chip (V2-4) : pilule claire, bordure fine ; choisie, elle passe au bleu profond.
         "min-h-11 border border-line bg-surface px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal hover:bg-sunk disabled:opacity-50",
         question ? "rounded-lg py-2.5 text-left leading-[1.3]" : "rounded-full",
-        active && "border-ink bg-ink text-surface hover:bg-ink-soft",
+        active &&
+          "border-teal-text bg-teal-text text-surface hover:bg-(--teal-hover)",
         className,
       )}
       {...props}

@@ -148,11 +148,11 @@ Thème unique, clair. Gris teintés en OKLCH (teinte 200 à 220), jamais de blan
 - `mist` : fond de page. `surface` : cartes et champs. `sunk` : en creux (réglé, repos, survol).
 - `line` : bordure de carte, 1 px (décor). `line-strong` : bordure de bouton et de champ, à 3:1 au moins sur `surface`.
 - Icône du site (`app/icon.svg`) : seul fichier où l'encre et le fond sont écrits en hex, un SVG ne lit pas les variables.
-- `ink` : texte, action principale, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
+- `ink` : texte, bulle de l'agent. `ink-soft` : survol. `muted` : texte secondaire, onglet au repos.
 - Noms dans le code (shadcn) : le `muted` de ce fichier s'appelle `muted-foreground` dans `globals.css` ; la classe `bg-muted` y vaut `sunk`. `teal-text` et `haute-text` sont les `--teal-11` et `--haute-11` de V2-4.
 - Répartition 70/20/10 : `mist` et les gris (70 %), `ink` (20 %), la couleur vive (10 % au plus).
 - La couleur vive a trois emplois, et trois seulement :
-  - bleu de marque (choisi par Josué le 06.12.2026 à 02h47, famille ton sur ton autour de #548cff) : accent `teal` #548cff pour le symbole du logo et le filet du pont ; profond `teal-text` #2f3fae pour la pilule de l'onglet actif, le micro et le compteur, texte blanc dessus ; pâle `teal-bg` #e1e9ff pour la pastille de citation. Les noms `teal` restent dans le code. Le texte reste en encre ;
+  - bleu de marque (choisi par Josué le 06.12.2026 à 02h47, famille ton sur ton autour de #548cff) : accent `teal` #548cff pour le symbole du logo et le filet du pont ; profond `teal-text` #2f3fae pour tout plein : élément choisi (onglet, vue, niveau, puce), action principale (bouton plein, envoi, micro) et compteur, texte blanc dessus, survol `teal-hover` ; pâle `teal-bg` #e1e9ff pour la pastille de citation. Les noms `teal` restent dans le code. Le texte reste en encre ;
   - rouge (`haute`, `haute-text`, `haute-bg`) : gravité haute, alerte, erreur ;
   - sarcelle (`teal`, `teal-text`, `teal-bg`, `teal-line`, `teal-edge`, `teal-ink`) : le pont vers l'expert (fond `sunk`, filet gauche de 3 px en `teal`, texte en encre), la vidéo de Michel, le numéro de citation (V2-4 : `.e-cite`), le point d'attente, le message de clôture et l'en-tête de la boucle (V2-4 : `.e-cloture`, `.e-boucle__head`), le contour d'un champ en correction. Rien d'autre : une barre d'organe ou un chiffre n'est jamais sarcelle. `teal-edge` : bord d'un bouton de vidéo. `teal-ink` : texte du pont sur `teal-bg`.
 - `cadre` : cadre neutre d'une vidéo (vignette, lecteur).

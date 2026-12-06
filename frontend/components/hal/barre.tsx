@@ -181,7 +181,7 @@ function Barre({
               }}
               className={cn(
                 ROND,
-                "bg-teal-text text-surface hover:bg-ink-soft",
+                "bg-teal-text text-surface hover:bg-(--teal-hover)",
               )}
             >
               <Mic className="size-5" aria-hidden />
@@ -194,7 +194,7 @@ function Barre({
             className={cn(
               ROND,
               texte && !onAudio
-                ? "bg-ink text-surface hover:bg-ink-soft"
+                ? "bg-teal-text text-surface hover:bg-(--teal-hover)"
                 : texte
                   ? "text-ink hover:bg-ink/6"
                   : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
@@ -393,7 +393,7 @@ function Ecoute({
           if (enregistreur.current?.state === "recording")
             enregistreur.current.stop();
         }}
-        className="grid size-[58px] shrink-0 place-items-center rounded-full bg-ink text-surface transition-[background-color,transform,opacity] duration-150 ease-hal hover:bg-ink-soft active:scale-[0.94] disabled:opacity-50"
+        className="grid size-[58px] shrink-0 place-items-center rounded-full bg-teal-text text-surface transition-[background-color,transform,opacity] duration-150 ease-hal hover:bg-(--teal-hover) active:scale-[0.94] disabled:opacity-50"
       >
         <ArrowUp className="size-6" aria-hidden />
       </button>

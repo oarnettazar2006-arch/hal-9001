@@ -42,8 +42,18 @@ import { cn } from "@/lib/utils";
 
 /** Lecteurs de la démo : chaque bouton ouvre la scène de son compte (mode rejoué, docs/API.md O16). */
 const LECTEURS = [
-  { scene: "stagiaire", role: "stagiaire", libelle: "Camille, stagiaire", niveau: 1 },
-  { scene: "referent", role: "referent", libelle: "Nadia, référente", niveau: 3 },
+  {
+    scene: "stagiaire",
+    role: "stagiaire",
+    libelle: "Camille, stagiaire",
+    niveau: 1,
+  },
+  {
+    scene: "referent",
+    role: "referent",
+    libelle: "Nadia, référente",
+    niveau: 3,
+  },
 ] as const;
 
 // Données simulées : les questions du fichier de démo. Sinon : celles que le serveur connaît.
@@ -69,7 +79,8 @@ type Tour = {
 
 function messageErreur(e: unknown) {
   // O29 : le plafond de la question, dit tel quel (ce qui ne va pas, puis quoi faire).
-  if (e instanceof ApiError && e.code === "QUESTION_TROP_LONGUE") return e.message;
+  if (e instanceof ApiError && e.code === "QUESTION_TROP_LONGUE")
+    return e.message;
   if (
     e instanceof ApiError &&
     (e.code === "BACKEND_INDISPONIBLE" ||
@@ -227,7 +238,7 @@ export function Formation() {
                     className={cn(
                       "inline-flex min-h-11 items-center rounded-full border px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal",
                       actif
-                        ? "border-ink bg-ink text-surface"
+                        ? "border-teal-text bg-teal-text text-surface"
                         : "border-line bg-surface hover:bg-sunk",
                     )}
                   >

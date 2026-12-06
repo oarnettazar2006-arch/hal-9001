@@ -274,12 +274,12 @@ export function JournalFil({
         erreur: messagePlafond(e)
           ? messagePlafond(e)
           : photoRefusee(e)
-          ? PHOTO_REFUSEE
-          : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
-            ? `${e.message} Touche « Corriger » pour compléter la fiche.`
-            : incertain(e)
-              ? ENVOI_INCERTAIN
-              : "L'envoi a échoué. Ta fiche est gardée. Réessaie.",
+            ? PHOTO_REFUSEE
+            : e instanceof ApiError && e.code === "CHAMP_MANQUANT"
+              ? `${e.message} Touche « Corriger » pour compléter la fiche.`
+              : incertain(e)
+                ? ENVOI_INCERTAIN
+                : "L'envoi a échoué. Ta fiche est gardée. Réessaie.",
       });
     }
   }
@@ -394,7 +394,10 @@ export function JournalFil({
           ),
         ])}
         {lenaValidee && !marcEnvoye && (
-          <p key="suite-demo" className="entree px-1 text-sm text-pretty text-muted-foreground">
+          <p
+            key="suite-demo"
+            className="entree px-1 text-sm text-pretty text-muted-foreground"
+          >
             <Heures texte="Suite de la démo : à 14h10, Marc dicte sa réparation. Touche « Marc, 14h10 »." />
           </p>
         )}
@@ -646,11 +649,9 @@ function FicheDuTour({
         <div
           role="group"
           aria-label="Clôture"
-          className="mt-3 rounded-md bg-teal-bg p-3.5"
+          className="mt-3 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk p-3.5"
         >
-          <p className="font-semibold text-pretty text-teal-text">
-            {t.cloture.texte}
-          </p>
+          <p className="font-semibold text-pretty">{t.cloture.texte}</p>
           <div className="mt-3.5 flex flex-wrap gap-2">
             <Button
               disabled={t.enCours}
