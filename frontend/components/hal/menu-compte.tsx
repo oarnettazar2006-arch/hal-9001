@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { LogOut, X } from "lucide-react";
 
 import { EntrerEnDemo } from "@/components/hal/entrer-demo";
-import { ReglageService } from "@/components/hal/mon-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -126,10 +125,7 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
     <dialog
       ref={fenetre}
       aria-labelledby="titre-compte"
-      // La fenêtre « Mon service » s'ouvre depuis ce panneau : sa fermeture ne ferme pas le panneau.
-      onClose={(e) => {
-        if (e.target === e.currentTarget) onFermer();
-      }}
+      onClose={onFermer}
       onClick={(e) => {
         // Un appui sur le fond ferme le menu.
         if (e.target === e.currentTarget) e.currentTarget.close();
@@ -139,7 +135,7 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
       <div className="flex h-full flex-col gap-6 overflow-y-auto p-5 *:shrink-0">
         <div className="flex items-start justify-between gap-4">
           <h2 id="titre-compte" className="text-xl leading-tight font-bold">
-            Compte
+            Paramètres
           </h2>
           <button
             type="button"
@@ -151,10 +147,7 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
           </button>
         </div>
 
-        <section
-          aria-label="Qui tient l'écran"
-          className="rounded-lg bg-sunk p-4"
-        >
+        <section aria-label="Qui tient l'écran" className="rounded-lg bg-sunk p-4">
           <p className="text-[13px] font-semibold text-muted-foreground">
             {utilisateur ? "Compte connecté" : "Qui tient l'écran"}
           </p>
@@ -189,8 +182,6 @@ function Tiroir({ qui, onFermer }: { qui: string; onFermer: () => void }) {
             </Button>
           )}
         </section>
-
-        <ReglageService />
 
         {/* Après la lecture de la session : pas de bouton qui apparaît puis disparaît. */}
         {session && !session.demo && (

@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { ArrowUp, Camera, Mic, X } from "lucide-react";
 
 import { useCoque } from "@/components/hal/coque";
-import { SigneOnglet } from "@/components/hal/navigation";
 import { cn } from "@/lib/utils";
 
 /** Durée d'une note vocale : 20 secondes au plus. */
@@ -133,8 +132,6 @@ function Barre({
         />
       ) : (
         <div className="flex h-14 items-center gap-1.5 rounded-full bg-(--glass-bar) pr-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
-          {/* Le signe de l'onglet, en gris : on voit à quel écran on écrit (J21). */}
-          <SigneOnglet className="-ml-0.5 size-[18px] shrink-0 text-muted-foreground" />
           <label htmlFor={id} className="sr-only">
             {libelle}
           </label>
@@ -182,10 +179,7 @@ function Barre({
                 onErreur?.(null);
                 setEcoute(true);
               }}
-              className={cn(
-                ROND,
-                "bg-teal-text text-surface hover:bg-(--teal-hover)",
-              )}
+              className={cn(ROND, "bg-ink text-surface hover:bg-ink-soft")}
             >
               <Mic className="size-5" aria-hidden />
             </button>
@@ -197,7 +191,7 @@ function Barre({
             className={cn(
               ROND,
               texte && !onAudio
-                ? "bg-teal-text text-surface hover:bg-(--teal-hover)"
+                ? "bg-ink text-surface hover:bg-ink-soft"
                 : texte
                   ? "text-ink hover:bg-ink/6"
                   : "text-muted-foreground hover:bg-ink/6 hover:text-ink",
@@ -396,7 +390,7 @@ function Ecoute({
           if (enregistreur.current?.state === "recording")
             enregistreur.current.stop();
         }}
-        className="grid size-[58px] shrink-0 place-items-center rounded-full bg-teal-text text-surface transition-[background-color,transform,opacity] duration-150 ease-hal hover:bg-(--teal-hover) active:scale-[0.94] disabled:opacity-50"
+        className="grid size-[58px] shrink-0 place-items-center rounded-full bg-ink text-surface transition-[background-color,transform,opacity] duration-150 ease-hal hover:bg-ink-soft active:scale-[0.94] disabled:opacity-50"
       >
         <ArrowUp className="size-6" aria-hidden />
       </button>

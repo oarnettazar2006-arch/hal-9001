@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Link2, TriangleAlert } from "lucide-react";
+import { Link2, TriangleAlert } from "lucide-react";
 
 import { BarreDock } from "@/components/hal/barre";
 import { useContexte, useSourceDefaut } from "@/components/hal/coque";
@@ -19,14 +19,15 @@ import {
   PastilleGravite,
   Puce,
   jourCourt,
-  alerteCourte,
-  auMoins,
-  lieuCourt,
-  ordreRecit,
   titreFiche,
 } from "@/components/hal/fil";
+import { BoutonMonService } from "@/components/hal/mon-service";
 import { Semaine } from "@/components/hal/semaine";
-import { BoutonSource, ListeSources, TexteCite } from "@/components/hal/source";
+import {
+  BoutonSource,
+  ListeSources,
+  TexteCite,
+} from "@/components/hal/source";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -102,8 +103,6 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   const [annonce, setAnnonce] = useState("");
   // Fiches passées en réglé sur cet écran : la vue Semaine les compte (données simulées).
   const [reglees, setReglees] = useState<Fiche[]>([]);
-  // Les réglés sont repliés : on les ouvre quand une fiche vient d'y passer.
-  const [regleOuvert, setRegleOuvert] = useState(false);
   const titreRegle = useRef<HTMLHeadingElement>(null);
   const compteur = useRef(0);
 
@@ -164,15 +163,9 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   }, [brief]);
   const ficheDe = (id: string) => fiches.get(id);
 
-  // La gravité d'abord, puis le premier signalement en tête : Léna avant Inès (J21).
-  const problemes = useMemo(() => ordreRecit(brief?.problemes ?? []), [brief]);
-
   // Sur ordinateur, la colonne montre d'emblée la vidéo de l'expert reliée au brief.
-  const premierPont = problemes.find((p) => p.pont)?.pont ?? null;
+  const premierPont = brief?.problemes.find((p) => p.pont)?.pont ?? null;
   useSourceDefaut(premierPont ? { source: premierPont.source } : null);
-
-  // Un pont déjà montré plus haut (même vidéo, même minute) tient en une ligne.
-  const pontsCourts = useMemo(() => pontsRepetes(problemes), [problemes]);
 
   const occupe = tours.some((t) => t.etat === "envoi");
 
@@ -211,7 +204,6 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       `${titreFiche(fiche.materiel, fiche.organe)} passe dans « Réglé ».`,
     );
     // La carte quitte la liste : le focus va au titre de la partie où elle arrive.
-    setRegleOuvert(true);
     requestAnimationFrame(() => titreRegle.current?.focus());
   }
 
@@ -224,16 +216,15 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       // Données simulées : seule la question enregistrée a sa réponse citée ; une autre
       // reçoit « Je ne sais pas. », comme en rejoué (O30).
       const inconnue =
-        simule && tour.question.trim().toLowerCase() !== EXEMPLE.toLowerCase();
-      const reponse = await auMoins(
-        inconnue
-          ? Promise.resolve(questionInconnue as Reponse)
-          : askBrief({
-              secteur,
-              depuis: plage.finPrecedent,
-              question: tour.question,
-            }),
-      );
+        simule &&
+        tour.question.trim().toLowerCase() !== EXEMPLE.toLowerCase();
+      const reponse = inconnue
+        ? (questionInconnue as Reponse)
+        : await askBrief({
+            secteur,
+            depuis: plage.finPrecedent,
+            question: tour.question,
+          });
       modifier(tour.cle, { etat: "reponse", reponse });
     } catch {
       modifier(tour.cle, { etat: "erreur" });
@@ -265,33 +256,25 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        {/* Sur téléphone, cette ligne disparaît et « Voir mon brief » rejoint Service / Semaine :
-            le premier problème se voit dès le premier écran (J21). */}
-        <div className="hidden flex-wrap items-center justify-between gap-x-4 gap-y-2 min-[1100px]:flex">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-sm text-muted-foreground">
             Brief de {QUI}, prise de service à{" "}
             <span className="font-mono">{heureCourte(plage.debut)}</span>
           </p>
           <div className="flex items-center gap-2">
             {brief && <BoutonBrief brief={brief} rejoue={rejoue} />}
+            <BoutonMonService />
           </div>
         </div>
         <h1 className="mt-1 mb-0.5 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
           {nomSecteur.replace(" · ", ", ") || "Relève"}
         </h1>
-        {/* La vue Semaine dit sa propre période (7 jours) : pas « Tout depuis 7h00 » (J21). */}
-        {vue === "service" && (
-          <p className="text-sm text-muted-foreground">
-            Tout depuis{" "}
-            <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>
-            , le{" "}
-            <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>
-          </p>
-        )}
-        <nav
-          aria-label="Vue de la relève"
-          className="mt-4 flex items-center gap-2"
-        >
+        <p className="text-sm text-muted-foreground">
+          Tout depuis{" "}
+          <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>,
+          le <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>
+        </p>
+        <nav aria-label="Vue de la relève" className="mt-4 flex gap-2">
           {(
             [
               ["service", "Service", "/direct"],
@@ -306,18 +289,13 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
               className={cn(
                 "inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-medium transition-colors duration-150 ease-hal",
                 vue === cle
-                  ? "border-teal-text bg-teal-text text-surface"
+                  ? "border-ink bg-ink text-surface"
                   : "border-line bg-surface hover:bg-sunk",
               )}
             >
               {libelle}
             </Link>
           ))}
-          {brief && (
-            <div className="ml-auto min-[1100px]:hidden">
-              <BoutonBrief brief={brief} rejoue={rejoue} />
-            </div>
-          )}
         </nav>
       </header>
 
@@ -368,24 +346,14 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         <>
           {brief.metriques && (
             <div className="rounded-lg border border-line bg-surface p-3.5">
-              {/* Sur téléphone, le résumé garde seulement « Problème qui revient » ; les
-                  chiffres de la semaine restent dans la vue Semaine (J21). */}
-              <p
-                className={cn(
-                  "text-pretty",
-                  brief.metriques.alerte && "hidden min-[1100px]:block",
-                )}
-              >
-                {brief.metriques.texte}
-              </p>
+              <p className="text-pretty">{brief.metriques.texte}</p>
               {brief.metriques.alerte && (
-                // Rouge calmé (J21) : l'icône seule est rouge, le texte reste en encre, sans aplat rose.
-                <p className="flex gap-2 font-semibold text-pretty min-[1100px]:mt-2.5 min-[1100px]:border-t min-[1100px]:border-line min-[1100px]:pt-2.5">
+                <p className="mt-2.5 flex gap-2 rounded-[10px] bg-haute-bg px-3 py-2.5 font-semibold text-pretty text-haute-text">
                   <TriangleAlert
                     className="mt-0.5 size-5 shrink-0 text-haute"
                     aria-hidden
                   />
-                  {alerteCourte(brief.metriques)}
+                  {brief.metriques.alerte}
                 </p>
               )}
             </div>
@@ -397,8 +365,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 Rien de signalé depuis ta dernière prise de service.
               </p>
               <Note className="mt-1">
-                Tes horaires de service se changent dans ton compte, en haut à
-                droite.
+                Change la période avec « Mon service », en haut.
               </Note>
             </div>
           ) : (
@@ -413,11 +380,10 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 </h2>
                 {brief.problemes.length > 0 ? (
                   <div className="flex flex-col gap-3">
-                    {problemes.map((p) => (
+                    {brief.problemes.map((p) => (
                       <CarteProbleme
                         key={p.source.id}
                         probleme={p}
-                        pontCourt={pontsCourts.has(p.source.id)}
                         reglage={
                           reglable(p)
                             ? {
@@ -435,42 +401,29 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
                 )}
               </section>
 
-              {brief.resolus.length > 0 ? (
-                <section aria-labelledby="titre-regle">
-                  {/* Les réglés, repliés : les problèmes ouverts passent d'abord. */}
-                  <details
-                    open={regleOuvert}
-                    onToggle={(e) => setRegleOuvert(e.currentTarget.open)}
-                    className="group"
-                  >
-                    <summary className="mb-2.5 flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm [&::-webkit-details-marker]:hidden">
-                      <h2
-                        id="titre-regle"
-                        ref={titreRegle}
-                        tabIndex={-1}
-                        className="flex scroll-mt-4 items-center gap-2 text-xl font-bold text-balance"
-                      >
-                        Réglé depuis ta dernière prise de service
-                        <Compteur>{brief.resolus.length}</Compteur>
-                      </h2>
-                      <ChevronDown
-                        aria-hidden
-                        className="size-5 shrink-0 text-muted-foreground transition-transform duration-150 ease-hal group-open:rotate-180 motion-reduce:transition-none"
-                      />
-                    </summary>
-                    <div className="flex flex-col gap-3">
-                      {brief.resolus.map((r) => (
-                        <CarteReglee key={r.source.id} resolu={r} />
-                      ))}
-                    </div>
-                  </details>
-                </section>
-              ) : (
-                <Note>
-                  Rien de réglé depuis ta dernière prise de service. Une
-                  réparation dictée dans Informer clôt la fiche du problème.
-                </Note>
-              )}
+              <section aria-labelledby="titre-regle">
+                <h2
+                  id="titre-regle"
+                  ref={titreRegle}
+                  tabIndex={-1}
+                  className="mb-2.5 flex scroll-mt-4 items-center gap-2 rounded-sm text-xl font-bold text-balance"
+                >
+                  Réglé depuis ta dernière prise de service
+                  <Compteur>{brief.resolus.length}</Compteur>
+                </h2>
+                {brief.resolus.length > 0 ? (
+                  <div className="flex flex-col gap-3">
+                    {brief.resolus.map((r) => (
+                      <CarteReglee key={r.source.id} resolu={r} />
+                    ))}
+                  </div>
+                ) : (
+                  <Note>
+                    Rien de réglé pour l&apos;instant. Une réparation dictée
+                    dans Informer clôt la fiche du problème.
+                  </Note>
+                )}
+              </section>
             </>
           )}
         </>
@@ -526,22 +479,6 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
       />
     </div>
   );
-}
-
-/**
- * Cartes dont le pont cite la même source qu'une carte plus haut (même vidéo, même minute) :
- * elles disent « même procédure » en une ligne au lieu de répéter le bloc entier.
- */
-function pontsRepetes(problemes: BriefProbleme[]) {
-  const vus = new Set<string>();
-  const repetes = new Set<string>();
-  for (const p of problemes) {
-    if (!p.pont) continue;
-    const cle = `${p.pont.source.titre}|${p.pont.source.minute ?? ""}`;
-    if (vus.has(cle)) repetes.add(p.source.id);
-    vus.add(cle);
-  }
-  return repetes;
 }
 
 /** « Réglé à 19h20 par Quentin : capteur remplacé. Signalé à 9h04 par Léna. » (format du brief). */
@@ -634,37 +571,37 @@ function Connexion({ onConnecte }: { onConnecte: () => void }) {
         Connecte-toi pour lire ton brief
       </h2>
       <form onSubmit={connecter} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="identifiant" className="text-sm font-semibold">
-            Identifiant
-          </label>
-          <Input
-            id="identifiant"
-            name="identifiant"
-            autoComplete="username"
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="mot-de-passe" className="text-sm font-semibold">
-            Mot de passe
-          </label>
-          <Input
-            id="mot-de-passe"
-            name="mot_de_passe"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </div>
-        {erreur && (
-          <p role="alert" className="font-medium text-haute-text">
-            {erreur}
-          </p>
-        )}
-        <Button type="submit" disabled={enCours}>
-          Se connecter
-        </Button>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="identifiant" className="text-sm font-semibold">
+          Identifiant
+        </label>
+        <Input
+          id="identifiant"
+          name="identifiant"
+          autoComplete="username"
+          required
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="mot-de-passe" className="text-sm font-semibold">
+          Mot de passe
+        </label>
+        <Input
+          id="mot-de-passe"
+          name="mot_de_passe"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+      </div>
+      {erreur && (
+        <p role="alert" className="font-medium text-haute-text">
+          {erreur}
+        </p>
+      )}
+      <Button type="submit" disabled={enCours}>
+        Se connecter
+      </Button>
       </form>
       <div className="border-t border-line pt-4">
         <EntrerEnDemo onEntre={onConnecte} />
@@ -703,12 +640,9 @@ type Reglage = {
  */
 function CarteProbleme({
   probleme,
-  pontCourt = false,
   reglage,
 }: {
   probleme: BriefProbleme;
-  /** Même procédure qu'une carte plus haut : une ligne au lieu du bloc. */
-  pontCourt?: boolean;
   reglage: Reglage | null;
 }) {
   const { fiche, source, pont } = probleme;
@@ -724,33 +658,16 @@ function CarteProbleme({
         {fiche.lieu && <span className="sr-only">, </span>}
         {fiche.lieu && (
           <span className="ml-2 text-[15px] font-normal text-muted-foreground">
-            {lieuCourt(fiche.lieu)}
+            {fiche.lieu}
           </span>
         )}
       </h3>
       <p className="text-pretty">{fiche.description}</p>
-      {pont && pontCourt && (
-        <p className="mt-2.5 flex items-start gap-1.5 border-l-[3px] border-teal pl-2.5 text-sm font-medium text-pretty text-muted-foreground">
-          <Link2
-            className="mt-0.5 size-4 shrink-0 text-teal-text"
-            aria-hidden
-          />
-          <span>
-            Même procédure que plus haut : {pont.source.titre}
-            {pont.source.minute && (
-              <>
-                , à <span className="font-mono">{pont.source.minute}</span>
-              </>
-            )}
-          </span>
-        </p>
-      )}
-      {pont && !pontCourt && (
-        <div className="mt-3 rounded-md rounded-l-sm border-l-[3px] border-teal bg-sunk px-3.5 py-3">
+      {pont && (
+        <div className="mt-3 rounded-md bg-teal-bg px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-teal-text">
             <Link2 className="size-4" aria-hidden />
-            {/* Le même libellé que le brief imprimé (J21). */}
-            Pont vers {pont.source.auteur ?? "l'expert"}
+            Pont vers la procédure
           </p>
           <p className="mb-2.5 text-pretty text-(--teal-ink)">
             <Heures texte={pont.texte} />
@@ -758,10 +675,8 @@ function CarteProbleme({
           <div className="max-w-[320px]">
             <BoutonSource source={pont.source} />
           </div>
-          {/* Sur téléphone, l'extrait reste dans la fenêtre de la source, à un appui :
-              la carte tient sur l'écran (J21). */}
           {pont.source.extrait && (
-            <p className="mt-2 hidden text-sm text-pretty text-(--teal-ink) [overflow-wrap:anywhere] min-[1100px]:block">
+            <p className="mt-2 text-sm text-pretty text-(--teal-ink) [overflow-wrap:anywhere]">
               « {pont.source.extrait} »
             </p>
           )}
@@ -983,7 +898,7 @@ function TourReleve({
                 Je ne sais pas.
               </p>
               <Note className="mt-2">
-                Aucune fiche ne répond à cette question : Écho ne répond pas.
+                Aucune fiche du secteur ne parle de ça : Écho ne répond pas.
               </Note>
             </>
           )}

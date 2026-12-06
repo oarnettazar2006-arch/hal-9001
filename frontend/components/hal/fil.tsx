@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Check, Mic } from "lucide-react";
 
 import { duree } from "@/components/hal/barre";
-import type { BriefMetriques, BriefProbleme, Calcul, Gravite } from "@/lib/api";
+import type { Calcul, Gravite } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,69 +28,23 @@ export function Heures({ texte }: { texte: string }) {
   );
 }
 
-/**
- * Une ligne de mots et de chiffres (« Vidéo, à 00:10 », « Réponse au niveau 1 ») : les mots en
- * Instrument Sans, seuls les chiffres en mono. Le mono ne porte jamais une phrase (DESIGN.md, J21).
- */
-export function Chiffres({ texte }: { texte: string }) {
-  const morceaux = texte.split(/(\d[\d:/]*)/g);
-  return (
-    <>
-      {morceaux.map((m, i) =>
-        i % 2 === 1 ? (
-          <span key={i} className="font-mono">
-            {m}
-          </span>
-        ) : (
-          m
-        ),
-      )}
-    </>
-  );
-}
-
-/**
- * Une réponse s'affiche au plus tôt après 700 ms, comme dans demander.ts : en rejoué,
- * l'état « en cours » ne clignote pas. En direct, l'appel dure plus : rien ne change.
- * Une erreur arrive tout de suite (J21).
- */
-export function auMoins<T>(appel: Promise<T>, ms = 700): Promise<T> {
-  return Promise.all([appel, new Promise((fin) => setTimeout(fin, ms))]).then(
-    ([valeur]) => valeur,
-  );
-}
-
 /** « 55 ms » ou « 16,4 s ». */
 function dureeCalcul(ms: number) {
   if (ms < 1000) return `${Math.round(ms)} ms`;
   return `${(ms / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s`;
 }
 
-/** Ce que fait chaque modèle local (noms de docs/API.md, « Calcul ») : on voit qu'il y en a un par tâche (J21). */
-const ROLES: Record<string, string> = {
-  "whisper-small": "écoute",
-  "bge-m3": "cherche",
-  "ministral-3:14b": "rédige",
-};
-
 /**
  * Où la réponse a été calculée (O25) : sur notre machine, avec les modèles locaux
- * vraiment appelés et le rôle de chacun, en combien de temps.
- * Jamais « rien ne sort du site » (docs/API.md).
+ * vraiment appelés, en combien de temps. Jamais « rien ne sort du site » (docs/API.md).
  */
 export function BadgeCalcul({ calcul }: { calcul?: Calcul | null }) {
   if (!calcul) return null;
   return (
     <p className="mt-3 text-[13px] text-pretty text-muted-foreground">
-      Calculé sur notre machine, un modèle par tâche :{" "}
-      {calcul.modeles.map((m, i) => (
-        <span key={m}>
-          {i > 0 && ", "}
-          <span className="font-mono">{m}</span>
-          {ROLES[m] && ` ${ROLES[m]}`}
-        </span>
-      ))}{" "}
-      · <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> ·
+      Calculé sur notre machine ·{" "}
+      <span className="font-mono">{calcul.modeles.join(", ")}</span> ·{" "}
+      <span className="font-mono">{dureeCalcul(calcul.duree_ms)}</span> ·
       aucune IA externe
     </p>
   );
@@ -292,17 +246,10 @@ export function PastilleGravite({
   );
 }
 
-/** Compteur à côté d'un titre. À zéro, il reste gris : rien à signaler, pas de bleu (J21). */
+/** Compteur à côté d'un titre. */
 export function Compteur({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      className={cn(
-        "inline-grid h-[26px] min-w-[26px] place-items-center rounded-full px-[7px] font-mono text-[13px] leading-none",
-        children === 0
-          ? "border border-line bg-sunk text-muted-foreground"
-          : "bg-teal-text text-surface",
-      )}
-    >
+    <span className="inline-grid h-[26px] min-w-[26px] place-items-center rounded-full bg-ink px-[7px] font-mono text-[13px] leading-none text-surface">
       {children}
     </span>
   );
@@ -351,12 +298,10 @@ export function Puce({
       type="button"
       aria-pressed={active}
       className={cn(
-        // Recette de .chip (V2-4) : pilule claire, bordure fine ; choisie, elle passe au bleu profond.
-        // Un appui se sent : la puce rétrécit à 97 % (J21).
-        "min-h-11 border border-line bg-surface px-3.5 text-[15px] font-medium transition duration-150 ease-hal hover:bg-sunk active:scale-[0.97] disabled:opacity-50 motion-reduce:active:scale-100",
+        // Recette de .chip (V2-4) : pilule claire, bordure fine ; choisie, elle passe à l'encre.
+        "min-h-11 border border-line bg-surface px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal hover:bg-sunk disabled:opacity-50",
         question ? "rounded-lg py-2.5 text-left leading-[1.3]" : "rounded-full",
-        active &&
-          "border-teal-text bg-teal-text text-surface hover:bg-(--teal-hover)",
+        active && "border-ink bg-ink text-surface hover:bg-ink-soft",
         className,
       )}
       {...props}
@@ -371,55 +316,6 @@ export function titreFiche(materiel: string, organe: string) {
   if (!materiel) return organe || "Fiche à compléter";
   if (!organe) return materiel;
   return `${materiel}, ${organe.charAt(0).toLowerCase()}${organe.slice(1)}`;
-}
-
-/** Le lieu tel que dicté, avec une majuscule : « gare de Lyon » et « Gare de Lyon » s'écrivent pareil (J21). */
-export function lieuAffiche(lieu: string) {
-  return lieu.charAt(0).toUpperCase() + lieu.slice(1);
-}
-
-/**
- * Le lieu sur une carte de la Relève : la gare est déjà dans le titre de la page,
- * la carte garde la voie. « gare de Lyon, voie 11 » et « voie 11 » s'écrivent pareil (J21).
- */
-export function lieuCourt(lieu: string) {
-  return lieuAffiche(lieu.replace(/^.*?,\s*(?=voie\b)/i, ""));
-}
-
-/**
- * « Problème qui revient : porte de la voie 11, 7 fois cette semaine. »
- * Moins de chiffres que la phrase du serveur (« 7 fois en 7 jours ») ; la ligne du dessus
- * dit déjà « Cette semaine » pour la même période (J21). Sans correspondance : la phrase du serveur.
- */
-export function alerteCourte(metriques: BriefMetriques) {
-  const { alerte, detail } = metriques;
-  if (!alerte) return null;
-  const r = detail.recurrents.find((x) =>
-    alerte.includes(`${x.lieu}, ${x.nombre} fois`),
-  );
-  if (!r) return alerte;
-  const lieu = r.lieu.replace(/^.*?,\s*(?=voie\b)/i, "");
-  const ou = /^voie\b/i.test(lieu) ? ` de la ${lieu}` : `, ${lieu}`;
-  return `Problème qui revient : ${r.organe.toLowerCase()}${ou}, ${r.nombre} fois cette semaine.`;
-}
-
-const RANG_GRAVITE: Record<Gravite, number> = {
-  haute: 0,
-  moyenne: 1,
-  basse: 2,
-};
-
-/**
- * Ordre des problèmes : la gravité d'abord, puis le premier signalement en tête.
- * Le brief se lit comme la journée : Léna à 9h04 avant Inès à 11h30 (J21).
- */
-export function ordreRecit(problemes: BriefProbleme[]) {
-  return [...problemes].sort(
-    (a, b) =>
-      (RANG_GRAVITE[a.fiche.gravite] ?? 3) -
-        (RANG_GRAVITE[b.fiche.gravite] ?? 3) ||
-      Date.parse(a.fiche.heure) - Date.parse(b.fiche.heure),
-  );
 }
 
 /** « 05/12 » à partir d'une date ISO, en heure de Paris. */

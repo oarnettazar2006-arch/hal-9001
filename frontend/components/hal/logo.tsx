@@ -1,9 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Symbole d'Écho : trois ronds qui s'effacent, le savoir qui passe à l'équipe suivante.
- * Le dernier rond, l'équipe suivante, est la seule touche de bleu du logo (30 %).
- */
+/** Symbole d'Écho : trois ronds qui s'effacent, le savoir qui passe à l'équipe suivante. */
 export function Symbole({ className }: { className?: string }) {
   return (
     <svg
@@ -12,7 +9,7 @@ export function Symbole({ className }: { className?: string }) {
       focusable="false"
       className={cn("h-[13px] w-auto", className)}
     >
-      <circle cx="70" cy="50" r="16" className="fill-teal" fillOpacity=".3" />
+      <circle cx="70" cy="50" r="16" fill="currentColor" fillOpacity=".16" />
       <circle cx="50" cy="50" r="16" fill="currentColor" fillOpacity=".42" />
       <circle cx="30" cy="50" r="16" fill="currentColor" />
     </svg>
