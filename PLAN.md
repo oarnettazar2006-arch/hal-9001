@@ -213,6 +213,12 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O38 · Plein écran de la vidéo de Michel : on la voit en entier · en cours
+Bloquée par : - · Infos manquantes : -
+Front repris par Oscar. Demande d'Oscar à 09h01 : « ça zoome trop ». Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne.
+- [x] Cause : la vidéo portrait 720 × 1280 gardait `object-cover` en plein écran, donc l'écran paysage la recadrait. En plein écran (`:fullscreen` et `:-webkit-full-screen` pour Safari), `object-contain` et plus de limite de taille : vidéo entière, centrée, bandes sur les côtés (`source.tsx`) ; hors plein écran, rien ne change
+- [x] Preuves : rejoué, scène `boucle`, clic sur la citation « Michel · portes », `requestFullscreen()` : `objectFit` = `contain` (1280 × 800), `cover` avant et après la sortie, 0 erreur console ; lint, build et 59 tests node verts ; explication `.vca-tmp/explications/O38.md`
+
 ### O37 · Deux gestes de la démo plus fluides · en cours
 Bloquée par : - · Infos manquantes : -
 Front repris par Oscar (oui du 06.12 à 08h50, gel levé pour lui seul). Aucune bibliothèque, aucun crédit, aucune couleur nouvelle.
