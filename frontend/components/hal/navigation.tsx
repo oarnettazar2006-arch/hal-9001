@@ -40,7 +40,7 @@ export function EnTete() {
         aria-label="Écho, accueil"
         className="flex min-h-11 items-center gap-2 rounded-sm text-ink"
       >
-        <Symbole className="text-teal" />
+        <Symbole />
         <MotEcho />
       </Link>
       <MenuCompte qui={qui} ou={ou} />
