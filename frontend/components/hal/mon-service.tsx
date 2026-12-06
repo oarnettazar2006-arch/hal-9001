@@ -17,36 +17,27 @@ function heure(h: string) {
   return h.replace(/^0(\d)/, "$1").replace(":", "h");
 }
 
-/**
- * Réglage « Mon service », dans le panneau Compte : les horaires changent rarement,
- * ils n'ont pas leur place dans la Relève (choix de Josué, J21).
- */
-export function ReglageService() {
+/** Bouton « Mon service » : il montre le créneau en cours et ouvre son réglage. */
+export function BoutonMonService() {
   const service = useMonService();
   const [ouvert, setOuvert] = useState(false);
 
   return (
-    <section aria-labelledby="titre-reglage-service">
-      <h3 id="titre-reglage-service" className="mb-1 text-[15px] font-semibold">
-        Mon service
-      </h3>
-      <p className="text-sm text-pretty text-muted-foreground">
-        De <span className="font-mono">{heure(service.arrivee)}</span> à{" "}
-        <span className="font-mono">{heure(service.depart)}</span>. Le brief
-        part de la fin de ton service précédent.
-      </p>
+    <>
       <Button
         variant="outline"
         onClick={() => setOuvert(true)}
         aria-haspopup="dialog"
-        className="mt-3 h-11"
+        aria-label={`Mon service, de ${heure(service.arrivee)} à ${heure(service.depart)}. Modifier`}
+        className="h-11 px-4 text-[15px]"
       >
-        Modifier les horaires
+        {/* L'heure d'arrivée est déjà dans la phrase du brief : le bouton ne la répète pas. */}
+        Mon service
       </Button>
       {ouvert && (
         <FeuilleService service={service} onFermer={() => setOuvert(false)} />
       )}
-    </section>
+    </>
   );
 }
 
@@ -163,10 +154,7 @@ function FeuilleService({
           </p>
         )}
 
-        <Button
-          type="submit"
-          className="w-full min-[1100px]:w-auto min-[1100px]:self-start"
-        >
+        <Button type="submit" className="w-full">
           Enregistrer
         </Button>
       </form>

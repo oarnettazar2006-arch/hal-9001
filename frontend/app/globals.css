@@ -34,7 +34,7 @@
   --color-surface-raised: var(--surface);
   --color-on-surface: var(--ink);
   --color-on-primary: var(--surface);
-  --color-primary-hover: var(--teal-hover);
+  --color-primary-hover: var(--ink-soft);
   --color-outline: var(--line-strong);
   --color-danger: var(--haute-text);
   --color-warning: var(--moyenne-text);
@@ -82,25 +82,19 @@
   --ink: oklch(22% 0.015 220);
   --ink-soft: oklch(32% 0.018 220);
 
-  /* Couleur vive : la marque et le pont vers l'expert (famille bleue, J21), la gravité haute (rouge).
-     Les noms `teal` restent pour ne pas toucher aux composants. */
-  /* Accent #548cff : symbole du logo, filet du pont, barre de lecture. */
-  --teal: oklch(65.9% 0.181 262.9);
-  /* Profond #2f3fae : onglet actif, micro, compteur, titres du pont. Texte blanc dessus. */
-  --teal-text: oklch(42.9% 0.176 270.6);
-  /* Survol d'un plein profond (action principale, élément actif). */
-  --teal-hover: oklch(36% 0.15 270.6);
-  /* Pâle #e1e9ff : pastille de citation. */
-  --teal-bg: oklch(93.5% 0.031 269.8);
-  --teal-line: oklch(85.2% 0.072 270.2);
-  /* Texte du pont : en encre, la couleur reste sous 10 %. */
-  --teal-ink: var(--ink);
+  /* Couleur vive : le pont vers l'expert (sarcelle) et la gravité haute (rouge). */
+  --teal: oklch(50% 0.08 190);
+  --teal-text: oklch(42% 0.07 190);
+  --teal-bg: oklch(94% 0.03 190);
+  --teal-line: oklch(62% 0.06 190);
+  /* Texte du pont, sur le fond sarcelle (V2-4 : .e-pont__text). */
+  --teal-ink: oklch(30% 0.04 190);
   /* Bord d'un bouton de vidéo ou de pont (V2-4 : .e-src--video). */
-  --teal-edge: oklch(85.2% 0.072 270.2);
+  --teal-edge: oklch(80% 0.04 190);
   /* Cadre neutre d'une vidéo : jamais d'image tirée de la vidéo. */
   --cadre: oklch(89% 0.01 200);
   /* Voiles et ombre, tirés de l'encre et de la sarcelle. */
-  --selection: oklch(65.9% 0.181 262.9 / 0.22);
+  --selection: oklch(50% 0.08 190 / 0.22);
   --voile: oklch(22% 0.015 220 / 0.45);
   --ombre-dock:
     inset 0 1px 0 oklch(100% 0 0 / 0.7), 0 12px 32px oklch(22% 0.015 220 / 0.16);
@@ -124,8 +118,7 @@
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  /* Action principale : bleu profond (J21). */
-  --primary: var(--teal-text);
+  --primary: var(--ink);
   --primary-foreground: var(--surface);
   --secondary: var(--sunk);
   --secondary-foreground: var(--ink);
@@ -148,17 +141,6 @@
     @apply bg-background text-foreground;
     font-size: 16px;
     line-height: 1.55;
-  }
-  /* Fond marbre très léger, veines bleu clair (J21, version 2 choisie par Josué).
-     Calque fixe sous la page : il ne se redessine pas au défilement. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0022 0.0075' numOctaves='5' seed='11' result='t'/%3E%3CfeColorMatrix in='t' type='luminanceToAlpha' result='a'/%3E%3CfeComponentTransfer in='a' result='v'%3E%3CfeFuncA type='table' tableValues='1 0.4 0.08 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23548cff'/%3E%3CfeComposite in2='v' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.07'/%3E%3C/svg%3E")
-      center / cover no-repeat;
   }
   html {
     @apply font-sans;
@@ -189,97 +171,14 @@
   }
 }
 
-/* Sur ordinateur, tout est rendu à 90 %, comme un zoom du navigateur (J21).
-   Les cadres de page et le dock grandissent d'autant : la largeur utile ne change pas.
-   Les hauteurs en dvh sont compensées, sinon le panneau du compte s'arrête à 90 %. */
-@media (min-width: 1100px) {
-  html {
-    zoom: 0.9;
-  }
-  .max-w-\[1304px\] {
-    max-width: calc(1304px / 0.9);
-  }
-  .max-w-\[880px\] {
-    max-width: calc(880px / 0.9);
-  }
-  .max-w-\[800px\] {
-    max-width: calc(800px / 0.9);
-  }
-  .max-w-\[768px\] {
-    max-width: calc(768px / 0.9);
-  }
-  /* Le dock tient sur une ligne (onglets, puis barre) : il s'élargit
-     jusqu'aux bords de la colonne d'Informer et de Formation (880 px, moins les marges). */
-  .verre-dock {
-    max-width: calc(880px / 0.9 - 64px);
-  }
-  .h-dvh {
-    height: calc(100dvh / 0.9);
-  }
-  .max-h-dvh {
-    max-height: calc(100dvh / 0.9);
-  }
-}
-
-/* Changement d'onglet sur téléphone : fondu en opacité seule. */
+/* Changement d'onglet : fondu en opacité seule. */
 @keyframes fondu {
   from {
     opacity: 0;
   }
 }
-@media (width < 1100px) {
-  .fondu {
-    animation: fondu 150ms var(--ease-hal);
-  }
-}
-
-/* Changement d'onglet sur ordinateur : la page glisse de 48 px dans le sens des onglets.
-   L'ancienne s'efface vite, la nouvelle arrive en fondu. L'en-tête, la colonne des sources
-   et le dock ne bougent pas : seul le contenu de la page glisse (J21, choix de Josué). */
-@keyframes glisse {
-  from {
-    translate: var(--decalage);
-  }
-  to {
-    translate: 0;
-  }
-}
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-@media (width >= 1100px) {
-  ::view-transition-old(.onglet-avant),
-  ::view-transition-old(.onglet-arriere) {
-    animation:
-      140ms var(--ease-hal) both fondu reverse,
-      320ms var(--ease-hal) both glisse reverse;
-  }
-  /* La nouvelle page n'apparaît qu'une fois l'ancienne effacée : jamais deux textes l'un sur l'autre. */
-  ::view-transition-new(.onglet-avant),
-  ::view-transition-new(.onglet-arriere) {
-    animation:
-      200ms var(--ease-hal) 140ms both fondu,
-      320ms var(--ease-hal) both glisse;
-  }
-  ::view-transition-old(.onglet-avant),
-  ::view-transition-new(.onglet-arriere) {
-    --decalage: -48px;
-  }
-  ::view-transition-new(.onglet-avant),
-  ::view-transition-old(.onglet-arriere) {
-    --decalage: 48px;
-  }
-}
-@media (width < 1100px), (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
+.fondu {
+  animation: fondu 150ms var(--ease-hal);
 }
 
 /* Changement de page : fondu et montée de 8 px. La montée s'arrête avant 300 ms,
@@ -395,22 +294,6 @@ dialog[open]::backdrop {
   grid-template-rows: 0fr;
   opacity: 0;
 }
-/* Sur ordinateur, les onglets sont à gauche de la barre : ils se replient en largeur. */
-@media (min-width: 1100px) {
-  .dock-onglets {
-    grid-template-columns: 1fr;
-    transition:
-      grid-template-rows 250ms var(--ease-hal),
-      grid-template-columns 250ms var(--ease-hal),
-      opacity 200ms var(--ease-hal);
-  }
-  .dock-onglets > div {
-    min-width: 0;
-  }
-  .dock-onglets[data-plie="true"] {
-    grid-template-columns: 0fr;
-  }
-}
 
 /* Brief imprimable (O28) : une page A4 sobre ; les fonds de gravité et du pont s'impriment. */
 @page {
@@ -422,9 +305,6 @@ dialog[open]::backdrop {
   html,
   body {
     background: transparent;
-  }
-  body::before {
-    display: none;
   }
   .feuille,
   .feuille * {

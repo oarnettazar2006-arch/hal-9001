@@ -16,7 +16,7 @@ const fragmentMono = Fragment_Mono({
 export const metadata: Metadata = {
   title: "Écho",
   description:
-    "Écho garde le savoir des experts et le transmet à l'équipe suivante.",
+    "Écho transmet à chaque agent de terrain le savoir des anciens et la journée des collègues.",
 };
 
 export const viewport: Viewport = {

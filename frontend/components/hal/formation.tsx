@@ -8,13 +8,10 @@ import { useContexte, useSourceDefaut } from "@/components/hal/coque";
 import {
   BadgeCalcul,
   CarteEcho,
-  Chiffres,
-  auMoins,
   Compteur,
   EnAttente,
   Fait,
   Fil,
-  Heures,
   MessageAgent,
   Note,
   Puce,
@@ -45,18 +42,8 @@ import { cn } from "@/lib/utils";
 
 /** Lecteurs de la démo : chaque bouton ouvre la scène de son compte (mode rejoué, docs/API.md O16). */
 const LECTEURS = [
-  {
-    scene: "stagiaire",
-    role: "stagiaire",
-    libelle: "Camille, stagiaire",
-    niveau: 1,
-  },
-  {
-    scene: "referent",
-    role: "referent",
-    libelle: "Nadia, référente",
-    niveau: 3,
-  },
+  { scene: "stagiaire", role: "stagiaire", libelle: "Camille, stagiaire", niveau: 1 },
+  { scene: "referent", role: "referent", libelle: "Nadia, référente", niveau: 3 },
 ] as const;
 
 // Données simulées : les questions du fichier de démo. Sinon : celles que le serveur connaît.
@@ -82,8 +69,7 @@ type Tour = {
 
 function messageErreur(e: unknown) {
   // O29 : le plafond de la question, dit tel quel (ce qui ne va pas, puis quoi faire).
-  if (e instanceof ApiError && e.code === "QUESTION_TROP_LONGUE")
-    return e.message;
+  if (e instanceof ApiError && e.code === "QUESTION_TROP_LONGUE") return e.message;
   if (
     e instanceof ApiError &&
     (e.code === "BACKEND_INDISPONIBLE" ||
@@ -148,7 +134,7 @@ export function Formation() {
 
   async function chercher(tour: Tour) {
     try {
-      const reponse = await auMoins(demander(tour.question, tour.precisions));
+      const reponse = await demander(tour.question, tour.precisions);
       modifier(tour.cle, { etat: "reponse", reponse });
     } catch (e) {
       modifier(tour.cle, { etat: "erreur", erreur: messageErreur(e) });
@@ -187,13 +173,11 @@ export function Formation() {
     <div className="flex flex-col gap-4">
       <header>
         <h1 className="mb-1 text-[clamp(26px,7vw,36px)] leading-[1.08] font-bold tracking-[-0.02em] text-balance">
-          Le savoir des experts
+          La mémoire des anciens
         </h1>
-        {/* Accroche choisie par Josué (J21). */}
         <p className="max-w-[68ch] text-pretty text-muted-foreground">
-          Écho garde le savoir des experts et le transmet à l&apos;équipe
-          suivante. Chaque réponse cite sa source, la vidéo à la minute près.
-          Sans source fiable, Écho dit « Je ne sais pas. ».
+          Chaque réponse cite sa source, la vidéo à la minute près. Sans source
+          fiable, Écho dit « Je ne sais pas. ».
         </p>
       </header>
 
@@ -243,12 +227,12 @@ export function Formation() {
                     className={cn(
                       "inline-flex min-h-11 items-center rounded-full border px-3.5 text-[15px] font-medium transition-colors duration-150 ease-hal",
                       actif
-                        ? "border-teal-text bg-teal-text text-surface"
+                        ? "border-ink bg-ink text-surface"
                         : "border-line bg-surface hover:bg-sunk",
                     )}
                   >
                     {l.libelle}
-                    <span className="ml-1.5 font-mono text-[13px] opacity-80">
+                    <span className="ml-1.5 font-mono text-xs opacity-80">
                       N{l.niveau}
                     </span>
                   </a>
@@ -332,8 +316,8 @@ function TourFormation({
 
       {tour.etat === "reponse" && reponse && (
         <CarteEcho>
-          <p className="mb-2 text-[13px] text-muted-foreground">
-            <Chiffres texte={tour.lecteur} />
+          <p className="mb-2 font-mono text-xs text-muted-foreground">
+            {tour.lecteur}
           </p>
           {precision ? (
             <fieldset>
@@ -398,20 +382,6 @@ function TourFormation({
   );
 }
 
-/** Début du paragraphe des solutions dans le texte d'une proposition (backend, formation/loop.py). */
-const SOLUTIONS = "Solutions notées";
-
-/** Les paragraphes d'une proposition, la solution notée en premier quand il y en a une. */
-function conclusionDAbord(texte: string) {
-  const paragraphes = texte.split("\n\n");
-  const solution = paragraphes.findIndex((p) => p.startsWith(SOLUTIONS));
-  if (solution <= 0) return paragraphes;
-  return [
-    paragraphes[solution],
-    ...paragraphes.filter((_, i) => i !== solution),
-  ];
-}
-
 /**
  * La boucle du terrain : après trois signalements proches, Écho propose une fiche.
  * La référente la valide ; elle devient alors une source de Formation.
@@ -470,17 +440,9 @@ function Boucle() {
       <h2 className="my-1.5 text-[19px] leading-tight font-bold">
         {proposition.titre}
       </h2>
-      {/* La conclusion d'abord (J21) : ce qui a marché, puis les signalements qui y ont mené. */}
-      {conclusionDAbord(proposition.texte).map((p, i) => (
-        <p
-          key={i}
-          className={cn(
-            "mb-2 text-[15px] text-pretty",
-            i > 0 && p.startsWith("Problème") && "text-muted-foreground",
-            i === 0 && p.startsWith(SOLUTIONS) && "font-semibold",
-          )}
-        >
-          <Heures texte={p} />
+      {proposition.texte.split("\n\n").map((p, i) => (
+        <p key={i} className="mb-2 text-[15px] text-pretty">
+          {p}
         </p>
       ))}
       {validee ? (
@@ -498,9 +460,7 @@ function Boucle() {
               {erreur}
             </p>
           )}
-          {/* À contour : l'action principale de l'écran reste la question (J21). */}
           <Button
-            variant="outline"
             className="mt-1"
             disabled={enCours}
             onClick={() => valider(proposition)}
