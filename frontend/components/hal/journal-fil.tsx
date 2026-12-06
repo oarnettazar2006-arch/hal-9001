@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import {
   ApiError,
   createReport,
-  getSectors,
+  getSectorsWithMode,
   getSession,
   resolveReport,
   transcribeAudio,
@@ -134,6 +134,8 @@ export function JournalFil({
   const [qui, setQui] = useState(auteurParDefaut);
   const [tours, setTours] = useState<Tour[]>([]);
   const [secteurs, setSecteurs] = useState<Secteur[]>([]);
+  const [secteursEnDirect, setSecteursEnDirect] = useState(false);
+  const [compteReel, setCompteReel] = useState(false);
   const [saisie, setSaisie] = useState("");
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -145,13 +147,18 @@ export function JournalFil({
 
   useEffect(() => {
     let actif = true;
-    getSectors().then(
-      (r) => actif && setSecteurs(r.secteurs),
+    getSectorsWithMode().then(
+      ({ secteurs: r, mode }) => {
+        if (!actif) return;
+        setSecteurs(r.secteurs);
+        setSecteursEnDirect(mode === "live");
+      },
       () => undefined,
     );
     getSession().then(
       (s) => {
         if (!actif) return;
+        setCompteReel(Boolean(s.utilisateur) && !s.demo);
         setQui(nomAffiche(s, auteurParDefaut));
         const prenom = s.utilisateur?.nom.trim().split(/\s+/)[0];
         if (prenom) setAuteur(prenom);
@@ -318,6 +325,9 @@ export function JournalFil({
     (t) => t.demo && t.auteur === "Léna" && t.etape === "validee",
   );
   const marcEnvoye = tours.some((t) => t.demo && t.auteur === "Marc");
+  // T03 : vrai compte et serveur en direct, c'est la démo libre. Les notes de démo
+  // (Léna, Marc) y créeraient des fiches ferroviaires que personne n'a tapées.
+  const demoLibre = secteursEnDirect && compteReel;
 
   return (
     <div className="flex flex-col">
@@ -328,27 +338,29 @@ export function JournalFil({
         Dicte vingt secondes. Écho propose une fiche, tu la valides.
       </p>
 
-      <div
-        role="group"
-        aria-labelledby="titre-notes-demo"
-        className="mb-4 flex flex-wrap gap-2"
-      >
-        <p
-          id="titre-notes-demo"
-          className="w-full text-[13px] font-semibold text-muted-foreground"
+      {!demoLibre && (
+        <div
+          role="group"
+          aria-labelledby="titre-notes-demo"
+          className="mb-4 flex flex-wrap gap-2"
         >
-          Notes de démo, sans micro
-        </p>
-        {NOTES_DEMO.map((n) => (
-          <Puce
-            key={n.cle}
-            disabled={envoiEnCours}
-            onClick={() => envoyer(n.texte, undefined, undefined, n)}
+          <p
+            id="titre-notes-demo"
+            className="w-full text-[13px] font-semibold text-muted-foreground"
           >
-            <Heures texte={n.libelle} />
-          </Puce>
-        ))}
-      </div>
+            Notes de démo, sans micro
+          </p>
+          {NOTES_DEMO.map((n) => (
+            <Puce
+              key={n.cle}
+              disabled={envoiEnCours}
+              onClick={() => envoyer(n.texte, undefined, undefined, n)}
+            >
+              <Heures texte={n.libelle} />
+            </Puce>
+          ))}
+        </div>
+      )}
 
       <Fil
         nombre={tours.length + tours.filter((t) => t.etape !== "envoi").length}

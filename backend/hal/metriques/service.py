@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from hal.errors import ApiError
 from hal.heures import in_range
-from hal.metriques.keys import label, plural
+from hal.metriques.keys import label, organe_key, plural
 from hal.metriques.models import (
     BriefMetriques,
     Compte,
@@ -26,12 +26,15 @@ from hal.metriques.models import (
 )
 from hal.metriques.questions import QuestionLog, summarize
 from hal.metriques.store import Bounds, Grouping, MetricsRepository
+from hal.signaler.models import NOT_GIVEN
 
 NO_PLACE = "lieu non précisé"
 # A part named this many times at one place is said in the brief.
 ALERT_MIN = 3
 # Parts named in the brief line; the rest is « et N autres ».
 LINE_PARTS = 3
+# Key of the part « Non précisé » (T01) in par_organe.
+NOT_GIVEN_KEY = organe_key(NOT_GIVEN)
 
 
 def duration(minutes: float) -> str:
@@ -200,7 +203,12 @@ class MetricsService:
         start, end = self.period(depuis, jusqua)
         start_utc, end_utc = start.astimezone(UTC), end.astimezone(UTC)
         before_utc = start_utc - (end_utc - start_utc)  # same real length
-        bounds = Bounds(secteur=sector_id, avant=_utc(before_utc), debut=_utc(start_utc), fin=_utc(end_utc))
+        until_now = not (jusqua or "").strip()
+        # T03: default end (now, cut to the minute): the current minute counts, as for the
+        # questions. A report validated at 10h59 and read at 10h59 was missing from
+        # « Cette semaine » while the brief showed it.
+        count_end_utc = end_utc + timedelta(minutes=1) if until_now else end_utc
+        bounds = Bounds(secteur=sector_id, avant=_utc(before_utc), debut=_utc(start_utc), fin=_utc(count_end_utc))
 
         totals = self._repository.totals(bounds)
         return MetriquesResponse(
@@ -218,7 +226,7 @@ class MetricsService:
             par_materiel=self._counts(bounds, "materiel"),
             par_lieu=self._counts(bounds, "lieu"),
             recurrents=self._recurring(bounds),
-            questions=self._questions(sector_id, start_utc, end_utc, until_now=not (jusqua or "").strip()),
+            questions=self._questions(sector_id, start_utc, end_utc, until_now=until_now),
             precedente=Periode(
                 depuis=before_utc.astimezone(self._zone).isoformat(),
                 jusqua=start.isoformat(),
@@ -235,12 +243,15 @@ class MetricsService:
         """« Cette semaine sur ton secteur : 7 portes, 2 freins. » over the default period."""
 
         detail = self.metrics(sector)
-        parts = [count for count in detail.par_organe if count.nombre > 0]
-        if not parts:
+        counted = [count for count in detail.par_organe if count.nombre > 0]
+        # T03: a part never named (« Non précisé », T01) is not a part: it joins « autres ».
+        parts = [count for count in counted if count.cle != NOT_GIVEN_KEY]
+        unnamed = sum(count.nombre for count in counted if count.cle == NOT_GIVEN_KEY)
+        if not counted:
             texte = "Cette semaine sur ton secteur : aucun signalement."
         else:
             named = [f"{count.nombre} {plural(count.libelle.lower(), count.nombre)}" for count in parts[:LINE_PARTS]]
-            others = sum(count.nombre for count in parts[LINE_PARTS:])
+            others = sum(count.nombre for count in parts[LINE_PARTS:]) + unnamed
             if others:
                 named.append(f"{others} autre{'s' if others > 1 else ''}")
             texte = f"Cette semaine sur ton secteur : {', '.join(named)}."

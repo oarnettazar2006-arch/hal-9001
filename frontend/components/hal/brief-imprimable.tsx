@@ -15,7 +15,7 @@ import { MotEcho, Symbole } from "@/components/hal/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   ApiError,
-  getBrief,
+  getBriefWithMode,
   getSectors,
   type BriefProbleme,
   type BriefResolu,
@@ -27,8 +27,10 @@ import { QUI_RELEVE, SECTEUR_RELEVE } from "@/lib/hal/demo";
 import { heureCourte } from "@/lib/hal/types";
 import {
   creneau,
+  creneauSelonMode,
   filtrerBrief,
   useMonService,
+  type Creneau,
 } from "@/lib/service/mon-service";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +38,13 @@ type Etat =
   | { etat: "chargement" }
   | { etat: "connexion" }
   | { etat: "erreur" }
-  | { etat: "pret"; brief: BriefResponse; nomSecteur: string };
+  | {
+      etat: "pret";
+      brief: BriefResponse;
+      nomSecteur: string;
+      /** T03 : du jour réel en direct, du jour de la démo sinon. */
+      plage: Creneau;
+    };
 
 const RANG: Record<Gravite, number> = { haute: 0, moyenne: 1, basse: 2 };
 
@@ -94,17 +102,20 @@ export function BriefImprimable() {
 
   useEffect(() => {
     let actif = true;
+    // Même règle que la Relève (T03) : la demande part du jour de la démo, le tri suit le mode.
     Promise.all([
-      getBrief({ secteur: SECTEUR_RELEVE, depuis: plage.finPrecedent }),
+      getBriefWithMode({ secteur: SECTEUR_RELEVE, depuis: plage.finPrecedent }),
       getSectors(),
     ])
-      .then(([brief, { secteurs }]) => {
+      .then(([{ brief, mode }, { secteurs }]) => {
         if (!actif) return;
+        const vue = creneauSelonMode(service, mode);
         setEtat({
           etat: "pret",
-          brief: filtrerBrief(brief, plage),
+          brief: filtrerBrief(brief, vue),
           nomSecteur:
             secteurs.find((s) => s.id === brief.secteur)?.nom ?? brief.secteur,
+          plage: vue,
         });
       })
       .catch((e: unknown) => {
@@ -116,9 +127,10 @@ export function BriefImprimable() {
     return () => {
       actif = false;
     };
-  }, [essai, plage]);
+  }, [essai, plage, service]);
 
   const brief = etat.etat === "pret" ? etat.brief : null;
+  const periode = etat.etat === "pret" ? etat.plage : plage;
   const problemes = useMemo(
     () =>
       [...(brief?.problemes ?? [])].sort(
@@ -172,7 +184,7 @@ export function BriefImprimable() {
           <p className="text-right text-[13px] leading-[1.35] text-muted-foreground">
             Brief de prise de service
             <br />
-            <span className="font-mono">{jourCourt(plage.debut)}</span>
+            <span className="font-mono">{jourCourt(periode.debut)}</span>
           </p>
         </header>
 
@@ -186,10 +198,10 @@ export function BriefImprimable() {
         </h1>
         <p className="mt-1 text-pretty text-muted-foreground">
           Brief de {QUI_RELEVE}, technicien. Prise de service à{" "}
-          <span className="font-mono">{heureCourte(plage.debut)}</span>. Tout
+          <span className="font-mono">{heureCourte(periode.debut)}</span>. Tout
           depuis{" "}
-          <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>,
-          le <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>.
+          <span className="font-mono">{heureCourte(periode.finPrecedent)}</span>,
+          le <span className="font-mono">{jourCourt(periode.finPrecedent)}</span>.
         </p>
 
         {etat.etat === "chargement" && (

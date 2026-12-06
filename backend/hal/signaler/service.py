@@ -104,6 +104,24 @@ def grounded(value: str, transcription: str) -> bool:
     return all(_fold(token) in heard for token in value.split() if _HAS_DIGIT.search(token))
 
 
+_SHORT_WORDS = frozenset({"des", "les", "aux", "sur", "dans", "pour", "par", "une", "avec"})
+
+
+def place_heard(value: str, transcription: str, visible: str = "") -> bool:
+    """T03: a place must be said, in the note or on the photo, word for word.
+
+    The business glossary lists « gare de Lyon »: Ministral put it as the place
+    of « La porte de la rame 63B ne se verrouille plus », a note that names no
+    place. Each word of 3 letters or more of the place must be heard (accents,
+    case and spaces ignored), else the place is empty, to be filled by the agent.
+    """
+
+    folded = unicodedata.normalize("NFKD", value.lower()).encode("ascii", "ignore").decode()
+    words = [word for word in re.findall(r"[a-z0-9]+", folded) if len(word) >= 3 and word not in _SHORT_WORDS]
+    heard = _fold(f"{transcription} {visible}")
+    return all(word in heard for word in words)
+
+
 # Fields the model may read on a photo, in the order they are checked.
 _PHOTO_FIELDS: tuple[PhotoField, ...] = ("materiel", "lieu", "organe")
 
@@ -360,6 +378,11 @@ class SignalerService:
             kept[name], on_photo = _checked_field(getattr(proposal, name), transcription, visible, photo is not None)
             if on_photo:
                 from_photo.append(name)
+        # T03: a place the note never says is dropped (« gare de Lyon » from the glossary).
+        if kept["lieu"] and not place_heard(kept["lieu"], transcription, visible):
+            kept["lieu"] = ""
+            if "lieu" in from_photo:
+                from_photo.remove("lieu")
         # T01: « rame 63B » and « pousse-seringue » read « Rame 63B », « Pousse-seringue ».
         materiel, lieu, organe = _capital(kept["materiel"]), kept["lieu"], _capital(kept["organe"])
         card = DraftCard(

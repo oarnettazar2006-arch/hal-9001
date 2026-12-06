@@ -33,7 +33,7 @@ import { Input } from "@/components/ui/input";
 import {
   ApiError,
   askBrief,
-  getBrief,
+  getBriefWithMode,
   getSectors,
   getSession,
   login,
@@ -61,8 +61,10 @@ import questionInconnue from "@/lib/mocks/brief-question-inconnue.json";
 import { heureCourte } from "@/lib/hal/types";
 import {
   creneau,
+  creneauSelonMode,
   filtrerBrief,
   useMonService,
+  type Creneau,
 } from "@/lib/service/mon-service";
 import { cn } from "@/lib/utils";
 
@@ -71,6 +73,8 @@ import { cn } from "@/lib/utils";
 // jusqu'au départ.
 const QUI = QUI_RELEVE;
 const EXEMPLE = "Qu'est-ce qui s'est passé aujourd'hui sur les portes ?";
+// T03 : en direct, la puce ne suppose aucun métier (démo libre, base vierge).
+const EXEMPLE_DIRECT = "Qu'est-ce qui a été signalé aujourd'hui ?";
 
 type Vue = "service" | "semaine";
 
@@ -78,7 +82,14 @@ type Etat =
   | { etat: "chargement" }
   | { etat: "connexion" }
   | { etat: "erreur" }
-  | { etat: "pret"; brief: BriefResponse; nomSecteur: string };
+  | {
+      etat: "pret";
+      brief: BriefResponse;
+      nomSecteur: string;
+      /** T03 : le créneau du brief reçu, du jour réel en direct, du jour de la démo sinon. */
+      plage: Creneau;
+      direct: boolean;
+    };
 
 type Tour = {
   cle: number;
@@ -130,17 +141,22 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
 
   useEffect(() => {
     let actif = true;
+    // La demande part du jour de la démo : le rejoué reçoit la même requête qu'avant T03.
+    // En direct, ce départ est plus tôt que le créneau du jour réel : le tri se fait ensuite.
     Promise.all([
-      getBrief({ secteur, depuis: plage.finPrecedent }),
+      getBriefWithMode({ secteur, depuis: plage.finPrecedent }),
       getSectors(),
     ])
-      .then(([brief, { secteurs }]) => {
+      .then(([{ brief, mode }, { secteurs }]) => {
         if (!actif) return;
+        const vue = creneauSelonMode(service, mode);
         setEtat({
           etat: "pret",
-          brief: filtrerBrief(brief, plage),
+          brief: filtrerBrief(brief, vue),
           nomSecteur:
             secteurs.find((s) => s.id === brief.secteur)?.nom ?? brief.secteur,
+          plage: vue,
+          direct: mode === "live",
         });
       })
       .catch((e: unknown) => {
@@ -153,9 +169,13 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
     return () => {
       actif = false;
     };
-  }, [essai, plage, secteur]);
+  }, [essai, plage, secteur, service]);
 
   const brief = etat.etat === "pret" ? etat.brief : null;
+  // Le créneau affiché et envoyé avec les questions : celui du brief reçu (T03).
+  const periode = etat.etat === "pret" ? etat.plage : plage;
+  const exemple =
+    etat.etat === "pret" && etat.direct ? EXEMPLE_DIRECT : EXEMPLE;
   const fiches = useMemo(() => {
     const parSource = new Map<string, Fiche>();
     for (const p of brief?.problemes ?? []) parSource.set(p.source.id, p.fiche);
@@ -221,7 +241,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         ? (questionInconnue as Reponse)
         : await askBrief({
             secteur,
-            depuis: plage.finPrecedent,
+            depuis: periode.finPrecedent,
             question: tour.question,
           });
       modifier(tour.cle, { etat: "reponse", reponse });
@@ -259,7 +279,7 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-sm text-muted-foreground">
             Brief de {QUI}, prise de service à{" "}
-            <span className="font-mono">{heureCourte(plage.debut)}</span>
+            <span className="font-mono">{heureCourte(periode.debut)}</span>
           </p>
           <div className="flex items-center gap-2">
             {brief && <BoutonBrief brief={brief} rejoue={rejoue} />}
@@ -271,8 +291,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
         </h1>
         <p className="text-sm text-muted-foreground">
           Tout depuis{" "}
-          <span className="font-mono">{heureCourte(plage.finPrecedent)}</span>,
-          le <span className="font-mono">{jourCourt(plage.finPrecedent)}</span>
+          <span className="font-mono">{heureCourte(periode.finPrecedent)}</span>,
+          le <span className="font-mono">{jourCourt(periode.finPrecedent)}</span>
         </p>
         <nav aria-label="Vue de la relève" className="mt-4 flex gap-2">
           {(
@@ -458,8 +478,8 @@ export function Releve({ secteur, vue }: { secteur: string; vue: Vue }) {
           )}
 
           <div className="flex flex-wrap gap-2">
-            <Puce question disabled={occupe} onClick={() => poser(EXEMPLE)}>
-              {EXEMPLE}
+            <Puce question disabled={occupe} onClick={() => poser(exemple)}>
+              {exemple}
             </Puce>
           </div>
         </>

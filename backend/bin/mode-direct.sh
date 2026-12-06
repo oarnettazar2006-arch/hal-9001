@@ -3,11 +3,14 @@
 #
 #   bash backend/bin/mode-direct.sh              # tout : base neuve, serveur, Ministral, Whisper, tunnel, veille coupée
 #   bash backend/bin/mode-direct.sh --sans-tunnel  # pareil, sans ngrok (essai en local)
+#   bash backend/bin/mode-direct.sh --vierge       # démo libre (T03) : aucune fiche, secteur neutre, Formation gardée
 #
 # Étapes :
 #   1. clé du relais : lue dans .vca-tmp/relay-secret (créée par Python `secrets` si absente, droits 600) ;
 #   2. copie neuve de la base de démo sauvegardée .vca-tmp/demo-data-o14/ dans .vca-tmp/mode-direct-data/ ;
 #   3. remise dans la scène « depart » d'O16 (hal-demo-reset : Léna rouverte, proposition en attente, dates du jour) ;
+#      avec --vierge (T03) : base vidée de toute fiche, question et proposition (hal-demo-reset --vierge),
+#      un seul secteur au nom neutre (backend/config/secteurs-vierge.json) ; vidéos et documents de Michel gardés ;
 #   4. serveur Python sur 127.0.0.1:8000 avec cette base et la clé, Whisper préchargé, Ministral gardé chargé ;
 #   5. ngrok http 8000 --url <domaine fixe> ; 6. caffeinate : le Mac ne dort pas ; 7. état affiché.
 # Ctrl-C arrête seulement les processus lancés ici, par leur PID. Jamais pkill.
@@ -20,10 +23,12 @@ CHAT_MODEL="${HAL_CHAT_MODEL:-ministral-3:14b}"
 OLLAMA="${HAL_OLLAMA_URL:-http://127.0.0.1:11434}"
 NGROK="${NGROK_BIN:-$HOME/.local/bin/ngrok}"
 TUNNEL=1
+VIERGE=0
 for arg in "$@"; do
   case "$arg" in
     --sans-tunnel) TUNNEL=0 ;;
-    -h|--help) sed -n 2,14p "$0"; exit 0 ;;
+    --vierge) VIERGE=1 ;;
+    -h|--help) sed -n 2,17p "$0"; exit 0 ;;
     *) echo "Option inconnue : $arg" >&2; exit 2 ;;
   esac
 done
@@ -88,15 +93,23 @@ rm -rf "$DATA"
 cp -R "$SAVED" "$DATA"
 say "Base neuve : copie de $SAVED"
 
-# 3. Scène « depart ».
+# 3. Scène « depart », ou base vierge pour la démo libre (T03).
 uv sync --project "$BACKEND" --quiet
-HAL_DATA_DIR="$DATA" "$BACKEND/.venv/bin/hal-demo-reset"
+SECTORS="$BACKEND/config/secteurs.json"
+SCENE="scène « depart »"
+if [ "$VIERGE" = 1 ]; then
+  HAL_DATA_DIR="$DATA" "$BACKEND/.venv/bin/hal-demo-reset" --vierge
+  SECTORS="$BACKEND/config/secteurs-vierge.json"
+  SCENE="base vierge, démo libre"
+else
+  HAL_DATA_DIR="$DATA" "$BACKEND/.venv/bin/hal-demo-reset"
+fi
 
 # 4. Serveur Python : la base, la clé, Whisper préchargé, Ministral gardé chargé.
 say "Serveur Python : démarrage (Whisper se charge, quelques secondes)."
 # La clé passe au serveur seul par l'environnement, jamais en argument (invisible dans ps).
 export HAL_RELAY_KEY
-HAL_DATA_DIR="$DATA" HAL_PORT="$PORT" \
+HAL_DATA_DIR="$DATA" HAL_PORT="$PORT" HAL_SECTORS_PATH="$SECTORS" \
   HAL_WHISPER_PRELOAD=1 HAL_CHAT_KEEP_ALIVE=-1m \
   "$BACKEND/.venv/bin/hal-serve" > "$LOGS/serveur.log" 2>&1 &
 PIDS+=("$!")
@@ -144,7 +157,8 @@ cat <<EOF
 
 === Mode direct prêt ($(date +%H:%M)) ===
 Serveur Python : http://127.0.0.1:$PORT, PID $SERVER_PID, clé exigée
-Base           : $DATA (scène « depart », $OPEN fiches ouvertes)
+Base           : $DATA ($SCENE, $OPEN fiches ouvertes)
+Secteurs       : $SECTORS
 Ministral      : chargé en mémoire : $LOADED
 Whisper        : préchargé au démarrage
 Tunnel         : $PUBLIC

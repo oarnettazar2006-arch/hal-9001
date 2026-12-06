@@ -14,10 +14,10 @@ const MODES: Record<Mode, { titre: string; suite: string }> = {
     suite:
       "Opérateur ferroviaire fictif ; réponses calculées en local sur notre machine, puis rejouées ici.",
   },
+  // T03 : en direct, la base peut être vierge (démo libre, tout métier) : aucun métier supposé.
   live: {
     titre: "En direct.",
-    suite:
-      "Opérateur ferroviaire fictif ; réponses calculées en local sur notre machine.",
+    suite: "Secteurs fictifs ; réponses calculées en local sur notre machine.",
   },
 };
 

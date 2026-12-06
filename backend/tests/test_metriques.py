@@ -122,14 +122,16 @@ def test_default_period_is_the_last_seven_days_in_paris(client):
     report(client, heure="2026-11-28T12:20:00+01:00")  # first minute of the week: counted
     report(client, heure="2026-11-28T11:20:00+00:00")  # same instant, written in UTC: counted
     report(client, heure="2026-12-05T12:19:00+01:00")  # last minute: counted
-    report(client, heure="2026-12-05T12:20:00+01:00")  # the end is excluded
+    # T03: default end (now, 12:20): the current minute counts, as for the questions (O23).
+    # An explicit `jusqua` stays excluded (test_t03_demo_libre.py).
+    report(client, heure="2026-12-05T12:20:00+01:00")
 
     body = metrics(client)
 
     assert body["depuis"] == "2026-11-28T12:20:00+01:00"
     assert body["jusqua"] == "2026-12-05T12:20:00+01:00"
     assert body["fuseau"] == "Europe/Paris"
-    assert body["total"] == 3
+    assert body["total"] == 4
     assert body["precedente"]["depuis"] == "2026-11-21T12:20:00+01:00"
     assert body["precedente"]["total"] == 1  # the 12:19 one
 
