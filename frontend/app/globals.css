@@ -221,16 +221,15 @@
   }
 }
 
-/* Changement d'onglet sur téléphone : fondu en opacité seule. */
+/* Changement d'onglet : fondu en opacité seule (téléphone, et secours sur ordinateur). */
 @keyframes fondu {
   from {
     opacity: 0;
   }
 }
-@media (width < 1100px) {
-  .fondu {
-    animation: fondu 150ms var(--ease-hal);
-  }
+/* Sur ordinateur aussi : secours si le navigateur ne lance pas le glissement. */
+.fondu {
+  animation: fondu 150ms var(--ease-hal);
 }
 
 /* Changement d'onglet sur ordinateur : la page glisse de 48 px dans le sens des onglets.
