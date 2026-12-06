@@ -13,7 +13,6 @@ import {
   titreFiche,
 } from "@/components/hal/fil";
 import type { Fiche, Source } from "@/lib/api";
-import type { SourceCitee } from "@/lib/formation/sources";
 import { heureCourte } from "@/lib/hal/types";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +67,7 @@ export function BoutonSource({
 }: SourceOuverte & { className?: string }) {
   const { ouvrirSource } = useCoque();
   const expert = source.type === "video";
-  const suivi = source as SourceCitee;
+  const suivi = source;
   const aRevoir = suivi.statut === "a_revoir";
 
   // Seule la vidéo porte une vignette : pas d'icône répétée sous chaque problème.
@@ -183,7 +182,7 @@ export function ListeSources({
   // Avec les extraits (O25), les sources passent en colonne : chacune garde ses mots dessous.
   // O33 : une source à revoir passe aussi en colonne, pour que son avertissement tienne sur une ligne.
   const extraits = uniques.some(
-    (s) => s.extrait || (s as SourceCitee).statut === "a_revoir",
+    (s) => s.extrait || s.statut === "a_revoir",
   );
   return (
     <ol

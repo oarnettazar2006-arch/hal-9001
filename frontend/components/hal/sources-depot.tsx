@@ -13,10 +13,12 @@ import {
   messageDepot,
   plusMois,
   verifierFichier,
-  type Depot,
-  type SourceSuivie,
-  type SourcesReponse,
 } from "@/lib/formation/sources";
+import type {
+  DepotSourceRequest,
+  SourceFormation,
+  SourcesResponse,
+} from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,7 +26,7 @@ import { cn } from "@/lib/utils";
  * (niveau 1 ou 2, serveur sans O32), elle reste vide et rien ne s'affiche.
  */
 export function useSources(actif: boolean) {
-  const [donnees, setDonnees] = useState<SourcesReponse | null>(null);
+  const [donnees, setDonnees] = useState<SourcesResponse | null>(null);
 
   async function recharger() {
     try {
@@ -115,7 +117,7 @@ export function PanneauSources({
 }: {
   ouvert: boolean;
   onFermer: () => void;
-  donnees: SourcesReponse | null;
+  donnees: SourcesResponse | null;
   onChange: () => Promise<void>;
 }) {
   const fenetre = useRef<HTMLDialogElement>(null);
@@ -151,7 +153,7 @@ export function PanneauSources({
     setFait(null);
   }
 
-  async function agir(s: SourceSuivie, statut: "en_vigueur" | "retiree") {
+  async function agir(s: SourceFormation, statut: "en_vigueur" | "retiree") {
     setEnCours(true);
     setErreur(null);
     setFait(null);
@@ -166,7 +168,7 @@ export function PanneauSources({
     }
   }
 
-  function preparerRemplacement(s: SourceSuivie) {
+  function preparerRemplacement(s: SourceFormation) {
     setFait(null);
     setErreur(null);
     setEtape("saisie");
@@ -194,7 +196,7 @@ export function PanneauSources({
 
   async function publier() {
     if (!fichier) return;
-    const depot: Depot = {
+    const depot: DepotSourceRequest = {
       fichier,
       titre: champs.titre.trim(),
       auteur: champs.auteur.trim(),
