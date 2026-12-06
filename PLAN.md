@@ -213,6 +213,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [x] Mise en ligne (version battle), faite dim. 06.12 à 09h45 par le Chef sur demande d'Oscar : https://echo-hal-9001.vercel.app, `main` `d62aee4`, `ECHO_MODE=replay`, secret de session tiré le jour même ; liens des 4 tours et scène `depot` joués à 1280 et 390 px, 0 erreur console, 0 réponse 5xx ; deck en ligne : https://echo-deck-hal-9001.vercel.app (O39)
 
+### T02 · Page de connexion d'Écho et compte technicien à mot de passe simple · fini
+Bloquée par : - · Infos manquantes : -
+Décision d'Oscar à 10h07 (front repris, gel levé pour lui seul) : démo libre. Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne.
+- [x] `/connexion` : logo Écho (fichiers SVG du site), une phrase, champs `username` et `current-password`, « Se connecter », message clair si refusé, arrivée sur `/journal`, lien « Entrer en démo » en secours, bandeau « Données simulées »
+- [x] Compte `technicien` (Quentin, niveau 2) : nouveau mot de passe, hash scrypt seulement dans `backend/config/comptes.json` et `frontend/lib/api/replay/comptes.json` ; les 3 autres comptes inchangés
+- [x] `metadataBase` dans `frontend/app/layout.tsx` (audit A01 du Chef) : l'aperçu du lien ne vise plus localhost
+- [x] Tests : `test_t02_technicien.py` (4) et `t02-connexion-technicien.test.mjs` (4), mot de passe lu dans `T02_MDP_TECHNICIEN`, jamais dans un fichier ; rejoué : connexion, saisie, arrivée sur `/journal` avec « Quentin », 1280 px et iframe de 390 px, 7 liens de scène de la battle 1, 0 erreur console, 0 réponse 5xx ; pytest 493 verts, 63 tests node verts, lint et build verts ; explication `.vca-tmp/explications/T02.md`, captures `.vca-tmp/captures-t02/`
+
 ### O38 · Plein écran de la vidéo de Michel : on la voit en entier · en cours
 Bloquée par : - · Infos manquantes : -
 Front repris par Oscar. Demande d'Oscar à 09h01 : « ça zoome trop ». Aucune bibliothèque, aucun crédit, aucune couleur nouvelle. PR sans fusion : le Chef fusionne.

@@ -149,6 +149,7 @@ Chaque morceau de la base Formation porte un `niveau` : 1 pour tout le monde, 2 
 | `admin` | `admin` | 3, `voit_tout: true` | tout |
 
 - Mots de passe : jamais dans le dépôt ni dans le Tableau. Oscar les donne de vive voix. Hashes scrypt dans `backend/config/comptes.json`. Depuis O19 : 32 caractères aléatoires (`secrets`), ceux d'O15 ne marchent plus.
+- Compte de démo `technicien` (T02) : mot de passe simple, connu d'Oscar, pour une démo libre depuis la page `/connexion`. Hash seulement dans le dépôt. À changer après la finale.
 - Session : cookie `hal_session`, `HttpOnly`, `SameSite=Lax`, `Path=/`, 12 h, signé HMAC-SHA256 (secret `HAL_SESSION_SECRET`, sinon au hasard au démarrage). `Secure` quand la requête arrive en HTTPS (O19, voir « Mise en ligne »). Le navigateur l'envoie seul avec chaque `fetch('/api/...')` : le front ne le lit jamais.
 - Un cookie falsifié, modifié ou expiré vaut « pas de session » (niveau 1) sur toutes les routes ; `GET /api/auth/moi` le refuse (401) et l'efface.
 - Base de démo : document fictif « Formation cybersécurité interne (simulé) » au niveau 3, sans fichier public (`url: null`). La même question donne « Je ne sais pas. » à la stagiaire et une réponse citée à la référente.
