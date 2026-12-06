@@ -203,6 +203,14 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### R02 · Roadmap Regis (audit d'entraînement, 4,7/100) · PR en brouillon, décision d'Oscar
+Bloquée par : R01, O30, J19 (PR #54 à #57) · Infos manquantes : -
+Roadmap du mail de Josué (06.12, 00h48). Agent de nuit, sans fusion. Aucune bibliothèque, aucun crédit ; seuils, pont, boucle et réponses rejouées inchangés.
+- [x] Points 1 à 14 corrigés dans l'ordre, un commit par point ; chromadb : faux positif rédigé (client embarqué seul, aucune version corrigée), test garde
+- [x] SonarQube 26.12 en conteneur `--network none`, profils alignés sur Regis : 63 constats avant, 13 après (`python:S6663`, faux positif hors roadmap) ; 0 constat dans les tests
+- [x] Équivalence prouvée : 3 603 requêtes rejouées, 60 000 textes de citations, 15 000 en-têtes JPEG, OpenAPI identique à `2ec0000` ; 440 tests backend, 42 tests node, lint et build verts
+- [x] Battle 1 rejouée, build de production, 9 liens des 4 tours à 1280 et 390 px : textes identiques à `2ec0000` (18 sur 18), 0 erreur, 0 réponse 5xx ; explication `.vca-tmp/explications/R02.md`
+
 ### O30 · Corrections du front relevées par Josué, nettoyage avant Regis · fini
 Bloquée par : R01 (PR #54) · Infos manquantes : -
 Relecture de Josué de 00h07 (vérificateur, 6/10) ; ses points 1, 2 et 4 venaient des fausses données. Zone front reprise par Oscar. Aucune bibliothèque, aucun crédit ; pont, boucle et réponses rejouées inchangés.
