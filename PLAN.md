@@ -213,6 +213,13 @@ Partie 2 · sur les vrais fichiers de Giovanni · fini
 - [ ] Sous-titres du clip de 30 s de la chaîne locale
 - [ ] Mise en ligne dim. 08h00 (version battle)
 
+### O37 · Deux gestes de la démo plus fluides · en cours
+Bloquée par : - · Infos manquantes : -
+Front repris par Oscar (oui du 06.12 à 08h50, gel levé pour lui seul). Aucune bibliothèque, aucun crédit, aucune couleur nouvelle.
+- [x] Formation : un clic sur une citation vidéo ouvre la source et lance la vidéo à la seconde citée, avec le son ; si le navigateur refuse (`NotAllowedError`), elle part son coupé avec un bouton « Activer le son » ; la vignette sans visage reste tant que la vidéo n'est pas lancée (`source.tsx`)
+- [x] Relève, « C'est réglé » : la carte montre 1,5 s une coche et « Validé à l'instant », puis rejoint « Réglé » (`brief-direct.tsx`)
+- [x] Preuves : rejoué, `video.paused === false`, `muted === false`, `currentTime` 11,2 s (1280 px) et 11,4 s (390 px) 1,5 s après le clic ; 9 liens des 4 tours à 1280 et 390 px, 0 erreur console, 0 réponse 5xx ; lint, build et tests node verts ; explication `.vca-tmp/explications/O37.md`
+
 ### O34 · Plus aucune vidéo de formation dans la Relève · fini
 Bloquée par : - · Infos manquantes : -
 Décision d'Oscar, 06.12 à 07h13 : « pour l'onglet relève enlève la vidéo, je trouve pas pertinent le fait qu'il y ait des vidéos de formation dans cet onglet ». Front seulement, aucune bibliothèque, aucun crédit, aucune couleur nouvelle.

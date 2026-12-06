@@ -207,14 +207,33 @@ function useDuree(url: string | null) {
  * La vidéo de l'expert : un cadre neutre et un bouton de lecture.
  * Un appui lance la vraie vidéo, son coupé, à la minute citée.
  */
-function Video({ source }: { source: Source }) {
-  const [lancee, setLancee] = useState(false);
+function Video({ source, lancer }: { source: Source; lancer: boolean }) {
+  // O37 : un clic sur une citation ouvre la source ET lance la vidéo (`lancer`), avec le son.
+  const [appui, setAppui] = useState(false);
+  const lancee = appui || lancer;
   const [erreur, setErreur] = useState(false);
+  const [sonCoupe, setSonCoupe] = useState(false);
+  const lecteur = useRef<HTMLVideoElement>(null);
   const debut = secondes(source.minute);
   const total = useDuree(source.url);
   const part = total ? Math.min(100, Math.round((debut / total) * 100)) : null;
   const cadre =
     "mx-auto block aspect-[300/530] max-h-[52dvh] w-full max-w-[236px] rounded-md";
+
+  // Le clic de l'utilisateur autorise le son. Si le navigateur refuse quand même,
+  // la vidéo part son coupé et un bouton rend le son.
+  useEffect(() => {
+    const v = lecteur.current;
+    if (!lancee || !v) return;
+    v.muted = false;
+    v.play().catch((cause: unknown) => {
+      if (cause instanceof DOMException && cause.name === "NotAllowedError") {
+        v.muted = true;
+        setSonCoupe(true);
+        v.play().catch(() => {});
+      }
+    });
+  }, [lancee]);
 
   if (erreur || !source.url)
     return (
@@ -227,10 +246,9 @@ function Video({ source }: { source: Source }) {
     <figure>
       {lancee ? (
         <video
+          ref={lecteur}
           src={source.url}
           controls
-          autoPlay
-          muted
           playsInline
           onLoadedMetadata={(e) => {
             if (e.currentTarget.currentTime < debut - 0.5)
@@ -242,7 +260,7 @@ function Video({ source }: { source: Source }) {
       ) : (
         <button
           type="button"
-          onClick={() => setLancee(true)}
+          onClick={() => setAppui(true)}
           aria-label={`Lire la vidéo ${source.titre} à ${source.minute ?? "00:00"}`}
           className={cn(
             cadre,
@@ -292,15 +310,32 @@ function Video({ source }: { source: Source }) {
           « {source.extrait} »
         </blockquote>
       )}
+      {lancee && sonCoupe && (
+        <button
+          type="button"
+          onClick={() => {
+            if (lecteur.current) lecteur.current.muted = false;
+            setSonCoupe(false);
+          }}
+          className="mx-auto mt-2 flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-[15px] font-semibold transition-colors duration-150 ease-hal hover:bg-sunk"
+        >
+          Activer le son
+        </button>
+      )}
       <Note className="mt-2">
-        Vidéo de {source.auteur}. La lecture part de la minute citée, son coupé.
+        Vidéo de {source.auteur}. La lecture part de la minute citée.
       </Note>
     </figure>
   );
 }
 
-function ContenuSource({ source, fiche, texte }: SourceOuverte) {
-  if (source.type === "video") return <Video source={source} />;
+function ContenuSource({
+  source,
+  fiche,
+  texte,
+  lancer,
+}: SourceOuverte & { lancer: boolean }) {
+  if (source.type === "video") return <Video source={source} lancer={lancer} />;
 
   if (source.type === "signalement") {
     return (
@@ -488,7 +523,13 @@ export function PanneauSource() {
               </button>
             )}
           </div>
-          {large && <ContenuSource key={cleDe(montree)} {...montree} />}
+          {large && (
+            <ContenuSource
+              key={cleDe(montree)}
+              {...montree}
+              lancer={!!ouverte}
+            />
+          )}
         </aside>
       )}
 
@@ -521,7 +562,7 @@ export function PanneauSource() {
               </button>
             </div>
             <div className="p-4">
-              <ContenuSource key={cleDe(ouverte)} {...ouverte} />
+              <ContenuSource key={cleDe(ouverte)} {...ouverte} lancer />
             </div>
           </>
         )}
