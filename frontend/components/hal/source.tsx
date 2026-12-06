@@ -33,12 +33,6 @@ function secondes(minute: string | null) {
   return (m || 0) * 60 + (s || 0);
 }
 
-/** « 0:48 » à partir de secondes. */
-function duree(s: number) {
-  const n = Math.round(s);
-  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
-}
-
 /**
  * Vignette d'une vidéo : un cadre neutre et un bouton de lecture.
  * Jamais une image tirée de la vidéo : le visage de l'expert ne s'affiche pas en vignette.
@@ -180,38 +174,18 @@ export function ListeSources({
   );
 }
 
-/** Durée d'une vidéo, lue dans ses métadonnées seules : aucune image n'est chargée. */
-function useDuree(url: string | null) {
-  const [total, setTotal] = useState<number | null>(null);
-  useEffect(() => {
-    if (!url) return;
-    const v = document.createElement("video");
-    v.preload = "metadata";
-    v.muted = true;
-    v.onloadedmetadata = () =>
-      Number.isFinite(v.duration) && setTotal(v.duration);
-    v.src = url.split("#")[0];
-    return () => {
-      v.onloadedmetadata = null;
-      v.removeAttribute("src");
-      v.load();
-    };
-  }, [url]);
-  return total;
-}
-
 /**
  * La vidéo de l'expert : un cadre neutre et un bouton de lecture.
- * Un appui lance la vraie vidéo, son coupé, à la minute citée.
+ * Un appui lance la vraie vidéo, son coupé, à la minute citée. Ouverte par un appui sur
+ * une source (`lancer`), elle part tout de suite : un seul clic, pas deux (J21).
  */
-function Video({ source }: { source: Source }) {
-  const [lancee, setLancee] = useState(false);
+function Video({ source, lancer }: { source: Source; lancer: boolean }) {
+  const [lancee, setLancee] = useState(lancer);
   const [erreur, setErreur] = useState(false);
   const debut = secondes(source.minute);
-  const total = useDuree(source.url);
-  const part = total ? Math.min(100, Math.round((debut / total) * 100)) : null;
+  // Sur ordinateur, le cadre reste bas : les mots de l'expert tiennent sous la vidéo (J21).
   const cadre =
-    "mx-auto block aspect-[300/530] max-h-[52dvh] w-full max-w-[236px] rounded-md";
+    "mx-auto block aspect-[300/530] max-h-[52dvh] w-full max-w-[236px] rounded-md min-[1100px]:max-h-[260px]";
 
   if (erreur || !source.url)
     return (
@@ -251,35 +225,11 @@ function Video({ source }: { source: Source }) {
           </span>
         </button>
       )}
-      <figcaption className="mt-2.5 flex items-baseline justify-between gap-3">
-        <strong className="font-semibold">{source.titre}</strong>
-        <span className="shrink-0 text-muted-foreground">
-          Ouverte à{" "}
-          <span className="font-mono">{source.minute ?? "00:00"}</span>
-        </span>
+      {/* Le titre est déjà en tête de la colonne ou de la fenêtre, et le lecteur a sa propre
+          barre de temps : ici, seulement la minute d'ouverture (J21). */}
+      <figcaption className="mt-2.5 text-center text-muted-foreground">
+        Ouverte à <span className="font-mono">{source.minute ?? "00:00"}</span>
       </figcaption>
-      {part !== null && total !== null && (
-        <>
-          <div
-            role="img"
-            aria-label={`Position ${source.minute ?? "00:00"} sur ${duree(total)}`}
-            className="relative mt-2 h-1.5 rounded-full bg-line"
-          >
-            <span
-              className="absolute inset-y-0 left-0 rounded-full bg-teal"
-              style={{ width: `${part}%` }}
-            />
-            <span
-              className="absolute top-1/2 -mt-2 -ml-2 size-4 rounded-full border-[3px] border-teal bg-surface"
-              style={{ left: `${part}%` }}
-            />
-          </div>
-          <p className="mt-1 flex justify-between font-mono text-[13px] text-muted-foreground">
-            <span>{source.minute ?? "00:00"}</span>
-            <span>{duree(total)}</span>
-          </p>
-        </>
-      )}
       {source.extrait && (
         <blockquote className="mt-3 rounded-md bg-sunk px-3.5 py-3 text-pretty">
           <p className="mb-1 text-[13px] font-semibold text-muted-foreground">
@@ -296,8 +246,13 @@ function Video({ source }: { source: Source }) {
   );
 }
 
-function ContenuSource({ source, fiche, texte }: SourceOuverte) {
-  if (source.type === "video") return <Video source={source} />;
+function ContenuSource({
+  source,
+  fiche,
+  texte,
+  lancer = false,
+}: SourceOuverte & { lancer?: boolean }) {
+  if (source.type === "video") return <Video source={source} lancer={lancer} />;
 
   if (source.type === "signalement") {
     return (
@@ -442,6 +397,8 @@ export function PanneauSource() {
   // O30 : la colonne s'arrête 28 px au-dessus du dock (DESIGN.md, Layout), sous l'en-tête
   // comme une fois collée en haut.
   // Sa hauteur suit sa position à l'écran (--colonne-haut) ; le reste défile dans la colonne.
+  // La colonne n'existe que sur ordinateur, rendu à 90 % (globals.css) : l'écran et sa position
+  // y sont divisés par 0,9, sinon elle s'arrête 100 px trop haut (J21).
   useEffect(() => {
     const el = colonne.current;
     if (!avecColonne || !el) return;
@@ -484,7 +441,7 @@ export function PanneauSource() {
         <aside
           ref={colonne}
           aria-label="Source consultée"
-          className="sticky top-5 hidden max-h-[calc(100dvh-var(--colonne-haut,20px)-var(--dock)-28px)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
+          className="sticky top-5 hidden max-h-[calc((100dvh-var(--colonne-haut,20px))/0.9-var(--dock)-28px)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-[18px] min-[1100px]:block"
         >
           <p className="text-[13px] text-muted-foreground">Source ouverte</p>
           <div className="mt-0.5 mb-3 flex items-start justify-between gap-2">
@@ -502,7 +459,15 @@ export function PanneauSource() {
               </button>
             )}
           </div>
-          {large && <ContenuSource key={cleDe(montree)} {...montree} />}
+          {/* Un appui sur une source la lance : la clé change entre « montrée d'office »
+              et « ouverte », donc la vidéo repart même si la colonne la montrait déjà. */}
+          {large && (
+            <ContenuSource
+              key={`${cleDe(montree)}-${ouverte ? "ouverte" : "defaut"}`}
+              {...montree}
+              lancer={!!ouverte}
+            />
+          )}
         </aside>
       )}
 
@@ -535,7 +500,7 @@ export function PanneauSource() {
               </button>
             </div>
             <div className="p-4">
-              <ContenuSource key={cleDe(ouverte)} {...ouverte} />
+              <ContenuSource key={cleDe(ouverte)} {...ouverte} lancer />
             </div>
           </>
         )}

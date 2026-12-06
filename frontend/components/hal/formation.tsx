@@ -496,7 +496,9 @@ function Boucle() {
               {erreur}
             </p>
           )}
+          {/* À contour : l'action principale de l'écran reste la question (J21). */}
           <Button
+            variant="outline"
             className="mt-1"
             disabled={enCours}
             onClick={() => valider(proposition)}
